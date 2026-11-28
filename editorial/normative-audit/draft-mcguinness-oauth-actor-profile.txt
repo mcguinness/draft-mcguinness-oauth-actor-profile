@@ -514,9 +514,11 @@ Table of Contents
       does not process actor classification handles act.sub_profile like
       any other unrecognized actor member.
 
-      A resource that requires a particular actor type MUST NOT grant
-      access on an absent or unrecognized value; it needs a
-      classification from an issuer it trusts to assert it.
+      A recipient MUST NOT assume an entity type for an actor whose
+      sub_profile is absent or unrecognized.  A resource that requires a
+      particular actor type MUST NOT grant access on an absent or
+      unrecognized value; it needs a classification from an issuer it
+      trusts to assert it.
 
       A top-level sub_profile claim (Section 4.2 of
       [I-D.mora-oauth-entity-profiles]) classifies only the token's sub;
@@ -1618,18 +1620,18 @@ Table of Contents
 
    The TTS does not omit prior actors and carries forward any recognized
    omission marking (Omitting Prior Actors (Section 3.6.3)).  For a
-   replacement Transaction Token, the TTS keeps sub unchanged and
-   maintains the requesting workload call chain (Section 13.15 of
+   replacement Transaction Token, the TTS MUST keep sub unchanged, and
+   it maintains the requesting workload call chain (Section 13.15 of
    [I-D.ietf-oauth-transaction-tokens]).  The output's req_wl identifies
    the requesting workload as described in Actor Claim in Transaction
    Tokens (Section 7.1.1).
 
    Transaction Token scope can use a different vocabulary from the
-   input.  The TTS keeps the requested scope within the authority of the
-   subject token (Sections 9.2, 13.6, and 13.14 of
-   [I-D.ietf-oauth-transaction-tokens]) and rejects the request with
-   invalid_scope if it cannot determine that authority.  A replacement
-   token cannot expand the scope of permitted actions (Section 13.15 of
+   input.  The TTS MUST keep the requested scope within the authority of
+   the subject token and reject with invalid_scope if it cannot
+   determine that authority (Sections 9.2, 13.6, and 13.14 of
+   [I-D.ietf-oauth-transaction-tokens]).  A replacement token cannot
+   expand the scope of permitted actions (Section 13.15 of
    [I-D.ietf-oauth-transaction-tokens]).
 
 8.  Resource Server Processing
@@ -1722,9 +1724,9 @@ Table of Contents
    mechanism (Sender Constraint and Proof-of-Possession Validation
    (Section 3.7)).  The reconciliation check above applies when policy
    expects req_wl, which is supporting workload context only, to
-   identify the current actor.  It rejects through the deployment's
-   Transaction Token rejection procedure, treating invalid tokens and
-   proofs as validation failures and actor-policy denials as
+   identify the current actor.  The RS MUST reject through the
+   deployment's Transaction Token rejection procedure, treating invalid
+   tokens and proofs as validation failures and actor-policy denials as
    authorization failures.
 
 8.2.  Actor Authorization
@@ -1816,6 +1818,12 @@ Table of Contents
    An introspecting RS MUST apply the same processing (Validating
    Delegated Requests (Section 8.1)) as for equivalent locally validated
    JWT claims, including Actor Authorization (Section 8.2).
+
+   If policy or token context indicates delegation, a missing act member
+   is an inconsistency, and the RS MUST reject the token with HTTP 401
+   and error="invalid_token"; actor_profile_required alone does not
+   indicate delegation.  Otherwise, the RS MAY treat an active response
+   without act as non-delegated.
 
    When revocation is integrated, the introspection response for a
    revoked delegated token returns "active": false per Section 2.2 of
