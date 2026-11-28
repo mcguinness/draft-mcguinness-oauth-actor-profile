@@ -322,7 +322,7 @@ In Token Exchange, the AS establishes a new actor or carries an inbound chain un
 
 A grant, consent record, `may_act` claim, or policy rule (an independent delegation basis) can authorize an actor only after the actor's identity has been established.  A Token Exchange that establishes no new actor and has no inbound `act` chain does not represent delegation.  Outside Token Exchange, [Other Grants and Refresh Tokens](#delegated-token-issuance) specifies when an independent delegation basis identifies the actor.
 
-An AS or TTS MUST apply [Validate the Inbound Chain](#validate-inbound-chain) and then [Determine the Output Chain](#determine-output-chain) when [Applicability](#applicability) requires actor-profile conformance or the issuer elects to issue a profile-conforming output.  Advertising support for this profile in AS metadata alone does not make that election.  The invoking grant, Token Exchange, or TTS rules supply token-specific preconditions and delegation-authorization requirements.  Nonconforming actor objects, including those missing `iss`, MUST NOT enter these steps; [Actor Object Structure](#actor-object-structure) defines their handling.  The steps say "the AS"; they apply equally to a TTS.
+An AS or TTS MUST apply [Validate the Inbound Chain](#validate-inbound-chain) and then [Determine the Output Chain](#determine-output-chain) when [Applicability](#applicability) requires actor-profile conformance or the issuer elects to issue a profile-conforming output.  Advertising support for this profile in AS metadata alone does not make that election.  The invoking grant, Token Exchange, or TTS rules supply token-specific preconditions and delegation-authorization requirements.  [Actor Object Structure](#actor-object-structure) defines the handling of nonconforming actor objects, including those missing `iss`.  The steps say "the AS"; they apply equally to a TTS.
 
 ### Validate the Inbound Chain {#validate-inbound-chain}
 
@@ -469,11 +469,9 @@ An OpenID Connect ID Token {{OpenID.Core}} `subject_token` uses `subject_token_t
 
 The AS MUST verify that the ID Token's `aud` contains a value that identifies the authenticated client under [Identifier Reconciliation](#identifier-reconciliation), as {{Section 4.3.3 of I-D.ietf-oauth-identity-assertion-authz-grant}} requires for an ID-JAG.  It MUST reject the request with `invalid_request` when the client is not authenticated or no `aud` value identifies it.
 
-The AS MUST use the validated ID Token's `sub` as the subject identity for the issued token, subject to the same-subject rule in [Common Issuance Rules](#common-issuance).  The AS MAY set `sub_profile` to `user` in the issued token if it can authoritatively classify the ID Token's `sub` as a human user identity and no conflicting subject classification is available under local policy.
-
 ### Refresh Token {#refresh-tokens}
 
-A refresh token `subject_token` uses `subject_token_type=urn:ietf:params:oauth:token-type:refresh_token`.  The AS MUST obtain its subject, authorized scope, and any `act` chain recorded for its grant from its token store or other trusted refresh-token state, not by extracting claims from the token; that subject becomes `sub` in the issued token.  A refresh token MUST NOT be treated as a portable cross-domain delegation artifact or used as `actor_token`.  Client binding and cross-client presentation policies remain deployment-specific.
+A refresh token `subject_token` uses `subject_token_type=urn:ietf:params:oauth:token-type:refresh_token`.  Its subject, authorized scope, and any `act` chain recorded for its grant come from trusted refresh-token state, not from claims in the token (step 2 of [Token Exchange Processing](#token-exchange-processing)); that subject becomes `sub` in the issued token.  A refresh token MUST NOT be treated as a portable cross-domain delegation artifact or used as `actor_token`.  Client binding and cross-client presentation policies remain deployment-specific.
 
 The AS MUST validate the refresh token through its token store or other trusted refresh-token state; signature validation alone is insufficient, and an expired, revoked, or otherwise invalid token fails validation.  The AS MUST NOT accept a refresh token that another AS issued; cross-AS refresh-token exchange is outside the scope of this document.
 
@@ -499,7 +497,7 @@ JWT assertion grants identify the subject of delegation and are unsuitable as ac
 
 ### JWT Client Assertion {#jwt-client-assertion-as-actor-token}
 
-A JWT client assertion per {{RFC7523}} presented as `actor_token` establishes an OAuth client's own identity as the acting party.  Its `sub` is the client's `client_id` ({{Section 3 of RFC7523}}), and this profile requires that its `iss` also be the `client_id` ({{Section 5.2 of RFC7521}}) and that the client sign the assertion with its private key.  To establish a principal distinct from the OAuth `client_id` as the actor, the request MUST use a different actor credential type, such as a workload identity credential ([Workload Identity Credential](#workload-identity)), whose `sub` names that distinct principal.
+A JWT client assertion per {{RFC7523}} presented as `actor_token` establishes an OAuth client's own identity as the acting party.  Its `sub` is the client's `client_id` ({{Section 3 of RFC7523}}), and this profile requires that its `iss` also be the `client_id` ({{Section 5.2 of RFC7521}}) and that the client sign the assertion with its private key.  A principal distinct from the OAuth client needs a different actor credential type, such as a workload identity credential ([Workload Identity Credential](#workload-identity)), whose `sub` names that principal.
 
 The AS validates the client assertion per {{RFC7523}}.  The AS MUST verify that the client assertion's `iss` is a client registered with the AS, that `sub` equals that client's `client_id`, and that local policy permits that client's assertion to be used as an actor credential.  If not, the AS MUST reject the request with `invalid_request`.
 
