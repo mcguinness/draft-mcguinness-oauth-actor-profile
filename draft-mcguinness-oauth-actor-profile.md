@@ -921,7 +921,7 @@ An attacker who can inject or forge `act` claims can impersonate an arbitrary ac
 
 Because inner `act` objects are set by upstream ASes and not re-signed at each hop, the integrity of the entire delegation chain depends on the signature of the token that carries it.  Short token lifetimes limit how long a compromised chain stays usable, and an expired token is rejected per {{Section 4.1.4 of RFC7519}} regardless of chain depth.
 
-ASes performing Token Exchange SHOULD NOT grant cross-domain actors the same rights as same-domain actors absent an explicit trust decision that makes them equivalent.
+An AS that grants cross-domain actors the same rights as same-domain actors without an explicit trust decision extends the reach of a compromised upstream issuer.
 
 ## Self-Issued Authorization Grants {#security-self-issued-grants}
 
@@ -950,7 +950,7 @@ A resource server that requires actor authorization but does not enforce it on e
 ## Client Identity and Delegation {#client-identity-delegation}
 
 * When `act` is present, implementations MUST NOT substitute `client_id`, `azp`, or another client-identity signal for it. A trusted mapping can identify the client and actor as the same entity.
-* When several actors share a client registration, each request SHOULD carry `act.sub` identifying the specific actor.
+* When several actors share a client registration, only `act.sub` tells them apart.
 * Issuers MUST NOT rewrite `client_id` or `azp` to represent delegation ([Common Issuance Rules](#common-issuance)).
 
 ## Entity Profile Trust {#subprofile-trust}
@@ -959,9 +959,9 @@ The token issuer asserts the `sub_profile` claim, so the claim is only as trustw
 
 ## Subject Namespace Translation {#subject-namespace-translation}
 
-An AS or TTS can translate `sub` when crossing identifier namespaces only as [Common Issuance Rules](#common-issuance) permits.  Trust to perform that mapping is separate from trust to sign tokens and SHOULD be established explicitly.
+An AS or TTS can translate `sub` when crossing identifier namespaces only as [Common Issuance Rules](#common-issuance) permits.  Trust to perform that mapping is separate from trust to sign tokens.
 
-A translated `sub` is authoritative only within the trust context of the issuer that performed the translation.  A recipient that relies only on the issued token MAY evaluate the translated `sub` as the subject in that issuer's namespace.  A recipient needing proof of equivalence to an upstream subject MUST obtain additional evidence, such as another specification, an identity-chain mechanism, or an explicit trust agreement.  If required evidence is unavailable, it SHOULD reject the token.
+A translated `sub` is authoritative only within the trust context of the issuer that performed the translation.  A recipient that relies only on the issued token can evaluate the translated `sub` as the subject in that issuer's namespace; equivalence to an upstream subject needs additional evidence, such as another specification, an identity-chain mechanism, or an explicit trust agreement.
 
 ## Presenter Binding
 
@@ -977,7 +977,7 @@ Extensions that attach per-hop signed material grow token size in proportion to 
 
 ## Actor Identity Rotation {#actor-identity-rotation}
 
-Deployments SHOULD choose `act.sub` to be a durable, stable identifier independent of ephemeral key material.  In particular, deployments SHOULD NOT use a JWK thumbprint or other key-derived value as `act.sub`; doing so silently changes the actor identity on every key rotation, which can break delegation grants and policy bindings that reference the prior identifier.
+An `act.sub` that is durable and independent of ephemeral key material survives key rotation.  A JWK thumbprint or other key-derived `act.sub` silently changes the actor identity on every key rotation, which can break delegation grants and policy bindings that reference the prior identifier.
 
 When `act.sub` itself must change (for example, because an agent instance is replaced, a workload is renamed, or an actor identifier namespace migrates), existing delegation grants and issued tokens continue to reference the old identifier.  Delegation grants for the old identifier do not transfer to the new one, so deployments re-establish them.  Tokens issued under the old identity remain valid until they expire.
 
@@ -985,7 +985,7 @@ When `act.sub` itself must change (for example, because an agent instance is rep
 
 Token revocation ({{RFC7009}}) does not by itself revoke a delegation relationship or propagate revocation to downstream tokens.  Without an additional revocation mechanism, those tokens can remain usable until expiration; short lifetimes, combined with introspection at sensitive resources, limit that delay.
 
-An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse new tokens for that (subject, actor) pair.  Revocation of a prior hop is enforced through the AS's own issuance records or independently verifiable evidence, not through nested `act` objects.  Implementations MUST NOT skip revocation checks because of chain depth.
+An AS that knows a delegation has been revoked has no basis for new tokens for that (subject, actor) pair.  Revocation of a prior hop is enforced through the AS's own issuance records or independently verifiable evidence, not through nested `act` objects, at any chain depth.
 
 Long-lived refresh behavior can delay revalidation of upstream delegation; refresh-token policy, delegation-state storage, and cross-hop revocation remain deployment-specific.
 
