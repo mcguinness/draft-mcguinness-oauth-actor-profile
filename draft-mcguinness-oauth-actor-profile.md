@@ -665,7 +665,7 @@ When the RS evaluates a token as delegated, it MUST:
 3. Identify the subject and the outermost actor. When local policy expects a token-specific identifier below to identify that actor, [Identifier Reconciliation](#identifier-reconciliation) applies.
 4. Apply [Actor Authorization](#actor-authorization).
 
-The RS MUST reject failed requests according to the token type and MUST NOT expose actor-specific rejection details beyond the error code outside its trust domain, including in `error_description`.
+The RS MUST NOT expose actor-specific rejection details beyond the error code outside its trust domain, including in `error_description`.
 
 ### JWT Access Token Processing {#jwt-access-token-rs-processing}
 
@@ -716,7 +716,7 @@ If local privacy policy requires omitting inner actors, the AS MAY filter them b
 
 When `chain_complete` is `false`, the subject and the outermost actor remain available for authorization, and the RS records the incompleteness in any audit of the chain.  A `chain_complete` of `false` without an omission marking that the RS recognizes does not by itself require rejection under this profile, except as [Validate the Inbound Chain](#validate-inbound-chain) requires of an RS that limits total depth; an RS that detects issuer omission through its marking processes the chain as the profile or trust agreement that permits omission defines ([Omitting Prior Actors](#omit-prior-actors)).
 
-The RS MUST NOT treat an incomplete chain as complete delegation history.  Companion profiles with data aligned to `act` define their filtering behavior as required by [Companion Profiles and Extension Points](#companion-profile-extensibility).
+Companion profiles with data aligned to `act` define their filtering behavior as required by [Companion Profiles and Extension Points](#companion-profile-extensibility).
 
 An introspecting RS MUST apply the same processing ([Validating Delegated Requests](#validating-delegated-requests)) as for equivalent locally validated JWT claims, including [Actor Authorization](#actor-authorization).
 
@@ -753,7 +753,7 @@ The following error codes apply to both AS and TTS endpoints:
 | `invalid_target` | The AS cannot meet a resource's `actor_profile_required` ([Protected Resource Metadata](#protected-resource-metadata)), or, on a Token Exchange request, cannot issue for every requested `audience` and `resource` ([Common Issuance Rules](#common-issuance)) |
 {: title="Error Codes for AS and TTS Requests"}
 
-The `error_description` parameter SHOULD be included and SHOULD describe which aspect of actor-profile processing failed, to the extent permitted by the server's security and privacy policy.
+An `error_description` can describe which aspect of actor-profile processing failed, to the extent the server's security and privacy policy permits.
 
 For a token-endpoint `actor_unauthorized` response, the client SHOULD check `entity_profiles_supported.actor` and any `error_description`.  A different actor credential or grant might resolve the failure; local-policy prohibitions might have no remediation.  After an RS returns this error, the client SHOULD obtain a token through a different actor credential or grant path.
 
