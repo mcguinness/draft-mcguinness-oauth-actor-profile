@@ -542,7 +542,7 @@ If `may_act.iss` is present but is not a valid StringOrURI, the AS MUST NOT use 
 
 The AS MUST NOT treat the presence of `may_act` alone as authorization for any actor other than the one whose canonical identity matches it.  Without an `actor_token`, no pre-registered grant, consent record, or policy rule establishes an actor ([Delegation Chains](#delegation-chains)).
 
-**With an `actor_token`.**  The AS derives (`act.iss`, `act.sub`) under the credential's type-specific rules and reconciles that pair with the canonical `may_act` identifier.  The `may_act` claim MUST NOT override the derived actor.  When `may_act` is absent, unusable, or does not meet both preconditions, the AS MUST satisfy the delegation-authorization check through another independent delegation basis (a pre-registered grant, a consent record, or an applicable policy rule).
+**With an `actor_token`.**  The AS derives (`act.iss`, `act.sub`) under the credential's type-specific rules and reconciles that pair with the canonical `may_act` identifier.  The `may_act` claim MUST NOT override the derived actor.  When `may_act` is absent, unusable, or does not meet both preconditions, the delegation check in [Determine the Output Chain](#determine-output-chain) rests on another independent delegation basis, such as a pre-registered grant, a consent record, or an applicable policy rule.
 
 **Without an `actor_token`, at an AS other than a TTS.**  Before evaluating `may_act`, the AS decides under local policy whether the request requires the authenticated client to become a new actor, for example because local policy lets that client obtain tokens for the subject only as a delegate.  A request whose `subject_token` allows continuation, carries a validated inbound actor chain, and meets the required evidence of a continuation row in [Presenter Evidence and Output Binding](#presenter-transitions) does not require a new actor.
 
@@ -652,8 +652,8 @@ For a [JWT assertion grant](#jwt-assertion-grant-as-subject-token), [JWT access 
 
 The TTS authenticates the requester under {{Section 11.5 of I-D.ietf-oauth-transaction-tokens}}. The deployment profile supplies the presenter-proof mechanism. For delegated requests, the TTS applies [Determine the Presenter and Binding](#token-exchange-presenter-model) with these requirements:
 
-* **Continuation.** The TTS MUST authenticate the requester as the current presenter. If the `subject_token` carries `act` and the requester does not correspond to its outermost actor, the TTS MUST reject the request with `invalid_request`. If policy prohibits the preserved relationship, the TTS MUST reject the request with `actor_unauthorized`.
-* **Rebind.** The TTS MUST confirm that the new presenter may act for `sub` for the requested transaction. If the required relationship is absent, prohibited, or cannot be confirmed, the TTS MUST reject the request with `actor_unauthorized`. A deployment MAY use `may_act` as an authorization hint, but MUST NOT use it in place of credential validation, presenter authentication, or the rules that govern whether a new outermost `act` is created.
+* **Continuation.** The TTS MUST authenticate the requester as the current presenter. If the `subject_token` carries `act` and the requester does not correspond to its outermost actor, the TTS MUST reject the request with `invalid_request`.
+* **Rebind.** The delegation check in [Determine the Output Chain](#determine-output-chain) applies to the new presenter for the requested transaction.
 
 The TTS does not omit prior actors and carries forward any recognized omission marking ([Omitting Prior Actors](#omit-prior-actors)). For a replacement Transaction Token, the TTS MUST keep `sub` unchanged, and it maintains the requesting workload call chain ({{Section 13.15 of I-D.ietf-oauth-transaction-tokens}}). The output's `req_wl` identifies the requesting workload as described in [Actor Claim in Transaction Tokens](#actor-claim-in-transaction-tokens).
 
