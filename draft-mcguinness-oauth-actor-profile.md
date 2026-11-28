@@ -1248,6 +1248,12 @@ The author thanks the OAuth Working Group for the specifications on which this p
 
 [[ To be removed from the final specification ]]
 
+-03
+
+* Removed requirements that restated a dependency or repeated another rule in this document, citing the dependency or pointing to the one remaining rule instead.
+* Made operational, client, and most Security Considerations guidance descriptive, and removed permissions that granted nothing.
+* Removed the rule that singled out `txn_token` in `actor_profile_token_exchange` and the Identity Chaining metadata advice.
+
 -02
 
 * Added Omitting Prior Actors: chains stay complete by default, and a profile or trust agreement can permit omitting inner actors, never the outermost actor or `act`.
