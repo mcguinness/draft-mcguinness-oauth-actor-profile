@@ -393,7 +393,7 @@ When the grant carries `act`:
 
 2.  The AS MUST validate the assertion's `act` claim under [Validate the Inbound Chain](#validate-inbound-chain) and apply the delegation check in the matching row of [Issued Actor Chain by Request](#output-chain-rules) (on direct redemption, which establishes no new actor, the preserved-chain row), treating the assertion as the carrier token and rejecting input-validation failures with `invalid_grant`; an `act` object without `iss` is handled under [Actor Object Structure](#actor-object-structure) instead.
 
-3.  The assertion is pre-chained when its `act` object contains a nested `act` object, or when an omission marking that the AS recognizes ([Omitting Prior Actors](#omit-prior-actors)) shows that prior actors were omitted; either condition indicates that the asserted actor is itself a delegatee.  If the assertion is pre-chained and the AS does not accept pre-chained assertions, the AS MUST reject the request with `invalid_grant`.
+3.  The assertion is pre-chained when its `act` object contains a nested `act` object, or when an omission marking that the AS recognizes ([Omitting Prior Actors](#omit-prior-actors)) shows that prior actors were omitted; either condition indicates that the asserted actor is itself a delegatee.  If the assertion is pre-chained and the AS does not accept pre-chained assertions, the AS rejects the request with `invalid_grant`.
 
 ## Verify Grant Binding and Prevent Replay {#grant-binding-replay}
 
@@ -421,7 +421,7 @@ This section defines input processing and presenter transitions for Token Exchan
 
 When a Token Exchange request ({{RFC8693}}) presents a `subject_token` or `actor_token` of a type defined in this section or, at an AS that implements it, by a companion profile, the AS MUST apply the following steps.  For a type defined in this section, the AS uses the rules in the input type's subsection and, for a `subject_token`, its entries in [Subject Token Rules by Type](#subject-token-rules); for a type that a companion profile defines, it uses that profile.  Steps 1 and 2 apply to each input; steps 3 and 4 apply to the request.
 
-1.  **Validate the input.**  The AS MUST validate the input as its subsection specifies.  If validation fails, the AS MUST reject the request with `invalid_request` ({{Section 2.2.2 of RFC8693}}), unless the input's subsection or [Error Responses](#actor-profile-error-responses) specifies another error.  Where the input's subsection gives an issuer trust check, the AS MUST verify that the input's issuer is trusted under local policy as that check states.  If not, the AS MUST reject the request with `invalid_request`.
+1.  **Validate the input.**  The AS MUST validate the input as its subsection specifies.  Where the input's subsection gives an issuer trust check, the AS MUST verify that the input's issuer is trusted under local policy as that check states.  The AS rejects a failure of either check as [Error Responses](#actor-profile-error-responses) specifies.
 
 2.  **Establish the input's state.**
 
@@ -508,15 +508,13 @@ Two usage patterns arise:
 *  A single client assertion is presented as both `client_assertion` and `actor_token`, making the authenticated client explicit in the issued token's `act` chain.  If validation of the client assertion per {{RFC7523}} fails, the AS MUST reject the request with `invalid_client`.  The AS MAY derive the actor identity from the already-authenticated client context rather than re-validating the `actor_token` separately, provided the result is an identical `act.sub` value.
 *  The client authenticates by another method (for example, `client_secret` or mTLS) and presents a separate client assertion naming itself as `actor_token`.
 
-If validation of the client assertion per {{RFC7523}} fails and the `actor_token` is not also the request's `client_assertion`, the AS MUST reject the request with `invalid_request`.  After successful client authentication, a denial of the client's authority to act for the subject uses `actor_unauthorized` ([Error Responses](#actor-profile-error-responses)).
-
 ### Workload Identity Credential {#workload-identity}
 
 A workload identity credential is a JWT whose `sub` identifies a software workload, such as a service or agent; presented as `actor_token`, it establishes that workload as the acting party.  WIMSE credentials are defined in {{I-D.ietf-wimse-workload-creds}}.  The AS validates it per its type specification, and the issuer trust check is that local policy trusts its issuer for the workload's identity.
 
 For WIMSE workload identity credentials ({{I-D.ietf-wimse-workload-creds}}), validation follows the rules defined in that specification.  The issuer is identified by `iss` or, for a WIMSE credential without `iss` ({{Section 5.1 of I-D.ietf-wimse-workload-creds}}), by the trust anchors configured for the trust domain of its `sub` ({{Section 3 of I-D.ietf-wimse-workload-creds}}).
 
-The AS MUST validate any proof the workload-credential profile requires, such as a WIMSE Workload Proof Token (WPT, {{I-D.ietf-wimse-wpt}}) per its specification, whether or not the output token is sender-constrained.  When the request uses this credential to establish a sender-constrained output token in presenter-rebind mode, the AS MUST also validate the proof that the output's binding requires, made with the confirmation key in the credential's `cnf` claim (`cnf.jwk` for a WIMSE credential).  For a DPoP-bound JWT access token or JWT assertion grant, that proof is a DPoP proof over the token endpoint URI ({{Section 5 of RFC9449}}), and the AS binds the output with a top-level `cnf.jkt` for that key ({{Section 6.1 of RFC9449}}); a WPT validates the credential but does not establish that binding.  For a Transaction Token, the deployment profile defines the proof, which can be the WPT.  If a required proof is absent or invalid, the AS MUST reject under [Error Responses](#actor-profile-error-responses), using the proof mechanism's error when specified and `invalid_request` otherwise.
+The AS MUST validate any proof the workload-credential profile requires, such as a WIMSE Workload Proof Token (WPT, {{I-D.ietf-wimse-wpt}}) per its specification, whether or not the output token is sender-constrained.  When the request uses this credential to establish a sender-constrained output token in presenter-rebind mode, the AS MUST also validate the proof that the output's binding requires, made with the confirmation key in the credential's `cnf` claim (`cnf.jwk` for a WIMSE credential).  For a DPoP-bound JWT access token or JWT assertion grant, that proof is a DPoP proof over the token endpoint URI ({{Section 5 of RFC9449}}), and the AS binds the output with a top-level `cnf.jkt` for that key ({{Section 6.1 of RFC9449}}); a WPT validates the credential but does not establish that binding.  For a Transaction Token, the deployment profile defines the proof, which can be the WPT.
 
 ### JWT Access Token {#jwt-access-token-as-actor-token}
 
@@ -554,7 +552,7 @@ A delegated Token Exchange establishes a new actor or carries an inbound `act` c
 
 For a non-delegated exchange, the AS applies {{RFC8693}} and local policy. The requester MUST prove possession of any top-level binding on the subject token. The AS omits `act` on issuance.  The AS MAY reject a non-delegated exchange with `actor_unauthorized` when actor policy prohibits it, for example when the client or resource requires explicit delegation.
 
-If a delegated request meets no transition, the AS or TTS MUST reject it with `invalid_request`. If a request supplies an `actor_token`, carries inbound delegation, or requires the authenticated client to become a new actor ([Authorized Actor Claim](#may-act)), the AS MUST reject invalid actor information with `invalid_request` and a prohibited or unconfirmed required delegation relationship with `actor_unauthorized`. It MUST NOT issue a non-delegated token on failure. [Error Responses](#actor-profile-error-responses) specifies error precedence.
+If a delegated request meets no transition, the AS or TTS MUST reject it with `invalid_request`. If a request supplies an `actor_token`, carries inbound delegation, or requires the authenticated client to become a new actor ([Authorized Actor Claim](#may-act)), the AS MUST NOT issue a non-delegated token when that actor processing fails. [Error Responses](#actor-profile-error-responses) gives the error codes and their precedence.
 
 For a delegated request, the AS MUST apply exactly one transition below.  Continuation is available only for a `subject_token` whose "Continuation" entry in [Subject Token Rules by Type](#subject-token-rules) is "Allowed", and only when no [source of a new actor](#delegation-chains) establishes a new presenter.
 
@@ -762,8 +760,6 @@ The following error codes apply to both AS and TTS endpoints:
 | `actor_unauthorized` | Actor policy prohibits the request, rejects the actor type, or cannot confirm the required delegation relationship |
 | `invalid_target` | The AS cannot meet a resource's `actor_profile_required` ([Protected Resource Metadata](#protected-resource-metadata)), or, on a Token Exchange request, cannot issue for every requested `audience` and `resource` ([Common Issuance Rules](#common-issuance)) |
 {: title="Error Codes for AS and TTS Requests"}
-
-TTS failures to preserve the subject or to trust inbound actor identifiers use the `invalid_request` error code.
 
 The `error_description` parameter SHOULD be included and SHOULD describe which aspect of actor-profile processing failed, to the extent permitted by the server's security and privacy policy.
 
