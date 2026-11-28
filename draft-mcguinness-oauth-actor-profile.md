@@ -493,7 +493,7 @@ The steps in [Delegation Chains](#delegation-chains) govern nesting of the `subj
 
 JWT access tokens use `actor_token_type=urn:ietf:params:oauth:token-type:access_token` ([JWT Access Token](#jwt-access-token-as-actor-token)).  Client assertions per {{RFC7523}} ([JWT Client Assertion](#jwt-client-assertion-as-actor-token)) and workload identity credentials ([Workload Identity Credential](#workload-identity)) both use `actor_token_type=urn:ietf:params:oauth:token-type:jwt`.  A JWT `actor_token` (`actor_token_type=urn:ietf:params:oauth:token-type:jwt`) is a client assertion when it is also presented as a `client_assertion` of type `urn:ietf:params:oauth:client-assertion-type:jwt-bearer` and its `sub` equals the authenticating client's `client_id`, or when its `iss` and `sub` both equal the authenticated client's `client_id` ({{Section 5.2 of RFC7521}}).  It is a workload identity credential when it matches a workload-credential profile that the AS supports ([Workload Identity Credential](#workload-identity)).  The AS MUST reject the request with `invalid_request` unless exactly one supported actor-credential profile applies.  These selection rules apply only to `actor_token`.
 
-JWT assertion grants identify the subject of delegation and are unsuitable as actor credentials, so sub-delegation needs each potential presenter to hold a direct credential naming itself in `sub`.
+JWT assertion grants identify the subject of delegation and are unsuitable as actor credentials.
 
 ### JWT Client Assertion {#jwt-client-assertion-as-actor-token}
 
