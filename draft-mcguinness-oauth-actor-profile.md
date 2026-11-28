@@ -671,7 +671,7 @@ The RS MUST reject failed requests according to the token type and MUST NOT expo
 
 Client identifiers such as `client_id` and `azp` are inputs to the reconciliation check above and do not by themselves establish delegation ([Delegation Chains](#delegation-chains)).
 
-The RS MUST validate `typ`, signature, `iss`, `aud`, and `exp` under {{RFC9068}} and other temporal claims under {{RFC7519}}. For top-level `cnf.jkt`, it MUST validate the DPoP proof under {{Section 7 of RFC9449}}; for `cnf.x5t#S256`, it MUST match the client certificate under {{Section 3 of RFC8705}}. If the token carries no top-level `cnf` claim, the RS MUST treat the token as bearer even if the request contains a DPoP proof; a token whose `cnf` carries only a confirmation method that the RS does not support fails validation ([Sender Constraint and Proof-of-Possession Validation](#delegated-pop-validation)).
+The RS validates the token under {{Section 4 of RFC9068}} and other temporal claims under {{RFC7519}}, and validates a top-level `cnf.jkt` binding under {{Section 7 of RFC9449}} or a `cnf.x5t#S256` binding under {{Section 3 of RFC8705}}. If the token carries no top-level `cnf` claim, the RS MUST treat the token as bearer even if the request contains a DPoP proof; a token whose `cnf` carries only a confirmation method that the RS does not support fails validation ([Sender Constraint and Proof-of-Possession Validation](#delegated-pop-validation)).
 
 | Failure | Response |
 |---------|----------|
@@ -680,7 +680,7 @@ The RS MUST validate `typ`, signature, `iss`, `aud`, and `exp` under {{RFC9068}}
 | Failed required identifier reconciliation or actor authorization | HTTP 403, `actor_unauthorized`. The RS MUST NOT use `insufficient_scope` for actor-policy denial. |
 {: title="Resource Server Error Responses"}
 
-The RS MUST use the `Bearer` challenge for bearer and mTLS-bound tokens ({{Section 3.1 of RFC6750}}, {{RFC8705}}) and `DPoP` for DPoP-bound tokens ({{Section 7.1 of RFC9449}}).
+Challenges follow {{Section 3.1 of RFC6750}} for bearer and mTLS-bound tokens ({{RFC8705}}) and {{Section 7.1 of RFC9449}} for DPoP-bound tokens.
 
 ### Transaction Token Processing {#txn-token-rs-processing}
 
