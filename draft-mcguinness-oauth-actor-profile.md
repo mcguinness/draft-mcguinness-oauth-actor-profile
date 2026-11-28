@@ -611,9 +611,9 @@ When an AS issues, outside Token Exchange, a JWT access token whose delegation r
 
 A client registration MAY supply the delegation basis only if it uniquely identifies one acting entity and the AS can derive the actor identifier from that registration alone. When the AS derives the new actor identifier from the client registration, it MUST set `act.iss` as rule 2 of [Validate the Actor Token](#actor-tokens) specifies for a JWT client assertion.
 
-For the authorization code grant, when an independent delegation basis, such as authorization state, registration, consent, or local policy, establishes that the OAuth client is acting as a distinct actor for the resource owner, the issued token represents delegation and carries `act` as [Delegation Chains](#delegation-chains) requires, regardless of the requested scope.  The actor identity MUST derive from that delegation basis.  Without such a basis, the AS MUST NOT include `act`.
+For the authorization code grant, when an independent delegation basis, such as authorization state, registration, consent, or local policy, establishes that the OAuth client is acting as a distinct actor for the resource owner, the issued token represents delegation and carries `act` as [Delegation Chains](#delegation-chains) requires, regardless of the requested scope.
 
-An AS that issues a refresh token together with a token carrying `act` MUST record that chain for the grant as issued, with any marking of omitted actors ([Omitting Prior Actors](#omit-prior-actors)).  For the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the `act` chain recorded for the grant, with any recorded marking, into the refreshed token unchanged or reject the request; it MUST NOT issue a refreshed token without that chain.
+An AS that issues a refresh token together with a token carrying `act` MUST record that chain for the grant as issued, with any marking of omitted actors ([Omitting Prior Actors](#omit-prior-actors)).  For the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the `act` chain recorded for the grant, with any recorded marking, into the refreshed token unchanged or reject the request.
 
 # Transaction Token Service Processing {#transaction-token-service}
 
