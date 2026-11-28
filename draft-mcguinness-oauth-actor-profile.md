@@ -503,7 +503,7 @@ The AS validates the client assertion per {{RFC7523}}.  The AS MUST verify that 
 
 Two usage patterns arise:
 
-*  A single client assertion is presented as both `client_assertion` and `actor_token`, making the authenticated client explicit in the issued token's `act` chain.  If validation of the client assertion per {{RFC7523}} fails, the AS MUST reject the request with `invalid_client`.  The AS MAY derive the actor identity from the already-authenticated client context rather than re-validating the `actor_token` separately, provided the result is an identical `act.sub` value.
+*  A single client assertion is presented as both `client_assertion` and `actor_token`, making the authenticated client explicit in the issued token's `act` chain.
 *  The client authenticates by another method (for example, `client_secret` or mTLS) and presents a separate client assertion naming itself as `actor_token`.
 
 ### Workload Identity Credential {#workload-identity}
@@ -565,7 +565,7 @@ On bound continuation, after verifying the input binding, the issuer MAY issue a
 
 [Determine the Output Chain](#determine-output-chain) gives the issued `act`, a separate decision from the transition.  When a source of a new actor establishes exactly the inbound outermost actor's (`act.iss`, `act.sub`) pair, the request is a presenter rebind, and the issued `act` follows the first row of that section's table rather than adding a duplicate hop.
 
-On rebind, the subject token's prior binding alone does not require proof from the prior presenter. [JWT Assertion Grant](#jwt-assertion-grant-as-subject-token) rejects rebind of a bound assertion grant. On a presenter rebind, including on the [`may_act`](#may-act) path, the issuer MAY upgrade a bearer input, an ID Token, or a refresh token to a sender-constrained output, with the proof and binding that the rebind row of [Presenter Evidence and Output Binding](#presenter-transitions) requires.  The presence of `may_act` alone does not enable an upgrade. To change presenters while retaining a chain, deployments SHOULD supply the delegated credential as `subject_token` and the direct credential as `actor_token`.
+On rebind, the subject token's prior binding alone does not require proof from the prior presenter. [JWT Assertion Grant](#jwt-assertion-grant-as-subject-token) rejects rebind of a bound assertion grant. On a presenter rebind, including on the [`may_act`](#may-act) path, the issuer MAY upgrade a bearer input, an ID Token, or a refresh token to a sender-constrained output, with the proof and binding that the rebind row of [Presenter Evidence and Output Binding](#presenter-transitions) requires.  The presence of `may_act` alone does not enable an upgrade.
 
 # Token Issuance {#token-issuance}
 
@@ -738,7 +738,7 @@ When more than one check fails, these groups govern which error the AS or TTS re
 2.  The input-validation errors above and other `invalid_request` errors.
 3.  `invalid_target`, `actor_unauthorized`, and `invalid_scope`, among which it can return any that applies.
 
-Failed client authentication uses the `invalid_client` error code per {{RFC6749}} or {{RFC7523}}.  A supplied invalid DPoP proof uses the `invalid_dpop_proof` error code; a nonce challenge uses the `use_dpop_nonce` error code, per {{RFC9449, Sections 5 and 8}}.  Actor-authorization denials use the `actor_unauthorized` error code, an extension error permitted by {{Section 2.2.2 of RFC8693}}.
+Actor-authorization denials use the `actor_unauthorized` error code, an extension error permitted by {{Section 2.2.2 of RFC8693}}.
 
 Under the `jwt-dpop` grant type, a missing DPoP proof uses `invalid_dpop_proof`, as a supplied invalid proof does, or `use_dpop_nonce` when a nonce is required ({{Section 5 of I-D.parecki-oauth-jwt-dpop-grant}}), except that for an ID-JAG carrying `cnf`, this document follows {{Section 9.11.1.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}, which specifies `invalid_grant`.  Any other missing required grant proof is an input-validation failure and uses the grant-type-specific error above.
 
