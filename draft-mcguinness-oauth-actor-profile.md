@@ -618,7 +618,7 @@ An AS that issues a refresh token together with a token carrying `act` MUST reco
 A TTS is a specialized authorization server that issues short-lived Transaction Tokens under {{I-D.ietf-oauth-transaction-tokens}}. This profile applies the following claim rules.
 
 `iss`:
-: Identifies the TTS. A token carrying `act` MUST carry `iss`, and recipients MUST reject it if `iss` is missing. For a token without `act` and without `iss`, the Transaction Token specification and local configuration identify the issuer.
+: Identifies the TTS. A token carrying `act` MUST carry `iss`, and recipients MUST reject it if `iss` is missing. A TTS MAY omit `iss` only if the token carries no `act` and all recipients know the issuer out of band; those recipients identify the issuer using the Transaction Token specification and local configuration.
 
 `req_wl`:
 : This claim provides TTS-level workload context and MUST NOT be treated as a substitute for `act.sub`; see [Actor Claim in Transaction Tokens](#actor-claim-in-transaction-tokens).
