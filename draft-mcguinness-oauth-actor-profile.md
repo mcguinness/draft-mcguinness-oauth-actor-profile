@@ -667,7 +667,7 @@ When the RS evaluates a token as delegated, it MUST:
 1. Validate the token and any presenter proof according to the token-specific rules below, and verify that the token issuer is trusted to convey the claims it carries.
 2. Reject a token without `act`, and reject a visible chain exceeding the [depth limit](#validate-inbound-chain). Where profile conformance is required ([Applicability](#applicability)), apply the recipient rules in [Actor Object Structure](#actor-object-structure) to every visible actor object, including the requirements for `iss` and `sub`; otherwise, the RS MAY process a nonconforming `act` under local rules, without inferring semantics for absent claims.
 3. Identify the subject and the outermost actor. When local policy expects a token-specific identifier below to identify that actor, [Identifier Reconciliation](#identifier-reconciliation) applies.
-4. Apply [Actor Authorization](#actor-authorization). Only the subject and current actor are principals in the authorization decision; the RS MAY use inner actors, which are prior-actor context ([Validate the Inbound Chain](#validate-inbound-chain)), for audit.
+4. Apply [Actor Authorization](#actor-authorization).
 
 The RS MUST reject failed requests according to the token type and MUST NOT expose actor-specific rejection details beyond the error code outside its trust domain, including in `error_description`.
 
@@ -721,8 +721,6 @@ If local privacy policy requires omitting inner actors, the AS MAY filter them b
 When `chain_complete` is `false`, the subject and the outermost actor remain available for authorization, and the RS records the incompleteness in any audit of the chain.  A `chain_complete` of `false` without an omission marking that the RS recognizes does not by itself require rejection under this profile, except as [Validate the Inbound Chain](#validate-inbound-chain) requires of an RS that limits total depth; an RS that detects issuer omission through its marking processes the chain as the profile or trust agreement that permits omission defines ([Omitting Prior Actors](#omit-prior-actors)).
 
 The RS MUST NOT treat an incomplete chain as complete delegation history.  Companion profiles with data aligned to `act` define their filtering behavior as required by [Companion Profiles and Extension Points](#companion-profile-extensibility).
-
-When an AS supports delegated opaque access tokens through introspection, it MUST return the members listed above, as each member's label requires, for active delegated tokens.  Support for this compatibility path MUST NOT be inferred solely from `actor_profile_required` metadata.
 
 An introspecting RS MUST apply the same processing ([Validating Delegated Requests](#validating-delegated-requests)) as for equivalent locally validated JWT claims, including [Actor Authorization](#actor-authorization).
 
@@ -870,7 +868,7 @@ This document defines the following parameter for use in Protected Resource Meta
 
   Clients SHOULD treat `true` as requiring a conforming token or an explicitly documented introspection path that provides equivalent claims for opaque tokens.
 
-  An AS that knows, by configuration or from this metadata, that `actor_profile_required` is `true` for the resource MUST reject a request that would produce a nonconforming delegated token for that resource with `invalid_target`, unless a supported introspection path provides equivalent actor information.  An RS that requires actor information conforming to this profile for the resource MUST reject a delegated request for which neither form of actor information is available.
+  An AS that knows, by configuration or from this metadata, that `actor_profile_required` is `true` for the resource MUST reject a request that would produce a nonconforming delegated token for that resource with `invalid_target`, unless a supported introspection path provides equivalent actor information.
 
   The parameter applies to the resource as a whole.  An RS with path-specific requirements MUST enforce them at the request layer.  It MAY advertise `true` as a conservative resource-wide signal; clients and deployment documentation SHOULD account for path-specific enforcement that metadata cannot fully express.
 
@@ -960,11 +958,10 @@ A resource server that requires actor authorization but does not enforce it on e
 * When `act` is present, implementations MUST NOT substitute `client_id`, `azp`, or another client-identity signal for it. A trusted mapping can identify the client and actor as the same entity.
 * When several actors share a client registration, each request SHOULD carry `act.sub` identifying the specific actor.
 * Issuers MUST NOT rewrite `client_id` or `azp` to represent delegation ([Common Issuance Rules](#common-issuance)).
-* A resource or authorization path enforcing explicit delegation MUST NOT downgrade to processing without `act` solely because another acquisition path or legacy policy input is available.
 
 ## Entity Profile Trust {#subprofile-trust}
 
-The token issuer asserts the `sub_profile` claim, so the claim is only as trustworthy as that issuer.  Resource servers MUST NOT trust `sub_profile` values in tokens issued by untrusted parties.  A resource server can configure the entity-type profiles it accepts per trust domain.
+The token issuer asserts the `sub_profile` claim, so the claim is only as trustworthy as that issuer.  A resource server can configure the entity-type profiles it accepts per trust domain.
 
 ## Subject Namespace Translation {#subject-namespace-translation}
 
