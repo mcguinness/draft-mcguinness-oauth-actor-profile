@@ -812,8 +812,6 @@ This profile uses the following parameters in the AS metadata document ({{RFC841
      -  `urn:ietf:params:oauth:token-type:id-jag`: ID-JAGs ({{I-D.ietf-oauth-identity-assertion-authz-grant}}), a JWT assertion grant profile ([JWT Assertion Grant Output](#jwt-assertion-grant-issuance))
      -  `urn:ietf:params:oauth:token-type:txn_token`: Transaction Tokens ([Transaction Token Claims](#transaction-tokens))
 
-An AS or TTS that publishes `actor_profile_token_exchange` and can issue delegated Transaction Tokens through Token Exchange under this profile MUST include `urn:ietf:params:oauth:token-type:txn_token` in `actor_profile_token_exchange.requested_token_types_supported`.
-
 The following is an example of an AS metadata fragment:
 
 ~~~json
