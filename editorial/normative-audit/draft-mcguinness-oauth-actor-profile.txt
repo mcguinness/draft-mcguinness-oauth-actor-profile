@@ -1182,8 +1182,7 @@ Table of Contents
    applies.  These selection rules apply only to actor_token.
 
    JWT assertion grants identify the subject of delegation and are
-   unsuitable as actor credentials, so sub-delegation needs each
-   potential presenter to hold a direct credential naming itself in sub.
+   unsuitable as actor credentials.
 
 5.2.1.  JWT Client Assertion
 
@@ -1363,32 +1362,32 @@ Table of Contents
    "Allowed", and only when no source of a new actor (Section 3.6)
    establishes a new presenter.
 
-    +==============+===========================+======================+
-    | Transition   | Required evidence         | Output presenter and |
-    |              |                           | binding              |
-    +==============+===========================+======================+
-    | Presenter    | Requester MUST prove      | Same presenter.  A   |
-    | continuation | possession of the subject | sender-constrained   |
-    | (bound)      | token's top-level         | output retains the   |
-    |              | binding.                  | binding.             |
-    +--------------+---------------------------+----------------------+
-    | Presenter    | Subject token has no top- | Same presenter;      |
-    | continuation | level binding, and the    | bearer output.       |
-    | (bearer)     | authenticated requester   |                      |
-    |              | matches the outermost     |                      |
-    |              | (act.iss, act.sub) under  |                      |
-    |              | Identifier Reconciliation |                      |
-    |              | (Section 3.5).            |                      |
-    +--------------+---------------------------+----------------------+
-    | Presenter    | A source of a new actor   | New presenter.  For  |
-    | rebind       | (Section 3.6) establishes | a sender-constrained |
-    |              | the new presenter.        | output, the issuer   |
-    |              |                           | MUST verify the new  |
-    |              |                           | presenter's proof    |
-    |              |                           | and bind the output  |
-    |              |                           | to that key or       |
-    |              |                           | certificate.         |
-    +--------------+---------------------------+----------------------+
+   +==============+=============================+======================+
+   | Transition   | Required evidence           | Output presenter and |
+   |              |                             | binding              |
+   +==============+=============================+======================+
+   | Presenter    | Requester MUST prove        | Same presenter.  A   |
+   | continuation | possession of the subject   | sender-constrained   |
+   | (bound)      | token's top-level           | output retains the   |
+   |              | binding.                    | binding.             |
+   +--------------+-----------------------------+----------------------+
+   | Presenter    | Subject token has no top-   | Same presenter;      |
+   | continuation | level binding, and the      | bearer output.       |
+   | (bearer)     | authenticated requester     |                      |
+   |              | matches the outermost       |                      |
+   |              | (act.iss, act.sub) under    |                      |
+   |              | Identifier Reconciliation   |                      |
+   |              | (Section 3.5).              |                      |
+   +--------------+-----------------------------+----------------------+
+   | Presenter    | A source of a new actor     | New presenter.  For  |
+   | rebind       | (Section 3.6) establishes   | a sender-constrained |
+   |              | the new presenter.  The     | output, the issuer   |
+   |              | issuer MUST validate any    | MUST verify the new  |
+   |              | presenter proof required    | presenter's proof    |
+   |              | by the deployment,          | and bind the output  |
+   |              | including for bearer        | to that key or       |
+   |              | output.                     | certificate.         |
+   +--------------+-----------------------------+----------------------+
 
                Table 7: Presenter Evidence and Output Binding
 
@@ -1555,9 +1554,10 @@ Table of Contents
    profile applies the following claim rules.
 
    iss:  Identifies the TTS.  A token carrying act MUST carry iss, and
-      recipients MUST reject it if iss is missing.  For a token without
-      act and without iss, the Transaction Token specification and local
-      configuration identify the issuer.
+      recipients MUST reject it if iss is missing.  A TTS MAY omit iss
+      only if the token carries no act and all recipients know the
+      issuer out of band; those recipients identify the issuer using the
+      Transaction Token specification and local configuration.
 
    req_wl:  This claim provides TTS-level workload context and MUST NOT
       be treated as a substitute for act.sub; see Actor Claim in
@@ -1827,8 +1827,7 @@ Table of Contents
 
    When revocation is integrated, the introspection response for a
    revoked delegated token returns "active": false per Section 2.2 of
-   [RFC7662], whose advice against disclosing more about an inactive
-   token covers the act and sub_profile members.
+   [RFC7662] and MUST NOT include the act or sub_profile members.
 
    Short cache lifetimes for introspection responses about delegated
    tokens limit how long an RS keeps accepting a revoked token.
@@ -2118,8 +2117,8 @@ Table of Contents
 
    Clients discover the actor entity profile values that an
    authorization server for the resource accepts by consulting the
-   entity_profiles_supported.actor array in the AS metadata of one of
-   the authorization servers listed in the resource's
+   entity_profiles_supported.actor array in the metadata of the AS that
+   issued or will issue the token, one of those listed in the resource's
    authorization_servers array ([RFC9728]).
 
    The following is an example of a Protected Resource Metadata
@@ -2319,8 +2318,8 @@ Table of Contents
       trusted mapping can identify the client and actor as the same
       entity.
 
-   *  When several actors share a client registration, only act.sub
-      tells them apart.
+   *  When several actors share a client registration, their (act.iss,
+      act.sub) pairs distinguish them.
 
    *  Issuers MUST NOT rewrite client_id or azp to represent delegation
       (Common Issuance Rules (Section 6.1)).
