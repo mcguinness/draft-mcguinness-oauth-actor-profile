@@ -395,12 +395,6 @@ When the grant carries `act`:
 
 3.  The assertion is pre-chained when its `act` object contains a nested `act` object, or when an omission marking that the AS recognizes ([Omitting Prior Actors](#omit-prior-actors)) shows that prior actors were omitted; either condition indicates that the asserted actor is itself a delegatee.  If the assertion is pre-chained and the AS does not accept pre-chained assertions, the AS MUST reject the request with `invalid_grant`.  When a nested `act` object is present, the AS MUST propagate the inner chain under [Determine the Output Chain](#determine-output-chain).
 
-4.  If the assertion or authenticated request context identifies an OAuth client separately from `act.sub`:
-
-    *  The AS MAY use that client identity as an additional authorization input.
-    *  The AS MUST NOT infer that the client is authorized to act on behalf of the subject solely because the client initiated the request.
-    *  When local policy maps the client identity to an actor identifier expected to match `act.sub`, the AS SHOULD perform identifier reconciliation before issuing a token.  If reconciliation cannot be established, the AS treats the identifiers as distinct and rejects the request when issuance requires them to identify the same entity, as [Identifier Reconciliation](#identifier-reconciliation) requires.
-
 ## Verify Grant Binding and Prevent Replay {#grant-binding-replay}
 
 **Verify the grant's binding.**  The AS MUST verify proof of possession according to the token-endpoint mechanism in use and the top-level `cnf` semantics in [Sender Constraint and Proof-of-Possession Validation](#delegated-pop-validation).
