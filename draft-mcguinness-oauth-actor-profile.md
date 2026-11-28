@@ -558,7 +558,7 @@ For a delegated request, the AS MUST apply exactly one transition below.  Contin
 |------------|-------------------|------------------------------|
 | Presenter continuation (bound) | Requester MUST prove possession of the subject token's top-level binding. | Same presenter. A sender-constrained output retains the binding. |
 | Presenter continuation (bearer) | Subject token has no top-level binding, and the authenticated requester matches the outermost (`act.iss`, `act.sub`) under [Identifier Reconciliation](#identifier-reconciliation). | Same presenter; bearer output. |
-| Presenter rebind | A [source of a new actor](#delegation-chains) establishes the new presenter. | New presenter. For a sender-constrained output, the issuer MUST verify the new presenter's proof and bind the output to that key or certificate. |
+| Presenter rebind | A [source of a new actor](#delegation-chains) establishes the new presenter. The issuer MUST validate any presenter proof required by the deployment, including for bearer output. | New presenter. For a sender-constrained output, the issuer MUST verify the new presenter's proof and bind the output to that key or certificate. |
 {: #presenter-transitions title="Presenter Evidence and Output Binding"}
 
 On bound continuation, after verifying the input binding, the issuer MAY issue a bearer output only when local policy permits removing the sender constraint and the applicable grant, request, and output-token rules permit bearer issuance for this exchange.
