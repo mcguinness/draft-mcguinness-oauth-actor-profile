@@ -355,7 +355,7 @@ If the new actor's pair matches the inbound outermost actor's only through a loc
 
 In the first three rows, the AS MUST preserve every inherited actor object and member unchanged, adding, removing, or rewriting no member, except as [Omitting Prior Actors](#omit-prior-actors) permits. If it cannot produce the required chain, it MUST reject the request under [Error Responses](#actor-profile-error-responses).
 
-If adding the new outermost actor would exceed the depth limit ([Validate the Inbound Chain](#validate-inbound-chain)), the AS MUST reject with `invalid_request` and MUST NOT silently truncate the chain ([Error Responses](#actor-profile-error-responses)).
+If adding the new outermost actor would exceed the depth limit ([Validate the Inbound Chain](#validate-inbound-chain)), the AS MUST reject with `invalid_request` rather than truncate the chain ([Error Responses](#actor-profile-error-responses)).
 
 ### Omitting Prior Actors {#omit-prior-actors}
 
@@ -393,7 +393,7 @@ When the grant carries `act`:
 
 2.  The AS MUST validate the assertion's `act` claim under [Validate the Inbound Chain](#validate-inbound-chain) and apply the delegation check in the matching row of [Issued Actor Chain by Request](#output-chain-rules) (on direct redemption, which establishes no new actor, the preserved-chain row), treating the assertion as the carrier token and rejecting input-validation failures with `invalid_grant`; an `act` object without `iss` is handled under [Actor Object Structure](#actor-object-structure) instead.
 
-3.  The assertion is pre-chained when its `act` object contains a nested `act` object, or when an omission marking that the AS recognizes ([Omitting Prior Actors](#omit-prior-actors)) shows that prior actors were omitted; either condition indicates that the asserted actor is itself a delegatee.  If the assertion is pre-chained and the AS does not accept pre-chained assertions, the AS MUST reject the request with `invalid_grant`.  When a nested `act` object is present, the AS MUST propagate the inner chain under [Determine the Output Chain](#determine-output-chain).
+3.  The assertion is pre-chained when its `act` object contains a nested `act` object, or when an omission marking that the AS recognizes ([Omitting Prior Actors](#omit-prior-actors)) shows that prior actors were omitted; either condition indicates that the asserted actor is itself a delegatee.  If the assertion is pre-chained and the AS does not accept pre-chained assertions, the AS MUST reject the request with `invalid_grant`.
 
 ## Verify Grant Binding and Prevent Replay {#grant-binding-replay}
 
@@ -588,7 +588,6 @@ After validating the inputs for the applicable grant, the issuer MUST apply the 
   * If the issuer includes a top-level `sub_profile`, set it per {{Section 4.2 of I-D.mora-oauth-entity-profiles}}; it classifies only `sub`.  An issuer that carries a trusted inbound top-level `sub_profile` into the issued token MUST preserve the values it does not recognize.
   * An issuer that processes actor classification ({{I-D.mora-oauth-entity-profiles}}) MUST validate inbound `sub_profile` values, at the top level and in inherited actor objects, against that specification's syntax and MUST reject malformed values.
   * Such an issuer MUST also reject a top-level or outermost-actor value that the applicable registry, a deployment-specific allowed set, or the local policy for the issued token disallows.  It does not apply this check to inner actors, which are prior-actor context ([Validate the Inbound Chain](#validate-inbound-chain)).
-  * Such an issuer MUST preserve unrecognized but syntactically valid values that it carries forward.
 * For a sender-constrained delegated Token Exchange output, set top-level `cnf` according to [Determine the Presenter and Binding](#token-exchange-presenter-model). In all other cases, apply the grant or token specification and its proof mechanism (for example, {{Section 9.11.1.1 of I-D.ietf-oauth-identity-assertion-authz-grant}} for an ID-JAG).
 * The issuer MAY preserve inbound client identifiers as the output profile or local policy permits. They MUST retain their client-identity meaning. The issuer SHOULD omit an optional identifier if carrying it forward would make the actor relationship ambiguous.
 * For Token Exchange, issue for every requested `audience` and `resource` or reject with `invalid_target` ({{Section 2.2.2 of RFC8693}}), unless the output specification permits a subset, as {{Section 4.3.3 of I-D.ietf-oauth-identity-assertion-authz-grant}} does for ID-JAG resources. Other grants follow {{Section 2.2 of RFC8707}}.
