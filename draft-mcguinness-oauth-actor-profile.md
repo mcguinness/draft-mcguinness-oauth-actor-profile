@@ -284,7 +284,7 @@ act-object = {
   For example, a TTS at `https://tts.travel-provider.example` can issue a Transaction Token whose booking-tool actor has `act.iss` set to `https://as.travel-provider.example` because that AS issued the booking tool's workload credential.  The TTS signs the token; the AS supplies the namespace for the tool's identifier.
 
 `sub_profile`:
-: OPTIONAL.  A space-delimited list of entity profile values classifying the actor identified by `act.sub`, such as `"service ai_agent"`.  {{I-D.mora-oauth-entity-profiles}} defines its syntax, its values, and their registry.  Organizations defining private `sub_profile` values SHOULD use a collision-resistant name, such as `com.example.agent` for a value defined by the controller of `example.com`.  An implementation that does not process actor classification handles `act.sub_profile` like any other unrecognized actor member.
+: OPTIONAL.  A space-delimited list of entity profile values classifying the actor identified by `act.sub`, such as `"service ai_agent"`.  {{I-D.mora-oauth-entity-profiles}} defines its syntax, its values, and their registry.  An implementation that does not process actor classification handles `act.sub_profile` like any other unrecognized actor member.
 
   A recipient MUST NOT assume an entity type for an actor whose `sub_profile` is absent or unrecognized.  A resource that requires a particular actor type MUST NOT grant access on an absent or unrecognized value; it needs a classification from an issuer it trusts to assert it.
 
@@ -722,7 +722,7 @@ An introspecting RS MUST apply the same processing ([Validating Delegated Reques
 
 If policy or token context indicates delegation, a missing `act` member is an inconsistency, and the RS MUST reject the token with HTTP 401 and `error="invalid_token"`; `actor_profile_required` alone does not indicate delegation.  Otherwise, the RS MAY treat an active response without `act` as non-delegated.
 
-When revocation is integrated, the introspection response for a revoked delegated token returns `"active": false` per {{Section 2.2 of RFC7662}} and MUST NOT include the `act` or `sub_profile` members.
+When revocation is integrated, the introspection response for a revoked delegated token returns `"active": false` per {{Section 2.2 of RFC7662}}, whose advice against disclosing more about an inactive token covers the `act` and `sub_profile` members.
 
 Short cache lifetimes for introspection responses about delegated tokens limit how long an RS keeps accepting a revoked token.
 
