@@ -246,7 +246,7 @@ When (`act.iss`, `act.sub`) identifies the same entity as the token's (`iss`, `s
 
 Delegation approval, trust frameworks, identifier mappings, and acceptance of incomplete chains depend on deployment policy. Cross-domain deployments require agreements on permitted delegation relationships and namespaces.  Whether delegation crosses trust domains depends on issuer context, actor identifiers, and those agreements; the top-level `iss` claim alone does not always show it. [Actor Authorization](#actor-authorization) defines when an RS enforces actor authorization.
 
-This document defines issuance of the JWT output types listed below.  A companion profile can define additional output types ([Companion Profiles and Extension Points](#companion-profile-extensibility)). [Token Introspection](#token-introspection) optionally supports equivalent claims for delegated opaque access tokens. Opaque access tokens as Token Exchange inputs are outside the interoperable scope of this document. An AS MAY translate their introspection results under local rules.
+This document defines issuance of the JWT output types listed below.  A companion profile can define additional output types ([Companion Profiles and Extension Points](#companion-profile-extensibility)). [Token Introspection](#token-introspection) optionally supports equivalent claims for delegated opaque access tokens. Opaque access tokens as Token Exchange inputs are outside the interoperable scope of this document.
 
 ### Supported Token Types
 
@@ -258,7 +258,7 @@ This document defines issuance of the JWT output types listed below.  A companio
 | Issued token | JWT assertion grant, JWT access token, Transaction Token |
 {: title="Supported Credentials by Role"}
 
-An implementation MAY issue any token type in the Issued token row from any supported input, as endpoint policy and the grant type allow; it need not support every combination.  The issued token's own rules govern its actor information: [JWT Assertion Grant Output](#jwt-assertion-grant-issuance), [JWT Access Token Output](#jwt-access-token-propagation), [TTS Request Processing](#transaction-token-output-rules), or, for a token type that a companion profile defines, that profile ([Companion Profiles and Extension Points](#companion-profile-extensibility)).
+An implementation can issue any token type in the Issued token row from any supported input, as endpoint policy and the grant type allow, and need not support every combination.  The issued token's own rules govern its actor information: [JWT Assertion Grant Output](#jwt-assertion-grant-issuance), [JWT Access Token Output](#jwt-access-token-propagation), [TTS Request Processing](#transaction-token-output-rules), or, for a token type that a companion profile defines, that profile ([Companion Profiles and Extension Points](#companion-profile-extensibility)).
 
 ## Actor Object Structure {#actor-object-structure}
 
@@ -410,7 +410,7 @@ For DPoP, an AS that supports the `jwt-dpop` grant type rejects, with `invalid_g
 | Grant | Replay rule |
 |-------|-------------|
 | No enforced grant-level sender constraint | The AS MUST reject with `invalid_grant` an assertion whose validated (`iss`, `jti`) pair it has already accepted, for as long as the assertion remains acceptable, including any allowed clock skew. |
-| The AS validates the request's proof of possession against the assertion's top-level `cnf` claim, as specified above | The AS SHOULD additionally apply replay prevention to the validated (`iss`, `jti`) pair as defense in depth.  Any permitted reuse requires validation of that binding on each redemption. |
+| The AS validates the request's proof of possession against the assertion's top-level `cnf` claim, as specified above | Replay prevention on the validated (`iss`, `jti`) pair adds defense in depth.  Any permitted reuse requires validation of that binding on each redemption. |
 {: title="Replay Rules by Grant Binding"}
 
 A grant in the first row is therefore single-use under this profile, including an ID-JAG that {{Section 4.4.4 of I-D.ietf-oauth-identity-assertion-authz-grant}} would let a client re-submit.  A proof used only for client authentication or to bind the issued token is not a grant-level sender constraint.  Reuse of a grant in the second row remains subject to the applicable grant profile's single-use requirements and, for a self-issued grant, to those in [Self-Issued Authorization Grants](#security-self-issued-grants).
@@ -491,9 +491,9 @@ The following rules apply to every `actor_token` type in this section and to eve
 
 The steps in [Delegation Chains](#delegation-chains) govern nesting of the `subject_token` chain.
 
-JWT access tokens use `actor_token_type=urn:ietf:params:oauth:token-type:access_token` ([JWT Access Token](#jwt-access-token-as-actor-token)).  Client assertions per {{RFC7523}} ([JWT Client Assertion](#jwt-client-assertion-as-actor-token)) and workload identity credentials ([Workload Identity Credential](#workload-identity)) both use `actor_token_type=urn:ietf:params:oauth:token-type:jwt`.  A JWT `actor_token` (`actor_token_type=urn:ietf:params:oauth:token-type:jwt`) is a client assertion when it is also presented as a `client_assertion` of type `urn:ietf:params:oauth:client-assertion-type:jwt-bearer` and its `sub` equals the authenticating client's `client_id`, or when its `iss` and `sub` both equal the authenticated client's `client_id` ({{Section 5.2 of RFC7521}}).  It is a workload identity credential when it matches a workload-credential profile that the AS supports ([Workload Identity Credential](#workload-identity)).  The AS MUST reject the request with `invalid_request` unless exactly one supported actor-credential profile applies.  If `client_assertion` and `actor_token` are different JWTs, the AS MUST process each independently.  These selection rules apply only to `actor_token`.
+JWT access tokens use `actor_token_type=urn:ietf:params:oauth:token-type:access_token` ([JWT Access Token](#jwt-access-token-as-actor-token)).  Client assertions per {{RFC7523}} ([JWT Client Assertion](#jwt-client-assertion-as-actor-token)) and workload identity credentials ([Workload Identity Credential](#workload-identity)) both use `actor_token_type=urn:ietf:params:oauth:token-type:jwt`.  A JWT `actor_token` (`actor_token_type=urn:ietf:params:oauth:token-type:jwt`) is a client assertion when it is also presented as a `client_assertion` of type `urn:ietf:params:oauth:client-assertion-type:jwt-bearer` and its `sub` equals the authenticating client's `client_id`, or when its `iss` and `sub` both equal the authenticated client's `client_id` ({{Section 5.2 of RFC7521}}).  It is a workload identity credential when it matches a workload-credential profile that the AS supports ([Workload Identity Credential](#workload-identity)).  The AS MUST reject the request with `invalid_request` unless exactly one supported actor-credential profile applies.  These selection rules apply only to `actor_token`.
 
-JWT assertion grants identify the subject of delegation and are unsuitable as actor credentials. A requester establishing an agent, workload, or client as actor SHOULD use one of the direct credentials in this section.  Deployments supporting sub-delegation SHOULD provision each potential presenter with a direct credential naming itself in `sub`.
+JWT assertion grants identify the subject of delegation and are unsuitable as actor credentials, so sub-delegation needs each potential presenter to hold a direct credential naming itself in `sub`.
 
 ### JWT Client Assertion {#jwt-client-assertion-as-actor-token}
 
@@ -576,13 +576,13 @@ These rules apply to every token an AS issues under this profile, whether after 
 After validating the inputs for the applicable grant, the issuer MUST apply the following rules to the output:
 
 * Preserve the subject; the issuer MUST NOT substitute a different subject. The issuer MUST NOT translate `sub` into a different namespace unless local policy establishes that both identifiers refer to the same subject ([Subject Namespace Translation](#subject-namespace-translation)).
-* Apply the steps in [Delegation Chains](#delegation-chains) to determine `act`. The issuing AS asserts any actor it derives from an `actor_token`. Consumers MUST NOT infer that the subject token contained that actor or that its issuer endorsed the actor.
+* Apply the steps in [Delegation Chains](#delegation-chains) to determine `act`. The issuing AS, not the subject token's issuer, asserts any actor it derives from an `actor_token`.
 * For `sub_profile` ([Actor Object Structure](#actor-object-structure)):
   * If the issuer includes a top-level `sub_profile`, set it per {{Section 4.2 of I-D.mora-oauth-entity-profiles}}; it classifies only `sub`.  An issuer that carries a trusted inbound top-level `sub_profile` into the issued token MUST preserve the values it does not recognize.
   * An issuer that processes actor classification ({{I-D.mora-oauth-entity-profiles}}) MUST validate inbound `sub_profile` values, at the top level and in inherited actor objects, against that specification's syntax and MUST reject malformed values.
   * Such an issuer MUST also reject a top-level or outermost-actor value that the applicable registry, a deployment-specific allowed set, or the local policy for the issued token disallows.  It does not apply this check to inner actors, which are prior-actor context ([Validate the Inbound Chain](#validate-inbound-chain)).
 * For a sender-constrained delegated Token Exchange output, set top-level `cnf` according to [Determine the Presenter and Binding](#token-exchange-presenter-model). In all other cases, apply the grant or token specification and its proof mechanism (for example, {{Section 9.11.1.1 of I-D.ietf-oauth-identity-assertion-authz-grant}} for an ID-JAG).
-* The issuer MAY preserve inbound client identifiers as the output profile or local policy permits. They MUST retain their client-identity meaning. The issuer SHOULD omit an optional identifier if carrying it forward would make the actor relationship ambiguous.
+* The issuer MAY preserve inbound client identifiers as the output profile or local policy permits. They MUST retain their client-identity meaning.
 * For Token Exchange, issue for every requested `audience` and `resource` or reject with `invalid_target` ({{Section 2.2.2 of RFC8693}}), unless the output specification permits a subset, as {{Section 4.3.3 of I-D.ietf-oauth-identity-assertion-authz-grant}} does for ID-JAG resources. Other grants follow {{Section 2.2 of RFC8707}}.
 
 ## Effective Scope {#effective-scope}
