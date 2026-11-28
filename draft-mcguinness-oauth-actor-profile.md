@@ -536,7 +536,7 @@ Two preconditions apply regardless of how the Token Exchange request is structur
 1.  The `subject_token` issuer is trusted under local policy to assert `may_act` on behalf of the subject.
 2.  The canonical `may_act` identifier matches the derived actor identity under [Identifier Reconciliation](#identifier-reconciliation).
 
-The canonical `may_act` identifier is (`may_act.iss`, `may_act.sub`) when `may_act` carries `iss`, and (`subject_token.iss`, `may_act.sub`) otherwise.  The AS MUST apply configured mapping rules and MUST NOT infer equivalence from naming similarity alone.
+The canonical `may_act` identifier is (`may_act.iss`, `may_act.sub`) when `may_act` carries `iss`, and (`subject_token.iss`, `may_act.sub`) otherwise.
 
 If `may_act.iss` is present but is not a valid StringOrURI, the AS MUST NOT use that `may_act` claim to authorize delegation and MUST NOT fall back to `subject_token.iss`.
 
@@ -611,7 +611,7 @@ Issuing such a grant is subject to AS configuration and, when the grant carries 
 
 ## JWT Access Token Output {#jwt-access-token-propagation}
 
-A delegated JWT access token is a JWT access token {{RFC9068}} that carries an `act` claim conforming to [Actor Profile for Delegation](#actor-profile).  The AS MUST apply [Common Issuance Rules](#common-issuance) and [Effective Scope](#effective-scope), and MUST issue a JWT access token per {{RFC9068}}, including the `client_id` it requires.  The token MAY also carry `azp` as an additional client identifier; [Client Identity and Delegation](#client-identity-delegation) covers client identifier reconciliation.
+A delegated JWT access token is a JWT access token {{RFC9068}} that carries an `act` claim conforming to [Actor Profile for Delegation](#actor-profile).  The AS MUST apply [Common Issuance Rules](#common-issuance) and [Effective Scope](#effective-scope), and MUST issue a JWT access token per {{RFC9068}}, including the `client_id` it requires.
 
 ## Other Grants and Refresh Tokens {#delegated-token-issuance}
 
@@ -674,7 +674,7 @@ When the RS evaluates a token as delegated, it MUST:
 
 1. Validate the token and any presenter proof according to the token-specific rules below, and verify that the token issuer is trusted to convey the claims it carries.
 2. Reject a token without `act`, and reject a visible chain exceeding the [depth limit](#validate-inbound-chain). Where profile conformance is required ([Applicability](#applicability)), apply the recipient rules in [Actor Object Structure](#actor-object-structure) to every visible actor object, including the requirements for `iss` and `sub`; otherwise, the RS MAY process a nonconforming `act` under local rules, without inferring semantics for absent claims.
-3. Identify the subject and the outermost actor. When local policy expects a token-specific identifier below to identify that actor, the RS SHOULD apply [Identifier Reconciliation](#identifier-reconciliation). Reject the request if the authorization decision requires equivalence and the identifiers cannot be reconciled.
+3. Identify the subject and the outermost actor. When local policy expects a token-specific identifier below to identify that actor, [Identifier Reconciliation](#identifier-reconciliation) applies.
 4. Apply [Actor Authorization](#actor-authorization). Only the subject and current actor are principals in the authorization decision; the RS MAY use inner actors, which are prior-actor context ([Validate the Inbound Chain](#validate-inbound-chain)), for audit.
 
 The RS MUST reject failed requests according to the token type and MUST NOT expose actor-specific rejection details beyond the error code outside its trust domain, including in `error_description`.
@@ -970,7 +970,6 @@ A resource server that requires actor authorization but does not enforce it on e
 * When `act` is present, implementations MUST NOT substitute `client_id`, `azp`, or another client-identity signal for it. A trusted mapping can identify the client and actor as the same entity.
 * When several actors share a client registration, each request SHOULD carry `act.sub` identifying the specific actor.
 * Issuers MUST NOT rewrite `client_id` or `azp` to represent delegation ([Common Issuance Rules](#common-issuance)).
-* If local policy expects the client and explicit actor identifiers to identify the same party, implementations SHOULD apply [Identifier Reconciliation](#identifier-reconciliation). That rule requires rejection when equivalence is necessary and cannot be established.
 * A resource or authorization path enforcing explicit delegation MUST NOT downgrade to processing without `act` solely because another acquisition path or legacy policy input is available.
 
 ## Entity Profile Trust {#subprofile-trust}
