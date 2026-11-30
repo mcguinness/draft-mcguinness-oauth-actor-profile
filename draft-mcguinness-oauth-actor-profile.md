@@ -533,8 +533,6 @@ The canonical `may_act` identifier is (`may_act.iss`, `may_act.sub`) when `may_a
 
 If `may_act.iss` is present but is not a valid StringOrURI, the AS MUST NOT use that `may_act` claim to authorize delegation and MUST NOT fall back to `subject_token.iss`.
 
-Without an `actor_token`, no pre-registered grant, consent record, or policy rule establishes an actor ([Delegation Chains](#delegation-chains)).
-
 **With an `actor_token`.**  The AS derives (`act.iss`, `act.sub`) under the credential's type-specific rules and reconciles that pair with the canonical `may_act` identifier.  When `may_act` is absent, unusable, or does not meet both preconditions, the delegation check in [Determine the Output Chain](#determine-output-chain) rests on another independent delegation basis, such as a pre-registered grant, a consent record, or an applicable policy rule.
 
 **Without an `actor_token`, at an AS other than a TTS.**  Before evaluating `may_act`, the AS decides under local policy whether the request requires the authenticated client to become a new actor, for example because local policy lets that client obtain tokens for the subject only as a delegate.  A request whose `subject_token` allows continuation, carries a validated inbound actor chain, and meets the required evidence of a continuation row in [Presenter Evidence and Output Binding](#presenter-transitions) does not require a new actor.
