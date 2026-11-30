@@ -860,7 +860,7 @@ This document defines the following parameter for use in Protected Resource Meta
 
   An RS that expects delegated requests to carry actor-profile information SHOULD advertise `true`.  An RS can require actor authorization without advertising `true`, but clients cannot then discover that requirement from metadata.
 
-  A conforming token, or an explicitly documented introspection path that provides equivalent claims for opaque tokens, satisfies `true`.
+  A conforming token, or an explicitly documented introspection path that provides equivalent claims for opaque tokens, meets a `true` value.
 
   An AS that knows, by configuration or from this metadata, that `actor_profile_required` is `true` for the resource MUST reject a request that would produce a nonconforming delegated token for that resource with `invalid_target`, unless the token is an opaque access token for which a documented introspection path, not inferred from `actor_profile_required`, provides equivalent actor information ([Token Introspection](#token-introspection)).
 
