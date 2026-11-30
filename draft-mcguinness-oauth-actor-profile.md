@@ -740,7 +740,11 @@ When more than one check fails, these groups govern which error the AS or TTS re
 
 Actor-authorization denials use the `actor_unauthorized` error code, an extension error permitted by {{Section 2.2.2 of RFC8693}}.
 
-A supplied invalid DPoP proof uses the `invalid_dpop_proof` error code and a nonce challenge uses the `use_dpop_nonce` error code, per {{RFC9449, Sections 5 and 8}}.  A valid proof whose key does not match the binding it must prove, such as a grant's `cnf.jkt` ([Verify Grant Binding and Prevent Replay](#grant-binding-replay)), is an input-validation failure.  Under the `jwt-dpop` grant type, a missing DPoP proof uses `invalid_dpop_proof`, as a supplied invalid proof does, or `use_dpop_nonce` when a nonce is required ({{Section 5 of I-D.parecki-oauth-jwt-dpop-grant}}), except that for an ID-JAG carrying `cnf`, this document follows {{Section 9.11.1.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}, which specifies `invalid_grant`.  Any other missing required proof, including a grant proof, a workload-credential proof, or a presenter proof the deployment requires, is an input-validation failure and uses the input-validation error for the request's grant type; any other invalid required proof uses its mechanism's error code or, when the mechanism specifies none, that input-validation error.
+Proof failures use these error codes:
+
+* **Invalid proof.**  A supplied invalid DPoP proof uses the `invalid_dpop_proof` error code, and a nonce challenge uses the `use_dpop_nonce` error code, per {{RFC9449, Sections 5 and 8}}.  Any other invalid required proof uses its mechanism's error code or, when the mechanism specifies none, the input-validation error for the request's grant type.
+* **Valid proof with the wrong key.**  A valid proof whose key does not match the binding it must prove, such as a grant's `cnf.jkt` ([Verify Grant Binding and Prevent Replay](#grant-binding-replay)), is an input-validation failure.
+* **Missing proof.**  Under the `jwt-dpop` grant type, a missing DPoP proof uses `invalid_dpop_proof`, or `use_dpop_nonce` when a nonce is required ({{Section 5 of I-D.parecki-oauth-jwt-dpop-grant}}), except that for an ID-JAG carrying `cnf`, this document follows {{Section 9.11.1.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}, which specifies `invalid_grant`.  Any other missing required proof, including a grant proof, a workload-credential proof, or a presenter proof the deployment requires, is an input-validation failure.
 
 The following error codes apply to both AS and TTS endpoints:
 
