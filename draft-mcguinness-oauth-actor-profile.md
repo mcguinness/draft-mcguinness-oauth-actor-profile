@@ -1257,8 +1257,9 @@ The author thanks the OAuth Working Group for the specifications on which this p
 -03
 
 * Removed requirements that restated a dependency or repeated another rule in this document, citing the dependency or pointing to the one remaining rule instead.
-* Made operational and most Security Considerations guidance descriptive, and removed permissions that granted nothing.
+* Made several processing requirements with no observable outcome, and most operational and Security Considerations requirements, descriptive; removed permissions that granted nothing.
 * Prohibited rejecting a client assertion sent as both `client_assertion` and `actor_token` as a replay of itself.
+* Limited the `actor_profile_required` introspection exception to opaque access tokens; treated a valid proof made with the wrong key, and a missing proof whose mechanism gives no code, as input-validation failures; and deferred to {{Section 7.2 of RFC9449}} when a resource returns several challenges.
 * Removed the rule that singled out `txn_token` in `actor_profile_token_exchange` and the Identity Chaining metadata advice.
 
 -02
