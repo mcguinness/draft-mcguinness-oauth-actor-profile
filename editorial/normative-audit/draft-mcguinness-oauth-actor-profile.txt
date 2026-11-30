@@ -1629,14 +1629,14 @@ Table of Contents
 
    The TTS does not omit prior actors and carries forward any recognized
    omission marking (Omitting Prior Actors (Section 3.6.3)).  For a
-   replacement Transaction Token, the TTS MUST keep sub unchanged.  If
-   the TTS cannot preserve the subject as Common Issuance Rules
-   (Section 6.1) requires, including for a replacement Transaction
-   Token, it MUST reject the request with invalid_request.  It maintains
-   the requesting workload call chain (Section 13.15 of
-   [I-D.ietf-oauth-transaction-tokens]).  The output's req_wl identifies
-   the requesting workload as described in Actor Claim in Transaction
-   Tokens (Section 7.1.1).
+   replacement Transaction Token, the TTS MUST keep sub unchanged.  The
+   TTS MUST reject the request with invalid_request if it cannot
+   preserve the subject under Common Issuance Rules (Section 6.1) or,
+   for a replacement Transaction Token, cannot keep sub unchanged.  When
+   issuing a replacement, the TTS maintains the requesting workload call
+   chain (Section 13.15 of [I-D.ietf-oauth-transaction-tokens]).  The
+   output's req_wl identifies the requesting workload as described in
+   Actor Claim in Transaction Tokens (Section 7.1.1).
 
    Transaction Token scope can use a different vocabulary from the
    input.  The TTS MUST keep the requested scope within the authority of
