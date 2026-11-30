@@ -574,7 +574,7 @@ These rules apply to every token an AS issues under this profile, whether after 
 After validating the inputs for the applicable grant, the issuer MUST apply the following rules to the output:
 
 * Preserve the subject; the issuer MUST NOT substitute a different subject. The issuer MUST NOT translate `sub` into a different namespace unless local policy establishes that both identifiers refer to the same subject ([Subject Namespace Translation](#subject-namespace-translation)).
-* Apply the steps in [Delegation Chains](#delegation-chains) to determine `act`. The issuing AS, not the subject token's issuer, asserts any actor it derives from an `actor_token`.
+* Apply the steps in [Delegation Chains](#delegation-chains) to determine `act`. The issuing AS vouches for an actor it derives from an `actor_token`; the output alone does not establish whether the subject token's issuer endorsed that actor.
 * For `sub_profile` ([Actor Object Structure](#actor-object-structure)):
   * If the issuer includes a top-level `sub_profile`, set it per {{Section 4.2 of I-D.mora-oauth-entity-profiles}}; it classifies only `sub`.  An issuer that carries a trusted inbound top-level `sub_profile` into the issued token MUST preserve the values it does not recognize.
   * An issuer that processes actor classification ({{I-D.mora-oauth-entity-profiles}}) MUST validate inbound `sub_profile` values, at the top level and in inherited actor objects, against that specification's syntax and MUST reject malformed values.
