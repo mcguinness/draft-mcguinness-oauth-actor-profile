@@ -906,11 +906,7 @@ An implementation that conforms only to this core profile MUST ignore unrecogniz
 
 # Deployment Considerations {#deployment-considerations}
 
-[Validate the Inbound Chain](#validate-inbound-chain) requires trust in the token issuer's authority to assert the (`act.iss`, `act.sub`) pair.  Deployment-specific mechanisms for establishing that trust include:
-
-*  federation metadata or trust-framework configuration that authorizes the token issuer to assert actor identifiers in the `act.iss` context (for example, {{OpenID.Federation}});
-*  pre-registration entries that explicitly authorize the token issuer to assert a specific (`act.iss`, `act.sub`) pair or identifiers of that form; and
-*  bilateral or deployment-local policy rules that authorize the token issuer to carry the specific class of actor identifier used in `act.sub`.
+[Validate the Inbound Chain](#validate-inbound-chain) requires trust in the token issuer's authority to assert the (`act.iss`, `act.sub`) pair.  Deployments establish that trust through federation metadata or trust-framework configuration for the `act.iss` context (for example, {{OpenID.Federation}}), pre-registration of the pairs or identifier forms that an issuer may assert, or bilateral or deployment-local policy rules.
 
 # Security Considerations
 
