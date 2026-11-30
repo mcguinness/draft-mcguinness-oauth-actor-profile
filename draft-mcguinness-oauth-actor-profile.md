@@ -864,7 +864,7 @@ This document defines the following parameter for use in Protected Resource Meta
 
   A conforming token, or an explicitly documented introspection path that provides equivalent claims for opaque tokens, satisfies `true`.
 
-  An AS that knows, by configuration or from this metadata, that `actor_profile_required` is `true` for the resource MUST reject a request that would produce a nonconforming delegated token for that resource with `invalid_target`, unless a supported introspection path provides equivalent actor information.
+  An AS that knows, by configuration or from this metadata, that `actor_profile_required` is `true` for the resource MUST reject a request that would produce a nonconforming delegated token for that resource with `invalid_target`, unless the token is an opaque access token for which a documented introspection path, not inferred from `actor_profile_required`, provides equivalent actor information ([Token Introspection](#token-introspection)).
 
   The parameter applies to the resource as a whole.  An RS with path-specific requirements MAY advertise `true` as a conservative resource-wide signal; metadata cannot express path-specific enforcement.
 
