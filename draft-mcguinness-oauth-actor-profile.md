@@ -868,7 +868,7 @@ This document defines the following parameter for use in Protected Resource Meta
 
   The parameter applies to the resource as a whole.  An RS with path-specific requirements MAY advertise `true` as a conservative resource-wide signal; metadata cannot express path-specific enforcement.
 
-Clients discover the actor entity profile values that an authorization server for the resource accepts by consulting the `entity_profiles_supported.actor` array in the metadata of the AS that issued or will issue the token, one of those listed in the resource's `authorization_servers` array ({{RFC9728}}).
+Clients discover the actor entity profile values that an AS accepts from the `entity_profiles_supported.actor` array in the metadata of the AS that issued or will issue their access token for the resource, normally one listed in the resource's `authorization_servers` array ({{RFC9728}}).
 
 The following is an example of a Protected Resource Metadata fragment:
 
