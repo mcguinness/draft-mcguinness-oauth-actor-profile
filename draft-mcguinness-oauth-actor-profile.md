@@ -421,7 +421,7 @@ This section defines input processing and presenter transitions for Token Exchan
 
 When a Token Exchange request ({{RFC8693}}) presents a `subject_token` or `actor_token` of a type defined in this section or, at an AS that implements it, by a companion profile, the AS MUST apply the following steps.  For a type defined in this section, the AS uses the rules in the input type's subsection and, for a `subject_token`, its entries in [Subject Token Rules by Type](#subject-token-rules); for a type that a companion profile defines, it uses that profile.  Steps 1 and 2 apply to each input; steps 3 and 4 apply to the request.
 
-1.  **Validate the input.**  The AS MUST validate the input as its subsection specifies.  Where the input's subsection gives an issuer trust check, the AS MUST verify that the input's issuer is trusted under local policy as that check states.  The AS rejects a failure of either check as [Error Responses](#actor-profile-error-responses) specifies.
+1.  **Validate the input.**  The AS MUST validate the input as its subsection specifies.  Where the input's subsection gives an issuer trust check, the AS MUST verify that the input's issuer is trusted under local policy as that check states.  The AS MUST reject a failure of either check as [Error Responses](#actor-profile-error-responses) specifies.
 
 2.  **Establish the input's state.**
 
