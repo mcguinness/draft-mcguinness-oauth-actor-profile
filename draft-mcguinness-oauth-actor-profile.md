@@ -631,7 +631,7 @@ A TTS is a specialized authorization server that issues short-lived Transaction 
 
 ### Actor Claim in Transaction Tokens {#actor-claim-in-transaction-tokens}
 
-The subject is the original initiator. The outermost actor is the current actor for authorization. Inner actors are prior actors, each classified by its own `act.sub_profile` when present.
+The TTS MUST NOT infer delegation solely because `sub` and `req_wl` differ. The subject is the original initiator. The outermost actor is the current actor for authorization. Inner actors are prior actors, each classified by its own `act.sub_profile` when present.
 
 The `req_wl` claim identifies the requesting workload ({{Section 9.2 of I-D.ietf-oauth-transaction-tokens}}). On rebind, the TTS MUST establish under [Identifier Reconciliation](#identifier-reconciliation), before issuing the token, that `req_wl` and the new outermost (`act.iss`, `act.sub`) pair identify the same entity. On continuation, [TTS Request Processing](#transaction-token-output-rules) requires the requester to correspond to the outermost actor when present. A recipient that relies on both identifiers to identify the presenter applies [Identifier Reconciliation](#identifier-reconciliation), which requires rejecting the token when they cannot be reconciled.
 
