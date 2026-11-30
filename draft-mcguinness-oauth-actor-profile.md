@@ -954,6 +954,7 @@ A resource server that requires actor authorization but does not enforce it on e
 * When `act` is present, implementations MUST NOT substitute `client_id`, `azp`, or another client-identity signal for it. A trusted mapping can identify the client and actor as the same entity.
 * When several actors share a client registration, an actor credential that names each actor, such as a workload identity credential, gives each a distinct (`act.iss`, `act.sub`) pair; a JWT client assertion or the [`may_act`](#may-act) path names the shared client, so recipients cannot tell those actors apart.
 * Issuers MUST NOT rewrite `client_id` or `azp` to represent delegation ([Common Issuance Rules](#common-issuance)).
+* A resource or authorization path enforcing explicit delegation MUST NOT downgrade to processing without `act` solely because another acquisition path or legacy policy input is available.
 
 ## Entity Profile Trust {#subprofile-trust}
 
