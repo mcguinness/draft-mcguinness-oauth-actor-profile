@@ -1429,7 +1429,10 @@ Table of Contents
    rejects rebind of a bound assertion grant.  For a type that a
    companion profile defines, that profile states whether rebind is
    prohibited, requires proof of the input's binding, or supersedes that
-   binding.  On a presenter rebind, including on the may_act
+   binding.  Rebind changes only the output presenter: the requester
+   still meets the subject_token type's conditions for using it,
+   including any proof that Refresh Token (Section 5.1.5) requires to
+   use a refresh token.  On a presenter rebind, including on the may_act
    (Section 5.3) path, the issuer MAY upgrade a bearer input, an ID
    Token, or a refresh token to a sender-constrained output, with the
    proof and binding that the rebind row of Presenter Evidence and
@@ -1927,8 +1930,10 @@ Table of Contents
 
    1.  Client-authentication and proof-mechanism errors.
 
-   2.  The input-validation errors above and other invalid_request
-       errors.
+   2.  The input-validation errors above, other invalid_request errors,
+       and invalid_grant for an output key or certificate that the AS
+       cannot associate with the actor (Other Grants and Refresh Tokens
+       (Section 6.5)).
 
    3.  invalid_target, actor_unauthorized, and invalid_scope, among
        which it can return any that applies.
@@ -1964,43 +1969,45 @@ Table of Contents
 
    The following error codes apply to both AS and TTS endpoints:
 
-    +====================+============================================+
-    | Error              | Condition                                  |
-    +====================+============================================+
-    | invalid_request    | Malformed request, missing required        |
-    |                    | request parameter, or an actor addition    |
-    |                    | that would exceed the depth limit; on a    |
-    |                    | Token Exchange request, also input-        |
-    |                    | validation failures                        |
-    +--------------------+--------------------------------------------+
-    | invalid_grant      | On a JWT assertion grant request: input-   |
-    |                    | validation failures, including an invalid  |
-    |                    | assertion, untrusted issuer, or failed     |
-    |                    | grant binding; on a refresh_token grant    |
-    |                    | request: a refresh token that its recorded |
-    |                    | delegation state makes unusable, or an     |
-    |                    | output key that the AS cannot associate    |
-    |                    | with the recorded outermost actor; on a    |
-    |                    | delegated authorization code request: a    |
-    |                    | requested output key or certificate that   |
-    |                    | the AS cannot associate with the actor     |
-    +--------------------+--------------------------------------------+
-    | invalid_scope      | No effective scope remains for reasons     |
-    |                    | other than categorical actor denial, or a  |
-    |                    | Transaction Token's scope authority cannot |
-    |                    | be determined                              |
-    +--------------------+--------------------------------------------+
-    | actor_unauthorized | Actor policy prohibits the request,        |
-    |                    | rejects the actor type, or cannot confirm  |
-    |                    | the required delegation relationship       |
-    +--------------------+--------------------------------------------+
-    | invalid_target     | The AS cannot meet a resource's            |
-    |                    | actor_profile_required (Protected Resource |
-    |                    | Metadata (Section 10.2)), or, on a Token   |
-    |                    | Exchange request, cannot issue for every   |
-    |                    | requested audience and resource (Common    |
-    |                    | Issuance Rules (Section 6.1))              |
-    +--------------------+--------------------------------------------+
+   +====================+==============================================+
+   | Error              | Condition                                    |
+   +====================+==============================================+
+   | invalid_request    | Malformed request, missing required          |
+   |                    | request parameter, or an actor addition      |
+   |                    | that would exceed the depth limit; on a      |
+   |                    | Token Exchange request, also input-          |
+   |                    | validation failures                          |
+   +--------------------+----------------------------------------------+
+   | invalid_grant      | On a JWT assertion grant request: input-     |
+   |                    | validation failures, including an            |
+   |                    | invalid assertion, untrusted issuer, or      |
+   |                    | failed grant binding; on a refresh_token     |
+   |                    | grant request: a refresh token that its      |
+   |                    | recorded delegation state makes              |
+   |                    | unusable; on a refresh_token or              |
+   |                    | delegated authorization code request: an     |
+   |                    | output key or certificate that the AS        |
+   |                    | cannot associate with the actor (Other       |
+   |                    | Grants and Refresh Tokens (Section 6.5))     |
+   +--------------------+----------------------------------------------+
+   | invalid_scope      | No effective scope remains for reasons       |
+   |                    | other than categorical actor denial, or      |
+   |                    | a Transaction Token's scope authority        |
+   |                    | cannot be determined                         |
+   +--------------------+----------------------------------------------+
+   | actor_unauthorized | Actor policy prohibits the request,          |
+   |                    | rejects the actor type, or cannot            |
+   |                    | confirm the required delegation              |
+   |                    | relationship                                 |
+   +--------------------+----------------------------------------------+
+   | invalid_target     | The AS cannot meet a resource's              |
+   |                    | actor_profile_required (Protected            |
+   |                    | Resource Metadata (Section 10.2)), or,       |
+   |                    | on a Token Exchange request, cannot          |
+   |                    | issue for every requested audience and       |
+   |                    | resource (Common Issuance Rules              |
+   |                    | (Section 6.1))                               |
+   +--------------------+----------------------------------------------+
 
                 Table 9: Error Codes for AS and TTS Requests
 
