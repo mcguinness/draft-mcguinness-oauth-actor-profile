@@ -471,7 +471,7 @@ The AS MUST verify that the ID Token's `aud` contains a value that identifies th
 
 ### Refresh Token {#refresh-tokens}
 
-A refresh token `subject_token` uses `subject_token_type=urn:ietf:params:oauth:token-type:refresh_token`.  Its subject, authorized scope, and any `act` chain recorded for its grant come from trusted refresh-token state, not from claims in the token (step 2 of [Token Exchange Processing](#token-exchange-processing)); that subject becomes `sub` in the issued token.  A refresh token MUST NOT be treated as a portable cross-domain delegation artifact or used as `actor_token`.  Client binding and cross-client presentation policies remain deployment-specific.
+A refresh token `subject_token` uses `subject_token_type=urn:ietf:params:oauth:token-type:refresh_token`.  The AS MUST obtain its subject, authorized scope, and any `act` chain recorded for its grant from trusted refresh-token state, not from claims in the token (step 2 of [Token Exchange Processing](#token-exchange-processing)); that subject becomes `sub` in the issued token.  A refresh token MUST NOT be treated as a portable cross-domain delegation artifact or used as `actor_token`.  Client binding and cross-client presentation policies remain deployment-specific.
 
 The AS MUST validate the refresh token through its token store or other trusted refresh-token state; signature validation alone is insufficient, and an expired, revoked, or otherwise invalid token fails validation.  The AS MUST NOT accept a refresh token that another AS issued; cross-AS refresh-token exchange is outside the scope of this document.
 
