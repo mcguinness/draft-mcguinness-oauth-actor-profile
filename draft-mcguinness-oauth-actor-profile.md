@@ -290,8 +290,6 @@ act-object = {
 
   A top-level `sub_profile` claim ({{Section 4.2 of I-D.mora-oauth-entity-profiles}}) classifies only the token's `sub`; it does not affect `sub_profile` values within `act` objects.
 
-The `client_profile` claim defined in {{I-D.mora-oauth-entity-profiles}} classifies the OAuth client and MUST NOT appear within an `act` object.  An AS or RS that encounters one there MAY reject the token or ignore that member; it MUST NOT treat the member as a valid actor classification.
-
 Issuers and consumers MUST ignore unrecognized `act` members unless another specification or local policy defines their meaning.  An issuer that preserves a validated delegation chain copies them in inherited `act` objects unchanged, as [Determine the Output Chain](#determine-output-chain) requires.  Extension members identify or describe the actor ({{Section 4.1 of RFC8693}}), and their names follow the claim-name rules in {{Section 4 of RFC7519}}.
 
 An `act` object that omits the `iss` claim conforms to {{RFC8693}} but does not conform to this profile.  For such an object:
