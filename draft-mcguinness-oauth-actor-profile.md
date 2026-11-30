@@ -680,7 +680,7 @@ The RS MUST respond to each failure as the following table specifies.
 | Failed required identifier reconciliation or actor authorization | HTTP 403, `actor_unauthorized`. The RS MUST NOT use `insufficient_scope` for actor-policy denial. |
 {: title="Resource Server Error Responses"}
 
-Challenges use the `Bearer` ({{Section 3 of RFC6750}}) or `DPoP` ({{Section 7.1 of RFC9449}}) scheme; a resource that supports both follows {{Section 7.2 of RFC9449}} when returning multiple challenges.
+The RS uses the `Bearer` scheme ({{Section 3 of RFC6750}}) for bearer and mTLS-bound tokens ({{Section 3 of RFC8705}}) and the `DPoP` scheme ({{Section 7.1 of RFC9449}}) for DPoP-bound tokens; a resource that supports both and returns several challenges follows {{Section 7.2 of RFC9449}} to choose which one carries the error.
 
 ### Transaction Token Processing {#txn-token-rs-processing}
 
