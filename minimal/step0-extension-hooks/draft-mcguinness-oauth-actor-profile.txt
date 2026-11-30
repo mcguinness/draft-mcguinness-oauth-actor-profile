@@ -597,12 +597,14 @@ Table of Contents
    independent delegation basis) can authorize an actor only after the
    actor's identity has been established.  A Token Exchange that
    establishes no new actor and has no inbound act chain does not
-   represent delegation.  Outside Token Exchange, except on the
-   refresh_token grant and on a grant that carries act, an actor that an
+   represent delegation.  Outside Token Exchange, an actor that an
    independent delegation basis identifies under Other Grants and
    Refresh Tokens (Section 6.5), or that a source defined by a companion
    profile establishes, is a new actor in Determine the Output Chain
-   (Section 3.6.2).
+   (Section 3.6.2), except on a grant whose rules carry an existing
+   chain instead: direct redemption of a JWT assertion grant that
+   carries act (JWT Assertion Grants (Section 4)), the refresh_token
+   grant, and a grant type whose companion profile so states.
 
    An AS or TTS MUST apply Validate the Inbound Chain (Section 3.6.1)
    and then Determine the Output Chain (Section 3.6.2) when Section 3.1
@@ -769,24 +771,22 @@ Table of Contents
    level cnf.x5t#S256 MUST identify that party's certificate.  The AS or
    RS MUST validate proof of possession against the top-level cnf,
    except that presenter rebind supersedes the binding of a Token
-   Exchange subject_token other than a bound assertion grant or a bound
-   input of a type whose defining profile states that rebind cannot
-   supersede its binding (Determine the Presenter and Binding
-   (Section 5.4), JWT Assertion Grant (Section 5.1.1)); Validating
-   Delegated Requests (Section 8.1) gives the RS checks for each token
-   type.  A recipient MUST NOT treat a token carrying a top-level cnf
-   claim as a bearer token solely because it does not support the
-   confirmation method.
+   Exchange subject_token whose type lets rebind supersede it (Determine
+   the Presenter and Binding (Section 5.4)); Validating Delegated
+   Requests (Section 8.1) gives the RS checks for each token type.  A
+   recipient MUST NOT treat a token carrying a top-level cnf claim as a
+   bearer token solely because it does not support the confirmation
+   method.
 
    An issuer MUST NOT bind a delegated token to a key or certificate
-   that it has not established as the outermost actor's.  A binding of a
-   validated input that the issuer carries forward with the same
-   outermost actor, as on bound continuation, is established; otherwise,
-   the issuer establishes it from evidence such as a confirmation key or
-   certificate in the actor's credential, or the client that proves
-   possession of the key or certificate in the request, whether or not
-   that client authenticates, being that actor under Identifier
-   Reconciliation (Section 3.5).
+   that it has not established as the outermost actor's.  A proof of
+   possession shows that the requester holds a key, not whose key it is.
+   The issuer establishes that the key or certificate is the actor's
+   from trusted evidence that links it to that actor, such as a
+   validated input or grant that already binds it to that actor, as on
+   bound continuation; a confirmation key or certificate in the actor's
+   validated credential; or authentication of a client that is that
+   actor under Identifier Reconciliation (Section 3.5).
 
    A confirmation member such as act.cnf is permitted as extension data
    under Actor Object Structure (Section 3.4) and has no proof-of-
@@ -1381,34 +1381,35 @@ Table of Contents
    "Allowed", and only when no source of a new actor (Section 3.6)
    establishes a new presenter.
 
-   +==============+=============================+======================+
-   | Transition   | Required evidence           | Output presenter and |
-   |              |                             | binding              |
-   +==============+=============================+======================+
-   | Presenter    | Requester MUST prove        | Same presenter.  A   |
-   | continuation | possession of the subject   | sender-constrained   |
-   | (bound)      | token's top-level           | output retains the   |
-   |              | binding.                    | binding.             |
-   +--------------+-----------------------------+----------------------+
-   | Presenter    | Subject token has no top-   | Same presenter;      |
-   | continuation | level binding, and the      | bearer output.       |
-   | (bearer)     | authenticated requester     |                      |
-   |              | matches the outermost       |                      |
-   |              | (act.iss, act.sub) under    |                      |
-   |              | Identifier Reconciliation   |                      |
-   |              | (Section 3.5).              |                      |
-   +--------------+-----------------------------+----------------------+
-   | Presenter    | A source of a new actor     | New presenter.  For  |
-   | rebind       | (Section 3.6) establishes   | a sender-constrained |
-   |              | the new presenter.  The     | output, the issuer   |
-   |              | issuer MUST validate any    | MUST verify the new  |
-   |              | presenter proof required    | presenter's proof    |
-   |              | by the deployment,          | and bind the output  |
-   |              | including for bearer        | to that key or       |
-   |              | output.                     | certificate.         |
-   +--------------+-----------------------------+----------------------+
+   +==============+==============================+====================+
+   | Transition   | Required evidence            | Output presenter   |
+   |              |                              | and binding        |
+   +==============+==============================+====================+
+   | Presenter    | Requester MUST prove         | Same presenter.  A |
+   | continuation | possession of the subject    | sender-constrained |
+   | (bound)      | token's top-level binding.   | output retains the |
+   |              |                              | binding.           |
+   +--------------+------------------------------+--------------------+
+   | Presenter    | Subject token has no top-    | Same presenter;    |
+   | continuation | level binding, and the       | bearer output.     |
+   | (bearer)     | authenticated requester      |                    |
+   |              | matches the outermost        |                    |
+   |              | (act.iss, act.sub) under     |                    |
+   |              | Identifier Reconciliation    |                    |
+   |              | (Section 3.5).               |                    |
+   +--------------+------------------------------+--------------------+
+   | Presenter    | A source of a new actor      | New presenter.     |
+   | rebind       | (Section 3.6) establishes    | For a sender-      |
+   |              | the new presenter, and the   | constrained        |
+   |              | subject_token's type permits | output, the issuer |
+   |              | rebind.  The issuer MUST     | MUST verify the    |
+   |              | validate any presenter proof | new presenter's    |
+   |              | required by the deployment,  | proof and bind the |
+   |              | including for bearer output. | output to that key |
+   |              |                              | or certificate.    |
+   +--------------+------------------------------+--------------------+
 
-               Table 7: Presenter Evidence and Output Binding
+              Table 7: Presenter Evidence and Output Binding
 
    On bound continuation, after verifying the input binding, the issuer
    MAY issue a bearer output only when local policy permits removing the
@@ -1422,14 +1423,18 @@ Table of Contents
    the first row of that section's table rather than adding a duplicate
    hop.
 
-   On rebind, the subject token's prior binding alone does not require
-   proof from the prior presenter.  JWT Assertion Grant (Section 5.1.1)
-   rejects rebind of a bound assertion grant.  On a presenter rebind,
-   including on the may_act (Section 5.3) path, the issuer MAY upgrade a
-   bearer input, an ID Token, or a refresh token to a sender-constrained
-   output, with the proof and binding that the rebind row of Presenter
-   Evidence and Output Binding (Table 7) requires.  The presence of
-   may_act alone does not enable an upgrade.
+   Each subject_token type that this document defines permits rebind,
+   and on rebind its prior binding alone does not require proof from the
+   prior presenter, except that JWT Assertion Grant (Section 5.1.1)
+   rejects rebind of a bound assertion grant.  For a type that a
+   companion profile defines, that profile states whether rebind is
+   prohibited, requires proof of the input's binding, or supersedes that
+   binding.  On a presenter rebind, including on the may_act
+   (Section 5.3) path, the issuer MAY upgrade a bearer input, an ID
+   Token, or a refresh token to a sender-constrained output, with the
+   proof and binding that the rebind row of Presenter Evidence and
+   Output Binding (Table 7) requires.  The presence of may_act alone
+   does not enable an upgrade.
 
 6.  Token Issuance
 
@@ -1561,7 +1566,16 @@ Table of Contents
    actor for the resource owner, the issued token represents delegation
    and carries act as Delegation Chains (Section 3.6) requires,
    regardless of the requested scope.  The actor identity MUST derive
-   from that delegation basis.
+   from that delegation basis.  If the client requests a sender-
+   constrained token, by presenting a DPoP proof ([RFC9449]) or by being
+   registered for certificate-bound access tokens ([RFC8705]), or local
+   policy requires one, and the AS cannot establish the key or
+   certificate as that actor's (Sender Constraint and
+   Proof-of-Possession Validation (Section 3.7)), the AS MUST reject the
+   request with invalid_grant; an invalid DPoP proof and a nonce
+   challenge keep their error codes (Error Responses (Section 9)).  This
+   narrows Section 5 of [RFC9449], which lets an AS issue a token that
+   is not DPoP-bound in response to a request carrying a DPoP proof.
 
    An AS that issues a refresh token together with a token carrying act
    MUST record that chain for the grant as issued, with any marking of
@@ -1966,7 +1980,10 @@ Table of Contents
     |                    | request: a refresh token that its recorded |
     |                    | delegation state makes unusable, or an     |
     |                    | output key that the AS cannot associate    |
-    |                    | with the recorded outermost actor          |
+    |                    | with the recorded outermost actor; on a    |
+    |                    | delegated authorization code request: a    |
+    |                    | requested output key or certificate that   |
+    |                    | the AS cannot associate with the actor     |
     +--------------------+--------------------------------------------+
     | invalid_scope      | No effective scope remains for reasons     |
     |                    | other than categorical actor denial, or a  |
@@ -2228,23 +2245,31 @@ Table of Contents
       response for a delegated opaque access token under Token
       Introspection (Section 8.3);
 
-   *  MAY define additional input or output token types, grant types
-      whose grants carry act, or another source of a new actor.  For an
-      input type or grant type, it MUST give its validation, its issuer
-      trust check or that it has none, and how it prevents replay or
-      that it does not; for a grant type, also its input-validation
-      error code; and for a subject_token type, also its entries in
-      Subject Token Rules by Type (Table 6) and whether presenter rebind
-      can supersede its binding.  For an output type, it MUST require
-      its issuers to apply Common Issuance Rules (Section 6.1) and MUST
-      state where act and the presenter binding appear, how a recipient
-      identifies the issuer of a token that carries act, and how a
-      recipient validates that binding.  For a source of a new actor, it
-      MUST state the grant types or Token Exchange requests to which the
-      source applies, how the source authenticates the actor and sets
-      (act.iss, act.sub), and how it proves the new presenter, and it
-      MUST NOT, at a TTS, define a source that makes a party the new
-      actor because may_act names it;
+   *  MAY define additional input types, grant types whose grants carry
+      act, output types, or sources of a new actor, and MUST specify for
+      each:
+
+      -  *Input type:* its validation, its issuer trust check or that it
+         has none, and how it prevents replay or that it does not; for a
+         subject_token type, also its entries in Subject Token Rules by
+         Type (Table 6) and whether presenter rebind is prohibited,
+         requires proof of the input's binding, or supersedes that
+         binding.
+
+      -  *Grant type:* the items for an input type, its input-validation
+         error code, and whether redemption carries the grant's chain
+         and presenter forward or can establish a new actor.
+
+      -  *Output type:* that its issuers apply Common Issuance Rules
+         (Section 6.1), where act and the presenter binding appear, how
+         a recipient identifies the issuer of a token that carries act,
+         and how a recipient validates that binding.
+
+      -  *Source of a new actor:* the grant types or Token Exchange
+         requests to which it applies, how it authenticates the actor
+         and sets (act.iss, act.sub), and how it proves the new
+         presenter.  The profile MUST NOT define a source that, at a
+         TTS, makes a party the new actor because may_act names it.
 
    *  MUST preserve the meanings of the token's top-level sub, the
       outermost act.sub, the (act.iss, act.sub) actor identifier pair,
@@ -3067,13 +3092,16 @@ Document History
       revoked delegation.
 
    *  Stated once that an issuer binds a delegated token only to a key
-      or certificate established as the outermost actor's; made the
-      actor that an independent delegation basis identifies outside
-      Token Exchange a new actor for the output chain; kept act from an
-      input type that neither this document nor an implemented companion
-      profile defines out of conforming outputs; and widened what a
-      companion profile specifies for new input, grant, and output types
-      and sources of a new actor.
+      or certificate established as the outermost actor's, and rejected
+      with invalid_grant a delegated authorization code request whose
+      requested binding cannot be tied to the actor; made the actor that
+      an independent delegation basis identifies outside Token Exchange
+      a new actor for the output chain; kept act from an input type that
+      neither this document nor an implemented companion profile defines
+      out of conforming outputs; and widened what a companion profile
+      specifies for new input, grant, and output types and sources of a
+      new actor, including whether rebind can supersede an input's
+      binding.
 
    -02
 
