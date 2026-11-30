@@ -672,7 +672,7 @@ Client identifiers such as `client_id` and `azp` are inputs to the reconciliatio
 
 The RS validates the token under {{Section 4 of RFC9068}} and `nbf`, when present, under {{RFC7519}}, and validates a top-level `cnf.jkt` binding under {{Section 7 of RFC9449}} or a `cnf.x5t#S256` binding under {{Section 3 of RFC8705}}. If the token carries no top-level `cnf` claim, the RS MUST treat the token as bearer even if the request contains a DPoP proof; a token whose `cnf` carries only a confirmation method that the RS does not support fails validation ([Sender Constraint and Proof-of-Possession Validation](#delegated-pop-validation)).
 
-The RS MUST respond to each failure as the following table specifies.
+The RS MUST respond to each failure that the following table lists as the table specifies.
 
 | Failure | Response |
 |---------|----------|
