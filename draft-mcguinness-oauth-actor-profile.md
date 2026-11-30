@@ -503,7 +503,7 @@ The AS validates the client assertion per {{RFC7523}}.  The AS MUST verify that 
 
 Two usage patterns arise:
 
-*  A single client assertion is presented as both `client_assertion` and `actor_token`, making the authenticated client explicit in the issued token's `act` chain.  The AS MAY derive the actor identity from the client authentication it already performed instead of validating the `actor_token` again; either way, the checks in the preceding paragraph apply.
+*  A single client assertion is presented as both `client_assertion` and `actor_token`, making the authenticated client explicit in the issued token's `act` chain.  The AS MAY derive the actor identity from the client authentication it already performed instead of validating the `actor_token` again; either way, the checks in the preceding paragraph apply, and the AS MUST NOT reject the `actor_token` as a replay of the request's `client_assertion`.
 *  The client authenticates by another method (for example, `client_secret` or mTLS) and presents a separate client assertion naming itself as `actor_token`.
 
 ### Workload Identity Credential {#workload-identity}
