@@ -597,7 +597,7 @@ Issuing such a grant is subject to AS configuration and, when the grant carries 
 
 ## JWT Access Token Output {#jwt-access-token-propagation}
 
-A delegated JWT access token is a JWT access token {{RFC9068}} that carries an `act` claim conforming to [Actor Profile for Delegation](#actor-profile).  It carries the `client_id` that {{RFC9068}} requires.
+A delegated JWT access token is a JWT access token {{RFC9068}} that carries an `act` claim conforming to [Actor Profile for Delegation](#actor-profile).
 
 ## Other Grants and Refresh Tokens {#delegated-token-issuance}
 
