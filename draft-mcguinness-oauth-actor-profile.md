@@ -546,7 +546,7 @@ On the `may_act` path (without an `actor_token`, at an AS other than a TTS), the
 
 A delegated Token Exchange establishes a new actor or carries an inbound `act` chain.
 
-For a non-delegated exchange, the AS applies {{RFC8693}} and local policy. The requester MUST prove possession of any top-level binding on the subject token. The AS omits `act` on issuance.  The AS MAY reject a non-delegated exchange with `actor_unauthorized` when actor policy prohibits it, for example when the client or resource requires explicit delegation.
+For a non-delegated exchange, the AS applies {{RFC8693}} and local policy. The requester MUST prove possession of any top-level binding on the subject token. The AS omits `act` on issuance.  If the AS knows that AS policy, the client's registration, or resource policy requires explicit delegation for this request, the AS MUST reject the exchange with `actor_unauthorized`, subject to the error precedence in [Error Responses](#actor-profile-error-responses).  The AS MAY also reject a non-delegated exchange with `actor_unauthorized` for other actor-policy reasons.
 
 If a delegated request meets no transition, the AS or TTS MUST reject it with `invalid_request`. If a request supplies an `actor_token`, carries inbound delegation, or requires the authenticated client to become a new actor ([Authorized Actor Claim](#may-act)), the AS MUST NOT issue a non-delegated token when any check on the actor, its proof, or the delegation relationship fails. [Error Responses](#actor-profile-error-responses) gives the error codes and their precedence.
 
@@ -952,7 +952,7 @@ A resource server that requires actor authorization but does not enforce it on e
 * When `act` is present, implementations MUST NOT substitute `client_id`, `azp`, or another client-identity signal for it. A trusted mapping can identify the client and actor as the same entity.
 * When several actors share a client registration, an actor credential that names each actor, such as a workload identity credential, gives each a distinct (`act.iss`, `act.sub`) pair; a JWT client assertion or the [`may_act`](#may-act) path names the shared client, so recipients cannot tell those actors apart.
 * Issuers MUST NOT rewrite `client_id` or `azp` to represent delegation ([Common Issuance Rules](#common-issuance)).
-* A resource or authorization path enforcing explicit delegation MUST NOT downgrade to processing without `act` solely because another acquisition path or legacy policy input is available.
+* Where explicit delegation is required, an AS rejects a non-delegated exchange ([Determine the Presenter and Binding](#token-exchange-presenter-model)), and a resource rejects a token without `act` for a request subject to a delegated-access requirement ([Validating Delegated Requests](#validating-delegated-requests)).
 
 ## Entity Profile Trust {#subprofile-trust}
 
