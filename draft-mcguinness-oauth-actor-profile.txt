@@ -1345,10 +1345,13 @@ Table of Contents
 
    For a non-delegated exchange, the AS applies [RFC8693] and local
    policy.  The requester MUST prove possession of any top-level binding
-   on the subject token.  The AS omits act on issuance.  The AS MAY
-   reject a non-delegated exchange with actor_unauthorized when actor
-   policy prohibits it, for example when the client or resource requires
-   explicit delegation.
+   on the subject token.  If the AS knows that AS policy, the client's
+   registration, or resource policy requires explicit delegation for
+   this request, the AS MUST reject the exchange with
+   actor_unauthorized, subject to the error precedence in Error
+   Responses (Section 9).  The AS MAY also reject a non-delegated
+   exchange with actor_unauthorized for other actor-policy reasons.  If
+   the AS issues a token for the non-delegated exchange, it omits act.
 
    If a delegated request meets no transition, the AS or TTS MUST reject
    it with invalid_request.  If a request supplies an actor_token,
@@ -2364,9 +2367,13 @@ Table of Contents
    *  Issuers MUST NOT rewrite client_id or azp to represent delegation
       (Common Issuance Rules (Section 6.1)).
 
-   *  A resource or authorization path enforcing explicit delegation
-      MUST NOT downgrade to processing without act solely because
-      another acquisition path or legacy policy input is available.
+   *  An AS MUST NOT waive an explicit-delegation requirement that
+      applies to a request solely because the client uses a different
+      grant type.  Where explicit delegation is required, an AS rejects
+      a non-delegated exchange (Determine the Presenter and Binding
+      (Section 5.4)), and a resource rejects a token without act for a
+      request subject to a delegated-access requirement (Validating
+      Delegated Requests (Section 8.1)).
 
 13.6.  Entity Profile Trust
 
@@ -2456,8 +2463,9 @@ Table of Contents
    SHOULD refuse new tokens for that (subject, actor) pair.  Revocation
    of a prior hop is enforced through the AS's own issuance records or
    independently verifiable evidence, not through nested act objects.
-   Implementations MUST NOT skip revocation checks because of chain
-   depth.
+   When AS policy requires a revocation check for a delegation, the AS
+   MUST perform that check regardless of the delegation's position in
+   the inbound chain.
 
    Long-lived refresh behavior can delay revalidation of upstream
    delegation; refresh-token policy, delegation-state storage, and
@@ -3028,6 +3036,12 @@ Document History
    *  Removed the rule that singled out txn_token in
       actor_profile_token_exchange and the Identity Chaining metadata
       advice.
+
+   *  Required an AS to reject a non-delegated exchange when it knows
+      that policy requires explicit delegation for the request, and not
+      to waive that requirement because the client uses a different
+      grant type; a policy-required revocation check now applies to a
+      delegation at any position in the inbound chain.
 
    -02
 
