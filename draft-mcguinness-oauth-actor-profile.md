@@ -546,7 +546,7 @@ On the `may_act` path (without an `actor_token`, at an AS other than a TTS), the
 
 A delegated Token Exchange establishes a new actor or carries an inbound `act` chain.
 
-For a non-delegated exchange, the AS applies {{RFC8693}} and local policy. The requester MUST prove possession of any top-level binding on the subject token. The AS omits `act` on issuance.  The AS MAY reject a non-delegated exchange with `actor_unauthorized` when actor policy prohibits it, for example when the client or resource requires explicit delegation.
+For a non-delegated exchange, the AS applies {{RFC8693}} and local policy. The requester MUST prove possession of any top-level binding on the subject token. If the AS knows that AS policy, the client's registration, or resource policy requires explicit delegation for this request, the AS MUST reject the exchange with `actor_unauthorized`, subject to the error precedence in [Error Responses](#actor-profile-error-responses).  The AS MAY also reject a non-delegated exchange with `actor_unauthorized` for other actor-policy reasons.  If the AS issues a token for the non-delegated exchange, it omits `act`.
 
 If a delegated request meets no transition, the AS or TTS MUST reject it with `invalid_request`. If a request supplies an `actor_token`, carries inbound delegation, or requires the authenticated client to become a new actor ([Authorized Actor Claim](#may-act)), the AS MUST NOT issue a non-delegated token when any check on the actor, its proof, or the delegation relationship fails. [Error Responses](#actor-profile-error-responses) gives the error codes and their precedence.
 
@@ -957,7 +957,7 @@ A resource server that requires actor authorization but does not enforce it on e
 * When `act` is present, implementations MUST NOT substitute `client_id`, `azp`, or another client-identity signal for it. A trusted mapping can identify the client and actor as the same entity.
 * When several actors share a client registration, an actor credential that names each actor, such as a workload identity credential, gives each a distinct (`act.iss`, `act.sub`) pair; a JWT client assertion or the [`may_act`](#may-act) path names the shared client, so recipients cannot tell those actors apart.
 * Issuers MUST NOT rewrite `client_id` or `azp` to represent delegation ([Common Issuance Rules](#common-issuance)).
-* A resource or authorization path enforcing explicit delegation MUST NOT downgrade to processing without `act` solely because another acquisition path or legacy policy input is available.
+* An AS MUST NOT waive an explicit-delegation requirement that applies to a request solely because the client uses a different grant type.  Where explicit delegation is required, an AS rejects a non-delegated exchange ([Determine the Presenter and Binding](#token-exchange-presenter-model)), and a resource rejects a token without `act` for a request subject to a delegated-access requirement ([Validating Delegated Requests](#validating-delegated-requests)).
 
 ## Entity Profile Trust {#subprofile-trust}
 
@@ -991,7 +991,7 @@ When `act.sub` itself must change (for example, because an agent instance is rep
 
 Token revocation ({{RFC7009}}) does not by itself revoke a delegation relationship or propagate revocation to downstream tokens.  Without an additional revocation mechanism, those tokens can remain usable until expiration; short lifetimes, combined with introspection at sensitive resources, limit that delay.
 
-An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse new tokens for that (subject, actor) pair.  Revocation of a prior hop is enforced through the AS's own issuance records or independently verifiable evidence, not through nested `act` objects.  Implementations MUST NOT skip revocation checks because of chain depth.
+An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse new tokens for that (subject, actor) pair.  Revocation of a prior hop is enforced through the AS's own issuance records or independently verifiable evidence, not through nested `act` objects.  When AS policy requires a revocation check for a delegation, the AS MUST perform that check regardless of the delegation's position in the inbound chain.
 
 Long-lived refresh behavior can delay revalidation of upstream delegation; refresh-token policy, delegation-state storage, and cross-hop revocation remain deployment-specific.
 
@@ -1261,6 +1261,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Prohibited rejecting a client assertion sent as both `client_assertion` and `actor_token` as a replay of itself.
 * Limited the `actor_profile_required` introspection exception to opaque access tokens; treated a valid proof made with the wrong key, and a missing proof whose mechanism gives no code, as input-validation failures; and deferred to {{Section 7.2 of RFC9449}} when a resource returns several challenges.
 * Removed the rule that singled out `txn_token` in `actor_profile_token_exchange` and the Identity Chaining metadata advice.
+* Required an AS to reject a non-delegated exchange when it knows that policy requires explicit delegation for the request, and not to waive that requirement because the client uses a different grant type; a policy-required revocation check now applies to a delegation at any position in the inbound chain.
 
 -02
 
