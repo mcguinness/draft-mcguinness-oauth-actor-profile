@@ -1253,6 +1253,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 
 * Removed requirements that restated a dependency or repeated another rule in this document, citing the dependency or pointing to the one remaining rule instead.
 * Made operational and most Security Considerations guidance descriptive, and removed permissions that granted nothing.
+* Prohibited rejecting a client assertion sent as both `client_assertion` and `actor_token` as a replay of itself.
 * Removed the rule that singled out `txn_token` in `actor_profile_token_exchange` and the Identity Chaining metadata advice.
 
 -02
