@@ -787,7 +787,7 @@ Authorization servers and resource servers advertise support for this profile us
 
 {{I-D.ietf-oauth-identity-assertion-authz-grant}} defines `authorization_grant_profiles_supported`, and {{I-D.mora-oauth-entity-profiles}} defines `entity_profiles_supported.actor`.  This document defines the remaining two parameters in [Authorization Server Metadata](#authorization-server-metadata) and [Protected Resource Metadata](#protected-resource-metadata).
 
-These signals do not guarantee acceptance of a particular request or every combination of advertised capabilities.  Additional constraints are communicated through deployment documentation or agreements.
+These signals do not guarantee acceptance of a particular request or every combination of advertised capabilities, and they do not advertise authorization-code actor-selection mechanisms or per-scope or per-path actor type restrictions.  Deployments communicate such constraints through deployment documentation, agreements, or a companion profile.
 
 ## Authorization Server Metadata {#authorization-server-metadata}
 
@@ -886,14 +886,6 @@ The following is an example of a Protected Resource Metadata fragment:
   "actor_profile_required": true
 }
 ~~~
-
-## Capability Signaling Usage
-
-Clients consult the resource's Protected Resource Metadata ({{RFC9728}}) and the associated AS metadata ({{RFC8414}}) for the parameters listed in [Metadata and Discovery](#metadata-and-discovery).
-
-The metadata defined in this document does not advertise authorization-code actor-selection mechanisms or per-scope or per-path actor type restrictions.  Deployments that need either capability rely on deployment documentation, bilateral agreement, or a companion profile.
-
-As an example of a client preflight failure, if the RS metadata advertises `"actor_profile_required": true` but the target AS metadata advertises `"entity_profiles_supported": { "actor": ["service"] }` and the client's acting entity profile is `ai_agent`, the client ordinarily stops before making the token request because the AS does not advertise support for the actor type that the client needs to represent.
 
 # Companion Profiles and Extension Points {#companion-profile-extensibility}
 
