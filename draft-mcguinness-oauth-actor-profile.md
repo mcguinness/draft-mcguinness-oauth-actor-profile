@@ -738,7 +738,7 @@ When an issuer cannot produce the output chain that [Determine the Output Chain]
 When more than one check fails, these groups govern which error the AS or TTS returns, not the order in which it makes the checks.  Among errors in these groups, it returns one from the earliest group that applies:
 
 1.  Client-authentication and proof-mechanism errors.
-2.  The input-validation errors above and other `invalid_request` errors.
+2.  The input-validation errors above, other `invalid_request` errors, and `invalid_grant` for an output key or certificate that the AS cannot associate with the actor ([Other Grants and Refresh Tokens](#delegated-token-issuance)).
 3.  `invalid_target`, `actor_unauthorized`, and `invalid_scope`, among which it can return any that applies.
 
 Actor-authorization denials use the `actor_unauthorized` error code, an extension error permitted by {{Section 2.2.2 of RFC8693}}.
@@ -754,7 +754,7 @@ The following error codes apply to both AS and TTS endpoints:
 | Error | Condition |
 |-------|-----------|
 | `invalid_request` | Malformed request, missing required request parameter, or an actor addition that would exceed the depth limit; on a Token Exchange request, also input-validation failures |
-| `invalid_grant` | On a JWT assertion grant request: input-validation failures, including an invalid assertion, untrusted issuer, or failed grant binding; on a `refresh_token` grant request: a refresh token that its recorded delegation state makes unusable, or an output key that the AS cannot associate with the recorded outermost actor; on a delegated authorization code request: a requested output key or certificate that the AS cannot associate with the actor |
+| `invalid_grant` | On a JWT assertion grant request: input-validation failures, including an invalid assertion, untrusted issuer, or failed grant binding; on a `refresh_token` grant request: a refresh token that its recorded delegation state makes unusable; on a `refresh_token` or delegated authorization code request: an output key or certificate that the AS cannot associate with the actor ([Other Grants and Refresh Tokens](#delegated-token-issuance)) |
 | `invalid_scope` | No effective scope remains for reasons other than categorical actor denial, or a Transaction Token's scope authority cannot be determined |
 | `actor_unauthorized` | Actor policy prohibits the request, rejects the actor type, or cannot confirm the required delegation relationship |
 | `invalid_target` | The AS cannot meet a resource's `actor_profile_required` ([Protected Resource Metadata](#protected-resource-metadata)), or, on a Token Exchange request, cannot issue for every requested `audience` and `resource` ([Common Issuance Rules](#common-issuance)) |
