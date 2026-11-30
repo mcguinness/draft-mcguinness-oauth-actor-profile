@@ -973,9 +973,7 @@ Extensions that attach per-hop signed material grow token size in proportion to 
 
 ## Actor Identity Rotation {#actor-identity-rotation}
 
-An `act.sub` that is durable and independent of ephemeral key material survives key rotation.  A JWK thumbprint or other key-derived `act.sub` silently changes the actor identity on every key rotation, which can break delegation grants and policy bindings that reference the prior identifier.
-
-When `act.sub` itself must change (for example, because an agent instance is replaced, a workload is renamed, or an actor identifier namespace migrates), existing delegation grants and issued tokens continue to reference the old identifier.  Delegation grants for the old identifier do not transfer to the new one, so deployments re-establish them.  Tokens issued under the old identity remain valid until they expire.
+A key-derived `act.sub`, such as a JWK thumbprint, changes the actor identity on every key rotation.  Delegation grants and policy bindings that reference an actor identifier do not transfer when `act.sub` changes, for example because an agent instance is replaced or an identifier namespace migrates, so deployments re-establish them; tokens issued under the old identifier remain valid until they expire.
 
 ## Delegation Revocation {#delegation-revocation}
 
