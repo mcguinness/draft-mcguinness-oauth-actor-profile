@@ -2333,7 +2333,7 @@ An assertion grant is self-issued when its <code>iss</code> identifies the entit
             <p id="section-6.1-2.1.1">Preserve the subject; the issuer <span class="bcp14">MUST NOT</span> substitute a different subject. The issuer <span class="bcp14">MUST NOT</span> translate <code>sub</code> into a different namespace unless local policy establishes that both identifiers refer to the same subject (<span><a href="#subject-namespace-translation" class="internal xref">Subject Namespace Translation</a> (<a href="#subject-namespace-translation" class="auto internal xref">Section 13.7</a>)</span>).<a href="#section-6.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-6.1-2.2">
-            <p id="section-6.1-2.2.1">Apply the steps in <span><a href="#delegation-chains" class="internal xref">Delegation Chains</a> (<a href="#delegation-chains" class="auto internal xref">Section 3.6</a>)</span> to determine <code>act</code>. The issuing AS, not the subject token's issuer, asserts any actor it derives from an <code>actor_token</code>.<a href="#section-6.1-2.2.1" class="pilcrow">¶</a></p>
+            <p id="section-6.1-2.2.1">Apply the steps in <span><a href="#delegation-chains" class="internal xref">Delegation Chains</a> (<a href="#delegation-chains" class="auto internal xref">Section 3.6</a>)</span> to determine <code>act</code>. The issuing AS vouches for an actor it derives from an <code>actor_token</code>; the output alone does not establish whether the subject token's issuer endorsed that actor.<a href="#section-6.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-6.1-2.3">
             <p id="section-6.1-2.3.1">For <code>sub_profile</code> (<span><a href="#actor-object-structure" class="internal xref">Actor Object Structure</a> (<a href="#actor-object-structure" class="auto internal xref">Section 3.4</a>)</span>):<a href="#section-6.1-2.3.1" class="pilcrow">¶</a></p>
@@ -2463,7 +2463,7 @@ An assertion grant is self-issued when its <code>iss</code> identifies the entit
             <p id="section-7.2-3.2.1"><strong>Rebind.</strong> The delegation check in <span><a href="#determine-output-chain" class="internal xref">Determine the Output Chain</a> (<a href="#determine-output-chain" class="auto internal xref">Section 3.6.2</a>)</span> applies to the new presenter for the requested transaction.<a href="#section-7.2-3.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-7.2-4">The TTS does not omit prior actors and carries forward any recognized omission marking (<span><a href="#omit-prior-actors" class="internal xref">Omitting Prior Actors</a> (<a href="#omit-prior-actors" class="auto internal xref">Section 3.6.3</a>)</span>). For a replacement Transaction Token, the TTS <span class="bcp14">MUST</span> keep <code>sub</code> unchanged, and it maintains the requesting workload call chain (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-transaction-tokens-11#section-13.15" class="relref">Section 13.15</a> of [<a href="#I-D.ietf-oauth-transaction-tokens" class="cite xref">I-D.ietf-oauth-transaction-tokens</a>]</span>). The output's <code>req_wl</code> identifies the requesting workload as described in <span><a href="#actor-claim-in-transaction-tokens" class="internal xref">Actor Claim in Transaction Tokens</a> (<a href="#actor-claim-in-transaction-tokens" class="auto internal xref">Section 7.1.1</a>)</span>.<a href="#section-7.2-4" class="pilcrow">¶</a></p>
+<p id="section-7.2-4">The TTS does not omit prior actors and carries forward any recognized omission marking (<span><a href="#omit-prior-actors" class="internal xref">Omitting Prior Actors</a> (<a href="#omit-prior-actors" class="auto internal xref">Section 3.6.3</a>)</span>). For a replacement Transaction Token, the TTS <span class="bcp14">MUST</span> keep <code>sub</code> unchanged; if it cannot, it <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code>.  It maintains the requesting workload call chain (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-transaction-tokens-11#section-13.15" class="relref">Section 13.15</a> of [<a href="#I-D.ietf-oauth-transaction-tokens" class="cite xref">I-D.ietf-oauth-transaction-tokens</a>]</span>). The output's <code>req_wl</code> identifies the requesting workload as described in <span><a href="#actor-claim-in-transaction-tokens" class="internal xref">Actor Claim in Transaction Tokens</a> (<a href="#actor-claim-in-transaction-tokens" class="auto internal xref">Section 7.1.1</a>)</span>.<a href="#section-7.2-4" class="pilcrow">¶</a></p>
 <p id="section-7.2-5">Transaction Token scope can use a different vocabulary from the input. The TTS <span class="bcp14">MUST</span> keep the requested scope within the authority of the subject token and reject with <code>invalid_scope</code> if it cannot determine that authority (Sections <a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-transaction-tokens-11#section-9.2" class="relref">9.2</a>, <a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-transaction-tokens-11#section-13.6" class="relref">13.6</a>, and <a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-transaction-tokens-11#section-13.14" class="relref">13.14</a> of <span>[<a href="#I-D.ietf-oauth-transaction-tokens" class="cite xref">I-D.ietf-oauth-transaction-tokens</a>]</span>). A replacement token cannot expand the scope of permitted actions (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-transaction-tokens-11#section-13.15" class="relref">Section 13.15</a> of [<a href="#I-D.ietf-oauth-transaction-tokens" class="cite xref">I-D.ietf-oauth-transaction-tokens</a>]</span>).<a href="#section-7.2-5" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -2543,7 +2543,7 @@ An assertion grant is self-issued when its <code>iss</code> identifies the entit
               </tr>
             </tbody>
           </table>
-<p id="section-8.1.1-5">A challenge uses the scheme of the attempted authentication, <code>Bearer</code> (<span><a href="https://rfc-editor.org/rfc/rfc6750#section-3" class="relref">Section 3</a> of [<a href="#RFC6750" class="cite xref">RFC6750</a>]</span>) or <code>DPoP</code> (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-7.1" class="relref">Section 7.1</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>), as <span><a href="https://rfc-editor.org/rfc/rfc9449#section-7.2" class="relref">Section 7.2</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> recommends for a resource that supports both.<a href="#section-8.1.1-5" class="pilcrow">¶</a></p>
+<p id="section-8.1.1-5">Challenges use the <code>Bearer</code> (<span><a href="https://rfc-editor.org/rfc/rfc6750#section-3" class="relref">Section 3</a> of [<a href="#RFC6750" class="cite xref">RFC6750</a>]</span>) or <code>DPoP</code> (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-7.1" class="relref">Section 7.1</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>) scheme; a resource that supports both follows <span><a href="https://rfc-editor.org/rfc/rfc9449#section-7.2" class="relref">Section 7.2</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> when returning multiple challenges.<a href="#section-8.1.1-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="txn-token-rs-processing">
@@ -2629,8 +2629,19 @@ An assertion grant is self-issued when its <code>iss</code> identifies the entit
 </li>
       </ol>
 <p id="section-9-5">Actor-authorization denials use the <code>actor_unauthorized</code> error code, an extension error permitted by <span><a href="https://rfc-editor.org/rfc/rfc8693#section-2.2.2" class="relref">Section 2.2.2</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>.<a href="#section-9-5" class="pilcrow">¶</a></p>
-<p id="section-9-6">A supplied invalid DPoP proof uses the <code>invalid_dpop_proof</code> error code and a nonce challenge uses the <code>use_dpop_nonce</code> error code, per Sections <a href="https://rfc-editor.org/rfc/rfc9449#section-5" class="relref">5</a> and <a href="https://rfc-editor.org/rfc/rfc9449#section-8" class="relref">8</a> of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>; a valid proof whose key does not match a grant's <code>cnf.jkt</code> uses <code>invalid_grant</code> instead (<span><a href="#grant-binding-replay" class="internal xref">Verify Grant Binding and Prevent Replay</a> (<a href="#grant-binding-replay" class="auto internal xref">Section 4.3</a>)</span>).  Under the <code>jwt-dpop</code> grant type, a missing DPoP proof uses <code>invalid_dpop_proof</code>, as a supplied invalid proof does, or <code>use_dpop_nonce</code> when a nonce is required (<span><a href="https://datatracker.ietf.org/doc/html/draft-parecki-oauth-jwt-dpop-grant-02#section-5" class="relref">Section 5</a> of [<a href="#I-D.parecki-oauth-jwt-dpop-grant" class="cite xref">I-D.parecki-oauth-jwt-dpop-grant</a>]</span>), except that for an ID-JAG carrying <code>cnf</code>, this document follows <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-9.11.1.2.2" class="relref">Section 9.11.1.2.2</a> of [<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>, which specifies <code>invalid_grant</code>.  Any other missing required proof, including a grant proof, a workload-credential proof, or a presenter proof the deployment requires, is an input-validation failure and uses the input-validation error for the request's grant type; any other invalid required proof uses its mechanism's error code or, when the mechanism specifies none, that input-validation error.<a href="#section-9-6" class="pilcrow">¶</a></p>
-<p id="section-9-7">The following error codes apply to both AS and TTS endpoints:<a href="#section-9-7" class="pilcrow">¶</a></p>
+<p id="section-9-6">Proof failures use these error codes:<a href="#section-9-6" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-9-7.1">
+          <p id="section-9-7.1.1"><strong>Invalid proof.</strong>  A supplied invalid DPoP proof uses the <code>invalid_dpop_proof</code> error code, and a nonce challenge uses the <code>use_dpop_nonce</code> error code, per Sections <a href="https://rfc-editor.org/rfc/rfc9449#section-5" class="relref">5</a> and <a href="https://rfc-editor.org/rfc/rfc9449#section-8" class="relref">8</a> of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>.  Any other invalid required proof uses its mechanism's error code or, when the mechanism specifies none, the input-validation error for the request's grant type.<a href="#section-9-7.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-9-7.2">
+          <p id="section-9-7.2.1"><strong>Valid proof with the wrong key.</strong>  A valid proof whose key does not match the binding it must prove, such as a grant's <code>cnf.jkt</code> (<span><a href="#grant-binding-replay" class="internal xref">Verify Grant Binding and Prevent Replay</a> (<a href="#grant-binding-replay" class="auto internal xref">Section 4.3</a>)</span>), is an input-validation failure.<a href="#section-9-7.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-9-7.3">
+          <p id="section-9-7.3.1"><strong>Missing proof.</strong>  Under the <code>jwt-dpop</code> grant type, a missing DPoP proof uses <code>invalid_dpop_proof</code>, or <code>use_dpop_nonce</code> when a nonce is required (<span><a href="https://datatracker.ietf.org/doc/html/draft-parecki-oauth-jwt-dpop-grant-02#section-5" class="relref">Section 5</a> of [<a href="#I-D.parecki-oauth-jwt-dpop-grant" class="cite xref">I-D.parecki-oauth-jwt-dpop-grant</a>]</span>), except that for an ID-JAG carrying <code>cnf</code>, this document follows <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-9.11.1.2.2" class="relref">Section 9.11.1.2.2</a> of [<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>, which specifies <code>invalid_grant</code>.  Any other missing required proof, including a grant proof, a workload-credential proof, or a presenter proof the deployment requires, is an input-validation failure.<a href="#section-9-7.3.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-9-8">The following error codes apply to both AS and TTS endpoints:<a href="#section-9-8" class="pilcrow">¶</a></p>
 <span id="name-error-codes-for-as-and-tts-"></span><table class="center" id="table-9">
         <caption>
 <a href="#table-9" class="selfRef">Table 9</a>:
@@ -2675,16 +2686,16 @@ An assertion grant is self-issued when its <code>iss</code> identifies the entit
           </tr>
         </tbody>
       </table>
-<p id="section-9-9">An <code>error_description</code> can describe which aspect of actor-profile processing failed, to the extent the server's security and privacy policy permits.<a href="#section-9-9" class="pilcrow">¶</a></p>
-<p id="section-9-10">For a token-endpoint <code>actor_unauthorized</code> response, the client <span class="bcp14">SHOULD</span> check <code>entity_profiles_supported.actor</code> and any <code>error_description</code>.  A different actor credential or grant might resolve the failure; local-policy prohibitions might have no remediation.  After an RS returns this error, the client <span class="bcp14">SHOULD</span> obtain a token through a different actor credential or grant path.<a href="#section-9-10" class="pilcrow">¶</a></p>
-<p id="section-9-11">The following is an example of an <code>actor_unauthorized</code> error response:<a href="#section-9-11" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="section-9-12">
+<p id="section-9-10">An <code>error_description</code> can describe which aspect of actor-profile processing failed, to the extent the server's security and privacy policy permits.<a href="#section-9-10" class="pilcrow">¶</a></p>
+<p id="section-9-11">For a token-endpoint <code>actor_unauthorized</code> response, the client <span class="bcp14">SHOULD</span> check <code>entity_profiles_supported.actor</code> and any <code>error_description</code>.  A different actor credential or grant might resolve the failure; local-policy prohibitions might have no remediation.  After an RS returns this error, the client <span class="bcp14">SHOULD</span> obtain a token through a different actor credential or grant path.<a href="#section-9-11" class="pilcrow">¶</a></p>
+<p id="section-9-12">The following is an example of an <code>actor_unauthorized</code> error response:<a href="#section-9-12" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-9-13">
 <pre>
 {
   "error": "actor_unauthorized",
   "error_description": "Actor type not accepted for this scope"
 }
-</pre><a href="#section-9-12" class="pilcrow">¶</a>
+</pre><a href="#section-9-13" class="pilcrow">¶</a>
 </div>
 </section>
 </div>
@@ -3643,7 +3654,10 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
           <p id="appendix-D-3.2.1">Made operational and most Security Considerations guidance descriptive, and removed permissions that granted nothing.<a href="#appendix-D-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.3">
-          <p id="appendix-D-3.3.1">Removed the rule that singled out <code>txn_token</code> in <code>actor_profile_token_exchange</code> and the Identity Chaining metadata advice.<a href="#appendix-D-3.3.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.3.1">Prohibited rejecting a client assertion sent as both <code>client_assertion</code> and <code>actor_token</code> as a replay of itself.<a href="#appendix-D-3.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-D-3.4">
+          <p id="appendix-D-3.4.1">Removed the rule that singled out <code>txn_token</code> in <code>actor_profile_token_exchange</code> and the Identity Chaining metadata advice.<a href="#appendix-D-3.4.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-D-4">-02<a href="#appendix-D-4" class="pilcrow">¶</a></p>
