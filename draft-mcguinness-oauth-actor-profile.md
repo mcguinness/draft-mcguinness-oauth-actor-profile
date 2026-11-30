@@ -1254,6 +1254,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Removed requirements that restated a dependency or repeated another rule in this document, citing the dependency or pointing to the one remaining rule instead.
 * Made operational and most Security Considerations guidance descriptive, and removed permissions that granted nothing.
 * Removed the rule that singled out `txn_token` in `actor_profile_token_exchange` and the Identity Chaining metadata advice.
+* Required an AS to reject a non-delegated exchange when it knows that policy requires explicit delegation for the request, and to apply a policy-required revocation check to a delegation at any position in the inbound chain.
 
 -02
 
