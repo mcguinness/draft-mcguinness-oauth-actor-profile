@@ -986,7 +986,7 @@ When `act.sub` itself must change (for example, because an agent instance is rep
 
 Token revocation ({{RFC7009}}) does not by itself revoke a delegation relationship or propagate revocation to downstream tokens.  Without an additional revocation mechanism, those tokens can remain usable until expiration; short lifetimes, combined with introspection at sensitive resources, limit that delay.
 
-An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse new tokens for that (subject, actor) pair.  Revocation of a prior hop is enforced through the AS's own issuance records or independently verifiable evidence, not through nested `act` objects.  Implementations MUST NOT skip revocation checks because of chain depth.
+An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse new tokens for that (subject, actor) pair.  Revocation of a prior hop is enforced through the AS's own issuance records or independently verifiable evidence, not through nested `act` objects.  When AS policy requires a revocation check for a delegation, the AS MUST perform that check regardless of the delegation's position in the inbound chain.
 
 Long-lived refresh behavior can delay revalidation of upstream delegation; refresh-token policy, delegation-state storage, and cross-hop revocation remain deployment-specific.
 
