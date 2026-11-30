@@ -1345,12 +1345,13 @@ Table of Contents
 
    For a non-delegated exchange, the AS applies [RFC8693] and local
    policy.  The requester MUST prove possession of any top-level binding
-   on the subject token.  The AS omits act on issuance.  If the AS knows
-   that AS policy, the client's registration, or resource policy
-   requires explicit delegation for this request, the AS MUST reject the
-   exchange with actor_unauthorized, subject to the error precedence in
-   Error Responses (Section 9).  The AS MAY also reject a non-delegated
-   exchange with actor_unauthorized for other actor-policy reasons.
+   on the subject token.  If the AS knows that AS policy, the client's
+   registration, or resource policy requires explicit delegation for
+   this request, the AS MUST reject the exchange with
+   actor_unauthorized, subject to the error precedence in Error
+   Responses (Section 9).  The AS MAY also reject a non-delegated
+   exchange with actor_unauthorized for other actor-policy reasons.  If
+   the AS issues a token for the non-delegated exchange, it omits act.
 
    If a delegated request meets no transition, the AS or TTS MUST reject
    it with invalid_request.  If a request supplies an actor_token,
@@ -2348,8 +2349,10 @@ Table of Contents
    *  Issuers MUST NOT rewrite client_id or azp to represent delegation
       (Common Issuance Rules (Section 6.1)).
 
-   *  Where explicit delegation is required, an AS rejects a non-
-      delegated exchange (Determine the Presenter and Binding
+   *  An AS MUST NOT waive an explicit-delegation requirement that
+      applies to a request solely because the client uses a different
+      grant type.  Where explicit delegation is required, an AS rejects
+      a non-delegated exchange (Determine the Presenter and Binding
       (Section 5.4)), and a resource rejects a token without act for a
       request subject to a delegated-access requirement (Validating
       Delegated Requests (Section 8.1)).
@@ -3007,9 +3010,10 @@ Document History
       advice.
 
    *  Required an AS to reject a non-delegated exchange when it knows
-      that policy requires explicit delegation for the request, and to
-      apply a policy-required revocation check to a delegation at any
-      position in the inbound chain.
+      that policy requires explicit delegation for the request, and not
+      to waive that requirement because the client uses a different
+      grant type; a policy-required revocation check now applies to a
+      delegation at any position in the inbound chain.
 
    -02
 
