@@ -244,9 +244,9 @@ When (`act.iss`, `act.sub`) identifies the same entity as the token's (`iss`, `s
 
 ## Profile Scope {#profile-scope}
 
-Delegation approval, trust frameworks, identifier mappings, and acceptance of incomplete chains depend on deployment policy. Cross-domain deployments require agreements on permitted delegation relationships and namespaces.  Whether delegation crosses trust domains depends on issuer context, actor identifiers, and those agreements; the top-level `iss` claim alone does not always show it. [Actor Authorization](#actor-authorization) defines when an RS enforces actor authorization.
+Delegation approval, trust frameworks, identifier mappings, and acceptance of incomplete chains depend on deployment policy. Cross-domain deployments require agreements on permitted delegation relationships and namespaces.  Whether delegation crosses trust domains depends on issuer context, actor identifiers, and those agreements; the top-level `iss` claim alone does not always show it.
 
-This document defines issuance of the JWT output types listed below.  A companion profile can define additional output types ([Companion Profiles and Extension Points](#companion-profile-extensibility)). [Token Introspection](#token-introspection) optionally supports equivalent claims for delegated opaque access tokens. Opaque access tokens as Token Exchange inputs are outside the interoperable scope of this document.
+This document defines issuance of the JWT output types listed below.  [Token Introspection](#token-introspection) optionally supports equivalent claims for delegated opaque access tokens. Opaque access tokens as Token Exchange inputs are outside the interoperable scope of this document.
 
 ### Supported Token Types
 
