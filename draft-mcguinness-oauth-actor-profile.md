@@ -1264,6 +1264,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Limited the `actor_profile_required` introspection exception to opaque access tokens; treated a valid proof made with the wrong key, and a missing proof whose mechanism gives no code, as input-validation failures; and deferred to {{Section 7.2 of RFC9449}} when a resource returns several challenges.
 * Removed the rule that singled out `txn_token` in `actor_profile_token_exchange` and the Identity Chaining metadata advice.
 * Required an AS to reject a non-delegated exchange when it knows that policy requires explicit delegation for the request, and not to waive that requirement because the client uses a different grant type; a policy-required revocation check now applies to a delegation at any position in the inbound chain.
+* Required a sender-constrained token issued on refresh to be bound only to a key or certificate of the recorded outermost actor; gave error codes for an output chain the issuer cannot produce, a refresh token whose recorded delegation state is unusable, and a public client that would have to become the actor through `may_act`; and scoped revocation to tokens that rely on the revoked delegation.
 
 -02
 
