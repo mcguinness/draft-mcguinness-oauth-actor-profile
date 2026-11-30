@@ -952,7 +952,7 @@ A resource server that requires actor authorization but does not enforce it on e
 * When `act` is present, implementations MUST NOT substitute `client_id`, `azp`, or another client-identity signal for it. A trusted mapping can identify the client and actor as the same entity.
 * When several actors share a client registration, an actor credential that names each actor, such as a workload identity credential, gives each a distinct (`act.iss`, `act.sub`) pair; a JWT client assertion or the [`may_act`](#may-act) path names the shared client, so recipients cannot tell those actors apart.
 * Issuers MUST NOT rewrite `client_id` or `azp` to represent delegation ([Common Issuance Rules](#common-issuance)).
-* Where explicit delegation is required, an AS rejects a non-delegated exchange ([Determine the Presenter and Binding](#token-exchange-presenter-model)), and a resource rejects a token without `act` for a request subject to a delegated-access requirement ([Validating Delegated Requests](#validating-delegated-requests)).
+* An AS MUST NOT waive an explicit-delegation requirement that applies to a request solely because the client uses a different grant type.  Where explicit delegation is required, an AS rejects a non-delegated exchange ([Determine the Presenter and Binding](#token-exchange-presenter-model)), and a resource rejects a token without `act` for a request subject to a delegated-access requirement ([Validating Delegated Requests](#validating-delegated-requests)).
 
 ## Entity Profile Trust {#subprofile-trust}
 
@@ -1254,7 +1254,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Removed requirements that restated a dependency or repeated another rule in this document, citing the dependency or pointing to the one remaining rule instead.
 * Made operational and most Security Considerations guidance descriptive, and removed permissions that granted nothing.
 * Removed the rule that singled out `txn_token` in `actor_profile_token_exchange` and the Identity Chaining metadata advice.
-* Required an AS to reject a non-delegated exchange when it knows that policy requires explicit delegation for the request, and to apply a policy-required revocation check to a delegation at any position in the inbound chain.
+* Required an AS to reject a non-delegated exchange when it knows that policy requires explicit delegation for the request, and not to waive that requirement because the client uses a different grant type; a policy-required revocation check now applies to a delegation at any position in the inbound chain.
 
 -02
 
