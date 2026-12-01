@@ -1620,7 +1620,10 @@ Table of Contents
    regardless of the requested scope.  The actor identity MUST derive
    from that delegation basis.  A sender-constrained output follows
    Sender Constraint and Proof-of-Possession Validation (Section 3.7),
-   which accepts a key-bound code for a public client.
+   which accepts a key-bound code for a public client.  When a matching
+   DPoP proof redeems a code bound to its key (Section 10 of [RFC9449])
+   and the AS establishes that key as the outermost actor's, any
+   delegated access token it issues MUST be DPoP-bound to that key.
 
    An AS that issues a refresh token together with a token carrying act
    MUST record that chain for the grant as issued, with any marking of
@@ -2013,9 +2016,10 @@ Table of Contents
       invalid_grant.  Any other missing required proof, including a
       grant proof, a workload-credential proof, or a presenter proof the
       deployment requires, uses the error its mechanism specifies for a
-      missing proof or, when the mechanism specifies none, is an input-
-      validation failure, which uses invalid_request on a grant for
-      which this document gives no input-validation error, such as the
+      missing proof; when the mechanism specifies none, it uses the
+      input-validation error of the request's grant type, as this
+      document or the companion profile that defines the grant type
+      gives it, or invalid_request when neither gives one, as for the
       authorization code grant.
 
    The following error codes apply to both AS and TTS endpoints:
