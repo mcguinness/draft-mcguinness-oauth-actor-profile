@@ -306,7 +306,7 @@ An `act` object that omits the `iss` claim conforms to {{RFC8693}} but does not 
 
 *  Implementations MUST NOT infer semantics for absent claims.
 *  When profile conformance is required for the token or assertion ([Applicability](#applicability)), recipients MUST reject the token or assertion.
-*  Otherwise, an AS MAY apply local rules for non-profile processing.  It MUST NOT add `iss` to an inherited actor, issue a token from that input that omits the inbound `act`, or carry the nonconforming chain into a profile-conforming output, and it MUST reject a request requiring a profile-conforming output.
+*  Otherwise, an AS MAY apply local rules for non-profile processing.  It MUST NOT add `iss` to an inherited actor or carry the nonconforming chain into a profile-conforming output, and it MUST reject a request requiring a profile-conforming output.
 
 ## Identifier Reconciliation {#identifier-reconciliation}
 
@@ -397,7 +397,7 @@ A confirmation member such as `act.cnf` is permitted as extension data under [Ac
 
 # JWT Assertion Grants {#jwt-assertion-grants}
 
-This section applies when an AS directly redeems a JWT assertion grant that carries an `act` claim, or receives any JWT assertion grant as a Token Exchange `subject_token`.  These requirements apply to JWT authorization grants under {{RFC7521}} and {{RFC7523}}, including ID-JAG {{I-D.ietf-oauth-identity-assertion-authz-grant}}.  Direct redemption uses the `jwt-bearer` grant type ({{RFC7523}}) or, for a DPoP-bound grant, the `jwt-dpop` grant type ({{I-D.parecki-oauth-jwt-dpop-grant}}), which {{Section 4.4 of I-D.ietf-oauth-identity-assertion-authz-grant}} requires for a DPoP-bound ID-JAG.  The grant profile defines issuance and exchange; this document defines actor representation and delegation processing.  Actor claims in JWT client authentication assertions are outside the scope of this document.
+When [Applicability](#applicability) requires actor-profile conformance or the issuer elects to conform ([Delegation Chains](#delegation-chains)), this section applies when an AS directly redeems a JWT assertion grant that carries an `act` claim, or receives any JWT assertion grant as a Token Exchange `subject_token`.  These requirements apply to JWT authorization grants under {{RFC7521}} and {{RFC7523}}, including ID-JAG {{I-D.ietf-oauth-identity-assertion-authz-grant}}.  Direct redemption uses the `jwt-bearer` grant type ({{RFC7523}}) or, for a DPoP-bound grant, the `jwt-dpop` grant type ({{I-D.parecki-oauth-jwt-dpop-grant}}), which {{Section 4.4 of I-D.ietf-oauth-identity-assertion-authz-grant}} requires for a DPoP-bound ID-JAG.  The grant profile defines issuance and exchange; this document defines actor representation and delegation processing.  Actor claims in JWT client authentication assertions are outside the scope of this document.
 
 ## Validate the Assertion {#jwt-assertion-grants-processing}
 
@@ -656,7 +656,7 @@ The `req_wl` claim identifies the requesting workload ({{Section 9.2 of I-D.ietf
 
 ## TTS Request Processing {#transaction-token-output-rules}
 
-For a [JWT assertion grant](#jwt-assertion-grant-as-subject-token), [JWT access token](#jwt-access-token-as-subject-token), or [Transaction Token](#txn-token-as-subject-token) `subject_token`, the TTS MUST apply steps 1 through 3 of [Token Exchange Processing](#token-exchange-processing) (validating each input, establishing its state, and determining the presenter) and, in place of step 4, this section. The TTS MUST apply [Common Issuance Rules](#common-issuance) and [Transaction Token Claims](#transaction-tokens) when issuing or replacing the token.
+When [Token Exchange Processing](#token-exchange-processing) applies to a request at a TTS, for a [JWT assertion grant](#jwt-assertion-grant-as-subject-token), [JWT access token](#jwt-access-token-as-subject-token), or [Transaction Token](#txn-token-as-subject-token) `subject_token`, the TTS MUST apply steps 1 through 3 of [Token Exchange Processing](#token-exchange-processing) (validating each input, establishing its state, and determining the presenter) and, in place of step 4, this section. The TTS MUST apply [Common Issuance Rules](#common-issuance) and [Transaction Token Claims](#transaction-tokens) when issuing or replacing the token.
 
 The TTS authenticates the requester under {{Section 11.5 of I-D.ietf-oauth-transaction-tokens}}. The deployment profile supplies the presenter-proof mechanism. For delegated requests, the TTS applies [Determine the Presenter and Binding](#token-exchange-presenter-model) with these requirements:
 
