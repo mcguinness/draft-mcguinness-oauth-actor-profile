@@ -1127,6 +1127,7 @@ The enterprise AS confirms that Alice permits the assistant to act for her ([Det
   "sub": "https://idp.enterprise.example/users/alice",
   "sub_profile": "user",
   "aud": "https://as.travel-provider.example",
+  "resource": "https://api.travel-provider.example",
   "client_id": "travel-assistant-client-id",
   "jti": "a1b2c3d4-...",
   "scope": "booking:create",
@@ -1184,13 +1185,14 @@ The assistant calls the booking tool's API with this token and a DPoP proof for 
 
 ## Transaction Token from the TTS {#example-txn-token}
 
-The booking tool cannot present the access token to the inventory service, because that token is bound to AgentJKT.  It exchanges the token at the TTS, presenting its WIMSE workload identity credential ({{I-D.ietf-wimse-workload-creds}}) as `actor_token` and a Workload Proof Token ({{I-D.ietf-wimse-wpt}}) for its own key (ToolJKT):
+The booking tool cannot present the access token to the inventory service, because that token is bound to AgentJKT.  It exchanges the token at the TTS, presenting its WIMSE workload identity credential ({{I-D.ietf-wimse-workload-creds}}) as `actor_token` and in the `Workload-Identity-Token` header, and a Workload Proof Token for its own key (ToolJKT) in the `Authorization` header with the `WPT` scheme, whose `wth` claim matches that credential ({{Section 2 of I-D.ietf-wimse-wpt}}).  That specification defines no use at a token endpoint; this deployment's profile does, and the WPT also authenticates the requester, because the request can carry no other `Authorization` credentials:
 
 ~~~
 POST /token HTTP/1.1
 Host: tts.travel-provider.example
 Content-Type: application/x-www-form-urlencoded
-Workload-Proof-Token: <WPT for ToolJKT>
+Authorization: WPT <WPT for ToolJKT>
+Workload-Identity-Token: <booking tool's workload identity credential>
 
 grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &subject_token=<access token>
