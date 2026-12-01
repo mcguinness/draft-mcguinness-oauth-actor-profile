@@ -1325,7 +1325,8 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Prohibited rejecting a client assertion sent as both `client_assertion` and `actor_token` as a replay of itself, limited the `actor_profile_required` introspection exception to opaque access tokens, and deferred to {{Section 7.2 of RFC9449}} when a resource returns several challenges.
 * Widened the companion-profile extension points to input, grant, and output types, sources of a new actor, and methods that establish an actor's key.
 * Defined Deployment Profile and Omission Marking, imported Trust Domain from Transaction Tokens, and folded or removed terms that another section or {{RFC8693}} already defines; folded Capability Signaling Usage into the Metadata introduction, and removed the rule that singled out `txn_token` in `actor_profile_token_exchange`, and the Identity Chaining metadata advice.
-* Updated the examples to WIMSE WPT -02 and a WIMSE actor's Workload Identifier Origin as `act.iss`.
+* Required depth 2 of implementations that support multi-hop delegation, made the resource server's (subject, actor) check a MUST for every request accepted as delegated, and required a recipient that needs a complete chain to establish completeness from a trusted assertion or agreement.
+* Added a refresh example and updated the examples to WIMSE WPT -02 and a WIMSE actor's Workload Identifier Origin as `act.iss`.
 
 -02
 
