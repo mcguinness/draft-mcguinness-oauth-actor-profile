@@ -751,6 +751,8 @@ Proof failures use these error codes:
 * **Valid proof with the wrong key.**  A valid proof whose key does not match the binding it must prove, such as a grant's `cnf.jkt` ([Verify Grant Binding and Prevent Replay](#grant-binding-replay)), is an input-validation failure.
 * **Missing proof.**  Under the `jwt-dpop` grant type, a missing DPoP proof uses `invalid_dpop_proof`, or `use_dpop_nonce` when a nonce is required ({{Section 5 of I-D.parecki-oauth-jwt-dpop-grant}}), except that for an ID-JAG carrying `cnf`, this document follows {{Section 9.11.1.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}, which specifies `invalid_grant`.  Any other missing required proof, including a grant proof, a workload-credential proof, or a presenter proof the deployment requires, uses the error its mechanism specifies for a missing proof or, when the mechanism specifies none, is an input-validation failure.
 
+When a proof also authenticates the client, such as a WPT that authenticates the requester at a TTS ({{Section 11.5 of I-D.ietf-oauth-transaction-tokens}}), a missing or invalid proof is a client-authentication failure and uses `invalid_client` ({{Section 5.2 of RFC6749}}).
+
 The following error codes apply to both AS and TTS endpoints:
 
 | Error | Condition |
