@@ -1268,7 +1268,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Extended resource server issuer trust to the outermost actor pair, and applied the total-depth rule only to a chain known to be incomplete.
 * Prohibited rejecting a client assertion sent as both `client_assertion` and `actor_token` as a replay of itself, limited the `actor_profile_required` introspection exception to opaque access tokens, and deferred to {{Section 7.2 of RFC9449}} when a resource returns several challenges.
 * Widened the companion-profile extension points to input, grant, and output types, sources of a new actor, and methods that establish an actor's key.
-* Defined Trust Domain, Deployment Profile, and Omission Marking; removed Capability Signaling Usage, the rule that singled out `txn_token` in `actor_profile_token_exchange`, and the Identity Chaining metadata advice.
+* Defined Deployment Profile and Omission Marking, imported Trust Domain from Transaction Tokens, and folded or removed terms that another section or {{RFC8693}} already defines; removed Capability Signaling Usage, the rule that singled out `txn_token` in `actor_profile_token_exchange`, and the Identity Chaining metadata advice.
 * Updated the examples to WIMSE WPT -02 and the WIMSE trust-domain `act.iss`.
 
 -02
