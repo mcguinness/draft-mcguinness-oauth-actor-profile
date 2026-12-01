@@ -199,9 +199,6 @@ Presenter:
 Grant Profile:
 : A specification that defines how a JWT authorization grant is issued and redeemed, such as ID-JAG {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
 
-Identifier Reconciliation:
-: Deciding, with configured mapping rules, whether identifiers from different claims or namespaces refer to the same entity ([Identifier Reconciliation](#identifier-reconciliation)).
-
 Trust Domain:
 : A logical grouping of systems that share a common set of security controls and policies, as {{I-D.ietf-oauth-transaction-tokens}} defines it; a WIMSE trust domain is one example.
 
