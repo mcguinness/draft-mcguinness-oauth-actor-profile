@@ -392,7 +392,7 @@ This section applies when an AS directly redeems a JWT assertion grant that carr
 
 ## Validate the Assertion {#jwt-assertion-grants-processing}
 
-The AS validates the assertion per {{Section 3 of RFC7523}}.  The `jti` claim is REQUIRED, although {{Section 3 of RFC7523}} makes it optional.
+The AS validates the assertion per {{Section 3 of RFC7523}}.  The `jti` claim is REQUIRED, although {{Section 3 of RFC7523}} makes it optional.  The AS MUST apply validation rules that keep an assertion grant distinct from other kinds of JWT that the same issuer produces ({{Section 3.12 of RFC8725}}), such as the explicit `typ` that a grant profile defines (`oauth-id-jag+jwt` for an ID-JAG).
 
 ## Validate Delegation When an Actor Is Present {#grant-delegation}
 
@@ -458,7 +458,7 @@ Each subsection below gives a `subject_token` type's validation, its issuer trus
 
 ### JWT Assertion Grant {#jwt-assertion-grant-as-subject-token}
 
-A JWT assertion grant `subject_token` is validated under [JWT Assertion Grants](#jwt-assertion-grants), with the error codes that [Error Responses](#actor-profile-error-responses) gives on this path.  That validation includes its issuer trust check.  In presenter continuation, the proof checks in [Verify Grant Binding and Prevent Replay](#grant-binding-replay) apply.
+A JWT assertion grant `subject_token` uses `subject_token_type=urn:ietf:params:oauth:token-type:jwt` or a token type that its grant profile defines, such as `urn:ietf:params:oauth:token-type:id-jag` for an ID-JAG, and is validated under [JWT Assertion Grants](#jwt-assertion-grants), with the error codes that [Error Responses](#actor-profile-error-responses) gives on this path.  That validation includes its issuer trust check.  In presenter continuation, the proof checks in [Verify Grant Binding and Prevent Replay](#grant-binding-replay) apply.
 
 The AS MUST reject presenter rebind of a DPoP- or mTLS-bound assertion grant with `invalid_request`; {{Section 9.11.1 of I-D.ietf-oauth-identity-assertion-authz-grant}} likewise requires proof of a DPoP-bound ID-JAG's key whenever the ID-JAG is used.  A grant without an enforced grant-level sender constraint is single-use under [Verify Grant Binding and Prevent Replay](#grant-binding-replay), including on rebind.
 
@@ -815,6 +815,7 @@ This profile uses the following parameters in the AS metadata document ({{RFC841
   *  `subject_token_types_supported`: OPTIONAL.  A JSON array of token-type URI strings indicating the `subject_token_type` values the AS accepts for Token Exchange requests in which actor-profile processing can apply.  Values defined by this document are:
 
      -  `urn:ietf:params:oauth:token-type:jwt`: JWT assertion grants ([JWT Assertion Grant](#jwt-assertion-grant-as-subject-token))
+     -  `urn:ietf:params:oauth:token-type:id-jag`: ID-JAGs ({{I-D.ietf-oauth-identity-assertion-authz-grant}}), a JWT assertion grant profile ([JWT Assertion Grant](#jwt-assertion-grant-as-subject-token))
      -  `urn:ietf:params:oauth:token-type:access_token`: JWT access tokens ([JWT Access Token](#jwt-access-token-as-subject-token))
      -  `urn:ietf:params:oauth:token-type:id_token`: OpenID Connect ID Tokens ([OpenID Connect ID Token](#id-tokens))
      -  `urn:ietf:params:oauth:token-type:refresh_token`: refresh tokens ([Refresh Token](#refresh-tokens))
