@@ -235,7 +235,7 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
 &request_context=%7B%22req_ip%22%3A%22198.51.100.42%22%7D
 ~~~
 
-The WIT is therefore the JWT `actor_token` defined by this profile, while the WPT provides the accompanying proof of possession required by the workload-credential profile.
+The WIT is therefore the JWT `actor_token` defined by this profile, while the WPT provides the accompanying proof of possession required by the workload-credential profile.  This deployment's profile also uses the WPT to authenticate the requester, one of the methods that Transaction Tokens (draft-ietf-oauth-transaction-tokens-11, Section 11.5) lists.
 
 The TTS applies actor-profile processing per [TTS Request Processing](https://mcguinness.github.io/draft-mcguinness-oauth-actor-profile/draft-mcguinness-oauth-actor-profile.html#transaction-token-output-rules): it preserves `sub` and `sub_profile` from the `subject_token`, sets `req_wl` to the authenticated Booking Tool, and creates a new outermost `act` object for the Booking Tool while nesting the `subject_token`'s existing `act` claim beneath it.  In this WIMSE-based deployment, the deployment profile defines the `cnf.jkt` binding, proven by the WPT, and the TTS binds the issued token to the Booking Tool's presenter key (`ToolJKT`), which the WIT's `cnf.jwk` carries:
 
