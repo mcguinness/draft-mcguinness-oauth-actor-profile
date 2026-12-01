@@ -686,9 +686,9 @@ Table of Contents
    access-control decision, including scope determination.  Structural
    rules, such as the depth limit, the actor object requirements, and a
    local limit on repeated identifiers (Determine the Output Chain
-   (Section 3.6.2)), still apply to every actor object.  Revocation of a
-   prior delegation is checked against the AS's own issuance records,
-   not nested act objects (Delegation Revocation (Section 13.11)).
+   (Section 3.6.2)), still apply to every actor object.  A revocation
+   check for a prior delegation uses the sources that Delegation
+   Revocation (Section 13.11) permits, not nested act objects.
 
    An inner act object is endorsed only by the carrier token's
    signature, not by independent verification at each prior hop.  For
@@ -1148,9 +1148,13 @@ Table of Contents
    applies Section 4.4.1 of
    [I-D.ietf-oauth-identity-assertion-authz-grant], including its
    tenant, client_id, and resource rules, and the issued token stays
-   within the resources that the ID-JAG permits.  In presenter
-   continuation, the proof checks in Verify Grant Binding and Prevent
-   Replay (Section 4.3) apply.
+   within the resources that the ID-JAG permits.  On Token Exchange,
+   when the AS declines to issue for a resource that the ID-JAG permits,
+   it uses invalid_target (Common Issuance Rules (Section 6.1)) rather
+   than the access_denied that Section 4.4 of
+   [I-D.ietf-oauth-identity-assertion-authz-grant] specifies for direct
+   redemption.  In presenter continuation, the proof checks in Verify
+   Grant Binding and Prevent Replay (Section 4.3) apply.
 
    The AS MUST reject presenter rebind of a DPoP- or mTLS-bound
    assertion grant with invalid_request; Section 9.11.1 of
@@ -3136,7 +3140,8 @@ A.3.  Transaction Token from the TTS
    Identity-Token header, and a Workload Proof Token for its own key
    (ToolJKT) in the Authorization header with the WPT scheme, whose wth
    claim matches that credential and whose oth claim covers the access
-   token (Section 2 of [I-D.ietf-wimse-wpt]).  That specification
+   token under a subject_token member that this deployment's profile
+   defines (Section 2 of [I-D.ietf-wimse-wpt]).  That specification
    defines no use at a token endpoint; this deployment's profile does,
    and the WPT also authenticates the requester, because the request can
    carry no other Authorization credentials:
