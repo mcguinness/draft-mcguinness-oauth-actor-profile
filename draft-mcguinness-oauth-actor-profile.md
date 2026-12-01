@@ -1168,6 +1168,57 @@ Under [JWT Assertion Grants](#jwt-assertion-grants), the travel provider AS vali
 
 The assistant calls the booking tool's API with this token and a DPoP proof for AgentJKT.  The booking tool validates both and authorizes Alice and the assistant as the (subject, actor) pair ([Actor Authorization](#actor-authorization)).
 
+## Refreshing the Access Token {#example-refresh}
+
+The travel provider AS also issued a refresh token, recorded the `act` chain with the grant, and recorded AgentJKT as the actor's established key ([Other Grants and Refresh Tokens](#delegated-token-issuance)).  The assistant refreshes with a DPoP proof for AgentJKT:
+
+~~~
+NOTE: '\' line wrapping per RFC 8792
+
+POST /token HTTP/1.1
+Host: as.travel-provider.example
+Content-Type: application/x-www-form-urlencoded
+DPoP: <proof for AgentJKT>
+
+grant_type=refresh_token
+&refresh_token=<refresh token>
+&client_assertion=<assistant's client assertion for this AS>
+&client_assertion_type=urn:ietf:params:oauth:\
+  client-assertion-type:jwt-bearer
+~~~
+
+The AS carries the recorded chain, with any recorded omission marking, into the refreshed token unchanged.  Only token-specific claims, such as `jti`, change:
+
+~~~json
+{
+  "iss": "https://as.travel-provider.example",
+  "sub": "https://idp.enterprise.example/users/alice",
+  "sub_profile": "user",
+  "aud": "https://api.travel-provider.example",
+  "client_id": "travel-assistant-client-id",
+  "jti": "uvw654",
+  "scope": "booking:create",
+  "cnf": { "jkt": "NzbLsXh8uDCcd7MN..." },
+  "act": {
+    "sub": "https://agents.enterprise.example/travel-assistant",
+    "iss": "https://as.enterprise.example",
+    "sub_profile": "ai_agent"
+  }
+}
+~~~
+
+A conformance test compares the parsed JSON values of the recorded and issued `act` objects, member by member, so that differences in member order or whitespace do not matter.  If the AS can no longer recover the recorded chain, for example because the grant's delegation state was deleted, it rejects the refresh rather than issue a token without `act`; a temporary failure to read that state is a server error instead ([Error Responses](#actor-profile-error-responses)):
+
+~~~
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "error": "invalid_grant"
+}
+~~~
+
 ## Transaction Token from the TTS {#example-txn-token}
 
 The booking tool cannot present the access token to the inventory service, because that token is bound to AgentJKT.  It exchanges the token at the TTS, presenting its WIMSE workload identity credential ({{I-D.ietf-wimse-workload-creds}}) as `actor_token` and, with the same value, in the `Workload-Identity-Token` header, and a Workload Proof Token for its own key (ToolJKT) in the `Authorization` header with the `WPT` scheme, whose `wth` claim matches that credential and whose `oth` claim covers the access token under a `subject_token` member that this deployment's profile defines ({{Section 2 of I-D.ietf-wimse-wpt}}).  That specification defines no use at a token endpoint; this deployment's profile does, and uses the WPT to authenticate the requester, one of the methods that {{Section 11.5 of I-D.ietf-oauth-transaction-tokens}} lists:
