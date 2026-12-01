@@ -649,9 +649,11 @@ Table of Contents
    profile, that applies to that input; recognizing the input's token-
    type URI alone does not show that one applies.  If none applies, the
    issuer MUST reject the request as an input-validation failure (Error
-   Responses (Section 9)).  A request to which this profile does not
-   apply is processed under [RFC8693] alone, including an input that
-   carries act.  The steps say "the AS"; they apply equally to a TTS.
+   Responses (Section 9)).  When this profile does not apply, the issuer
+   processes the request under the applicable grant and token
+   specifications, including when an input carries act, except that an
+   act object without iss remains subject to Actor Object Structure
+   (Section 3.4).  The steps say "the AS"; they apply equally to a TTS.
 
 3.6.1.  Validate the Inbound Chain
 
@@ -3225,10 +3227,11 @@ A.3.  Transaction Token from the TTS
    }
 
    The outermost act.iss is the namespace context for the tool's
-   identifier, here the issuer of its workload identity credential
-   (Validate the Actor Token (Section 5.2)).  The inventory service
-   authorizes Alice and the booking tool; the assistant is prior-actor
-   context, kept for audit (Validate the Inbound Chain (Section 3.6.1)).
+   identifier, here the URI formed from the scheme and authority of the
+   tool's workload identifier (Validate the Actor Token (Section 5.2)).
+   The inventory service authorizes Alice and the booking tool; the
+   assistant is prior-actor context, kept for audit (Validate the
+   Inbound Chain (Section 3.6.1)).
 
 Appendix B.  Service-to-Service Delegation Example
 
