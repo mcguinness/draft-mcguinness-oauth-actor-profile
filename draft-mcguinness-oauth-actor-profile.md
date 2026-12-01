@@ -285,7 +285,7 @@ Issuers and consumers MUST ignore unrecognized `act` members unless another spec
 An `act` object that omits the `iss` claim conforms to {{RFC8693}} but does not conform to this profile.  For such an object:
 
 *  Implementations MUST NOT infer semantics for absent claims.
-*  When profile conformance is required for the token or assertion ([Applicability](#applicability)), recipients MUST reject the token or assertion.
+*  When profile conformance is required for the token or assertion ([Applicability](#applicability)), or the issuer has elected to conform ([Delegation Chains](#delegation-chains)), recipients MUST reject the token or assertion.
 *  Otherwise, an AS MAY apply local rules for non-profile processing.  It MUST NOT add `iss` to an inherited actor or carry the nonconforming chain into a profile-conforming output, and it MUST reject a request requiring a profile-conforming output.
 
 ## Identifier Reconciliation {#identifier-reconciliation}
