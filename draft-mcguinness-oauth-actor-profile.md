@@ -472,7 +472,7 @@ A Transaction Token `subject_token` uses `subject_token_type=urn:ietf:params:oau
 
 When a Transaction Token `subject_token` is used for presenter rebind ([Determine the Presenter and Binding](#token-exchange-presenter-model)), the AS or TTS MUST reject the request with `invalid_request` unless local policy permits the authenticated requester to exchange Transaction Tokens from that TTS for that token's audience and transaction.  A Transaction Token's `aud` identifies a trust domain ({{Section 9.2 of I-D.ietf-oauth-transaction-tokens}}), so `aud` alone does not establish that permission.
 
-The `req_wl` claim identifies the workload that requested the Transaction Token from the TTS.  For a JWT access token output, the AS MAY use `req_wl` for audit or local policy decisions but MUST NOT carry it forward into the issued JWT access token.  When the AS cannot determine the authority the Transaction Token represents in the output's scope vocabulary, it MUST reject the request with `invalid_scope`, as {{Section 13.14 of I-D.ietf-oauth-transaction-tokens}} requires of a TTS.  Other Transaction Token field semantics remain defined by {{I-D.ietf-oauth-transaction-tokens}}, {{RFC8693}}, and local policy.
+The `req_wl` claim identifies the workload that requested the Transaction Token from the TTS.  For a JWT access token output, the AS MAY use `req_wl` for audit or local policy decisions but MUST NOT carry it forward into the issued JWT access token.  When the AS cannot determine the authority the Transaction Token represents in the output's scope vocabulary, it MUST reject the request, as {{Section 13.14 of I-D.ietf-oauth-transaction-tokens}} requires of a TTS, with the `invalid_scope` error code, which this document assigns.  Other Transaction Token field semantics remain defined by {{I-D.ietf-oauth-transaction-tokens}}, {{RFC8693}}, and local policy.
 
 ### OpenID Connect ID Token {#id-tokens}
 
@@ -593,7 +593,7 @@ After validating the inputs for the applicable grant, the issuer MUST apply the 
   * Such an issuer MUST preserve unrecognized but syntactically valid values that it carries forward.
 * For a delegated output, set top-level `cnf` only to a key or certificate established as the outermost actor's ([Sender Constraint and Proof-of-Possession Validation](#delegated-pop-validation)). For a sender-constrained delegated Token Exchange output, set it according to [Determine the Presenter and Binding](#token-exchange-presenter-model). In all other cases, subject to the first sentence, apply the grant or token specification and its proof mechanism (for example, {{Section 9.11.1.1 of I-D.ietf-oauth-identity-assertion-authz-grant}} for an ID-JAG).
 * The issuer MAY preserve inbound client identifiers as the output profile or local policy permits. They MUST retain their client-identity meaning.
-* For Token Exchange, issue for every requested `audience` and `resource` or reject with `invalid_target` ({{Section 2.2.2 of RFC8693}}), unless the output specification permits a subset, as {{Section 4.3.3 of I-D.ietf-oauth-identity-assertion-authz-grant}} does for ID-JAG resources. Other grants follow {{Section 2.2 of RFC8707}}.
+* For Token Exchange, issue for every requested `audience` and `resource` or reject with `invalid_target`, unless the output specification permits a subset, as {{Section 4.3.3 of I-D.ietf-oauth-identity-assertion-authz-grant}} does for ID-JAG resources; this narrows {{Section 2.2.2 of RFC8693}}, which only recommends `invalid_target`. Other grants follow {{Section 2.2 of RFC8707}}.
 
 ## Effective Scope {#effective-scope}
 
@@ -628,7 +628,7 @@ An AS that issues a refresh token together with a token carrying `act` MUST reco
 A TTS is a specialized authorization server that issues short-lived Transaction Tokens under {{I-D.ietf-oauth-transaction-tokens}}. This profile applies the following claim rules.
 
 `iss`:
-: Identifies the TTS. A token carrying `act` MUST carry `iss`, and recipients MUST reject it if `iss` is missing. A TTS MAY omit `iss` only if the token carries no `act` and all recipients know the issuer out of band; those recipients identify the issuer using the Transaction Token specification and local configuration.
+: Identifies the TTS. A token carrying `act` MUST carry `iss`, although {{Section 9.2 of I-D.ietf-oauth-transaction-tokens}} makes `iss` optional, and recipients MUST reject it if `iss` is missing. A TTS MAY omit `iss` only if the token carries no `act` and all recipients know the issuer out of band; those recipients identify the issuer using the Transaction Token specification and local configuration.
 
 `req_wl`:
 : This claim provides TTS-level workload context and MUST NOT be treated as a substitute for `act.sub`; see [Actor Claim in Transaction Tokens](#actor-claim-in-transaction-tokens).
