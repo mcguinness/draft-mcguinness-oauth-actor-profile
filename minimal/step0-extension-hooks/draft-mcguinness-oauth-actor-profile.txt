@@ -537,10 +537,10 @@ Table of Contents
       (Section 3.1), recipients MUST reject the token or assertion.
 
    *  Otherwise, an AS MAY apply local rules for non-profile processing.
-      It MUST NOT add iss to an inherited actor, silently drop the
-      inbound act, or carry the nonconforming chain into a profile-
-      conforming output, and it MUST reject a request requiring that
-      output.
+      It MUST NOT add iss to an inherited actor, issue a token from that
+      input that omits the inbound act, or carry the nonconforming chain
+      into a profile-conforming output, and it MUST reject a request
+      requiring a profile-conforming output.
 
 3.5.  Identifier Reconciliation
 
@@ -624,8 +624,9 @@ Table of Contents
    does not show that one applies.  Otherwise, the issuer MUST NOT carry
    that chain into a profile-conforming output, MUST NOT issue a token
    from that input that omits that act, and MUST reject a request
-   requiring that output as an input-validation failure (Error Responses
-   (Section 9)).  The steps say "the AS"; they apply equally to a TTS.
+   requiring a profile-conforming output as an input-validation failure
+   (Error Responses (Section 9)).  The steps say "the AS"; they apply
+   equally to a TTS.
 
 3.6.1.  Validate the Inbound Chain
 
@@ -784,10 +785,12 @@ Table of Contents
    method.
 
    An issuer MUST NOT bind a delegated token to a key or certificate
-   that it has not established as the outermost actor's.  A proof of
-   possession shows only that the requester holds a key, not whose key
-   it is.  The issuer establishes that the key or certificate is the
-   actor's only from one of the following:
+   that it has not established as the outermost actor's.  This rule
+   governs the top-level cnf of a delegated token, not the binding of a
+   refresh token to the client that holds it (Section 5 of [RFC9449]).
+   A proof of possession shows only that the requester holds a key, not
+   whose key it is.  The issuer establishes that the key or certificate
+   is the actor's only from one of the following:
 
    *  a validated input or grant that already binds that key or
       certificate to that actor, as on bound continuation, including a
@@ -800,41 +803,45 @@ Table of Contents
    *  authentication of a client that is that actor under Identifier
       Reconciliation (Section 3.5);
 
-   *  on the authorization code grant, trusted authorization state that
-      identifies the client as the actor for the grant, together with a
-      code bound to the client's key (Section 10 of [RFC9449], including
-      through a pushed authorization request as Section 10.1 of
-      [RFC9449] describes) and a redemption proof that matches that key;
-      or
+   *  on the authorization code grant, trusted authorization state, such
+      as a consent record or the client's registration, that identifies
+      the client as the actor for the grant, together with a code bound
+      to the client's key (Section 10 of [RFC9449], including through a
+      pushed authorization request as Section 10.1 of [RFC9449]
+      describes) and a redemption proof that matches that key; or
 
    *  a method that a companion profile defines (Companion Profiles and
       Extension Points (Section 11)).
 
    A request asks for a sender-constrained delegated token, and proposes
    its output key or certificate, by carrying a DPoP proof ([RFC9449])
-   or, when it carries no DPoP proof, because the client is registered
-   for certificate-bound access tokens ([RFC8705]).  A DPoP proof that
-   the request carries to prove an input's binding asks for one only
-   where the rules for that grant or exchange say so; on a Token
-   Exchange presenter rebind, a proof that only satisfies the
-   subject_token's sender constraint does not.
+   or a proof under a mechanism that a deployment or companion profile
+   defines for the output, or, when it carries no such proof, because
+   the client is registered for certificate-bound access tokens
+   ([RFC8705]).  Registration for DPoP-bound (Section 5.2 of [RFC9449])
+   or certificate-bound (Section 3.4 of [RFC8705]) access tokens asks
+   for, but does not by itself require, sender-constrained output.  A
+   DPoP proof whose key matches only the binding of the subject_token or
+   grant asks for one only where the rules for that grant or exchange
+   say so; on a Token Exchange presenter rebind, it does not.  On bound
+   continuation, the request proposes the subject_token's binding,
+   whatever other proof it carries.
 
    If the issuer cannot establish that the proposed output key or
    certificate belongs to the outermost actor, it MUST reject the
    request when the applicable grant, profile, or policy requires
    sender-constrained output, whatever the source of the actor; Error
-   Responses (Section 9) gives the error code.  Otherwise, it MAY issue
-   a bearer token if the request satisfies all other issuance
-   requirements.  For DPoP, a token_type of Bearer tells the client that
-   the access token is not DPoP-bound, and a client that needs DPoP
-   protection discards the response (Section 5 of [RFC9449]).  That
-   signal does not reveal an omitted certificate binding, because a
-   client presents a certificate-bound access token as [RFC6750]
-   describes (Section 3 of [RFC8705]).  A missing required proof, an
-   invalid proof, and a valid proof that fails an input's own binding
-   remain errors under Error Responses (Section 9).  A rejection under
-   this paragraph does not redeem the authorization code or rotate the
-   refresh token.
+   Responses (Section 9) gives the error code.  If it cannot establish
+   that and no such requirement applies, it MAY issue a bearer token if
+   the request satisfies all other issuance requirements.  For DPoP, a
+   token_type of Bearer tells the client that the access token is not
+   DPoP-bound, and a client that needs DPoP protection discards the
+   response (Section 5 of [RFC9449]).  That signal does not reveal an
+   omitted certificate binding, because a client presents a certificate-
+   bound access token as [RFC6750] describes (Section 3 of [RFC8705]).
+   A missing required proof, an invalid proof, and a valid proof that
+   fails an input's own binding remain errors under Error Responses
+   (Section 9).
 
    A confirmation member such as act.cnf is permitted as extension data
    under Actor Object Structure (Section 3.4) and has no proof-of-
@@ -941,7 +948,7 @@ Table of Contents
    governs whether it can sender-constrain the issued token and when it
    rejects the request.  If the AS verifies proof of possession of a key
    or certificate in the request, establishes that key or certificate as
-   the outermost actor's, and either the client requests a sender-
+   the outermost actor's, and either the request asks for a sender-
    constrained token or local policy requires one, the AS MUST issue a
    token bound to that key or certificate.  This narrows Sections
    9.11.1.2.3 and 9.11.2.2 of
@@ -1553,8 +1560,9 @@ Table of Contents
       Constraint and Proof-of-Possession Validation (Section 3.7)).  For
       a sender-constrained delegated Token Exchange output, set it
       according to Determine the Presenter and Binding (Section 5.4).
-      In all other cases, apply the grant or token specification and its
-      proof mechanism (for example, Section 9.11.1.1 of
+      In all other cases, subject to the first sentence, apply the grant
+      or token specification and its proof mechanism (for example,
+      Section 9.11.1.1 of
       [I-D.ietf-oauth-identity-assertion-authz-grant] for an ID-JAG).
 
    *  The issuer MAY preserve inbound client identifiers as the output
@@ -1635,10 +1643,13 @@ Table of Contents
    regardless of the requested scope.  The actor identity MUST derive
    from that delegation basis.  A sender-constrained output follows
    Sender Constraint and Proof-of-Possession Validation (Section 3.7),
-   which accepts a key-bound code for a public client.  When a matching
-   DPoP proof redeems a code bound to its key (Section 10 of [RFC9449])
-   and the AS establishes that key as the outermost actor's, any
-   delegated access token it issues MUST be DPoP-bound to that key.
+   which accepts a key-bound code as evidence when trusted authorization
+   state identifies the client as the actor.  When a matching DPoP proof
+   redeems a code bound to its key (Section 10 of [RFC9449]) and the AS
+   establishes that key as the outermost actor's, any delegated access
+   token it issues MUST be DPoP-bound to that key.  This narrows
+   Section 5 of [RFC9449], which lets an authorization server issue an
+   access token that is not DPoP-bound.
 
    An AS that issues a refresh token together with a token carrying act
    MUST record that chain for the grant as issued, with any marking of
@@ -1967,12 +1978,14 @@ Table of Contents
    identifier reconciliation that processing requires, except the
    may_act (Section 5.3) match.  On Token Exchange, a rule that this
    document states with invalid_grant for a JWT assertion grant uses
-   invalid_request instead.  On any other grant type, an input-
-   validation failure uses the error that the companion profile defining
-   that grant type gives or, when none does, invalid_request, as on the
-   authorization code and refresh_token grants; on the refresh_token
-   grant, invalid_grant remains only for a refresh token that its
-   recorded delegation state makes unusable.
+   invalid_request instead.  On the authorization code and refresh_token
+   grants, an input-validation failure under this profile, such as a
+   missing or mismatched proof, uses invalid_request; invalid_grant
+   remains for a code or refresh token that is invalid, expired, or
+   revoked (Section 5.2 of [RFC6749]) and for a refresh token that its
+   recorded delegation state makes unusable.  On a grant type that a
+   companion profile defines, it uses the error that profile gives or,
+   when the profile gives none, invalid_request.
 
    When an issuer cannot produce the output chain that Determine the
    Output Chain (Section 3.6.2) requires, the error follows the cause.
@@ -2051,18 +2064,19 @@ Table of Contents
    |                    | that would exceed the depth limit, or a      |
    |                    | required output binding whose proposed       |
    |                    | key or certificate the issuer cannot         |
-   |                    | establish as the outermost actor's; on       |
-   |                    | a Token Exchange request, or on a grant      |
-   |                    | type with no input-validation error of       |
-   |                    | its own, also input-validation failures      |
+   |                    | establish as the outermost actor's; on a     |
+   |                    | Token Exchange, authorization code, or       |
+   |                    | refresh_token request, or a companion-       |
+   |                    | defined grant type whose profile gives       |
+   |                    | no input-validation error, also input-       |
+   |                    | validation failures under this profile       |
    +--------------------+----------------------------------------------+
-   | invalid_grant      | On a JWT assertion grant request:            |
-   |                    | input-validation failures, including an      |
+   | invalid_grant      | On a JWT assertion grant request: input-     |
+   |                    | validation failures, including an            |
    |                    | invalid assertion, untrusted issuer, or      |
-   |                    | failed grant binding; on a                   |
-   |                    | refresh_token grant request: a refresh       |
-   |                    | token that its recorded delegation           |
-   |                    | state makes unusable                         |
+   |                    | failed grant binding; on a refresh_token     |
+   |                    | grant request: a refresh token that its      |
+   |                    | recorded delegation state makes unusable     |
    +--------------------+----------------------------------------------+
    | invalid_scope      | No effective scope remains for reasons       |
    |                    | other than categorical actor denial, or      |
@@ -2332,15 +2346,15 @@ Table of Contents
       for each:
 
       -  *Input type:* how an issuer unambiguously recognizes that the
-         profile's validation rules apply to an input (Section 3.12 of
-         [RFC8725]), including one whose token-type URI other credential
-         types share; its validation, its issuer trust check or that it
-         has none, and how it prevents replay or that it does not; for
-         an input with a binding, whether a proof of that binding also
-         asks for a sender-constrained output; and, for an actor_token
-         type, how the issuer ensures that exactly one supported actor-
-         credential profile applies (Validate the Actor Token
-         (Section 5.2)).
+         profile's credential validation profile applies to an input
+         (Section 3.12 of [RFC8725]), including one whose token-type URI
+         other credential types share; its validation, its issuer trust
+         check or that it has none, and how it prevents replay or that
+         it does not; for an input with a binding, whether a proof of
+         that binding also asks for a sender-constrained output; and,
+         for an actor_token type, how the issuer ensures that exactly
+         one supported actor-credential profile applies (Validate the
+         Actor Token (Section 5.2)).
 
       -  *subject_token type:* the items for an input type, its entries
          in Subject Token Rules by Type (Table 6), and whether presenter
@@ -2547,17 +2561,17 @@ Table of Contents
    presenter proof against the top-level cnf claim (Validating Delegated
    Requests (Section 8.1)).  Requesting delegated tokens with the
    resource parameter ([RFC8707]) also restricts their audience, which
-   limits where a leaked token can be used.  Presenter rebind requires
-   no proof from the prior presenter (Determine the Presenter and
-   Binding (Section 5.4)), so a requester holding a leaked bound JWT
-   access token or Transaction Token can rebind it to a new actor that
-   the requester itself establishes (Delegation Chains (Section 3.6))
-   and that is authorized to act for the token's subject.  The checks on
-   the requester for a JWT access token or Transaction Token
-   subject_token (JWT Access Token (Section 5.1.2), Transaction Token
-   (Section 5.1.3)) limit this to requesters that local policy permits
-   to exchange such tokens, but neither check shows that the prior
-   presenter agreed to the handoff.
+   limits where a leaked token can be used.  Presenter rebind of a JWT
+   access token or Transaction Token requires no proof from the prior
+   presenter (Determine the Presenter and Binding (Section 5.4)), so a
+   requester holding a leaked bound JWT access token or Transaction
+   Token can rebind it to a new actor that the requester itself
+   establishes (Delegation Chains (Section 3.6)) and that is authorized
+   to act for the token's subject.  The checks on the requester for a
+   JWT access token or Transaction Token subject_token (JWT Access Token
+   (Section 5.1.2), Transaction Token (Section 5.1.3)) limit this to
+   requesters that local policy permits to exchange such tokens, but
+   neither check shows that the prior presenter agreed to the handoff.
 
    This document does not define per-hop actor-key provenance within the
    delegation chain.  Deployments that need stronger assurance for
@@ -3201,8 +3215,9 @@ Document History
       evidence that establishes it, including a key-bound authorization
       code for a public client, and, when the issuer cannot establish
       the proposed key, required rejection with invalid_request where
-      sender-constrained output is required and allowed a bearer token
-      otherwise.
+      sender-constrained output is required, including by the applicable
+      grant or policy but not by client registration alone, and allowed
+      a bearer token otherwise.
 
    *  Made the actor that an independent delegation basis identifies
       outside Token Exchange a new actor for the output chain; required
