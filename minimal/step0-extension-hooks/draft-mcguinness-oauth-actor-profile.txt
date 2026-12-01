@@ -816,16 +816,17 @@ Table of Contents
    A request asks for a sender-constrained delegated token, and proposes
    its output key or certificate, by carrying a DPoP proof ([RFC9449])
    or a proof under a mechanism that a deployment or companion profile
-   defines for the output, or, when it carries no such proof, because
-   the client is registered for certificate-bound access tokens
-   ([RFC8705]).  Registration for DPoP-bound (Section 5.2 of [RFC9449])
-   or certificate-bound (Section 3.4 of [RFC8705]) access tokens asks
-   for, but does not by itself require, sender-constrained output.  A
-   DPoP proof whose key matches only the binding of the subject_token or
-   grant asks for one only where the rules for that grant or exchange
-   say so; on a Token Exchange presenter rebind, it does not.  On bound
-   continuation, the request proposes the subject_token's binding,
-   whatever other proof it carries.
+   defines for the output, or, when no proof in the request selects an
+   output binding, because the client is registered for certificate-
+   bound access tokens ([RFC8705]).  Registration for DPoP-bound
+   (Section 5.2 of [RFC9449]) or certificate-bound (Section 3.4 of
+   [RFC8705]) access tokens asks for, but does not by itself require,
+   sender-constrained output.  A DPoP proof whose key matches only the
+   binding of the subject_token or grant asks for one only where the
+   rules for that grant or exchange say so; on a Token Exchange
+   presenter rebind, it does not.  On bound continuation, the request
+   proposes the subject_token's binding, whatever other proof it
+   carries.
 
    If the issuer cannot establish that the proposed output key or
    certificate belongs to the outermost actor, it MUST reject the
@@ -2002,14 +2003,13 @@ Table of Contents
    (HTTP 5xx) rather than with any of these codes, so that the client
    can retry rather than discard its grant.
 
-   When the applicable grant, profile, or policy requires a sender-
-   constrained delegated token and the issuer cannot establish the
+   If the issuer rejects a request because it cannot establish the
    proposed output key or certificate as the outermost actor's (Sender
-   Constraint and Proof-of-Possession Validation (Section 3.7)), the
-   issuer uses the invalid_request error code on every grant type, even
-   though the grant and any proof are valid.  An absent required proof
-   follows the missing-proof rule below, and a valid proof that does not
-   match an input's own binding is an input-validation failure.
+   Constraint and Proof-of-Possession Validation (Section 3.7)), it uses
+   the invalid_request error code on every grant type, even though the
+   grant and any proof are valid.  An absent required proof follows the
+   missing-proof rule below, and a valid proof that does not match an
+   input's own binding is an input-validation failure.
 
    When more than one check fails, these groups govern which error the
    AS or TTS returns, not the order in which it makes the checks.  Among
@@ -2019,8 +2019,8 @@ Table of Contents
    1.  Client-authentication and proof-mechanism errors.
 
    2.  The input-validation errors above and other invalid_request
-       errors, including a required output binding whose key or
-       certificate the issuer cannot establish as the outermost actor's.
+       errors, including a rejection because the issuer cannot establish
+       the proposed output key or certificate as the outermost actor's.
 
    3.  invalid_target, actor_unauthorized, and invalid_scope, among
        which it can return any that applies.
@@ -2056,46 +2056,46 @@ Table of Contents
 
    The following error codes apply to both AS and TTS endpoints:
 
-   +====================+==============================================+
-   | Error              | Condition                                    |
-   +====================+==============================================+
-   | invalid_request    | Malformed request, missing required          |
-   |                    | request parameter, an actor addition         |
-   |                    | that would exceed the depth limit, or a      |
-   |                    | required output binding whose proposed       |
-   |                    | key or certificate the issuer cannot         |
-   |                    | establish as the outermost actor's; on a     |
-   |                    | Token Exchange, authorization code, or       |
-   |                    | refresh_token request, or a companion-       |
-   |                    | defined grant type whose profile gives       |
-   |                    | no input-validation error, also input-       |
-   |                    | validation failures under this profile       |
-   +--------------------+----------------------------------------------+
-   | invalid_grant      | On a JWT assertion grant request: input-     |
-   |                    | validation failures, including an            |
-   |                    | invalid assertion, untrusted issuer, or      |
-   |                    | failed grant binding; on a refresh_token     |
-   |                    | grant request: a refresh token that its      |
-   |                    | recorded delegation state makes unusable     |
-   +--------------------+----------------------------------------------+
-   | invalid_scope      | No effective scope remains for reasons       |
-   |                    | other than categorical actor denial, or      |
-   |                    | a Transaction Token's scope authority        |
-   |                    | cannot be determined                         |
-   +--------------------+----------------------------------------------+
-   | actor_unauthorized | Actor policy prohibits the request,          |
-   |                    | rejects the actor type, or cannot            |
-   |                    | confirm the required delegation              |
-   |                    | relationship                                 |
-   +--------------------+----------------------------------------------+
-   | invalid_target     | The AS cannot meet a resource's              |
-   |                    | actor_profile_required (Protected            |
-   |                    | Resource Metadata (Section 10.2)), or,       |
-   |                    | on a Token Exchange request, cannot          |
-   |                    | issue for every requested audience and       |
-   |                    | resource (Common Issuance Rules              |
-   |                    | (Section 6.1))                               |
-   +--------------------+----------------------------------------------+
+     +====================+==========================================+
+     | Error              | Condition                                |
+     +====================+==========================================+
+     | invalid_request    | Malformed request, missing required      |
+     |                    | request parameter, an actor addition     |
+     |                    | that would exceed the depth limit, or a  |
+     |                    | rejection because the issuer cannot      |
+     |                    | establish the proposed output key or     |
+     |                    | certificate as the outermost actor's; on |
+     |                    | a Token Exchange, authorization code, or |
+     |                    | refresh_token request, or a companion-   |
+     |                    | defined grant type whose profile gives   |
+     |                    | no input-validation error, also input-   |
+     |                    | validation failures under this profile   |
+     +--------------------+------------------------------------------+
+     | invalid_grant      | On a JWT assertion grant request: input- |
+     |                    | validation failures, including an        |
+     |                    | invalid assertion, untrusted issuer, or  |
+     |                    | failed grant binding; on a refresh_token |
+     |                    | grant request: a refresh token that its  |
+     |                    | recorded delegation state makes unusable |
+     +--------------------+------------------------------------------+
+     | invalid_scope      | No effective scope remains for reasons   |
+     |                    | other than categorical actor denial, or  |
+     |                    | a Transaction Token's scope authority    |
+     |                    | cannot be determined                     |
+     +--------------------+------------------------------------------+
+     | actor_unauthorized | Actor policy prohibits the request,      |
+     |                    | rejects the actor type, or cannot        |
+     |                    | confirm the required delegation          |
+     |                    | relationship                             |
+     +--------------------+------------------------------------------+
+     | invalid_target     | The AS cannot meet a resource's          |
+     |                    | actor_profile_required (Protected        |
+     |                    | Resource Metadata (Section 10.2)), or,   |
+     |                    | on a Token Exchange request, cannot      |
+     |                    | issue for every requested audience and   |
+     |                    | resource (Common Issuance Rules          |
+     |                    | (Section 6.1))                           |
+     +--------------------+------------------------------------------+
 
                 Table 9: Error Codes for AS and TTS Requests
 
@@ -3214,10 +3214,10 @@ Document History
       or certificate established as the outermost actor's, listed the
       evidence that establishes it, including a key-bound authorization
       code for a public client, and, when the issuer cannot establish
-      the proposed key, required rejection with invalid_request where
-      sender-constrained output is required, including by the applicable
-      grant or policy but not by client registration alone, and allowed
-      a bearer token otherwise.
+      the proposed key, required rejection where sender-constrained
+      output is required by the applicable grant or policy, not by
+      client registration alone, allowed a bearer token otherwise, and
+      mapped any such rejection to invalid_request.
 
    *  Made the actor that an independent delegation basis identifies
       outside Token Exchange a new actor for the output chain; required
