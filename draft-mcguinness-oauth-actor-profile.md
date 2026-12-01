@@ -443,15 +443,15 @@ When a Token Exchange request ({{RFC8693}}) presents a `subject_token` or `actor
 
 ## Validate the Subject Token {#token-exchange-input-processing}
 
-Each subsection below gives a `subject_token` type's validation, its issuer trust check if it has one, and its other rules.  For each `subject_token` input, the state it establishes, whether it allows presenter continuation ([Determine the Presenter and Binding](#token-exchange-presenter-model)), and its scope ceiling:
+Each subsection below gives a `subject_token` type's validation, its issuer trust check if it has one, and its other rules.  For each `subject_token` input, the state it establishes, whether it allows presenter continuation and rebind ([Determine the Presenter and Binding](#token-exchange-presenter-model)), and its scope ceiling:
 
-| Input | Establishes | Continuation | Scope ceiling |
-|---|---|---|---|
-| JWT assertion grant | `sub`, `sub_profile`, top-level `cnf`, `act` | Allowed | Its `scope` claim when present, otherwise what its direct redemption would authorize |
-| JWT access token | `sub`, `sub_profile`, top-level `cnf`, `act` | Allowed | Its effective scope |
-| Transaction Token | `sub`, `sub_profile`, top-level `cnf`, `act` | Allowed | The authority it represents |
-| ID Token | `sub` only; no chain | Not allowed | None; scope comes from the `actor_token` (if any), {{RFC8693}}, and local policy |
-| Refresh token | `sub`, recorded chain | Not allowed | Its authorized scope |
+| Input | Establishes | Continuation | Rebind | Scope ceiling |
+|---|---|---|---|---|
+| JWT assertion grant | `sub`, `sub_profile`, top-level `cnf`, `act` | Allowed | Unbound grant only | Its `scope` claim when present, otherwise what its direct redemption would authorize |
+| JWT access token | `sub`, `sub_profile`, top-level `cnf`, `act` | Allowed | Supersedes binding | Its effective scope |
+| Transaction Token | `sub`, `sub_profile`, top-level `cnf`, `act` | Allowed | Supersedes binding | The authority it represents |
+| ID Token | `sub` only; no chain | Not allowed | Allowed | None; scope comes from the `actor_token` (if any), {{RFC8693}}, and local policy |
+| Refresh token | `sub`, recorded chain | Not allowed | Allowed; its sender constraint still applies | Its authorized scope |
 {: #subject-token-rules title="Subject Token Rules by Type"}
 
 ### JWT Assertion Grant {#jwt-assertion-grant-as-subject-token}
@@ -484,7 +484,7 @@ A refresh token `subject_token` uses `subject_token_type=urn:ietf:params:oauth:t
 
 The AS MUST validate the refresh token through its token store or other trusted refresh-token state; signature validation alone is insufficient, and an expired, revoked, or otherwise invalid token fails validation.  The AS MUST NOT accept a refresh token that another AS issued; cross-AS refresh-token exchange is outside the scope of this document.
 
-The AS MUST verify that the requesting client or authenticated presenter is authorized to use the refresh token under the refresh token's client-binding, sender-constraint, rotation, and cross-client presentation policy.  If the requester is not authorized to use the refresh token, the AS MUST reject the request with `invalid_request`.
+The AS MUST verify that the requesting client or authenticated presenter is authorized to use the refresh token under the refresh token's client-binding, sender-constraint, rotation, and cross-client presentation policy.  If the requester is not authorized to use the refresh token, the AS MUST reject the request with `invalid_request`.  This check also applies on presenter rebind.  If that policy requires a DPoP proof with one key and the requested DPoP-bound output requires a proof with a different key, one request cannot carry both proofs ({{Section 4.3 of RFC9449}}), and the AS MUST reject the request with `invalid_request` unless a companion profile that it implements defines how to convey and validate both.
 
 Whether an AS issues refresh tokens for delegated JWT assertion grant requests, how it revokes them, and whether their later use requires re-presenting upstream delegation artifacts remain deployment-specific.
 
@@ -572,7 +572,7 @@ On bound continuation, after verifying the input binding, the issuer MAY issue a
 
 [Determine the Output Chain](#determine-output-chain) gives the issued `act`, a separate decision from the transition.  When a source of a new actor establishes exactly the inbound outermost actor's (`act.iss`, `act.sub`) pair, the request is a presenter rebind, and the issued `act` follows the first row of that section's table rather than adding a duplicate hop.
 
-Each `subject_token` type that this document defines permits rebind, and on rebind its prior binding alone does not require proof from the prior presenter, except that [JWT Assertion Grant](#jwt-assertion-grant-as-subject-token) rejects rebind of a bound assertion grant.  For a type that a companion profile defines, that profile states whether rebind is prohibited, requires proof of the input's binding, or supersedes that binding.  Rebind changes only the output presenter: the requester still meets the `subject_token` type's conditions for using it, including any proof that [Refresh Token](#refresh-tokens) requires to use a refresh token.  On a presenter rebind, including on the [`may_act`](#may-act) path, the issuer MAY upgrade a bearer input, an ID Token, or a refresh token to a sender-constrained output, with the proof and binding that the rebind row of [Presenter Evidence and Output Binding](#presenter-transitions) requires.  The presence of `may_act` alone does not enable an upgrade.
+The "Rebind" entry in [Subject Token Rules by Type](#subject-token-rules) gives each `subject_token` type's rebind behavior; a binding that rebind supersedes requires no proof from the prior presenter.  For a type that a companion profile defines, that profile states whether rebind is prohibited, requires proof of the input's binding, or supersedes that binding.  Rebind changes only the output presenter: the requester still meets the `subject_token` type's conditions for using it, such as a refresh token's sender constraint ([Refresh Token](#refresh-tokens)).  On a presenter rebind, including on the [`may_act`](#may-act) path, the issuer MAY upgrade a bearer input, an ID Token, or a refresh token to a sender-constrained output, with the proof and binding that the rebind row of [Presenter Evidence and Output Binding](#presenter-transitions) requires.  The presence of `may_act` alone does not enable an upgrade.
 
 # Token Issuance {#token-issuance}
 
