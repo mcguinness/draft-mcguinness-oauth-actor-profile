@@ -710,7 +710,7 @@ When token introspection ({{RFC7662}}) is used for delegated tokens, an AS MUST 
 *  `sub_profile`: REQUIRED when the token's authorization context includes a top-level `sub_profile`; otherwise OPTIONAL.
 *  `scope`: REQUIRED.  The effective scope of the token.
 *  `iss`: REQUIRED when the AS has a stable issuer identifier.
-*  `chain_complete`: OPTIONAL.  `true` asserts that the returned chain is complete, and `false` that actors were omitted or filtered.  When absent, the response makes no claim about completeness; an RS whose policy requires a complete chain establishes completeness as [Omitting Prior Actors](#omit-prior-actors) requires.
+*  `chain_complete`: OPTIONAL.  `true` asserts that the returned chain is complete, and `false` that actors were omitted or filtered.  The AS MAY return `true` only when it has established that the token's chain was complete when issued and that the response includes every actor in that chain.  When it has not established that and the rules below do not require `false`, it MUST omit the member; the response then makes no claim about completeness, and an RS whose policy requires a complete chain establishes completeness as [Omitting Prior Actors](#omit-prior-actors) requires.
 
 For a sender-constrained token, the AS MUST include the top-level `cnf` member in an active response, as {{Section 6.2 of RFC9449}} and {{Section 3.2 of RFC8705}} specify for DPoP and mTLS, and the RS validates the presenter against it as for a JWT access token ([JWT Access Token Processing](#jwt-access-token-rs-processing)).
 
