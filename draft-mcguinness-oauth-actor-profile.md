@@ -401,7 +401,7 @@ When [Applicability](#applicability) requires actor-profile conformance or the i
 
 ## Validate the Assertion {#jwt-assertion-grants-processing}
 
-The AS validates the assertion per {{Section 3 of RFC7523}}.  The `jti` claim is REQUIRED, although {{Section 3 of RFC7523}} makes it optional.  The AS MUST apply validation rules that keep an assertion grant distinct from other kinds of JWT that the same issuer produces ({{Section 3.12 of RFC8725}}), such as the explicit `typ` that a grant profile defines (`oauth-id-jag+jwt` for an ID-JAG).
+The AS validates the assertion per {{Section 3 of RFC7523}}.  The `jti` claim is REQUIRED, although {{Section 3 of RFC7523}} makes it optional.  The AS MUST recognize an assertion grant by validation rules that its grant profile or, absent one, the AS's agreement with the issuer defines and that keep the grant distinct from other kinds of JWT ({{Section 3.12 of RFC8725}}), such as the explicit `typ` `oauth-id-jag+jwt` for an ID-JAG.
 
 ## Validate Delegation When an Actor Is Present {#grant-delegation}
 
