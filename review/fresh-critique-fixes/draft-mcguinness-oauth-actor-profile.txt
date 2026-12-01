@@ -538,9 +538,10 @@ Table of Contents
       assertion.
 
    *  Otherwise, an AS MAY apply local rules for non-profile processing.
-      It MUST NOT add iss to an inherited actor or carry the
-      nonconforming chain into a profile-conforming output, and it MUST
-      reject a request requiring a profile-conforming output.
+      It MUST NOT carry the nonconforming chain into a profile-
+      conforming output, including by adding iss to an inherited actor,
+      and it MUST reject a request requiring a profile-conforming
+      output.
 
 3.5.  Identifier Reconciliation
 
@@ -633,9 +634,8 @@ Table of Contents
    issuer MUST reject the request as an input-validation failure (Error
    Responses (Section 9)).  When this profile does not apply, the issuer
    processes the request under the applicable grant and token
-   specifications, including when an input carries act, except that an
-   act object without iss remains subject to Actor Object Structure
-   (Section 3.4).  The steps say "the AS"; they apply equally to a TTS.
+   specifications, including when an input carries act.  The steps say
+   "the AS"; they apply equally to a TTS.
 
 3.6.1.  Validate the Inbound Chain
 
@@ -735,12 +735,15 @@ Table of Contents
    validated tenant context, that the actor and the subject identify the
    same entity.  The AS MUST reject such a request as an input-
    validation failure (Error Responses (Section 9)) rather than issue a
-   token with or without act.  Conversely, an issuer MUST NOT issue a
-   token whose outermost (act.iss, act.sub) equals its (iss, sub) when
-   the two identify different entities, because recipients then do not
-   infer delegation (Profile Invariants (Section 3.2)); it uses a
-   tenant-specific act.iss (Validate the Actor Token (Section 5.2)) or
-   rejects the request with actor_unauthorized.
+   token with or without act.  Conversely, when an issuer derives a new
+   outermost actor, it MUST NOT give it an (act.iss, act.sub) equal to
+   the issued token's (iss, sub) when the two identify different
+   entities, because recipients then do not infer delegation (Profile
+   Invariants (Section 3.2)); it uses a tenant-specific act.iss
+   (Validate the Actor Token (Section 5.2)) or rejects the request with
+   actor_unauthorized.  An inherited or recorded actor is carried
+   unchanged, as the table above and Other Grants and Refresh Tokens
+   (Section 6.5) require, with their error codes.
 
    In the first three rows, the AS MUST preserve every inherited actor
    object and member unchanged, adding, removing, or rewriting no
@@ -1158,8 +1161,8 @@ Table of Contents
    that the ID-JAG permits, it uses invalid_target (Common Issuance
    Rules (Section 6.1)); when the request names no resource, the AS can
    issue for a subset of the ID-JAG's resources, as Section 4.4.1 of
-   [I-D.ietf-oauth-identity-assertion-authz-grant] permits.  A condition
-   for which Section 4.4.3 of
+   [I-D.ietf-oauth-identity-assertion-authz-grant] permits.  Any other
+   condition for which Section 4.4.3 of
    [I-D.ietf-oauth-identity-assertion-authz-grant] gives invalid_grant
    or access_denied on direct redemption uses invalid_request on Token
    Exchange (Section 2.2.2 of [RFC8693]).  In presenter continuation,
@@ -1295,11 +1298,12 @@ Table of Contents
        namespace context: for a JWT client assertion, the issuer
        identifier of the AS at which the client is registered; for a
        WIMSE workload identity credential, whether or not it carries
-       iss, the Workload Identifier Origin of its sub, its scheme and
-       trust domain (Section 4.6 of [I-D.ietf-wimse-identifier]), such
-       as wimse://example.com for wimse://example.com/specific-workload,
-       normalized as Section 4.3 of [I-D.ietf-wimse-identifier] requires
-       for comparison, with the issuer trust check of Workload Identity
+       iss, the Workload Identifier Origin, its scheme and trust domain
+       (Section 4.6 of [I-D.ietf-wimse-identifier]), of its sub after
+       the normalization that Section 4.3 of [I-D.ietf-wimse-identifier]
+       requires for comparison, such as wimse://example.com for
+       wimse://example.com/specific-workload, with act.sub set to that
+       normalized sub and the issuer trust check of Workload Identity
        Credential (Section 5.2.2) unchanged; for another workload
        identity credential, its iss or, when iss is absent, the
        namespace that its workload-credential profile defines, and the
@@ -3335,9 +3339,10 @@ Document History
       ID-JAG subject_token, and rejected an ID Token that carries act.
 
    *  Required an actor identifier based on a client_id to be unique
-      across tenants, allowing a tenant-specific act.iss, prohibited an
-      actor pair that equals the token's own (iss, sub) for a different
-      entity, derived a WIMSE actor's act.iss from its Workload
+      across tenants, allowing a tenant-specific act.iss, prohibited
+      deriving an actor pair that equals the token's own (iss, sub) for
+      a different entity, derived a WIMSE actor's act.sub from its
+      normalized identifier and act.iss from that identifier's Workload
       Identifier Origin, and required a WPT's wth to cover a workload-
       credential actor_token.
 
