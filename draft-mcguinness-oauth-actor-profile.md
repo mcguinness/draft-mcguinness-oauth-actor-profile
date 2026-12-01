@@ -376,7 +376,7 @@ An issuer MUST NOT bind a delegated token to a key or certificate that it has no
 
 *  a validated input or grant that already binds that key or certificate to that actor, as on bound continuation, including a refresh token bound to a key or certificate that the issuer established as that actor's when it issued the refresh token;
 *  a confirmation key or certificate in the actor's validated credential;
-*  authentication of a client that is that actor under [Identifier Reconciliation](#identifier-reconciliation);
+*  authentication of a client that is that actor under [Identifier Reconciliation](#identifier-reconciliation), for a key or certificate that the authenticated client proves possession of in the same request;
 *  on the authorization code grant, trusted authorization state, such as a consent record or the client's registration, that identifies the client as the actor for the grant, together with a code bound to the client's key ({{Section 10 of RFC9449}}, including through a pushed authorization request as {{Section 10.1 of RFC9449}} describes) and a redemption proof that matches that key; or
 *  a method that a companion profile defines ([Companion Profiles and Extension Points](#companion-profile-extensibility)).
 
