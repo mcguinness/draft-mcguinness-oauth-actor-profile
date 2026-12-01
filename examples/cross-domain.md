@@ -211,7 +211,7 @@ The Booking Tool RS authorizes the (`sub`, outermost `act.sub`) pair ([Resource 
 
 ## Step 5: Booking Tool Exchanges Access Token for Transaction Token
 
-The Booking Tool cannot reuse the received access token for internal calls because the token is sender-constrained to `AgentJKT`, a key that the Booking Tool does not possess.  Instead, it requests a Transaction Token from the TTS.  In this example, the TTS receives the Booking Tool's WIMSE Workload Identity Token (WIT), issued by the Travel Provider AS (`https://as.travel-provider.example`), as the Token Exchange `actor_token` and validates a Workload Proof Token (WPT).  The WIT identifies the Booking Tool and carries its confirmation key, while the WPT proves possession of that key and binds the request to the accompanying access token:
+The Booking Tool cannot reuse the received access token for internal calls because the token is sender-constrained to `AgentJKT`, a key that the Booking Tool does not possess.  Instead, it requests a Transaction Token from the TTS.  In this example, the TTS receives the Booking Tool's WIMSE Workload Identity Token (WIT), issued by the Travel Provider AS (`https://as.travel-provider.example`), both as the Token Exchange `actor_token` and in the `Workload-Identity-Token` header, and validates a Workload Proof Token (WPT) sent with the `WPT` authentication scheme.  The WIT identifies the Booking Tool and carries its confirmation key.  The WPT proves possession of that key, carries the WIT's hash in `wth`, and covers the access token sent as `subject_token` in `oth` (draft-ietf-wimse-wpt-02, Section 2).  That specification defines no use at a token endpoint, so this deployment's profile defines it:
 
 ~~~
 NOTE: '\' line wrapping per RFC 8792
@@ -219,7 +219,8 @@ NOTE: '\' line wrapping per RFC 8792
 POST /token HTTP/1.1
 Host: tts.travel-provider.example
 Content-Type: application/x-www-form-urlencoded
-Workload-Proof-Token: <tool-wpt-with-wth-and-ath>
+Authorization: WPT <tool-wpt-with-wth-and-oth>
+Workload-Identity-Token: <booking-tool-wit>
 
 grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
 &subject_token=<tp-access-token>
@@ -281,7 +282,7 @@ GET /inventory?origin=SFO&dest=NYC&depart=2026-04-15 HTTP/1.1
 Host: internal.travel-provider.example
 Txn-Token: <txn-token>
 Workload-Identity-Token: <booking-tool-wit>
-Workload-Proof-Token: <tool-wpt-with-wth-and-tth>
+Authorization: WPT <tool-wpt-with-wth-and-tth>
 ~~~
 
 The Inventory Service validates the WIT and WPT and then authorizes Alice and the Booking Tool as the subject and the immediate actor, respectively.  It uses `req_wl` as supporting workload context.  The Travel Assistant remains prior-actor context and is not used for access control.
