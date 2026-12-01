@@ -1185,7 +1185,7 @@ The assistant calls the booking tool's API with this token and a DPoP proof for 
 
 ## Transaction Token from the TTS {#example-txn-token}
 
-The booking tool cannot present the access token to the inventory service, because that token is bound to AgentJKT.  It exchanges the token at the TTS, presenting its WIMSE workload identity credential ({{I-D.ietf-wimse-workload-creds}}) as `actor_token` and in the `Workload-Identity-Token` header, and a Workload Proof Token for its own key (ToolJKT) in the `Authorization` header with the `WPT` scheme, whose `wth` claim matches that credential and whose `oth` claim covers the access token ({{Section 2 of I-D.ietf-wimse-wpt}}).  That specification defines no use at a token endpoint; this deployment's profile does, and the WPT also authenticates the requester, because the request can carry no other `Authorization` credentials:
+The booking tool cannot present the access token to the inventory service, because that token is bound to AgentJKT.  It exchanges the token at the TTS, presenting its WIMSE workload identity credential ({{I-D.ietf-wimse-workload-creds}}) as `actor_token` and in the `Workload-Identity-Token` header, and a Workload Proof Token for its own key (ToolJKT) in the `Authorization` header with the `WPT` scheme, whose `wth` claim matches that credential and whose `oth` claim covers the access token under a `subject_token` member that this deployment's profile defines ({{Section 2 of I-D.ietf-wimse-wpt}}).  That specification defines no use at a token endpoint; this deployment's profile does, and the WPT also authenticates the requester, because the request can carry no other `Authorization` credentials:
 
 ~~~
 POST /token HTTP/1.1
