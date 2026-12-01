@@ -806,13 +806,17 @@ Table of Contents
    *  a method that a companion profile defines, which specifies how the
       issuer verifies that the key or certificate is the actor's.
 
-   If a request asks for a sender-constrained delegated token, by
-   carrying a DPoP proof ([RFC9449]) or because the client is registered
-   for certificate-bound access tokens ([RFC8705]), or applicable policy
-   requires one, the issuer MUST reject the request if it cannot
-   establish the output key or certificate as the outermost actor's,
-   whatever the grant and whatever the source of the actor; Error
-   Responses (Section 9) gives the error code.  This narrows Section 5
+   If a request asks for a sender-constrained delegated token or
+   applicable policy requires one, the issuer MUST reject the request if
+   it cannot establish the output key or certificate as the outermost
+   actor's, whatever the grant and whatever the source of the actor;
+   Error Responses (Section 9) gives the error code.  A request asks for
+   one by carrying a DPoP proof ([RFC9449]) or because the client is
+   registered for certificate-bound access tokens ([RFC8705]).  A DPoP
+   proof that the request carries to prove an input's binding asks for
+   one only where the rules for that grant or exchange say so; on a
+   Token Exchange presenter rebind, a proof that only satisfies the
+   subject_token's sender constraint does not.  This narrows Section 5
    of [RFC9449], which lets an authorization server issue a token that
    is not DPoP-bound to a client that sent a DPoP proof.  A request that
    asks for no sender-constrained token, including one sent after such a
@@ -923,8 +927,9 @@ Table of Contents
    directly redeems a grant that carries act but no top-level cnf,
    Sender Constraint and Proof-of-Possession Validation (Section 3.7)
    governs whether it can sender-constrain the issued token and when it
-   rejects the request.  If the AS establishes the key or certificate as
-   the outermost actor's and either the client requests a sender-
+   rejects the request.  If the AS verifies proof of possession of a key
+   or certificate in the request, establishes that key or certificate as
+   the outermost actor's, and either the client requests a sender-
    constrained token or local policy requires one, the AS MUST issue a
    token bound to that key or certificate.  This narrows Sections
    9.11.1.2.3 and 9.11.2.2 of
@@ -1172,11 +1177,11 @@ Table of Contents
    presentation policy.  If the requester is not authorized to use the
    refresh token, the AS MUST reject the request with invalid_request.
    This check also applies on presenter rebind.  If that policy requires
-   a DPoP proof with one key and the requested DPoP-bound output
-   requires a proof with a different key, one request cannot carry both
-   proofs (Section 4.3 of [RFC9449]), and the AS MUST reject the request
-   with invalid_request unless a companion profile that it implements
-   defines how to convey and validate both.
+   a DPoP proof with one key and applicable policy requires a DPoP-bound
+   output whose proof needs a different key, one request cannot carry
+   both proofs (Section 4.3 of [RFC9449]), and the AS MUST reject the
+   request with invalid_request unless a companion profile that it
+   implements defines how to convey and validate both.
 
    Whether an AS issues refresh tokens for delegated JWT assertion grant
    requests, how it revokes them, and whether their later use requires
@@ -1959,14 +1964,14 @@ Table of Contents
    can retry rather than discard its grant.
 
    When a request asks for or policy requires a sender-constrained
-   delegated token and the issuer cannot establish the output key or
-   certificate as the outermost actor's (Sender Constraint and
-   Proof-of-Possession Validation (Section 3.7)), including because the
-   request carries no proof, the issuer uses the invalid_request error
-   code on every grant type, even when the grant and any proof are
-   valid.  A valid proof that does not match an input's own binding is a
-   different failure, an input-validation failure, as the proof failures
-   below describe.
+   delegated token, the request carries a valid proof for the output,
+   and the issuer cannot establish that proof's key or certificate as
+   the outermost actor's (Sender Constraint and Proof-of-Possession
+   Validation (Section 3.7)), the issuer uses the invalid_request error
+   code on every grant type, even though the grant and the proof are
+   valid.  An absent required proof follows the missing-proof rule
+   below, and a valid proof that does not match an input's own binding
+   is an input-validation failure.
 
    When more than one check fails, these groups govern which error the
    AS or TTS returns, not the order in which it makes the checks.  Among
@@ -2009,7 +2014,9 @@ Table of Contents
       grant proof, a workload-credential proof, or a presenter proof the
       deployment requires, uses the error its mechanism specifies for a
       missing proof or, when the mechanism specifies none, is an input-
-      validation failure.
+      validation failure, which uses invalid_request on a grant for
+      which this document gives no input-validation error, such as the
+      authorization code grant.
 
    The following error codes apply to both AS and TTS endpoints:
 
@@ -2308,7 +2315,8 @@ Table of Contents
          supersedes that binding; if rebind requires proof of both the
          input's binding and a different output key, how both proofs are
          conveyed and validated, or that the profile excludes that
-         combination.
+         combination; and, for an input with a binding, whether a proof
+         of that binding also asks for a sender-constrained output.
 
       -  *Grant type:* the items for an input type, its input-validation
          error code, and whether redemption carries the grant's chain
