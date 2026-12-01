@@ -204,7 +204,7 @@ Table of Contents
      "sub": "https://idp.enterprise.example/users/alice",
      "act": {
        "sub": "https://tools.travel-provider.example/booking-tool",
-       "iss": "https://as.travel-provider.example",
+       "iss": "https://tools.travel-provider.example",
        "act": {
          "sub": "https://agents.enterprise.example/travel-assistant",
          "iss": "https://as.enterprise.example"
@@ -516,9 +516,11 @@ Table of Contents
 
       For example, a TTS at https://tts.travel-provider.example can
       issue a Transaction Token whose booking-tool actor has act.iss set
-      to https://as.travel-provider.example because that AS issued the
-      booking tool's workload credential.  The TTS signs the token; the
-      AS supplies the namespace for the tool's identifier.
+      to https://tools.travel-provider.example, the trust domain of the
+      tool's workload identifier, although https://as.travel-
+      provider.example issued the tool's workload credential.  The TTS
+      signs the token, the AS issues the credential, and the trust
+      domain supplies the namespace for the tool's identifier.
 
    sub_profile:  OPTIONAL.  A space-delimited list of entity profile
       values classifying the actor identified by act.sub, such as
@@ -640,16 +642,16 @@ Table of Contents
    preconditions and delegation-authorization requirements.
    Nonconforming actor objects, including those missing iss, MUST NOT
    enter these steps; Actor Object Structure (Section 3.4) defines the
-   handling of an object missing iss.  An act claim in a subject_token
-   or authorization grant MUST NOT enter these steps unless the issuer
-   implements a credential validation profile, in this document or in a
-   companion profile, that applies to that input; recognizing the
-   input's token-type URI alone does not show that one applies.
-   Otherwise, the issuer MUST NOT carry that chain into a profile-
-   conforming output, MUST NOT issue a token from that input that omits
-   that act, and MUST reject a request requiring a profile-conforming
-   output as an input-validation failure (Error Responses (Section 9)).
-   The steps say "the AS"; they apply equally to a TTS.
+   handling of an object missing iss.  On a request to which this
+   profile applies, an act claim in a subject_token or authorization
+   grant MUST NOT enter these steps unless the issuer implements a
+   credential validation profile, in this document or in a companion
+   profile, that applies to that input; recognizing the input's token-
+   type URI alone does not show that one applies.  If none applies, the
+   issuer MUST reject the request as an input-validation failure (Error
+   Responses (Section 9)).  A request to which this profile does not
+   apply is processed under [RFC8693] alone, including an input that
+   carries act.  The steps say "the AS"; they apply equally to a TTS.
 
 3.6.1.  Validate the Inbound Chain
 
@@ -742,12 +744,14 @@ Table of Contents
    grant, consent record, or policy rule.  If the relationship is
    prohibited, or a required relationship cannot be confirmed, the AS
    MUST reject the request with the actor_unauthorized error code.  If
-   the new actor's (act.iss, act.sub) equals the (iss, sub) of the input
-   that establishes the subject, or Identifier Reconciliation
-   (Section 3.5) establishes that they identify the same entity, the
-   request establishes no distinct actor, and the AS MUST reject it as
-   an input-validation failure (Error Responses (Section 9)) rather than
-   issue a token with or without act.
+   the new actor and the subject share a namespace in which the pair is
+   unique and the new actor's (act.iss, act.sub) equals the (iss, sub)
+   of the input that establishes the subject, or Identifier
+   Reconciliation (Section 3.5) establishes, using any validated tenant
+   context, that they identify the same entity, the request establishes
+   no distinct actor, and the AS MUST reject it as an input-validation
+   failure (Error Responses (Section 9)) rather than issue a token with
+   or without act.
 
    In the first three rows, the AS MUST preserve every inherited actor
    object and member unchanged, adding, removing, or rewriting no
@@ -1296,19 +1300,21 @@ Table of Contents
        new outermost act.sub and set act.iss to that identifier's
        namespace context: for a JWT client assertion, the issuer
        identifier of the AS at which the client is registered; for a
-       workload identity credential, its iss or, when iss is absent, its
-       trust domain, which Section 5.1 of
-       [I-D.ietf-wimse-workload-creds] places in the authority of its
-       sub, written by this document as the URI formed by the scheme and
-       authority of that sub, such as wimse://example.com for
-       wimse://example.com/specific-workload; for a JWT access token,
-       its iss.  Whenever act.sub is a client_id, as for a JWT client
-       assertion, on the may_act (Section 5.3) path, or for an actor
-       that a client registration or consent record identifies (Other
-       Grants and Refresh Tokens (Section 6.5)), the pair MUST identify
-       one actor across every tenant that the AS serves: an AS whose
-       client identifiers are unique only within a tenant sets act.iss
-       to an identifier of that tenant's client namespace instead of its
+       WIMSE workload identity credential, whether or not it carries
+       iss, the URI formed by the scheme and authority of its sub, which
+       this document uses to write the trust domain that Section 5.1 of
+       [I-D.ietf-wimse-workload-creds] places in that authority (for
+       example, wimse://example.com for wimse://example.com/specific-
+       workload), with the issuer trust check of Workload Identity
+       Credential (Section 5.2.2) unchanged; for another workload
+       identity credential, its iss; for a JWT access token, its iss.
+       Whenever act.sub is a client_id, as for a JWT client assertion,
+       on the may_act (Section 5.3) path, or for an actor that a client
+       registration or consent record identifies (Other Grants and
+       Refresh Tokens (Section 6.5)), the pair MUST identify one actor
+       across every tenant that the AS serves: an AS whose client
+       identifiers are unique only within a tenant sets act.iss to an
+       identifier of that tenant's client namespace instead of its
        issuer identifier, and an AS that can do neither MUST reject a
        request that requires that client as actor with
        actor_unauthorized.  An actor credential whose issuer scopes sub
@@ -3208,7 +3214,7 @@ A.3.  Transaction Token from the TTS
      "cnf": { "jkt": "0ZcOCORZNYy9ZhHiZN..." },
      "act": {
        "sub": "https://tools.travel-provider.example/booking-tool",
-       "iss": "https://as.travel-provider.example",
+       "iss": "https://tools.travel-provider.example",
        "sub_profile": "service",
        "act": {
          "sub": "https://agents.enterprise.example/travel-assistant",
@@ -3348,8 +3354,9 @@ Document History
 
    *  Required an actor identifier based on a client_id to be unique
       across the issuer's tenants, allowing a tenant-specific act.iss,
-      wrote a WIMSE trust domain as a URI, rejected a new actor that is
-      the subject, gave assertion grants a recognition rule and
+      derived a WIMSE actor's act.iss from its trust domain whether or
+      not the credential carries iss, rejected a new actor that is the
+      subject, gave assertion grants a recognition rule and
       subject_token_type, with ID-JAG's redemption rules on an ID-JAG
       subject_token, applied the JWT assertion grant, Token Exchange,
       and TTS procedures only where configuration or Applicability
