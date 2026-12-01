@@ -353,7 +353,10 @@ By default, an issuer that preserves or extends a delegation chain includes all 
 *  **How an issuer omits actors**: An issuer that omits actors MUST first apply [Validate the Inbound Chain](#validate-inbound-chain) and [Determine the Output Chain](#determine-output-chain), including their depth checks.  It MUST omit only whole inner actor objects, keeping the remaining ones in order with their members other than the nested `act` unchanged, and MUST NOT omit the outermost actor object or the `act` claim.
 *  **How the omission is marked**: An issuer that omits actors MUST mark the omission in the issued token as the permitting profile or trust agreement defines.  That profile or trust agreement also defines how introspection responses report the omission and how recipients process an incomplete chain.
 *  **Incomplete inbound chains**: An issuer that preserves, extends, or refreshes a chain it knows to be incomplete MUST reject the request unless omission is permitted as the first item describes.
+*  **Establishing completeness**: A recipient whose policy requires a complete chain MUST establish completeness from a trusted issuer's assertion, such as `chain_complete: true` in an introspection response ([Token Introspection](#token-introspection)), or from an applicable profile or trust agreement that guarantees it; the absence of an omission marking does not by itself establish completeness.
 *  **TTS and refresh tokens**: A TTS and an AS processing the `refresh_token` grant MUST NOT omit actors, and each MUST carry forward any omission marking it recognizes ([TTS Request Processing](#transaction-token-output-rules), [Other Grants and Refresh Tokens](#delegated-token-issuance)).  Token Exchange with a refresh token as `subject_token` follows this section like any other Token Exchange.
+
+[[ Open question for the working group: can a profile or trust agreement let an issuer conceal whether any hop was omitted?  As defined here, a `chain_complete` value of `false` confirms that actors were omitted or filtered. ]]
 
 ## Sender Constraint and Proof-of-Possession Validation {#delegated-pop-validation}
 
@@ -707,7 +710,7 @@ When token introspection ({{RFC7662}}) is used for delegated tokens, an AS MUST 
 *  `sub_profile`: REQUIRED when the token's authorization context includes a top-level `sub_profile`; otherwise OPTIONAL.
 *  `scope`: REQUIRED.  The effective scope of the token.
 *  `iss`: REQUIRED when the AS has a stable issuer identifier.
-*  `chain_complete`: OPTIONAL.  When absent, the RS SHOULD treat the chain as complete unless local policy or deployment context indicates otherwise.
+*  `chain_complete`: OPTIONAL.  `true` asserts that the returned chain is complete, and `false` that actors were omitted or filtered.  When absent, the response makes no claim about completeness; an RS whose policy requires a complete chain establishes completeness as [Omitting Prior Actors](#omit-prior-actors) requires.
 
 For a sender-constrained token, the AS MUST include the top-level `cnf` member in an active response, as {{Section 6.2 of RFC9449}} and {{Section 3.2 of RFC8705}} specify for DPoP and mTLS, and the RS validates the presenter against it as for a JWT access token ([JWT Access Token Processing](#jwt-access-token-rs-processing)).
 
