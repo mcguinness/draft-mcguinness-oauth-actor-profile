@@ -211,7 +211,7 @@ The Booking Tool RS authorizes the (`sub`, outermost `act.sub`) pair ([Resource 
 
 ## Step 5: Booking Tool Exchanges Access Token for Transaction Token
 
-The Booking Tool cannot reuse the received access token for internal calls because the token is sender-constrained to `AgentJKT`, a key that the Booking Tool does not possess.  Instead, it requests a Transaction Token from the TTS.  In this example, the TTS receives the Booking Tool's WIMSE Workload Identity Token (WIT), issued by the Travel Provider AS (`https://as.travel-provider.example`), as the Token Exchange `actor_token` and validates a Workload Proof Token (WPT).  The WIT identifies the Booking Tool and carries its confirmation key, while the WPT proves possession of that key and binds the request to the accompanying access token:
+The Booking Tool cannot reuse the received access token for internal calls because the token is sender-constrained to `AgentJKT`, a key that the Booking Tool does not possess.  Instead, it requests a Transaction Token from the TTS.  In this example, the TTS receives the Booking Tool's WIMSE Workload Identity Token (WIT), issued by the Travel Provider AS (`https://as.travel-provider.example`), both as the Token Exchange `actor_token` and, with the same value, in the `Workload-Identity-Token` header, and validates a Workload Proof Token (WPT) sent with the `WPT` authentication scheme.  The WIT identifies the Booking Tool and carries its confirmation key.  The WPT proves possession of that key, carries the WIT's hash in `wth`, and covers the access token sent as `subject_token` in `oth`.  By default WPT keys `oth` by HTTP header field name and lets an application profile locate a token elsewhere (draft-ietf-wimse-wpt-02, Section 2); this deployment's profile uses the member name `subject_token`, whose value is the base64url encoding of the SHA-256 hash of the ASCII bytes of the URL-decoded `subject_token` form value.  That specification defines no use at a token endpoint, so this deployment's profile defines it:
 
 ~~~
 NOTE: '\' line wrapping per RFC 8792
@@ -219,7 +219,8 @@ NOTE: '\' line wrapping per RFC 8792
 POST /token HTTP/1.1
 Host: tts.travel-provider.example
 Content-Type: application/x-www-form-urlencoded
-Workload-Proof-Token: <tool-wpt-with-wth-and-ath>
+Authorization: WPT <tool-wpt-with-wth-and-oth>
+Workload-Identity-Token: <booking-tool-wit>
 
 grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
 &subject_token=<tp-access-token>
@@ -234,7 +235,7 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
 &request_context=%7B%22req_ip%22%3A%22198.51.100.42%22%7D
 ~~~
 
-The WIT is therefore the JWT `actor_token` defined by this profile, while the WPT provides the accompanying proof of possession required by the workload-credential profile.
+The WIT is therefore the JWT `actor_token` defined by this profile, while the WPT provides the accompanying proof of possession required by the workload-credential profile.  This deployment's profile also uses the WPT to authenticate the requester, one of the methods that Transaction Tokens (draft-ietf-oauth-transaction-tokens-11, Section 11.5) lists.
 
 The TTS applies actor-profile processing per [TTS Request Processing](https://mcguinness.github.io/draft-mcguinness-oauth-actor-profile/draft-mcguinness-oauth-actor-profile.html#transaction-token-output-rules): it preserves `sub` and `sub_profile` from the `subject_token`, sets `req_wl` to the authenticated Booking Tool, and creates a new outermost `act` object for the Booking Tool while nesting the `subject_token`'s existing `act` claim beneath it.  In this WIMSE-based deployment, the deployment profile defines the `cnf.jkt` binding, proven by the WPT, and the TTS binds the issued token to the Booking Tool's presenter key (`ToolJKT`), which the WIT's `cnf.jwk` carries:
 
@@ -260,7 +261,7 @@ The TTS applies actor-profile processing per [TTS Request Processing](https://mc
   "cnf": { "jkt": "ToolJKT-0ZcOCORZNYy9ZhHi" },
   "act": {
     "sub": "https://tools.travel-provider.example/booking-tool",
-    "iss": "https://as.travel-provider.example",
+    "iss": "https://tools.travel-provider.example",
     "sub_profile": "service",
     "act": {
       "sub": "https://agents.enterprise.example/travel-assistant",
@@ -271,7 +272,7 @@ The TTS applies actor-profile processing per [TTS Request Processing](https://mc
 }
 ~~~
 
-The presenter binding changes at this step: `cnf.jkt` is now `ToolJKT` because the Booking Tool is the current presenter.
+The presenter binding changes at this step: `cnf.jkt` is now `ToolJKT` because the Booking Tool is the current presenter.  The Booking Tool's `act.iss` is the Workload Identifier Origin of its workload identifier (`https://tools.travel-provider.example`), not the AS that issued its WIT.
 
 
 ## Step 6: Booking Tool Calls Inventory Service
@@ -281,7 +282,7 @@ GET /inventory?origin=SFO&dest=NYC&depart=2026-04-15 HTTP/1.1
 Host: internal.travel-provider.example
 Txn-Token: <txn-token>
 Workload-Identity-Token: <booking-tool-wit>
-Workload-Proof-Token: <tool-wpt-with-wth-and-tth>
+Authorization: WPT <tool-wpt-with-wth-and-tth>
 ~~~
 
 The Inventory Service validates the WIT and WPT and then authorizes Alice and the Booking Tool as the subject and the immediate actor, respectively.  It uses `req_wl` as supporting workload context.  The Travel Assistant remains prior-actor context and is not used for access control.
