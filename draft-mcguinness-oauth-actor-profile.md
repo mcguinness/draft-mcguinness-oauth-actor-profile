@@ -180,7 +180,7 @@ This profile applies to human, service, workload, and AI agent delegation.  The 
 
 {::boilerplate bcp14-tagged}
 
-This document uses the OAuth terminology defined in {{RFC6749}} and {{RFC8693}}, and the terms Transaction Token and Transaction Token Service (TTS) defined in {{I-D.ietf-oauth-transaction-tokens}}.  AS and RS denote authorization server and resource server, respectively.
+This document uses the OAuth terminology defined in {{RFC6749}} and {{RFC8693}}, and the terms Transaction Token, Transaction Token Service (TTS), and Trust Domain defined in {{I-D.ietf-oauth-transaction-tokens}}.  AS and RS denote authorization server and resource server, respectively.
 
 This document uses the following terms:
 
@@ -198,9 +198,6 @@ Presenter:
 
 Grant Profile:
 : A specification that defines how a JWT authorization grant is issued and redeemed, such as ID-JAG {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
-
-Trust Domain:
-: A logical grouping of systems that share a common set of security controls and policies, as {{I-D.ietf-oauth-transaction-tokens}} defines it; a WIMSE trust domain is one example.
 
 Deployment Profile:
 : Rules that a deployment defines outside this document, such as a Transaction Token's confirmation method, presenter proof, and rejection procedure ([Transaction Token Claims](#transaction-tokens)), or a proof mechanism that it uses at a token endpoint.
