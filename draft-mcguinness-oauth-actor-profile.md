@@ -532,7 +532,7 @@ A workload identity credential is a JWT whose `sub` identifies a software worklo
 
 For WIMSE workload identity credentials ({{I-D.ietf-wimse-workload-creds}}), validation follows the rules defined in that specification.  The issuer is identified by `iss` or, for a WIMSE credential without `iss` ({{Section 5.1 of I-D.ietf-wimse-workload-creds}}), by the trust anchors configured for the trust domain of its `sub` ({{Section 3 of I-D.ietf-wimse-workload-creds}}).
 
-The AS MUST validate any proof the workload-credential profile requires, such as a WIMSE Workload Proof Token (WPT, {{I-D.ietf-wimse-wpt}}) per its specification, whether or not the output token is sender-constrained.  When the request uses this credential to establish a sender-constrained output token in presenter-rebind mode, the AS MUST also validate the proof that the output's binding requires, made with the confirmation key in the credential's `cnf` claim (`cnf.jwk` for a WIMSE credential).  For a DPoP-bound JWT access token or JWT assertion grant, that proof is a DPoP proof over the token endpoint URI ({{Section 5 of RFC9449}}), and the AS binds the output with a top-level `cnf.jkt` for that key ({{Section 6.1 of RFC9449}}); a WPT validates the credential but does not establish that binding.  For a Transaction Token, the deployment profile defines the proof, which can be the WPT.
+The AS MUST validate any proof the workload-credential profile requires, such as a WIMSE Workload Proof Token (WPT, {{I-D.ietf-wimse-wpt}}) per its specification, whether or not the output token is sender-constrained.  When a WPT accompanies the request, the `actor_token` MUST be the workload identity credential whose hash the WPT's `wth` claim carries ({{Section 2 of I-D.ietf-wimse-wpt}}).  When the request uses this credential to establish a sender-constrained output token in presenter-rebind mode, the AS MUST also validate the proof that the output's binding requires, made with the confirmation key in the credential's `cnf` claim (`cnf.jwk` for a WIMSE credential).  For a DPoP-bound JWT access token or JWT assertion grant, that proof is a DPoP proof over the token endpoint URI ({{Section 5 of RFC9449}}), and the AS binds the output with a top-level `cnf.jkt` for that key ({{Section 6.1 of RFC9449}}); a WPT validates the credential but does not establish that binding.  For a Transaction Token, the deployment profile defines the proof, which can be the WPT.
 
 ### JWT Access Token {#jwt-access-token-as-actor-token}
 
@@ -1185,7 +1185,7 @@ The assistant calls the booking tool's API with this token and a DPoP proof for 
 
 ## Transaction Token from the TTS {#example-txn-token}
 
-The booking tool cannot present the access token to the inventory service, because that token is bound to AgentJKT.  It exchanges the token at the TTS, presenting its WIMSE workload identity credential ({{I-D.ietf-wimse-workload-creds}}) as `actor_token` and in the `Workload-Identity-Token` header, and a Workload Proof Token for its own key (ToolJKT) in the `Authorization` header with the `WPT` scheme, whose `wth` claim matches that credential and whose `oth` claim covers the access token under a `subject_token` member that this deployment's profile defines ({{Section 2 of I-D.ietf-wimse-wpt}}).  That specification defines no use at a token endpoint; this deployment's profile does, and the WPT also authenticates the requester, because the request can carry no other `Authorization` credentials:
+The booking tool cannot present the access token to the inventory service, because that token is bound to AgentJKT.  It exchanges the token at the TTS, presenting its WIMSE workload identity credential ({{I-D.ietf-wimse-workload-creds}}) as `actor_token` and, with the same value, in the `Workload-Identity-Token` header, and a Workload Proof Token for its own key (ToolJKT) in the `Authorization` header with the `WPT` scheme, whose `wth` claim matches that credential and whose `oth` claim covers the access token under a `subject_token` member that this deployment's profile defines ({{Section 2 of I-D.ietf-wimse-wpt}}).  That specification defines no use at a token endpoint; this deployment's profile does, and uses the WPT to authenticate the requester, one of the methods that {{Section 11.5 of I-D.ietf-oauth-transaction-tokens}} lists:
 
 ~~~
 POST /token HTTP/1.1
@@ -1200,7 +1200,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &actor_token=<booking tool's workload identity credential>
 &actor_token_type=urn:ietf:params:oauth:token-type:jwt
 &requested_token_type=urn:ietf:params:oauth:token-type:txn_token
-&audience=travel-provider.example
+&audience=https://travel-provider.example
 &scope=inventory:check
 ~~~
 
@@ -1211,7 +1211,7 @@ This is a presenter rebind ([Determine the Presenter and Binding](#token-exchang
   "iss": "https://tts.travel-provider.example",
   "sub": "https://idp.enterprise.example/users/alice",
   "sub_profile": "user",
-  "aud": "travel-provider.example",
+  "aud": "https://travel-provider.example",
   "txn": "550e8400-e29b-41d4-a716-446655440000",
   "scope": "inventory:check",
   "req_wl": "https://tools.travel-provider.example/booking-tool",
