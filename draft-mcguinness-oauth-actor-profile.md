@@ -1229,7 +1229,7 @@ This is a presenter rebind ([Determine the Presenter and Binding](#token-exchang
 }
 ~~~
 
-The outermost `act.iss` is the namespace context for the tool's identifier, here the issuer of its workload identity credential ([Validate the Actor Token](#actor-tokens)).  The inventory service authorizes Alice and the booking tool; the assistant is prior-actor context, kept for audit ([Validate the Inbound Chain](#validate-inbound-chain)).
+The outermost `act.iss` is the namespace context for the tool's identifier, here the URI formed from the scheme and authority of the tool's workload identifier ([Validate the Actor Token](#actor-tokens)).  The inventory service authorizes Alice and the booking tool; the assistant is prior-actor context, kept for audit ([Validate the Inbound Chain](#validate-inbound-chain)).
 
 # Service-to-Service Delegation Example {#appendix-service-to-service}
 
