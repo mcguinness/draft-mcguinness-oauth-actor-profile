@@ -272,7 +272,7 @@ The TTS applies actor-profile processing per [TTS Request Processing](https://mc
 }
 ~~~
 
-The presenter binding changes at this step: `cnf.jkt` is now `ToolJKT` because the Booking Tool is the current presenter.
+The presenter binding changes at this step: `cnf.jkt` is now `ToolJKT` because the Booking Tool is the current presenter.  The Booking Tool's `act.iss` is the Workload Identifier Origin of its workload identifier (`https://tools.travel-provider.example`), not the AS that issued its WIT.
 
 
 ## Step 6: Booking Tool Calls Inventory Service

@@ -271,7 +271,7 @@ act-object = {
 
   Implementations MUST NOT interpret `act.iss` as the current token issuer, credential issuer, or hop-provenance marker.  These entities can coincide but have distinct roles.  HTTPS URLs and workload-identity URNs are examples of possible context identifiers.
 
-  For example, a TTS at `https://tts.travel-provider.example` can issue a Transaction Token whose booking-tool actor has `act.iss` set to `https://tools.travel-provider.example`, the trust domain of the tool's workload identifier, although `https://as.travel-provider.example` issued the tool's workload credential.  The TTS signs the token, the AS issues the credential, and the trust domain supplies the namespace for the tool's identifier.
+  For example, a TTS at `https://tts.travel-provider.example` can issue a Transaction Token whose booking-tool actor has `act.iss` set to `https://tools.travel-provider.example`, the Workload Identifier Origin of the tool's workload identifier, although `https://as.travel-provider.example` issued the tool's workload credential.  The TTS signs the token, the AS issues the credential, and that origin supplies the namespace for the tool's identifier.
 
 `sub_profile`:
 : OPTIONAL.  A space-delimited list of entity profile values classifying the actor identified by `act.sub`, such as `"service ai_agent"`.  {{I-D.mora-oauth-entity-profiles}} defines its syntax, its values, and their registry.  An implementation that does not process actor classification handles `act.sub_profile` like any other unrecognized actor member.
@@ -1211,7 +1211,7 @@ This is a presenter rebind ([Determine the Presenter and Binding](#token-exchang
 }
 ~~~
 
-The outermost `act.iss` is the namespace context for the tool's identifier, here the URI formed from the scheme and authority of the tool's workload identifier ([Validate the Actor Token](#actor-tokens)).  The inventory service authorizes Alice and the booking tool; the assistant is prior-actor context, kept for audit ([Validate the Inbound Chain](#validate-inbound-chain)).
+The outermost `act.iss` is the namespace context for the tool's identifier, here the Workload Identifier Origin of the tool's workload identifier ([Validate the Actor Token](#actor-tokens)).  The inventory service authorizes Alice and the booking tool; the assistant is prior-actor context, kept for audit ([Validate the Inbound Chain](#validate-inbound-chain)).
 
 # Service-to-Service Delegation Example {#appendix-service-to-service}
 
