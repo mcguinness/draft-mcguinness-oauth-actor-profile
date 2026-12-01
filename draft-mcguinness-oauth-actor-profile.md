@@ -746,12 +746,12 @@ Input-validation errors depend on the request's grant type.  On Token Exchange r
 
 When an issuer cannot produce the output chain that [Determine the Output Chain](#determine-output-chain) requires, the error follows the cause.  An unusable input chain is an input-validation failure: `invalid_request` on Token Exchange, including at a TTS, and `invalid_grant` on a JWT assertion grant.  Valid inputs whose output cannot meet a resource's `actor_profile_required` use `invalid_target` ([Protected Resource Metadata](#protected-resource-metadata)).  On the `refresh_token` grant, a refresh token that its recorded delegation state makes unusable, including a recorded chain that the AS cannot carry into the refreshed token, uses the `invalid_grant` error code ({{Section 5.2 of RFC6749}}).  A temporary server failure, such as an unavailable issuance-state service or token store, is reported as a server error (HTTP 5xx) rather than with any of these codes, so that the client can retry rather than discard its grant.
 
-When the applicable grant, profile, or policy requires a sender-constrained delegated token and the issuer cannot establish the proposed output key or certificate as the outermost actor's ([Sender Constraint and Proof-of-Possession Validation](#delegated-pop-validation)), the issuer uses the `invalid_request` error code on every grant type, even though the grant and any proof are valid.  An absent required proof follows the missing-proof rule below, and a valid proof that does not match an input's own binding is an input-validation failure.
+If the issuer rejects a request because it cannot establish the proposed output key or certificate as the outermost actor's ([Sender Constraint and Proof-of-Possession Validation](#delegated-pop-validation)), it uses the `invalid_request` error code on every grant type, even though the grant and any proof are valid.  An absent required proof follows the missing-proof rule below, and a valid proof that does not match an input's own binding is an input-validation failure.
 
 When more than one check fails, these groups govern which error the AS or TTS returns, not the order in which it makes the checks.  Among errors in these groups, it returns one from the earliest group that applies:
 
 1.  Client-authentication and proof-mechanism errors.
-2.  The input-validation errors above and other `invalid_request` errors, including a required output binding whose key or certificate the issuer cannot establish as the outermost actor's.
+2.  The input-validation errors above and other `invalid_request` errors, including a rejection because the issuer cannot establish the proposed output key or certificate as the outermost actor's.
 3.  `invalid_target`, `actor_unauthorized`, and `invalid_scope`, among which it can return any that applies.
 
 Actor-authorization denials use the `actor_unauthorized` error code, an extension error permitted by {{Section 2.2.2 of RFC8693}}.
@@ -766,7 +766,7 @@ The following error codes apply to both AS and TTS endpoints:
 
 | Error | Condition |
 |-------|-----------|
-| `invalid_request` | Malformed request, missing required request parameter, an actor addition that would exceed the depth limit, or a required output binding whose proposed key or certificate the issuer cannot establish as the outermost actor's; on a Token Exchange, authorization code, or `refresh_token` request, or a companion-defined grant type whose profile gives no input-validation error, also input-validation failures under this profile |
+| `invalid_request` | Malformed request, missing required request parameter, an actor addition that would exceed the depth limit, or a rejection because the issuer cannot establish the proposed output key or certificate as the outermost actor's; on a Token Exchange, authorization code, or `refresh_token` request, or a companion-defined grant type whose profile gives no input-validation error, also input-validation failures under this profile |
 | `invalid_grant` | On a JWT assertion grant request: input-validation failures, including an invalid assertion, untrusted issuer, or failed grant binding; on a `refresh_token` grant request: a refresh token that its recorded delegation state makes unusable |
 | `invalid_scope` | No effective scope remains for reasons other than categorical actor denial, or a Transaction Token's scope authority cannot be determined |
 | `actor_unauthorized` | Actor policy prohibits the request, rejects the actor type, or cannot confirm the required delegation relationship |
