@@ -745,15 +745,15 @@ Table of Contents
    evaluates the relationship under local policy, for example through a
    grant, consent record, or policy rule.  If the relationship is
    prohibited, or a required relationship cannot be confirmed, the AS
-   MUST reject the request with the actor_unauthorized error code.  If
-   the new actor and the subject share a namespace in which the pair is
-   unique and the new actor's (act.iss, act.sub) equals the (iss, sub)
-   of the input that establishes the subject, or Identifier
-   Reconciliation (Section 3.5) establishes, using any validated tenant
-   context, that they identify the same entity, the request establishes
-   no distinct actor, and the AS MUST reject it as an input-validation
-   failure (Error Responses (Section 9)) rather than issue a token with
-   or without act.
+   MUST reject the request with the actor_unauthorized error code.  The
+   request establishes no distinct actor when the new actor's (act.iss,
+   act.sub) equals the (iss, sub) of the input that establishes the
+   subject and both are in a namespace in which that pair is unique, or
+   when Identifier Reconciliation (Section 3.5) establishes, using any
+   validated tenant context, that the actor and the subject identify the
+   same entity.  The AS MUST reject such a request as an input-
+   validation failure (Error Responses (Section 9)) rather than issue a
+   token with or without act.
 
    In the first three rows, the AS MUST preserve every inherited actor
    object and member unchanged, adding, removing, or rewriting no
@@ -1164,15 +1164,20 @@ Table of Contents
    tenant, client_id, and resource rules, and the issued token stays
    within the resources that the ID-JAG permits.  Its aud rule limits
    acceptance to the Resource Authorization Server that the ID-JAG
-   names, so a TTS does not accept an ID-JAG, and its client_id rule
-   requires the requesting client to be the client that the ID-JAG
-   names, including on presenter rebind.  On Token Exchange, when the AS
-   declines to issue for a resource that the ID-JAG permits, it uses
-   invalid_target (Common Issuance Rules (Section 6.1)) rather than the
-   access_denied that Section 4.4 of
-   [I-D.ietf-oauth-identity-assertion-authz-grant] specifies for direct
-   redemption.  In presenter continuation, the proof checks in Verify
-   Grant Binding and Prevent Replay (Section 4.3) apply.
+   names, so a TTS accepts an ID-JAG only when it is that Resource
+   Authorization Server, and its client_id rule requires the requesting
+   client to be the client that the ID-JAG names, including on presenter
+   rebind.  On Token Exchange, when the AS declines a requested resource
+   that the ID-JAG permits, it uses invalid_target (Common Issuance
+   Rules (Section 6.1)) rather than the access_denied that Section 4.4.3
+   of [I-D.ietf-oauth-identity-assertion-authz-grant] specifies for
+   direct redemption; when the request names no resource, the AS can
+   issue for a subset of the ID-JAG's resources, as Section 4.4.1 of
+   [I-D.ietf-oauth-identity-assertion-authz-grant] permits.  ID-JAG's
+   other errors keep their codes, except that invalid_grant becomes
+   invalid_request (Error Responses (Section 9)).  In presenter
+   continuation, the proof checks in Verify Grant Binding and Prevent
+   Replay (Section 4.3) apply.
 
    The AS MUST reject presenter rebind of a DPoP- or mTLS-bound
    assertion grant with invalid_request; Section 9.11.1 of
@@ -1303,26 +1308,29 @@ Table of Contents
        namespace context: for a JWT client assertion, the issuer
        identifier of the AS at which the client is registered; for a
        WIMSE workload identity credential, whether or not it carries
-       iss, the URI formed by the scheme and authority of its sub, which
-       this document uses to write the trust domain that Section 5.1 of
-       [I-D.ietf-wimse-workload-creds] places in that authority (for
-       example, wimse://example.com for wimse://example.com/specific-
-       workload), with the issuer trust check of Workload Identity
+       iss, the Workload Identifier Origin of its sub, its scheme and
+       trust domain (Section 4.6 of [I-D.ietf-wimse-identifier]), such
+       as wimse://example.com for wimse://example.com/specific-workload,
+       normalized as Section 4.3 of [I-D.ietf-wimse-identifier] requires
+       for comparison, with the issuer trust check of Workload Identity
        Credential (Section 5.2.2) unchanged; for another workload
-       identity credential, its iss; for a JWT access token, its iss.
-       Whenever act.sub is a client_id, as for a JWT client assertion,
-       on the may_act (Section 5.3) path, or for an actor that a client
+       identity credential, its iss or, when iss is absent, the
+       namespace that its workload-credential profile defines; for a JWT
+       access token, its iss.  Whenever the AS sets act.iss for an actor
+       whose act.sub is a client_id, as for a JWT client assertion, on
+       the may_act (Section 5.3) path, or for an actor that a client
        registration or consent record identifies (Other Grants and
        Refresh Tokens (Section 6.5)), the pair MUST identify one actor
        across every tenant that the AS serves: an AS whose client
        identifiers are unique only within a tenant sets act.iss to an
        identifier of that tenant's client namespace instead of its
-       issuer identifier, and an AS that can do neither MUST reject a
-       request that requires that client as actor with
+       issuer identifier, and an AS that has no such identifier MUST
+       reject a request that requires that client as actor with
        actor_unauthorized.  An actor credential whose issuer scopes sub
        by tenant, such as a JWT access token from a multi-tenant AS,
        establishes a new actor only when local policy maps it to a pair
-       that identifies one actor across that issuer's tenants;
+       that identifies one actor across that issuer's tenants, which the
+       AS then uses as (act.iss, act.sub) in place of the values above;
        otherwise, the AS MUST reject the request with invalid_request.
 
    3.  If the subject_token carries a chain, the new actor becomes the
@@ -1410,9 +1418,10 @@ Table of Contents
    The AS MUST validate any proof the workload-credential profile
    requires, such as a WIMSE Workload Proof Token (WPT,
    [I-D.ietf-wimse-wpt]) per its specification, whether or not the
-   output token is sender-constrained.  When a WPT accompanies the
-   request, the actor_token MUST be the workload identity credential
-   whose hash the WPT's wth claim carries (Section 2 of
+   output token is sender-constrained.  When a WPT accompanies a request
+   whose actor_token is a workload identity credential, the AS MUST
+   reject the request with invalid_request unless that credential is the
+   one whose hash the WPT's wth claim carries (Section 2 of
    [I-D.ietf-wimse-wpt]).  When the request uses this credential to
    establish a sender-constrained output token in presenter-rebind mode,
    the AS MUST also validate the proof that the output's binding
@@ -1465,7 +1474,8 @@ Table of Contents
        may_act on behalf of the subject.
 
    2.  The canonical may_act identifier matches the derived actor
-       identity under Identifier Reconciliation (Section 3.5).
+       identity under Identifier Reconciliation (Section 3.5), using any
+       validated tenant context.
 
    The canonical may_act identifier is (may_act.iss, may_act.sub) when
    may_act carries iss, and (subject_token.iss, may_act.sub) otherwise.
@@ -2946,6 +2956,13 @@ Table of Contents
               draft-ietf-oauth-transaction-tokens-11, 30 July 2026,
               <https://datatracker.ietf.org/doc/html/draft-ietf-oauth-
               transaction-tokens-11>.
+
+   [I-D.ietf-wimse-identifier]
+              Rosomakho, Y. and J. A. Salowey, "Workload Identifier",
+              Work in Progress, Internet-Draft, draft-ietf-wimse-
+              identifier-04, 23 October 2026,
+              <https://datatracker.ietf.org/doc/html/draft-ietf-wimse-
+              identifier-04>.
 
    [I-D.ietf-wimse-workload-creds]
               Campbell, B., Salowey, J. A., Schwenkschuster, A.,
