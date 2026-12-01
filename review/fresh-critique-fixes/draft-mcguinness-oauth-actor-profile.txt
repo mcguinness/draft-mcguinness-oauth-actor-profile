@@ -321,61 +321,37 @@ Table of Contents
    capitals, as shown here.
 
    This document uses the OAuth terminology defined in [RFC6749] and
-   [RFC8693], and the terms Transaction Token and Transaction Token
-   Service (TTS) defined in [I-D.ietf-oauth-transaction-tokens].  AS and
-   RS denote authorization server and resource server, respectively.
+   [RFC8693], and the terms Transaction Token, Transaction Token Service
+   (TTS), and Trust Domain defined in
+   [I-D.ietf-oauth-transaction-tokens].  AS and RS denote authorization
+   server and resource server, respectively.
 
    This document uses the following terms:
 
    Actor:  A party that acts for the subject.  A delegated token
-      identifies the current actor, which makes the request, in its
-      outermost act object and any prior actors in nested act objects.
+      identifies the current actor, which makes the request and is
+      called the outermost actor, in its top-level act object, and any
+      prior actors in the act objects nested within it.
 
    Subject:  The principal whose authorization is exercised, identified
       by the token's sub claim.
-
-   Delegation:  A principal's authorization of another party, the actor,
-      to exercise a subset of the principal's rights.
 
    Delegated-Access Requirement:  A resource policy that permits a
       request on a particular path or for a particular operation only
       when the RS establishes that a distinct actor is authorized to act
       for the subject.
 
-   Delegation Chain:  The sequence of actors through which the subject's
-      authorization passed, carried in nested act objects from the
-      current actor (outermost) to the first actor (innermost, when the
-      chain is complete).
-
-   Outermost Actor:  The actor identified by the top-level act object,
-      which no other act object contains.
-
    Presenter:  The party that a token identifies as its current holder:
       for a delegated token, the outermost actor.  The party requesting
       a Token Exchange can differ from the presenter of its
-      subject_token.
-
-   Presenter Continuation:  A delegated Token Exchange in which no
-      source of a new actor establishes the presenter, so the issued
-      token keeps the subject_token's presenter (Determine the Presenter
-      and Binding (Section 5.4)).
-
-   Presenter Rebind:  A Token Exchange in which a source of a new actor
-      (Delegation Chains (Section 3.6)) establishes the presenter of the
-      issued token (Determine the Presenter and Binding (Section 5.4)).
+      subject_token.  In presenter continuation, the issued token keeps
+      the subject_token's presenter; in presenter rebind, a source of a
+      new actor (Delegation Chains (Section 3.6)) establishes a new
+      presenter (Determine the Presenter and Binding (Section 5.4)).
 
    Grant Profile:  A specification that defines how a JWT authorization
       grant is issued and redeemed, such as ID-JAG
       [I-D.ietf-oauth-identity-assertion-authz-grant].
-
-   Identifier Reconciliation:  Deciding, with configured mapping rules,
-      whether identifiers from different claims or namespaces refer to
-      the same entity (Identifier Reconciliation (Section 3.5)).
-
-   Trust Domain:  A logical grouping of systems that share a common set
-      of security controls and policies, as
-      [I-D.ietf-oauth-transaction-tokens] defines it; a WIMSE trust
-      domain is one example.
 
    Deployment Profile:  Rules that a deployment defines outside this
       document, such as a Transaction Token's confirmation method,
@@ -3375,10 +3351,12 @@ Document History
       and output types, sources of a new actor, and methods that
       establish an actor's key.
 
-   *  Defined Trust Domain, Deployment Profile, and Omission Marking;
-      removed Capability Signaling Usage, the rule that singled out
-      txn_token in actor_profile_token_exchange, and the Identity
-      Chaining metadata advice.
+   *  Defined Deployment Profile and Omission Marking, imported Trust
+      Domain from Transaction Tokens, and folded or removed terms that
+      another section or [RFC8693] already defines; removed Capability
+      Signaling Usage, the rule that singled out txn_token in
+      actor_profile_token_exchange, and the Identity Chaining metadata
+      advice.
 
    *  Updated the examples to WIMSE WPT -02 and the WIMSE trust-domain
       act.iss.

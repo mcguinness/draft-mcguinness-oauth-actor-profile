@@ -1590,12 +1590,12 @@ svg {
 "<span class="bcp14">MAY</span>", and "<span class="bcp14">OPTIONAL</span>" in this document are to be interpreted as
 described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span> when, and only when, they
 appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶</a></p>
-<p id="section-2-2">This document uses the OAuth terminology defined in <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> and <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>, and the terms Transaction Token and Transaction Token Service (TTS) defined in <span>[<a href="#I-D.ietf-oauth-transaction-tokens" class="cite xref">I-D.ietf-oauth-transaction-tokens</a>]</span>.  AS and RS denote authorization server and resource server, respectively.<a href="#section-2-2" class="pilcrow">¶</a></p>
+<p id="section-2-2">This document uses the OAuth terminology defined in <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> and <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>, and the terms Transaction Token, Transaction Token Service (TTS), and Trust Domain defined in <span>[<a href="#I-D.ietf-oauth-transaction-tokens" class="cite xref">I-D.ietf-oauth-transaction-tokens</a>]</span>.  AS and RS denote authorization server and resource server, respectively.<a href="#section-2-2" class="pilcrow">¶</a></p>
 <p id="section-2-3">This document uses the following terms:<a href="#section-2-3" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-2-4">
         <dt id="section-2-4.1">Actor:</dt>
         <dd style="margin-left: 1.5em" id="section-2-4.2">
-          <p id="section-2-4.2.1">A party that acts for the subject.  A delegated token identifies the current actor, which makes the request, in its outermost <code>act</code> object and any prior actors in nested <code>act</code> objects.<a href="#section-2-4.2.1" class="pilcrow">¶</a></p>
+          <p id="section-2-4.2.1">A party that acts for the subject.  A delegated token identifies the current actor, which makes the request and is called the outermost actor, in its top-level <code>act</code> object, and any prior actors in the <code>act</code> objects nested within it.<a href="#section-2-4.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 <dt id="section-2-4.3">Subject:</dt>
@@ -1603,64 +1603,29 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
           <p id="section-2-4.4.1">The principal whose authorization is exercised, identified by the token's <code>sub</code> claim.<a href="#section-2-4.4.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-4.5">Delegation:</dt>
+<dt id="section-2-4.5">Delegated-Access Requirement:</dt>
         <dd style="margin-left: 1.5em" id="section-2-4.6">
-          <p id="section-2-4.6.1">A principal's authorization of another party, the actor, to exercise a subset of the principal's rights.<a href="#section-2-4.6.1" class="pilcrow">¶</a></p>
+          <p id="section-2-4.6.1">A resource policy that permits a request on a particular path or for a particular operation only when the RS establishes that a distinct actor is authorized to act for the subject.<a href="#section-2-4.6.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-4.7">Delegated-Access Requirement:</dt>
+<dt id="section-2-4.7">Presenter:</dt>
         <dd style="margin-left: 1.5em" id="section-2-4.8">
-          <p id="section-2-4.8.1">A resource policy that permits a request on a particular path or for a particular operation only when the RS establishes that a distinct actor is authorized to act for the subject.<a href="#section-2-4.8.1" class="pilcrow">¶</a></p>
+          <p id="section-2-4.8.1">The party that a token identifies as its current holder: for a delegated token, the outermost actor.  The party requesting a Token Exchange can differ from the presenter of its <code>subject_token</code>.  In presenter continuation, the issued token keeps the <code>subject_token</code>'s presenter; in presenter rebind, a source of a new actor (<span><a href="#delegation-chains" class="internal xref">Delegation Chains</a> (<a href="#delegation-chains" class="auto internal xref">Section 3.6</a>)</span>) establishes a new presenter (<span><a href="#token-exchange-presenter-model" class="internal xref">Determine the Presenter and Binding</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 5.4</a>)</span>).<a href="#section-2-4.8.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-4.9">Delegation Chain:</dt>
+<dt id="section-2-4.9">Grant Profile:</dt>
         <dd style="margin-left: 1.5em" id="section-2-4.10">
-          <p id="section-2-4.10.1">The sequence of actors through which the subject's authorization passed, carried in nested <code>act</code> objects from the current actor (outermost) to the first actor (innermost, when the chain is complete).<a href="#section-2-4.10.1" class="pilcrow">¶</a></p>
+          <p id="section-2-4.10.1">A specification that defines how a JWT authorization grant is issued and redeemed, such as ID-JAG <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>.<a href="#section-2-4.10.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-4.11">Outermost Actor:</dt>
+<dt id="section-2-4.11">Deployment Profile:</dt>
         <dd style="margin-left: 1.5em" id="section-2-4.12">
-          <p id="section-2-4.12.1">The actor identified by the top-level <code>act</code> object, which no other <code>act</code> object contains.<a href="#section-2-4.12.1" class="pilcrow">¶</a></p>
+          <p id="section-2-4.12.1">Rules that a deployment defines outside this document, such as a Transaction Token's confirmation method, presenter proof, and rejection procedure (<span><a href="#transaction-tokens" class="internal xref">Transaction Token Claims</a> (<a href="#transaction-tokens" class="auto internal xref">Section 7.1</a>)</span>), or a proof mechanism that it uses at a token endpoint.<a href="#section-2-4.12.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-4.13">Presenter:</dt>
+<dt id="section-2-4.13">Omission Marking:</dt>
         <dd style="margin-left: 1.5em" id="section-2-4.14">
-          <p id="section-2-4.14.1">The party that a token identifies as its current holder: for a delegated token, the outermost actor.  The party requesting a Token Exchange can differ from the presenter of its <code>subject_token</code>.<a href="#section-2-4.14.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-2-4.15">Presenter Continuation:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-4.16">
-          <p id="section-2-4.16.1">A delegated Token Exchange in which no source of a new actor establishes the presenter, so the issued token keeps the <code>subject_token</code>'s presenter (<span><a href="#token-exchange-presenter-model" class="internal xref">Determine the Presenter and Binding</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 5.4</a>)</span>).<a href="#section-2-4.16.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-2-4.17">Presenter Rebind:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-4.18">
-          <p id="section-2-4.18.1">A Token Exchange in which a source of a new actor (<span><a href="#delegation-chains" class="internal xref">Delegation Chains</a> (<a href="#delegation-chains" class="auto internal xref">Section 3.6</a>)</span>) establishes the presenter of the issued token (<span><a href="#token-exchange-presenter-model" class="internal xref">Determine the Presenter and Binding</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 5.4</a>)</span>).<a href="#section-2-4.18.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-2-4.19">Grant Profile:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-4.20">
-          <p id="section-2-4.20.1">A specification that defines how a JWT authorization grant is issued and redeemed, such as ID-JAG <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>.<a href="#section-2-4.20.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-2-4.21">Identifier Reconciliation:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-4.22">
-          <p id="section-2-4.22.1">Deciding, with configured mapping rules, whether identifiers from different claims or namespaces refer to the same entity (<span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 3.5</a>)</span>).<a href="#section-2-4.22.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-2-4.23">Trust Domain:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-4.24">
-          <p id="section-2-4.24.1">A logical grouping of systems that share a common set of security controls and policies, as <span>[<a href="#I-D.ietf-oauth-transaction-tokens" class="cite xref">I-D.ietf-oauth-transaction-tokens</a>]</span> defines it; a WIMSE trust domain is one example.<a href="#section-2-4.24.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-2-4.25">Deployment Profile:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-4.26">
-          <p id="section-2-4.26.1">Rules that a deployment defines outside this document, such as a Transaction Token's confirmation method, presenter proof, and rejection procedure (<span><a href="#transaction-tokens" class="internal xref">Transaction Token Claims</a> (<a href="#transaction-tokens" class="auto internal xref">Section 7.1</a>)</span>), or a proof mechanism that it uses at a token endpoint.<a href="#section-2-4.26.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-2-4.27">Omission Marking:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-4.28">
-          <p id="section-2-4.28.1">An indication, defined by the profile or trust agreement that permits omission, that an issuer omitted inner actor objects; an issuer puts it in the token, and it is carried into introspection responses and recorded refresh-token state (<span><a href="#omit-prior-actors" class="internal xref">Omitting Prior Actors</a> (<a href="#omit-prior-actors" class="auto internal xref">Section 3.6.3</a>)</span>).<a href="#section-2-4.28.1" class="pilcrow">¶</a></p>
+          <p id="section-2-4.14.1">An indication, defined by the profile or trust agreement that permits omission, that an issuer omitted inner actor objects; an issuer puts it in the token, and it is carried into introspection responses and recorded refresh-token state (<span><a href="#omit-prior-actors" class="internal xref">Omitting Prior Actors</a> (<a href="#omit-prior-actors" class="auto internal xref">Section 3.6.3</a>)</span>).<a href="#section-2-4.14.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
@@ -3737,7 +3702,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
           <p id="appendix-D-3.12.1">Widened the companion-profile extension points to input, grant, and output types, sources of a new actor, and methods that establish an actor's key.<a href="#appendix-D-3.12.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.13">
-          <p id="appendix-D-3.13.1">Defined Trust Domain, Deployment Profile, and Omission Marking; removed Capability Signaling Usage, the rule that singled out <code>txn_token</code> in <code>actor_profile_token_exchange</code>, and the Identity Chaining metadata advice.<a href="#appendix-D-3.13.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.13.1">Defined Deployment Profile and Omission Marking, imported Trust Domain from Transaction Tokens, and folded or removed terms that another section or <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> already defines; removed Capability Signaling Usage, the rule that singled out <code>txn_token</code> in <code>actor_profile_token_exchange</code>, and the Identity Chaining metadata advice.<a href="#appendix-D-3.13.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.14">
           <p id="appendix-D-3.14.1">Updated the examples to WIMSE WPT -02 and the WIMSE trust-domain <code>act.iss</code>.<a href="#appendix-D-3.14.1" class="pilcrow">¶</a></p>
