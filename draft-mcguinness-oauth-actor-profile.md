@@ -194,13 +194,7 @@ Delegated-Access Requirement:
 : A resource policy that permits a request on a particular path or for a particular operation only when the RS establishes that a distinct actor is authorized to act for the subject.
 
 Presenter:
-: The party that a token identifies as its current holder: for a delegated token, the outermost actor.  The party requesting a Token Exchange can differ from the presenter of its `subject_token`.
-
-Presenter Continuation:
-: A delegated Token Exchange in which no source of a new actor establishes the presenter, so the issued token keeps the `subject_token`'s presenter ([Determine the Presenter and Binding](#token-exchange-presenter-model)).
-
-Presenter Rebind:
-: A Token Exchange in which a source of a new actor ([Delegation Chains](#delegation-chains)) establishes the presenter of the issued token ([Determine the Presenter and Binding](#token-exchange-presenter-model)).
+: The party that a token identifies as its current holder: for a delegated token, the outermost actor.  The party requesting a Token Exchange can differ from the presenter of its `subject_token`.  In presenter continuation, the issued token keeps the `subject_token`'s presenter; in presenter rebind, a source of a new actor ([Delegation Chains](#delegation-chains)) establishes a new presenter ([Determine the Presenter and Binding](#token-exchange-presenter-model)).
 
 Grant Profile:
 : A specification that defines how a JWT authorization grant is issued and redeemed, such as ID-JAG {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
