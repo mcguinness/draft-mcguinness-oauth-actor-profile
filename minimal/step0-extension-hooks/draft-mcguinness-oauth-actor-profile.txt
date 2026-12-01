@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                        30 November 2026
-Expires: 3 June 2027
+Intended status: Standards Track                         1 December 2026
+Expires: 4 June 2027
 
 
                    OAuth Actor Profile for Delegation
@@ -56,7 +56,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 3 June 2027.
+   This Internet-Draft will expire on 4 June 2027.
 
 Copyright Notice
 
@@ -615,12 +615,14 @@ Table of Contents
    delegation-authorization requirements.  Nonconforming actor objects,
    including those missing iss, MUST NOT enter these steps; Actor Object
    Structure (Section 3.4) defines the handling of an object missing
-   iss.  An act claim in a subject_token or authorization grant whose
-   type neither this document nor a companion profile that the issuer
-   implements defines MUST NOT enter these steps either: the issuer MUST
-   NOT silently drop that act or carry its chain into a profile-
-   conforming output, and it MUST reject a request requiring that
-   output.  The steps say "the AS"; they apply equally to a TTS.
+   iss.  An act claim in a subject_token or authorization grant MUST NOT
+   enter these steps unless validation rules that the issuer implements,
+   in this document or in a companion profile, apply to that input; a
+   familiar token-type URI alone does not show that they apply.
+   Otherwise, the issuer MUST NOT silently drop that act or carry its
+   chain into a profile-conforming output, and it MUST reject a request
+   requiring that output.  The steps say "the AS"; they apply equally to
+   a TTS.
 
 3.6.1.  Validate the Inbound Chain
 
@@ -2256,12 +2258,17 @@ Table of Contents
       act, output types, or sources of a new actor, and MUST specify for
       each:
 
-      -  *Input type:* its validation, its issuer trust check or that it
+      -  *Input type:* how an issuer unambiguously recognizes that the
+         profile's rules apply to an input, including one whose token-
+         type URI other credential types share (Section 3.12 of
+         [RFC8725]), its validation, its issuer trust check or that it
          has none, and how it prevents replay or that it does not; for a
          subject_token type, also its entries in Subject Token Rules by
          Type (Table 6) and whether presenter rebind is prohibited,
          requires proof of the input's binding, or supersedes that
-         binding.
+         binding; if rebind requires proof of both the input's binding
+         and a different output key, how both proofs are conveyed and
+         validated, or that the profile excludes that combination.
 
       -  *Grant type:* the items for an input type, its input-validation
          error code, and whether redemption carries the grant's chain
@@ -2778,6 +2785,11 @@ Table of Contents
 
 16.2.  Informative References
 
+   [RFC8725]  Sheffer, Y., Hardt, D., and M. Jones, "JSON Web Token Best
+              Current Practices", BCP 225, RFC 8725,
+              DOI 10.17487/RFC8725, February 2020,
+              <https://www.rfc-editor.org/info/rfc8725>.
+
    [RFC8792]  Watsen, K., Auerswald, E., Farrel, A., and Q. Wu,
               "Handling Long Lines in Content of Internet-Drafts and
               RFCs", RFC 8792, DOI 10.17487/RFC8792, June 2020,
@@ -3107,8 +3119,8 @@ Document History
       neither this document nor an implemented companion profile defines
       out of conforming outputs; and widened what a companion profile
       specifies for new input, grant, and output types and sources of a
-      new actor, including whether rebind can supersede an input's
-      binding.
+      new actor, including how an issuer recognizes its inputs and
+      whether rebind can supersede an input's binding.
 
    -02
 

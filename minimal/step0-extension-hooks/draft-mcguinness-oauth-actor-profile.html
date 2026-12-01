@@ -1045,11 +1045,11 @@ svg {
 <thead><tr>
 <td class="left">Internet-Draft</td>
 <td class="center">OAuth Actor Profile</td>
-<td class="right">November 2026</td>
+<td class="right">December 2026</td>
 </tr></thead>
 <tfoot><tr>
 <td class="left">McGuinness</td>
-<td class="center">Expires 3 June 2027</td>
+<td class="center">Expires 4 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1062,12 +1062,12 @@ svg {
 <dd class="internet-draft">draft-mcguinness-oauth-actor-profile-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-11-30" class="published">30 November 2026</time>
+<time datetime="2026-12-01" class="published">1 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-03">3 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-04">4 June 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1117,7 +1117,7 @@ svg {
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 3 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 4 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1849,7 +1849,7 @@ act-object = {
 </li>
         </ul>
 <p id="section-3.6-7">A grant, consent record, <code>may_act</code> claim, or policy rule (an independent delegation basis) can authorize an actor only after the actor's identity has been established.  A Token Exchange that establishes no new actor and has no inbound <code>act</code> chain does not represent delegation.  Outside Token Exchange, an actor that an independent delegation basis identifies under <span><a href="#delegated-token-issuance" class="internal xref">Other Grants and Refresh Tokens</a> (<a href="#delegated-token-issuance" class="auto internal xref">Section 6.5</a>)</span>, or that a source defined by a companion profile establishes, is a new actor in <span><a href="#determine-output-chain" class="internal xref">Determine the Output Chain</a> (<a href="#determine-output-chain" class="auto internal xref">Section 3.6.2</a>)</span>, except on a grant whose rules carry an existing chain instead: direct redemption of a JWT assertion grant that carries <code>act</code> (<span><a href="#jwt-assertion-grants" class="internal xref">JWT Assertion Grants</a> (<a href="#jwt-assertion-grants" class="auto internal xref">Section 4</a>)</span>), the <code>refresh_token</code> grant, and a grant type whose companion profile so states.<a href="#section-3.6-7" class="pilcrow">¶</a></p>
-<p id="section-3.6-8">An AS or TTS <span class="bcp14">MUST</span> apply <span><a href="#validate-inbound-chain" class="internal xref">Validate the Inbound Chain</a> (<a href="#validate-inbound-chain" class="auto internal xref">Section 3.6.1</a>)</span> and then <span><a href="#determine-output-chain" class="internal xref">Determine the Output Chain</a> (<a href="#determine-output-chain" class="auto internal xref">Section 3.6.2</a>)</span> when <a href="#applicability" class="auto internal xref">Section 3.1</a> requires actor-profile conformance or the issuer elects to issue a profile-conforming output.  Advertising support for this profile in AS metadata alone does not make that election.  The invoking grant, Token Exchange, or TTS rules supply token-specific preconditions and delegation-authorization requirements.  Nonconforming actor objects, including those missing <code>iss</code>, <span class="bcp14">MUST NOT</span> enter these steps; <span><a href="#actor-object-structure" class="internal xref">Actor Object Structure</a> (<a href="#actor-object-structure" class="auto internal xref">Section 3.4</a>)</span> defines the handling of an object missing <code>iss</code>.  An <code>act</code> claim in a <code>subject_token</code> or authorization grant whose type neither this document nor a companion profile that the issuer implements defines <span class="bcp14">MUST NOT</span> enter these steps either: the issuer <span class="bcp14">MUST NOT</span> silently drop that <code>act</code> or carry its chain into a profile-conforming output, and it <span class="bcp14">MUST</span> reject a request requiring that output.  The steps say "the AS"; they apply equally to a TTS.<a href="#section-3.6-8" class="pilcrow">¶</a></p>
+<p id="section-3.6-8">An AS or TTS <span class="bcp14">MUST</span> apply <span><a href="#validate-inbound-chain" class="internal xref">Validate the Inbound Chain</a> (<a href="#validate-inbound-chain" class="auto internal xref">Section 3.6.1</a>)</span> and then <span><a href="#determine-output-chain" class="internal xref">Determine the Output Chain</a> (<a href="#determine-output-chain" class="auto internal xref">Section 3.6.2</a>)</span> when <a href="#applicability" class="auto internal xref">Section 3.1</a> requires actor-profile conformance or the issuer elects to issue a profile-conforming output.  Advertising support for this profile in AS metadata alone does not make that election.  The invoking grant, Token Exchange, or TTS rules supply token-specific preconditions and delegation-authorization requirements.  Nonconforming actor objects, including those missing <code>iss</code>, <span class="bcp14">MUST NOT</span> enter these steps; <span><a href="#actor-object-structure" class="internal xref">Actor Object Structure</a> (<a href="#actor-object-structure" class="auto internal xref">Section 3.4</a>)</span> defines the handling of an object missing <code>iss</code>.  An <code>act</code> claim in a <code>subject_token</code> or authorization grant <span class="bcp14">MUST NOT</span> enter these steps unless validation rules that the issuer implements, in this document or in a companion profile, apply to that input; a familiar token-type URI alone does not show that they apply.  Otherwise, the issuer <span class="bcp14">MUST NOT</span> silently drop that <code>act</code> or carry its chain into a profile-conforming output, and it <span class="bcp14">MUST</span> reject a request requiring that output.  The steps say "the AS"; they apply equally to a TTS.<a href="#section-3.6-8" class="pilcrow">¶</a></p>
 <div id="validate-inbound-chain">
 <section id="section-3.6.1">
           <h4 id="name-validate-the-inbound-chain">
@@ -2912,7 +2912,7 @@ An assertion grant is self-issued when its <code>iss</code> identifies the entit
           <p id="section-11-3.2.1"><span class="bcp14">MAY</span> define additional input types, grant types whose grants carry <code>act</code>, output types, or sources of a new actor, and <span class="bcp14">MUST</span> specify for each:<a href="#section-11-3.2.1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-11-3.2.2.1">
-              <p id="section-11-3.2.2.1.1"><strong>Input type:</strong> its validation, its issuer trust check or that it has none, and how it prevents replay or that it does not; for a <code>subject_token</code> type, also its entries in <span><a href="#subject-token-rules" class="internal xref">Subject Token Rules by Type</a> (<a href="#subject-token-rules" class="auto internal xref">Table 6</a>)</span> and whether presenter rebind is prohibited, requires proof of the input's binding, or supersedes that binding.<a href="#section-11-3.2.2.1.1" class="pilcrow">¶</a></p>
+              <p id="section-11-3.2.2.1.1"><strong>Input type:</strong> how an issuer unambiguously recognizes that the profile's rules apply to an input, including one whose token-type URI other credential types share (<span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.12" class="relref">Section 3.12</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>), its validation, its issuer trust check or that it has none, and how it prevents replay or that it does not; for a <code>subject_token</code> type, also its entries in <span><a href="#subject-token-rules" class="internal xref">Subject Token Rules by Type</a> (<a href="#subject-token-rules" class="auto internal xref">Table 6</a>)</span> and whether presenter rebind is prohibited, requires proof of the input's binding, or supersedes that binding; if rebind requires proof of both the input's binding and a different output key, how both proofs are conveyed and validated, or that the profile excludes that combination.<a href="#section-11-3.2.2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-11-3.2.2.2">
               <p id="section-11-3.2.2.2.1"><strong>Grant type:</strong> the items for an input type, its input-validation error code, and whether redemption carries the grant's chain and presenter forward or can establish a new actor.<a href="#section-11-3.2.2.2.1" class="pilcrow">¶</a></p>
@@ -3334,6 +3334,10 @@ An assertion grant is self-issued when its <code>iss</code> identifies the entit
 <a href="#section-16.2" class="section-number selfRef">16.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
         </h3>
 <dl class="references">
+<dt id="RFC8725">[RFC8725]</dt>
+        <dd>
+<span class="refAuthor">Sheffer, Y.</span>, <span class="refAuthor">Hardt, D.</span>, and <span class="refAuthor">M. Jones</span>, <span class="refTitle">"JSON Web Token Best Current Practices"</span>, <span class="seriesInfo">BCP 225</span>, <span class="seriesInfo">RFC 8725</span>, <span class="seriesInfo">DOI 10.17487/RFC8725</span>, <time datetime="2020-02" class="refDate">February 2020</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc8725">https://www.rfc-editor.org/info/rfc8725</a>&gt;</span>. </dd>
+<dd class="break"></dd>
 <dt id="RFC8792">[RFC8792]</dt>
         <dd>
 <span class="refAuthor">Watsen, K.</span>, <span class="refAuthor">Auerswald, E.</span>, <span class="refAuthor">Farrel, A.</span>, and <span class="refAuthor">Q. Wu</span>, <span class="refTitle">"Handling Long Lines in Content of Internet-Drafts and RFCs"</span>, <span class="seriesInfo">RFC 8792</span>, <span class="seriesInfo">DOI 10.17487/RFC8792</span>, <time datetime="2020-06" class="refDate">June 2020</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc8792">https://www.rfc-editor.org/info/rfc8792</a>&gt;</span>. </dd>
@@ -3662,7 +3666,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
           <p id="appendix-D-3.7.1">Required a sender-constrained delegated token issued on refresh to be bound only to a key or certificate of the recorded outermost actor; gave error codes for an output chain the issuer cannot produce, a refresh token whose recorded delegation state is unusable, and a public client that would have to become the actor through <code>may_act</code>; and scoped revocation to tokens that rely on the revoked delegation.<a href="#appendix-D-3.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.8">
-          <p id="appendix-D-3.8.1">Stated once that an issuer binds a delegated token only to a key or certificate established as the outermost actor's, and rejected with <code>invalid_grant</code> a delegated authorization code request whose requested binding cannot be tied to the actor; made the actor that an independent delegation basis identifies outside Token Exchange a new actor for the output chain; kept <code>act</code> from an input type that neither this document nor an implemented companion profile defines out of conforming outputs; and widened what a companion profile specifies for new input, grant, and output types and sources of a new actor, including whether rebind can supersede an input's binding.<a href="#appendix-D-3.8.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.8.1">Stated once that an issuer binds a delegated token only to a key or certificate established as the outermost actor's, and rejected with <code>invalid_grant</code> a delegated authorization code request whose requested binding cannot be tied to the actor; made the actor that an independent delegation basis identifies outside Token Exchange a new actor for the output chain; kept <code>act</code> from an input type that neither this document nor an implemented companion profile defines out of conforming outputs; and widened what a companion profile specifies for new input, grant, and output types and sources of a new actor, including how an issuer recognizes its inputs and whether rebind can supersede an input's binding.<a href="#appendix-D-3.8.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-D-4">-02<a href="#appendix-D-4" class="pilcrow">¶</a></p>
