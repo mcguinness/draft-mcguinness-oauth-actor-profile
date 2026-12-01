@@ -261,7 +261,7 @@ The TTS applies actor-profile processing per [TTS Request Processing](https://mc
   "cnf": { "jkt": "ToolJKT-0ZcOCORZNYy9ZhHi" },
   "act": {
     "sub": "https://tools.travel-provider.example/booking-tool",
-    "iss": "https://as.travel-provider.example",
+    "iss": "https://tools.travel-provider.example",
     "sub_profile": "service",
     "act": {
       "sub": "https://agents.enterprise.example/travel-assistant",

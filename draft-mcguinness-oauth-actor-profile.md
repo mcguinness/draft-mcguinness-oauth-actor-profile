@@ -136,7 +136,7 @@ Each actor object identifies its actor by `sub` within the namespace that its `i
   "sub": "https://idp.enterprise.example/users/alice",
   "act": {
     "sub": "https://tools.travel-provider.example/booking-tool",
-    "iss": "https://as.travel-provider.example",
+    "iss": "https://tools.travel-provider.example",
     "act": {
       "sub": "https://agents.enterprise.example/travel-assistant",
       "iss": "https://as.enterprise.example"
@@ -291,7 +291,7 @@ act-object = {
 
   Implementations MUST NOT interpret `act.iss` as the current token issuer, credential issuer, or hop-provenance marker.  These entities can coincide but have distinct roles.  HTTPS URLs and workload-identity URNs are examples of possible context identifiers.
 
-  For example, a TTS at `https://tts.travel-provider.example` can issue a Transaction Token whose booking-tool actor has `act.iss` set to `https://as.travel-provider.example` because that AS issued the booking tool's workload credential.  The TTS signs the token; the AS supplies the namespace for the tool's identifier.
+  For example, a TTS at `https://tts.travel-provider.example` can issue a Transaction Token whose booking-tool actor has `act.iss` set to `https://tools.travel-provider.example`, the trust domain of the tool's workload identifier, although `https://as.travel-provider.example` issued the tool's workload credential.  The TTS signs the token, the AS issues the credential, and the trust domain supplies the namespace for the tool's identifier.
 
 `sub_profile`:
 : OPTIONAL.  A space-delimited list of entity profile values classifying the actor identified by `act.sub`, such as `"service ai_agent"`.  {{I-D.mora-oauth-entity-profiles}} defines its syntax, its values, and their registry.  An implementation that does not process actor classification handles `act.sub_profile` like any other unrecognized actor member.
@@ -506,7 +506,7 @@ This profile defines three JWT-based `actor_token` credential types, each a dire
 The following rules apply to every `actor_token` type in this section and to every `actor_token` type that a companion profile defines:
 
 1.  The credential MUST identify the acting party in its top-level `sub`.  If it carries `act`, the AS MUST reject with `invalid_request`.
-2.  After validating the credential, the AS MUST use its `sub` as the new outermost `act.sub` and set `act.iss` to that identifier's namespace context: for a JWT client assertion, the issuer identifier of the AS at which the client is registered; for a workload identity credential, its `iss` or, when `iss` is absent, its trust domain, which {{Section 5.1 of I-D.ietf-wimse-workload-creds}} places in the authority of its `sub`, written by this document as the URI formed by the scheme and authority of that `sub`, such as `wimse://example.com` for `wimse://example.com/specific-workload`; for a JWT access token, its `iss`.  Whenever `act.sub` is a `client_id`, as for a JWT client assertion, on the [`may_act`](#may-act) path, or for an actor that a client registration or consent record identifies ([Other Grants and Refresh Tokens](#delegated-token-issuance)), the pair MUST identify one actor across every tenant that the AS serves: an AS whose client identifiers are unique only within a tenant sets `act.iss` to an identifier of that tenant's client namespace instead of its issuer identifier, and an AS that can do neither MUST reject a request that requires that client as actor with `actor_unauthorized`.  An actor credential whose issuer scopes `sub` by tenant, such as a JWT access token from a multi-tenant AS, establishes a new actor only when local policy maps it to a pair that identifies one actor across that issuer's tenants; otherwise, the AS MUST reject the request with `invalid_request`.
+2.  After validating the credential, the AS MUST use its `sub` as the new outermost `act.sub` and set `act.iss` to that identifier's namespace context: for a JWT client assertion, the issuer identifier of the AS at which the client is registered; for a WIMSE workload identity credential, whether or not it carries `iss`, the URI formed by the scheme and authority of its `sub`, which this document uses to write the trust domain that {{Section 5.1 of I-D.ietf-wimse-workload-creds}} places in that authority (for example, `wimse://example.com` for `wimse://example.com/specific-workload`), with the issuer trust check of [Workload Identity Credential](#workload-identity) unchanged; for another workload identity credential, its `iss`; for a JWT access token, its `iss`.  Whenever `act.sub` is a `client_id`, as for a JWT client assertion, on the [`may_act`](#may-act) path, or for an actor that a client registration or consent record identifies ([Other Grants and Refresh Tokens](#delegated-token-issuance)), the pair MUST identify one actor across every tenant that the AS serves: an AS whose client identifiers are unique only within a tenant sets `act.iss` to an identifier of that tenant's client namespace instead of its issuer identifier, and an AS that can do neither MUST reject a request that requires that client as actor with `actor_unauthorized`.  An actor credential whose issuer scopes `sub` by tenant, such as a JWT access token from a multi-tenant AS, establishes a new actor only when local policy maps it to a pair that identifies one actor across that issuer's tenants; otherwise, the AS MUST reject the request with `invalid_request`.
 3.  If the `subject_token` carries a chain, the new actor becomes the outermost actor and presenter, and it can differ from the inbound outermost actor.  Local policy MAY require the actor established by the `actor_token` to identify the same entity as the inbound outermost actor.  When policy requires this match, the AS MUST reject the request with `invalid_request` if it cannot establish equivalence under [Identifier Reconciliation](#identifier-reconciliation).
 
 The steps in [Delegation Chains](#delegation-chains) govern nesting of the `subject_token` chain.
@@ -1218,7 +1218,7 @@ This is a presenter rebind ([Determine the Presenter and Binding](#token-exchang
   "cnf": { "jkt": "0ZcOCORZNYy9ZhHiZN..." },
   "act": {
     "sub": "https://tools.travel-provider.example/booking-tool",
-    "iss": "https://as.travel-provider.example",
+    "iss": "https://tools.travel-provider.example",
     "sub_profile": "service",
     "act": {
       "sub": "https://agents.enterprise.example/travel-assistant",
