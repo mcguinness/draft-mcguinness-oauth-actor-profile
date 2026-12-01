@@ -665,11 +665,11 @@ Table of Contents
    domain deployments can use a shallower limit when sufficient.
    Recipients MUST reject an over-limit inbound token as invalid under
    the applicable token-processing rules.  An implementation that also
-   limits total depth MUST reject a chain that it knows to be
-   incomplete, from an omission marking that it recognizes or a
-   chain_complete value of false (Token Introspection (Section 8.3)),
-   unless it can establish that the total, including every hidden actor,
-   is within its limit (Omitting Prior Actors (Section 3.6.3)).
+   limits total depth MUST reject a chain unless it establishes either
+   that the chain is complete (Omitting Prior Actors (Section 3.6.3))
+   and within its limit, or, from trusted evidence, that the total,
+   including every hidden actor, is within its limit; a limit on visible
+   depth counts only the actors received.
 
    Interoperable processing under this profile is defined around sub and
    the outermost actor.  Inner actors are *prior-actor context*: kept
@@ -797,7 +797,11 @@ Table of Contents
       response (Token Introspection (Section 8.3)), or from an
       applicable profile or trust agreement that guarantees it; the
       absence of an omission marking does not by itself establish
-      completeness.
+      completeness.  Such a recipient MUST reject a chain that an
+      omission marking it recognizes, or a chain_complete value of
+      false, shows to be incomplete, and an agreement establishes
+      completeness only when its guarantee covers the chain as delivered
+      to that recipient, including any introspection filtering.
 
    *  *TTS and refresh tokens*: A TTS and an AS processing the
       refresh_token grant MUST NOT omit actors, and each MUST carry
@@ -2000,11 +2004,15 @@ Table of Contents
    For every request that it accepts as delegated under this profile,
    the RS MUST establish both that the subject has authority for the
    operation and that the outermost actor, identified by its (act.iss,
-   act.sub) pair, may exercise that authority for the subject.  If
-   either check fails or cannot be completed, the RS MUST reject the
-   request, treating an actor failure as an actor-authorization failure
-   (Validating Delegated Requests (Section 8.1)) and a subject failure
-   as it would for a non-delegated token.
+   act.sub) pair, may exercise that authority for the subject; accepting
+   a request as delegated under this profile requires a profile-
+   conforming outermost actor, and an RS that accepts a token whose act
+   lacks iss under local rules (Validating Delegated Requests
+   (Section 8.1)) does so outside this profile.  If either check fails
+   or cannot be completed, the RS MUST reject the request, treating an
+   actor failure as an actor-authorization failure (Validating Delegated
+   Requests (Section 8.1)) and a subject failure as it would for a non-
+   delegated token.
 
    Under local policy, the RS can base the actor check on a registered
    delegation for the pair or on the actor's sub_profile.  It can rely
@@ -2064,9 +2072,10 @@ Table of Contents
    remain available for authorization, and the RS records the
    incompleteness in any audit of the chain.  A chain_complete of false
    without an omission marking that the RS recognizes does not by itself
-   require rejection under this profile, except as Validate the Inbound
-   Chain (Section 3.6.1) requires of an RS that limits total depth; an
-   RS that detects issuer omission through its marking processes the
+   require rejection under this profile, except by an RS whose policy
+   requires a complete chain (Omitting Prior Actors (Section 3.6.3)) or
+   that limits total depth (Validate the Inbound Chain (Section 3.6.1));
+   an RS that detects issuer omission through its marking processes the
    chain as the profile or trust agreement that permits omission defines
    (Omitting Prior Actors (Section 3.6.3)).
 
@@ -3469,7 +3478,9 @@ Document History
       delegation, made the resource server's (subject, actor) check a
       MUST for every request accepted as delegated, and required a
       recipient that needs a complete chain to establish completeness
-      from a trusted assertion or agreement.
+      from a trusted assertion or an agreement covering the chain as
+      delivered, and to reject a chain shown to be incomplete; a total-
+      depth limit needs positive evidence.
 
    *  Added a refresh example and updated the examples to WIMSE WPT -02
       and a WIMSE actor's Workload Identifier Origin as act.iss.
