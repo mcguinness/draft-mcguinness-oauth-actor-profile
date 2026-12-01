@@ -628,23 +628,26 @@ Table of Contents
    An AS or TTS MUST apply Validate the Inbound Chain (Section 3.6.1)
    and then Determine the Output Chain (Section 3.6.2) when Section 3.1
    requires actor-profile conformance or the issuer elects to issue a
-   profile-conforming output.  Issuing an act claim whose actor objects
-   carry iss makes that election; advertising support for this profile
-   in AS metadata alone does not.  The invoking grant, Token Exchange,
-   or TTS rules supply token-specific preconditions and delegation-
-   authorization requirements.  Nonconforming actor objects, including
-   those missing iss, MUST NOT enter these steps; Actor Object Structure
-   (Section 3.4) defines the handling of an object missing iss.  An act
-   claim in a subject_token or authorization grant MUST NOT enter these
-   steps unless the issuer implements a credential validation profile,
-   in this document or in a companion profile, that applies to that
-   input; recognizing the input's token-type URI alone does not show
-   that one applies.  Otherwise, the issuer MUST NOT carry that chain
-   into a profile-conforming output, MUST NOT issue a token from that
-   input that omits that act, and MUST reject a request requiring a
-   profile-conforming output as an input-validation failure (Error
-   Responses (Section 9)).  The steps say "the AS"; they apply equally
-   to a TTS.
+   profile-conforming output.  The issuer makes that election from its
+   configuration before it validates the request, for example for a
+   grant profile, an endpoint, or a resource that requires conformance;
+   the shape of an inbound or issued act, which Section 4.1 of [RFC8693]
+   also permits to carry iss, does not make it, and neither does
+   advertising support for this profile in AS metadata.  The invoking
+   grant, Token Exchange, or TTS rules supply token-specific
+   preconditions and delegation-authorization requirements.
+   Nonconforming actor objects, including those missing iss, MUST NOT
+   enter these steps; Actor Object Structure (Section 3.4) defines the
+   handling of an object missing iss.  An act claim in a subject_token
+   or authorization grant MUST NOT enter these steps unless the issuer
+   implements a credential validation profile, in this document or in a
+   companion profile, that applies to that input; recognizing the
+   input's token-type URI alone does not show that one applies.
+   Otherwise, the issuer MUST NOT carry that chain into a profile-
+   conforming output, MUST NOT issue a token from that input that omits
+   that act, and MUST reject a request requiring a profile-conforming
+   output as an input-validation failure (Error Responses (Section 9)).
+   The steps say "the AS"; they apply equally to a TTS.
 
 3.6.1.  Validate the Inbound Chain
 
@@ -679,13 +682,13 @@ Table of Contents
    Interoperable processing under this profile is defined around sub and
    the outermost actor.  Inner actors are *prior-actor context*: kept
    for audit and downstream use, and, as Section 4.1 of [RFC8693]
-   specifies, informational only.  No AS, TTS, or RS uses them to grant
-   access or to determine scope; local policy can use them only to
-   reject a request, such as for a revoked delegation (Delegation
-   Revocation (Section 13.11)) or a repeated identifier that it
-   prohibits (Determine the Output Chain (Section 3.6.2)).  Structural
-   rules, such as the depth limit and the actor object requirements,
-   still apply to every actor object.
+   specifies, informational only.  No AS, TTS, or RS uses them in an
+   access-control decision, including scope determination.  Structural
+   rules, such as the depth limit, the actor object requirements, and a
+   local limit on repeated identifiers (Determine the Output Chain
+   (Section 3.6.2)), still apply to every actor object.  Revocation of a
+   prior delegation is checked against the AS's own issuance records,
+   not nested act objects (Delegation Revocation (Section 13.11)).
 
    An inner act object is endorsed only by the carrier token's
    signature, not by independent verification at each prior hop.  For
@@ -1140,7 +1143,12 @@ Table of Contents
    urn:ietf:params:oauth:token-type:id-jag for an ID-JAG, and is
    validated under JWT Assertion Grants (Section 4), with the error
    codes that Error Responses (Section 9) gives on this path.  That
-   validation includes its issuer trust check.  In presenter
+   validation includes its issuer trust check.  A grant profile's
+   redemption rules also apply on this path: for an ID-JAG, the AS
+   applies Section 4.4.1 of
+   [I-D.ietf-oauth-identity-assertion-authz-grant], including its
+   tenant, client_id, and resource rules, and the issued token stays
+   within the resources that the ID-JAG permits.  In presenter
    continuation, the proof checks in Verify Grant Binding and Prevent
    Replay (Section 4.3) apply.
 
@@ -1841,9 +1849,11 @@ Table of Contents
 
    1.  Validate the token and any presenter proof according to the
        token-specific rules below, and verify that the token issuer is
-       trusted to convey the claims it carries, including, as step 2 of
-       Validate the Inbound Chain (Section 3.6.1) requires of an AS, to
-       assert the outermost (act.iss, act.sub) pair.
+       trusted to convey the claims it carries, including, for a
+       profile-conforming outermost actor, to assert its (act.iss,
+       act.sub) pair, as step 2 of Validate the Inbound Chain
+       (Section 3.6.1) requires of an AS; for an actor object processed
+       under local rules in step 2, local policy decides that trust.
 
    2.  Reject a token without act, and reject a visible chain exceeding
        the depth limit (Section 3.6.1).  Where profile conformance is
@@ -3125,11 +3135,11 @@ A.3.  Transaction Token from the TTS
    ([I-D.ietf-wimse-workload-creds]) as actor_token and in the Workload-
    Identity-Token header, and a Workload Proof Token for its own key
    (ToolJKT) in the Authorization header with the WPT scheme, whose wth
-   claim matches that credential (Section 2 of [I-D.ietf-wimse-wpt]).
-   That specification defines no use at a token endpoint; this
-   deployment's profile does, and the WPT also authenticates the
-   requester, because the request can carry no other Authorization
-   credentials:
+   claim matches that credential and whose oth claim covers the access
+   token (Section 2 of [I-D.ietf-wimse-wpt]).  That specification
+   defines no use at a token endpoint; this deployment's profile does,
+   and the WPT also authenticates the requester, because the request can
+   carry no other Authorization credentials:
 
   POST /token HTTP/1.1
   Host: tts.travel-provider.example
@@ -3308,9 +3318,10 @@ Document History
    *  Required a client-derived actor identifier to be unique across the
       issuer's tenants, wrote a WIMSE trust domain as a URI, rejected a
       new actor that is the subject, gave assertion grants a recognition
-      rule and subject_token_type, applied the Token Exchange procedure
-      only where the profile applies, limited the bearer fallback to
-      access tokens, and let inner actors only cause rejection.
+      rule and subject_token_type, with ID-JAG's redemption rules on an
+      ID-JAG subject_token, applied the Token Exchange procedure only
+      where configuration or Applicability selects the profile, and
+      limited the bearer fallback to access tokens.
 
    -02
 
