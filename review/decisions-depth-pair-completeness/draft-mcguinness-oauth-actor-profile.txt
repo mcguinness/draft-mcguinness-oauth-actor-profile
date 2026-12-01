@@ -2072,12 +2072,13 @@ Table of Contents
    remain available for authorization, and the RS records the
    incompleteness in any audit of the chain.  A chain_complete of false
    without an omission marking that the RS recognizes does not by itself
-   require rejection under this profile, except by an RS whose policy
-   requires a complete chain (Omitting Prior Actors (Section 3.6.3)) or
-   that limits total depth (Validate the Inbound Chain (Section 3.6.1));
-   an RS that detects issuer omission through its marking processes the
-   chain as the profile or trust agreement that permits omission defines
-   (Omitting Prior Actors (Section 3.6.3)).
+   require rejection under this profile.  An RS whose policy requires a
+   complete chain rejects such a response, as Omitting Prior Actors
+   (Section 3.6.3) requires, and an RS that enforces a total-depth limit
+   applies the evidence rule in Validate the Inbound Chain
+   (Section 3.6.1).  An RS that detects issuer omission through its
+   marking processes the chain as the profile or trust agreement that
+   permits omission defines (Omitting Prior Actors (Section 3.6.3)).
 
    Companion profiles with data aligned to act define their filtering
    behavior as required by Companion Profiles and Extension Points
