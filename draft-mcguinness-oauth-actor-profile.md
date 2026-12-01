@@ -665,7 +665,7 @@ When the RS evaluates a token as delegated, it MUST:
 1. Validate the token and any presenter proof according to the token-specific rules below, and verify that the token issuer is trusted to convey the claims it carries, including, for a profile-conforming outermost actor, to assert its (`act.iss`, `act.sub`) pair, as step 2 of [Validate the Inbound Chain](#validate-inbound-chain) requires of an AS; for an actor object processed under local rules (step 2 below), local policy decides that trust.
 2. Reject a token without `act`, and reject a visible chain exceeding the [depth limit](#validate-inbound-chain). Where profile conformance is required ([Applicability](#applicability)), apply the recipient rules in [Actor Object Structure](#actor-object-structure) to every visible actor object, including the requirements for `iss` and `sub`; otherwise, the RS MAY process a nonconforming `act` under local rules, without inferring semantics for absent claims.
 3. Identify the subject and the outermost actor. When local policy expects a token-specific identifier below to identify that actor, [Identifier Reconciliation](#identifier-reconciliation) applies.
-4. Apply [Actor Authorization](#actor-authorization).
+4. For a profile-conforming outermost actor, apply [Actor Authorization](#actor-authorization).
 
 The RS MUST NOT expose actor-specific rejection details beyond the error code outside its trust domain, including in `error_description`.
 
@@ -875,7 +875,7 @@ This document defines the following parameter for use in Protected Resource Meta
 `actor_profile_required`:
 : OPTIONAL.  A boolean indicating that delegated access to the resource requires actor information conforming to this profile.  When the value is `false` or the parameter is absent, the metadata makes no such claim.  Non-delegated requests need not carry the `act` claim.
 
-  An RS that expects delegated requests to carry actor-profile information SHOULD advertise `true`.  An RS can require actor authorization without advertising `true`, but clients cannot then discover that requirement from metadata.
+  An RS that expects delegated requests to carry actor-profile information SHOULD advertise `true`.  An RS can require actor-profile information without advertising `true`, but clients cannot then discover that requirement from metadata.
 
   A conforming token, or an explicitly documented introspection path that provides equivalent claims for opaque tokens, meets a `true` value.
 
@@ -957,7 +957,7 @@ A resource server that evaluates only `sub` when `act` is present is susceptible
 
 ## Actor-Authorization Bypass
 
-A resource server that requires actor authorization but does not enforce it on every request path where it accepts delegated access, including introspection-based paths ([Token Introspection](#token-introspection)), lets an attacker bypass that policy.  Clients can overinterpret `actor_profile_required: true` when the request paths a deployment documents as requiring delegated access differ from those it enforces.
+A resource server that requires actor-profile information but does not apply [Actor Authorization](#actor-authorization) on every request path where it accepts delegated access, including introspection-based paths ([Token Introspection](#token-introspection)), lets an attacker bypass its actor policy.  Clients can overinterpret `actor_profile_required: true` when the request paths a deployment documents as requiring delegated access differ from those it enforces.
 
 ## Client Identity and Delegation {#client-identity-delegation}
 
