@@ -190,14 +190,8 @@ Actor:
 Subject:
 : The principal whose authorization is exercised, identified by the token's `sub` claim.
 
-Delegation:
-: A principal's authorization of another party, the actor, to exercise a subset of the principal's rights.
-
 Delegated-Access Requirement:
 : A resource policy that permits a request on a particular path or for a particular operation only when the RS establishes that a distinct actor is authorized to act for the subject.
-
-Delegation Chain:
-: The sequence of actors through which the subject's authorization passed, carried in nested `act` objects from the current actor (outermost) to the first actor (innermost, when the chain is complete).
 
 Outermost Actor:
 : The actor identified by the top-level `act` object, which no other `act` object contains.
