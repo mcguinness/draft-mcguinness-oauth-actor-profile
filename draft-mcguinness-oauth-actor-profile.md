@@ -527,7 +527,7 @@ The `may_act` claim ({{Section 4.4 of RFC8693}}) pre-authorizes a specific party
 Two preconditions apply regardless of how the Token Exchange request is structured:
 
 1.  The `subject_token` issuer is trusted under local policy to assert `may_act` on behalf of the subject.
-2.  The canonical `may_act` identifier matches the derived actor identity under [Identifier Reconciliation](#identifier-reconciliation), using any validated tenant context.
+2.  The canonical `may_act` identifier matches the derived actor identity under [Identifier Reconciliation](#identifier-reconciliation), using the `subject_token`'s validated tenant context, if any.
 
 The canonical `may_act` identifier is (`may_act.iss`, `may_act.sub`) when `may_act` carries `iss`, and (`subject_token.iss`, `may_act.sub`) otherwise.
 
