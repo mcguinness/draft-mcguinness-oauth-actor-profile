@@ -216,6 +216,15 @@ Grant Profile:
 Identifier Reconciliation:
 : Deciding, with configured mapping rules, whether identifiers from different claims or namespaces refer to the same entity ([Identifier Reconciliation](#identifier-reconciliation)).
 
+Trust Domain:
+: A set of systems under one administrative authority that share trust anchors and policy, such as the trust domain that a Transaction Token's `aud` identifies ({{I-D.ietf-oauth-transaction-tokens}}) or a WIMSE trust domain.
+
+Deployment Profile:
+: Rules that a deployment defines outside this document for Transaction Tokens, such as the confirmation method, the presenter proof, and the rejection procedure ([Transaction Token Claims](#transaction-tokens)).
+
+Omission Marking:
+: An indication in a token, defined by the profile or trust agreement that permits omission, that its issuer omitted inner actor objects ([Omitting Prior Actors](#omit-prior-actors)).
+
 Examples are illustrative and can omit claims, parameters, or validation steps unrelated to this profile.
 
 This document names nested claims by dot path: `act.sub` is the `sub` member of the `act` object, and `act.act.sub` is the `sub` member of the `act` object nested within it (the prior actor in a depth-2 chain).
