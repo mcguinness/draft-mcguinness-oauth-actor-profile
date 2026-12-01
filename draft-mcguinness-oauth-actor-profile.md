@@ -696,7 +696,7 @@ The RS MUST respond to each failure that the following table lists as the table 
 
 | Failure | Response |
 |---------|----------|
-| Invalid token, missing required actor information, unacceptable incomplete chain, excessive depth, or certificate mismatch | HTTP 401, `invalid_token` |
+| Invalid token, missing required actor information, an issuer not trusted for the outermost actor pair, unacceptable incomplete chain, excessive depth, or certificate mismatch | HTTP 401, `invalid_token` |
 | DPoP proof validation failure for a `cnf.jkt`-bound token | HTTP 401 per {{Section 7 of RFC9449}} |
 | Failed required identifier reconciliation or actor authorization | HTTP 403, `actor_unauthorized`. The RS MUST NOT use `insufficient_scope` for actor-policy denial. |
 {: title="Resource Server Error Responses"}
