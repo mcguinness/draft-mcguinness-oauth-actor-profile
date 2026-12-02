@@ -539,7 +539,7 @@ If `may_act.iss` is present but is not a valid StringOrURI, the AS MUST NOT use 
 
 **With an `actor_token`.**  The AS derives (`act.iss`, `act.sub`) under the credential's type-specific rules and reconciles that pair with the canonical `may_act` identifier.  When `may_act` is absent, unusable, or does not meet both preconditions, the delegation check in [Determine the Output Chain](#determine-output-chain) rests on another independent delegation basis, such as a pre-registered grant, a consent record, or an applicable policy rule.
 
-**Without an `actor_token`, at an AS other than a TTS.**  Before evaluating `may_act`, the AS decides under local policy whether the request requires the authenticated client to become a new actor, for example because local policy lets that client obtain tokens for the subject only as a delegate.  A request whose `subject_token` allows continuation, carries a validated inbound actor chain, and meets the required evidence of a continuation row in [Presenter Evidence and Output Binding](#presenter-transitions) does not require a new actor.
+**Without an `actor_token`, at an AS other than a TTS.** Before considering `may_act` as a source of a new presenter, the AS checks whether continuation is available under [Determine the Presenter and Binding](#token-exchange-presenter-model). If continuation is available and the request meets the evidence requirements of either continuation row, the AS MUST apply that row even when `may_act` names the authenticated client. For other requests, the AS decides under local policy whether the authenticated client must become a new actor, for example because that client may obtain tokens for the subject only as a delegate.
 
 *  If the request requires a new actor, the AS MUST reject the request with `actor_unauthorized` unless the `subject_token` carries a `may_act` claim that meets both preconditions above.
 *  Otherwise, the AS can still use the `may_act` path when `may_act` meets both preconditions, and a `may_act` claim that names another party does not by itself prevent an otherwise permitted exchange that establishes no new actor.
@@ -559,7 +559,7 @@ For a delegated request, the AS MUST apply exactly one transition below.  Contin
 | Transition | Required evidence | Output presenter and binding |
 |------------|-------------------|------------------------------|
 | Presenter continuation (bound) | Requester MUST prove possession of the subject token's top-level binding. | Same presenter. A sender-constrained output retains the binding. |
-| Presenter continuation (bearer) | Subject token has no top-level binding, and the authenticated requester matches the outermost (`act.iss`, `act.sub`) under [Identifier Reconciliation](#identifier-reconciliation). | Same presenter; bearer output. |
+| Presenter continuation (bearer) | Subject token has no top-level binding, and the authenticated requester matches the outermost (`act.iss`, `act.sub`) under [Identifier Reconciliation](#identifier-reconciliation). | Same presenter, bearer output. If the applicable grant, profile, or policy requires sender-constrained output, the issuer MUST reject the request with `invalid_request`. |
 | Presenter rebind | A [source of a new actor](#delegation-chains) establishes the new presenter, and the `subject_token`'s type permits rebind. The issuer MUST validate any presenter proof required by the deployment, including for bearer output. | New presenter. For a sender-constrained output, the issuer MUST verify the new presenter's proof and bind the output to that key or certificate if it is established as the new actor's ([Sender Constraint and Proof-of-Possession Validation](#delegated-pop-validation)). |
 {: #presenter-transitions title="Presenter Evidence and Output Binding"}
 
@@ -763,7 +763,7 @@ The following error codes apply to both AS and TTS endpoints:
 
 | Error | Condition |
 |-------|-----------|
-| `invalid_request` | Malformed request, missing required request parameter, an actor addition that would exceed the depth limit, or a rejection because the issuer cannot establish the proposed output key or certificate as the outermost actor's; on a Token Exchange, authorization code, or `refresh_token` request, or a companion-defined grant type whose profile gives no input-validation error, also input-validation failures under this profile |
+| `invalid_request` | Malformed request, missing required request parameter, an actor addition that would exceed the depth limit, bearer continuation when sender-constrained output is required, or a rejection because the issuer cannot establish the proposed output key or certificate as the outermost actor's; on a Token Exchange, authorization code, or `refresh_token` request, or a companion-defined grant type whose profile gives no input-validation error, also input-validation failures under this profile |
 | `invalid_grant` | On a JWT assertion grant request: input-validation failures, including an invalid assertion, untrusted issuer, or failed grant binding; on a `refresh_token` grant request: a refresh token that its recorded delegation state makes unusable, or a refresh that the AS refuses because a delegation on which the grant depends has been revoked |
 | `invalid_scope` | No effective scope remains for reasons other than categorical actor denial, or a Transaction Token's scope authority cannot be determined |
 | `actor_unauthorized` | Actor policy prohibits the request, rejects the actor type, or cannot confirm the required delegation relationship, except a `refresh_token` grant request that the AS refuses because a delegation on which the grant depends has been revoked |
@@ -1314,6 +1314,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 
 -03
 
+* Gave bound and bearer continuation precedence over the `may_act` path and specified `invalid_request` for bearer continuation when sender-constrained output is required.
 * Removed requirements that restated a dependency or repeated another rule in this document, made requirements with no observable outcome and most operational and Security Considerations requirements descriptive, and removed permissions that granted nothing.
 * Applied the JWT assertion grant, Token Exchange, and TTS procedures only where Applicability requires the profile or the issuer's configuration selects it; other requests follow their own grant and token specifications.
 * Made the actor that an independent delegation basis identifies outside Token Exchange a new actor for the output chain, rejected a new actor that is the subject, and required issuers and resource servers to reject a profile-conforming inbound chain whose outermost actor identifies the subject.
