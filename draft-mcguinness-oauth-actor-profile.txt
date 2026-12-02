@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                         1 December 2026
-Expires: 4 June 2027
+Intended status: Standards Track                         2 December 2026
+Expires: 5 June 2027
 
 
                    OAuth Actor Profile for Delegation
@@ -56,7 +56,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 4 June 2027.
+   This Internet-Draft will expire on 5 June 2027.
 
 Copyright Notice
 
@@ -656,16 +656,21 @@ Table of Contents
    visible act objects.  A hop is *visible* to a recipient when it
    appears in the token's act chain as received, after any omission
    under Omitting Prior Actors (Section 3.6.3) or filtering by an
-   introspection server.  Depth 1 is the interoperable minimum.  Cross-
-   domain multi-hop implementations SHOULD support depth 4 or greater.
-   Same-domain deployments can use a shallower limit when sufficient.
+   introspection server.  Depth 1 is the interoperable minimum.  On a
+   path configured to extend an inherited chain, an issuer MUST NOT
+   reject an otherwise permitted extension from visible depth 1 to
+   visible depth 2 solely because of its visible-depth limit.  On a path
+   configured to accept nested chains, a recipient MUST NOT reject an
+   otherwise valid chain of visible depth 2 solely because of that
+   limit.  Cross-domain multi-hop implementations SHOULD support depth 4
+   or greater; local policy can still deny a particular delegation.
    Recipients MUST reject an over-limit inbound token as invalid under
    the applicable token-processing rules.  An implementation that also
-   limits total depth MUST reject a chain that it knows to be
-   incomplete, from an omission marking that it recognizes or a
-   chain_complete value of false (Token Introspection (Section 8.3)),
-   unless it can establish that the total, including every hidden actor,
-   is within its limit (Omitting Prior Actors (Section 3.6.3)).
+   limits total depth MUST reject a chain unless it establishes either
+   that the chain is complete (Omitting Prior Actors (Section 3.6.3))
+   and within its limit, or, from trusted evidence, that the total,
+   including every hidden actor, is within its limit; a limit on visible
+   depth counts only the actors received.
 
    Interoperable processing under this profile is defined around sub and
    the outermost actor.  Inner actors are *prior-actor context*: kept
@@ -727,23 +732,27 @@ Table of Contents
    evaluates the relationship under local policy, for example through a
    grant, consent record, or policy rule.  If the relationship is
    prohibited, or a required relationship cannot be confirmed, the AS
-   MUST reject the request with the actor_unauthorized error code.  The
-   request establishes no distinct actor when the new actor's (act.iss,
-   act.sub) equals the (iss, sub) of the input that establishes the
-   subject and both are in a namespace in which that pair is unique, or
-   when Identifier Reconciliation (Section 3.5) establishes, using any
-   validated tenant context, that the actor and the subject identify the
-   same entity.  The AS MUST reject such a request as an input-
-   validation failure (Error Responses (Section 9)) rather than issue a
-   token with or without act.  Conversely, when an issuer derives a new
-   outermost actor, it MUST NOT give it an (act.iss, act.sub) equal to
-   the issued token's (iss, sub) when the two identify different
-   entities, because recipients then do not infer delegation (Profile
-   Invariants (Section 3.2)); it uses a tenant-specific act.iss
-   (Validate the Actor Token (Section 5.2)) or rejects the request with
-   actor_unauthorized.  An inherited or recorded actor is carried
-   unchanged, as the table above and Other Grants and Refresh Tokens
-   (Section 6.5) require, with their error codes.
+   MUST reject the request with the actor_unauthorized error code,
+   except that when it rejects a refresh_token grant request because a
+   delegation on which the recorded grant depends has been revoked
+   (Delegation Revocation (Section 13.11)), it uses invalid_grant (Error
+   Responses (Section 9)).  The request establishes no distinct actor
+   when the new actor's (act.iss, act.sub) equals the (iss, sub) of the
+   input that establishes the subject and both are in a namespace in
+   which that pair is unique, or when Identifier Reconciliation
+   (Section 3.5) establishes, using any validated tenant context, that
+   the actor and the subject identify the same entity.  The AS MUST
+   reject such a request as an input-validation failure (Error Responses
+   (Section 9)) rather than issue a token with or without act.
+   Conversely, when an issuer derives a new outermost actor, it MUST NOT
+   give it an (act.iss, act.sub) equal to the issued token's (iss, sub)
+   when the two identify different entities, because recipients then do
+   not infer delegation (Profile Invariants (Section 3.2)); it uses a
+   tenant-specific act.iss (Validate the Actor Token (Section 5.2)) or
+   rejects the request with actor_unauthorized.  An inherited or
+   recorded actor is carried unchanged, as the table above and Other
+   Grants and Refresh Tokens (Section 6.5) require, with their error
+   codes.
 
    In the first three rows, the AS MUST preserve every inherited actor
    object and member unchanged, adding, removing, or rewriting no
@@ -754,7 +763,10 @@ Table of Contents
    If adding the new outermost actor would exceed the depth limit
    (Validate the Inbound Chain (Section 3.6.1)), the AS MUST reject with
    invalid_request rather than truncate the chain (Error Responses
-   (Section 9)).
+   (Section 9)).  An AS that also limits total depth MUST likewise
+   reject with invalid_request unless it establishes, as that section
+   requires for an inbound chain, that the issued chain's total,
+   including every hidden actor, is within its limit.
 
 3.6.3.  Omitting Prior Actors
 
@@ -787,12 +799,34 @@ Table of Contents
       refreshes a chain it knows to be incomplete MUST reject the
       request unless omission is permitted as the first item describes.
 
+   *  *Establishing completeness*: The default above does not by itself
+      establish that a chain is complete, because an issuer that
+      preserves every actor it receives can still have received an
+      incomplete chain; neither a chain's shape nor the absence of an
+      omission marking shows completeness.  A recipient whose policy
+      requires a complete chain MUST reject a chain unless it
+      establishes completeness from a trusted positive assertion, such
+      as chain_complete: true in an introspection response (Token
+      Introspection (Section 8.3)) or an assertion that an applicable
+      profile or trust agreement defines, or from such a profile or
+      agreement whose guarantee covers the chain as delivered to that
+      recipient, including any introspection filtering.  Such a
+      recipient MUST reject a chain that an omission marking it
+      recognizes, or a chain_complete value of false, shows to be
+      incomplete.
+
    *  *TTS and refresh tokens*: A TTS and an AS processing the
       refresh_token grant MUST NOT omit actors, and each MUST carry
       forward any omission marking it recognizes (TTS Request Processing
       (Section 7.2), Other Grants and Refresh Tokens (Section 6.5)).
       Token Exchange with a refresh token as subject_token follows this
       section like any other Token Exchange.
+
+   [[ Open question for the working group: should a profile or trust
+   agreement be able to let an issuer omit actors without a marking that
+   recipients can detect?  As defined here, an issuer marks any
+   omission, and an introspection response that omits or filters actors
+   returns chain_complete: false. ]]
 
 3.7.  Sender Constraint and Proof-of-Possession Validation
 
@@ -1760,13 +1794,17 @@ Table of Contents
    omitted actors (Omitting Prior Actors (Section 3.6.3)).  For the
    refresh_token grant (Section 6 of [RFC6749]), the AS MUST carry the
    act chain recorded for the grant, with any recorded marking, into the
-   refreshed token unchanged or reject the request.  When the grant has
-   a recorded act chain, a sender-constrained refreshed token follows
-   Sender Constraint and Proof-of-Possession Validation (Section 3.7),
-   with the recorded outermost actor as the actor.  On the refresh_token
-   grant, a DPoP proof asks for a DPoP-bound access token (Section 5 of
-   [RFC9449]), including a proof that also proves the refresh token's
-   binding.
+   refreshed token unchanged or reject the request.  A refreshed act
+   claim, and any chain, actor object, or member that this document
+   requires an issuer to carry unchanged, is unchanged when its parsed
+   JSON value equals that of the recorded or inherited original,
+   including every nested actor object and extension member; member
+   order and whitespace can differ.  When the grant has a recorded act
+   chain, a sender-constrained refreshed token follows Sender Constraint
+   and Proof-of-Possession Validation (Section 3.7), with the recorded
+   outermost actor as the actor.  On the refresh_token grant, a DPoP
+   proof asks for a DPoP-bound access token (Section 5 of [RFC9449]),
+   including a proof that also proves the refresh token's binding.
 
 7.  Transaction Token Service Processing
 
@@ -1906,7 +1944,8 @@ Table of Contents
        expects a token-specific identifier below to identify that actor,
        Identifier Reconciliation (Section 3.5) applies.
 
-   4.  Apply Actor Authorization (Section 8.2).
+   4.  For a profile-conforming outermost actor, apply Actor
+       Authorization (Section 8.2).
 
    The RS MUST NOT expose actor-specific rejection details beyond the
    error code outside its trust domain, including in error_description.
@@ -1929,24 +1968,46 @@ Table of Contents
    The RS MUST respond to each failure that the following table lists as
    the table specifies.
 
-    +========================================+========================+
-    | Failure                                | Response               |
-    +========================================+========================+
-    | Invalid token, missing required actor  | HTTP 401,              |
-    | information, an issuer not trusted for | invalid_token          |
-    | the outermost actor pair, unacceptable |                        |
-    | incomplete chain, excessive depth, or  |                        |
-    | certificate mismatch                   |                        |
-    +----------------------------------------+------------------------+
-    | DPoP proof validation failure for a    | HTTP 401 per Section 7 |
-    | cnf.jkt-bound token                    | of [RFC9449]           |
-    +----------------------------------------+------------------------+
-    | Failed required identifier             | HTTP 403,              |
-    | reconciliation or actor authorization  | actor_unauthorized.    |
-    |                                        | The RS MUST NOT use    |
-    |                                        | insufficient_scope for |
-    |                                        | actor-policy denial.   |
-    +----------------------------------------+------------------------+
+    +===========================================+=====================+
+    | Failure                                   | Response            |
+    +===========================================+=====================+
+    | Invalid token, missing required actor     | HTTP 401,           |
+    | information, an issuer not trusted for    | invalid_token       |
+    | the outermost actor pair, unacceptable    |                     |
+    | incomplete chain, a completed check that  |                     |
+    | fails to establish required completeness  |                     |
+    | or total depth under the applicable       |                     |
+    | chain-validation rule, excessive depth,   |                     |
+    | or certificate mismatch                   |                     |
+    +-------------------------------------------+---------------------+
+    | DPoP proof validation failure for a       | HTTP 401 per        |
+    | cnf.jkt-bound token                       | Section 7 of        |
+    |                                           | [RFC9449]           |
+    +-------------------------------------------+---------------------+
+    | The token lacks the scope that the        | HTTP 403,           |
+    | operation requires                        | insufficient_scope  |
+    |                                           | (Section 3.1 of     |
+    |                                           | [RFC6750])          |
+    +-------------------------------------------+---------------------+
+    | A required identifier reconciliation that | HTTP 403,           |
+    | concludes without establishing that the   | actor_unauthorized. |
+    | identifiers identify the same entity, or, | The RS MUST NOT use |
+    | when the token carries every scope that   | insufficient_scope  |
+    | the operation requires and the subject    | for actor-policy    |
+    | has the operation's authority, an actor   | denial.             |
+    | check that concludes without establishing |                     |
+    | that the actor may exercise that          |                     |
+    | authority for the subject, including when |                     |
+    | the RS does not accept the token's scope  |                     |
+    | as evidence for that pair                 |                     |
+    +-------------------------------------------+---------------------+
+    | A temporary failure, such as an           | A server error      |
+    | unavailable policy, mapping, or evidence  | (HTTP 5xx), so that |
+    | service, that prevents identifier         | the client can      |
+    | reconciliation, a completeness or total-  | retry               |
+    | depth check, or the subject or actor      |                     |
+    | check from reaching a decision            |                     |
+    +-------------------------------------------+---------------------+
 
                   Table 8: Resource Server Error Responses
 
@@ -1969,8 +2030,9 @@ Table of Contents
    expects req_wl, which is supporting workload context only, to
    identify the current actor.  The RS MUST reject through the
    deployment's Transaction Token rejection procedure, treating invalid
-   tokens and proofs as validation failures and actor-policy denials as
-   authorization failures.
+   tokens and proofs as validation failures, subject and actor-policy
+   denials as authorization failures, and a temporary failure that
+   prevents a decision as a server error.
 
 8.2.  Actor Authorization
 
@@ -1980,17 +2042,20 @@ Table of Contents
    request.  This section evaluates them as the (subject, actor) pair,
    for Transaction Tokens and JWT access tokens alike.
 
-   When local policy requires actor authorization, or the RS accepts a
-   token to satisfy a delegated-access requirement, the RS MUST
-   establish both that the subject has authority for the operation and
-   that the outermost actor may exercise that authority for the subject.
-   If either check fails or cannot be completed, the RS MUST reject the
-   request, treating an actor failure as an actor-authorization failure
-   (Validating Delegated Requests (Section 8.1)) and a subject failure
-   as it would for a non-delegated token.  For other delegated requests,
-   the RS SHOULD evaluate the subject and outermost actor according to
-   local policy.  For security-sensitive delegated access, the RS SHOULD
-   enforce authorization of the (subject, actor) pair on every request.
+   For every request that it accepts as delegated under this profile,
+   the RS MUST establish both that the subject has authority for the
+   operation and that the outermost actor, identified by its (act.iss,
+   act.sub) pair, may exercise that authority for the subject; accepting
+   a request as delegated under this profile requires a profile-
+   conforming outermost actor, and an RS that accepts a token whose act
+   lacks iss under local rules (Validating Delegated Requests
+   (Section 8.1)) does so outside this profile.  If either check fails
+   or cannot be completed, the RS MUST reject the request: for a JWT
+   access token, with the response that JWT Access Token Processing
+   (Section 8.1.1) gives for that failure, and, for a subject failure
+   that it does not list, as it would for a non-delegated token; for a
+   Transaction Token, as Transaction Token Processing (Section 8.1.2)
+   specifies.
 
    Under local policy, the RS can base the actor check on a registered
    delegation for the pair or on the actor's sub_profile.  It can rely
@@ -2022,9 +2087,18 @@ Table of Contents
 
    *  iss: REQUIRED when the AS has a stable issuer identifier.
 
-   *  chain_complete: OPTIONAL.  When absent, the RS SHOULD treat the
-      chain as complete unless local policy or deployment context
-      indicates otherwise.
+   *  chain_complete: OPTIONAL.  true asserts that the returned chain is
+      complete, and false that actors were omitted or filtered.  The AS
+      MAY return true only when it has established that the token's
+      chain was complete when issued and that the response includes
+      every actor in that chain.  For example, the AS can establish
+      completeness when it originates the chain or extends an inbound
+      chain it has established as complete, and it includes every actor
+      in the token it issues.  When it has not established that and the
+      rules below do not require false, it MUST omit the member; the
+      response then makes no claim about completeness, and an RS whose
+      policy requires a complete chain establishes completeness as
+      Omitting Prior Actors (Section 3.6.3) requires.
 
    For a sender-constrained token, the AS MUST include the top-level cnf
    member in an active response, as Section 6.2 of [RFC9449] and
@@ -2048,11 +2122,15 @@ Table of Contents
    remain available for authorization, and the RS records the
    incompleteness in any audit of the chain.  A chain_complete of false
    without an omission marking that the RS recognizes does not by itself
-   require rejection under this profile, except as Validate the Inbound
-   Chain (Section 3.6.1) requires of an RS that limits total depth; an
-   RS that detects issuer omission through its marking processes the
-   chain as the profile or trust agreement that permits omission defines
-   (Omitting Prior Actors (Section 3.6.3)).
+   require rejection under this profile.  An RS whose policy requires a
+   complete chain rejects such a response, as Omitting Prior Actors
+   (Section 3.6.3) requires, and an RS that enforces a total-depth limit
+   applies the evidence rule in Validate the Inbound Chain
+   (Section 3.6.1).  An RS that does not require a complete chain and
+   detects issuer omission through its marking processes the chain as
+   the profile or trust agreement that permits omission defines
+   (Omitting Prior Actors (Section 3.6.3)), and, if it enforces a total-
+   depth limit, still applies that evidence rule.
 
    Companion profiles with data aligned to act define their filtering
    behavior as required by Companion Profiles and Extension Points
@@ -2112,10 +2190,12 @@ Table of Contents
    grant, a refresh token that its recorded delegation state makes
    unusable, including a recorded chain that the AS cannot carry into
    the refreshed token, uses the invalid_grant error code (Section 5.2
-   of [RFC6749]).  A temporary server failure, such as an unavailable
-   issuance-state service or token store, is reported as a server error
-   (HTTP 5xx) rather than with any of these codes, so that the client
-   can retry rather than discard its grant.
+   of [RFC6749]), as does a refresh that the AS refuses because a
+   delegation on which the recorded grant depends has been revoked.  A
+   temporary server failure, such as an unavailable issuance-state
+   service, revocation service, or token store, is reported as a server
+   error (HTTP 5xx) rather than with any of these codes, so that the
+   client can retry rather than discard its grant.
 
    If the issuer rejects a request because it cannot establish the
    proposed output key or certificate as the outermost actor's (Sender
@@ -2196,7 +2276,10 @@ Table of Contents
      |                    | invalid assertion, untrusted issuer, or  |
      |                    | failed grant binding; on a refresh_token |
      |                    | grant request: a refresh token that its  |
-     |                    | recorded delegation state makes unusable |
+     |                    | recorded delegation state makes          |
+     |                    | unusable, or a refresh that the AS       |
+     |                    | refuses because a delegation on which    |
+     |                    | the grant depends has been revoked       |
      +--------------------+------------------------------------------+
      | invalid_scope      | No effective scope remains for reasons   |
      |                    | other than categorical actor denial, or  |
@@ -2206,7 +2289,10 @@ Table of Contents
      | actor_unauthorized | Actor policy prohibits the request,      |
      |                    | rejects the actor type, or cannot        |
      |                    | confirm the required delegation          |
-     |                    | relationship                             |
+     |                    | relationship, except a refresh_token     |
+     |                    | grant request that the AS refuses        |
+     |                    | because a delegation on which the grant  |
+     |                    | depends has been revoked                 |
      +--------------------+------------------------------------------+
      | invalid_target     | The AS cannot meet a resource's          |
      |                    | actor_profile_required (Protected        |
@@ -2412,9 +2498,9 @@ Table of Contents
       delegated requests need not carry the act claim.
 
       An RS that expects delegated requests to carry actor-profile
-      information SHOULD advertise true.  An RS can require actor
-      authorization without advertising true, but clients cannot then
-      discover that requirement from metadata.
+      information SHOULD advertise true.  An RS can require actor-
+      profile information without advertising true, but clients cannot
+      then discover that requirement from metadata.
 
       A conforming token, or an explicitly documented introspection path
       that provides equivalent claims for opaque tokens, meets a true
@@ -2627,13 +2713,13 @@ Table of Contents
 
 13.4.  Actor-Authorization Bypass
 
-   A resource server that requires actor authorization but does not
-   enforce it on every request path where it accepts delegated access,
-   including introspection-based paths (Token Introspection
-   (Section 8.3)), lets an attacker bypass that policy.  Clients can
-   overinterpret actor_profile_required: true when the request paths a
-   deployment documents as requiring delegated access differ from those
-   it enforces.
+   A resource server that requires actor-profile information but does
+   not apply Actor Authorization (Section 8.2) on every request path
+   where it accepts delegated access, including introspection-based
+   paths (Token Introspection (Section 8.3)), lets an attacker bypass
+   its actor policy.  Clients can overinterpret actor_profile_required:
+   true when the request paths a deployment documents as requiring
+   delegated access differ from those it enforces.
 
 13.5.  Client Identity and Delegation
 
@@ -3288,6 +3374,7 @@ Appendix B.  Service-to-Service Delegation Example
      "sub_profile": "service",
      "aud": "https://reports.example.com",
      "client_id": "https://workloads.example.com/report-worker",
+     "jti": "k7m2p9",
      "scope": "reports:generate",
      "cnf": { "jkt": "q3Vb8NrT0xLw5kYh2PcZ..." },
      "act": {
@@ -3306,6 +3393,68 @@ Appendix B.  Service-to-Service Delegation Example
    the billing job, a token in which the same worker acts for another
    job fails the actor check, and the Reports API rejects it with
    actor_unauthorized, although the worker's own credentials are valid.
+
+   Local policy authorizes the report worker to run a long report job
+   that can outlast the billing job's access token, so the AS also
+   returns a refresh token (Section 2.2.1 of [RFC8693]) and records the
+   act chain for the grant (Other Grants and Refresh Tokens
+   (Section 6.5)).  The worker is a confidential client, so the refresh
+   token is bound to that client, not to WorkerJKT (Section 5 of
+   [RFC9449]).  To refresh, the worker authenticates with a new client
+   assertion and presents a new DPoP proof for WorkerJKT:
+
+   NOTE: '\' line wrapping per RFC 8792
+
+   POST /token HTTP/1.1
+   Host: as.example.com
+   Content-Type: application/x-www-form-urlencoded
+   DPoP: <proof for WorkerJKT>
+
+   grant_type=refresh_token
+   &refresh_token=<refresh token>
+   &client_assertion=<report worker's client assertion>
+   &client_assertion_type=urn:ietf:params:oauth:\
+     client-assertion-type:jwt-bearer
+
+   Client authentication establishes that the requester is the recorded
+   outermost actor, and the DPoP proof shows that it holds WorkerJKT, so
+   the AS can bind the refreshed token to that key (Sender Constraint
+   and Proof-of-Possession Validation (Section 3.7)).  The AS carries
+   the recorded chain into the refreshed token; only token-specific
+   claims, such as jti, change:
+
+   {
+     "iss": "https://as.example.com",
+     "sub": "https://workloads.example.com/billing-job",
+     "sub_profile": "service",
+     "aud": "https://reports.example.com",
+     "client_id": "https://workloads.example.com/report-worker",
+     "jti": "q4t8v1",
+     "scope": "reports:generate",
+     "cnf": { "jkt": "q3Vb8NrT0xLw5kYh2PcZ..." },
+     "act": {
+       "sub": "https://workloads.example.com/report-worker",
+       "iss": "https://as.example.com",
+       "sub_profile": "service"
+     }
+   }
+
+   The refreshed act claim has the same parsed JSON value as the
+   recorded chain, as Other Grants and Refresh Tokens (Section 6.5)
+   requires, so a comparison of the two ignores member order and
+   whitespace.  If the AS can no longer recover the recorded chain, for
+   example because the grant still identifies a recorded chain but the
+   chain record it references is confirmed lost, it rejects the refresh
+   rather than issue a token without act; a temporary failure to read
+   that record is a server error instead (Error Responses (Section 9)):
+
+   HTTP/1.1 400 Bad Request
+   Content-Type: application/json
+   Cache-Control: no-store
+
+   {
+     "error": "invalid_grant"
+   }
 
 Acknowledgments
 
@@ -3365,16 +3514,12 @@ Document History
       that rely on it, including on continuation and refresh.
 
    *  Gave error codes for an output chain the issuer cannot produce, an
-      unusable refresh token, a public client on the may_act path, and a
-      declined ID-JAG resource on Token Exchange; mapped ID-JAG's
-      redemption errors to invalid_request on Token Exchange, missing
-      and mismatched proofs to the grant type's input-validation error,
-      and a failed proof that authenticates the client to
-      invalid_client.
-
-   *  Extended resource server issuer trust to the outermost actor pair,
-      and applied the total-depth rule only to a chain known to be
-      incomplete.
+      unusable refresh token or one refused for a revoked delegation, a
+      public client on the may_act path, and a declined ID-JAG resource
+      on Token Exchange; mapped ID-JAG's redemption errors to
+      invalid_request on Token Exchange, missing and mismatched proofs
+      to the grant type's input-validation error, and a failed proof
+      that authenticates the client to invalid_client.
 
    *  Prohibited rejecting a client assertion sent as both
       client_assertion and actor_token as a replay of itself, limited
@@ -3393,8 +3538,26 @@ Document History
       rule that singled out txn_token in actor_profile_token_exchange,
       and the Identity Chaining metadata advice.
 
-   *  Updated the examples to WIMSE WPT -02 and a WIMSE actor's Workload
-      Identifier Origin as act.iss.
+   *  Extended resource server issuer trust to the outermost actor pair,
+      barred an issuer or recipient configured for nested chains from
+      rejecting visible depth 2 for its visible-depth limit alone, and
+      made the resource server's (subject, actor) check a MUST for every
+      request accepted as delegated under this profile, with the error
+      code given by the decision that failed.
+
+   *  Stated that the preserve-or-reject default does not establish that
+      a chain is complete: a recipient that requires a complete chain
+      rejects one unless a trusted positive assertion or an agreement
+      covering the chain as delivered establishes completeness, a total-
+      depth limit needs positive evidence for an inbound chain and for
+      the chain an issuer produces by adding a hop, an AS returns
+      chain_complete: true only after establishing completeness, and an
+      absent chain_complete no longer means complete.
+
+   *  Defined an unchanged chain, including a refreshed one, as an equal
+      parsed JSON value, added a refresh to the service-to-service
+      example, and updated the examples to WIMSE WPT -02 and a WIMSE
+      actor's Workload Identifier Origin as act.iss.
 
    -02
 
