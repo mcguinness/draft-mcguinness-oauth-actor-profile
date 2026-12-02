@@ -1289,7 +1289,7 @@ Client authentication establishes that the requester is the recorded outermost a
 }
 ~~~
 
-The refreshed `act` claim has the same parsed JSON value as the recorded chain, as [Other Grants and Refresh Tokens](#delegated-token-issuance) requires, so a comparison of the two ignores member order and whitespace.  If the AS can no longer recover the recorded chain, for example because the grant's delegation state was deleted, it rejects the refresh rather than issue a token without `act`; a temporary failure to read that state is a server error instead ([Error Responses](#actor-profile-error-responses)):
+The refreshed `act` claim has the same parsed JSON value as the recorded chain, as [Other Grants and Refresh Tokens](#delegated-token-issuance) requires, so a comparison of the two ignores member order and whitespace.  If the AS can no longer recover the recorded chain, for example because the grant still identifies a recorded chain but the chain record it references is confirmed lost, it rejects the refresh rather than issue a token without `act`; a temporary failure to read that record is a server error instead ([Error Responses](#actor-profile-error-responses)):
 
 ~~~
 HTTP/1.1 400 Bad Request
