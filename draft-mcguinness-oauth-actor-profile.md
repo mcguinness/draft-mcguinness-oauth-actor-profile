@@ -230,7 +230,7 @@ Profile conformance is required for a token or assertion on a path that the appl
 
 Inner actors have the trust properties described in [Validate the Inbound Chain](#validate-inbound-chain).
 
-When (`act.iss`, `act.sub`) identifies the same entity as the token's (`iss`, `sub`), consumers MUST NOT infer a delegation relationship.
+A profile-conforming outermost actor identifies the subject if its (`act.iss`, `act.sub`) equals the token's (`iss`, `sub`), or if [Identifier Reconciliation](#identifier-reconciliation) establishes, using any validated tenant context, that the two identify the same entity. In either case, consumers MUST NOT infer a delegation relationship.
 
 ## Profile Scope {#profile-scope}
 
@@ -318,6 +318,7 @@ The AS MUST validate the token carrying the inbound chain (the *carrier token*) 
 
 1.  Verify that `act.sub` is present.  If it is absent, reject the input under [Error Responses](#actor-profile-error-responses).
 2.  Verify that local policy trusts the token issuer to assert (`act.iss`, `act.sub`); otherwise, reject the input under [Error Responses](#actor-profile-error-responses).  [Deployment Considerations](#deployment-considerations) lists mechanisms for this deployment-specific trust decision.
+3.  Reject the input as an input-validation failure if the outermost actor identifies the subject under [Profile Invariants](#profile-invariants).
 
 Implementations MUST set and enforce a local maximum on the number of visible `act` objects.  A hop is **visible** to a recipient when it appears in the token's `act` chain as received, after any omission under [Omitting Prior Actors](#omit-prior-actors) or filtering by an introspection server.  Depth 1 is the interoperable minimum.  On a path configured to extend an inherited chain, an issuer MUST NOT reject an otherwise permitted extension from visible depth 1 to visible depth 2 solely because of its visible-depth limit.  On a path configured to accept nested chains, a recipient MUST NOT reject an otherwise valid chain of visible depth 2 solely because of that limit.  Cross-domain multi-hop implementations SHOULD support depth 4 or greater; local policy can still deny a particular delegation.  Recipients MUST reject an over-limit inbound token as invalid under the applicable token-processing rules.  An implementation that also limits total depth MUST reject a chain unless it establishes either that the chain is complete ([Omitting Prior Actors](#omit-prior-actors)) and within its limit, or, from trusted evidence, that the total, including every hidden actor, is within its limit; a limit on visible depth counts only the actors received.
 
@@ -664,7 +665,7 @@ When the RS evaluates a token as delegated, it MUST:
 
 1. Validate the token and any presenter proof according to the token-specific rules below, and verify that the token issuer is trusted to convey the claims it carries, including, for a profile-conforming outermost actor, to assert its (`act.iss`, `act.sub`) pair, as step 2 of [Validate the Inbound Chain](#validate-inbound-chain) requires of an AS; for an actor object processed under local rules (step 2 below), local policy decides that trust.
 2. Reject a token without `act`, and reject a visible chain exceeding the [depth limit](#validate-inbound-chain). Where profile conformance is required ([Applicability](#applicability)), apply the recipient rules in [Actor Object Structure](#actor-object-structure) to every visible actor object, including the requirements for `iss` and `sub`; otherwise, the RS MAY process a nonconforming `act` under local rules, without inferring semantics for absent claims.
-3. Identify the subject and the outermost actor. When local policy expects a token-specific identifier below to identify that actor, [Identifier Reconciliation](#identifier-reconciliation) applies.
+3. Identify the subject and the outermost actor. Reject the token if a profile-conforming outermost actor identifies the subject under [Profile Invariants](#profile-invariants). When local policy expects a token-specific identifier below to identify that actor, [Identifier Reconciliation](#identifier-reconciliation) applies.
 4. For a profile-conforming outermost actor, apply [Actor Authorization](#actor-authorization).
 
 The RS MUST NOT expose actor-specific rejection details beyond the error code outside its trust domain, including in `error_description`.
@@ -679,7 +680,7 @@ The RS MUST respond to each failure that the following table lists as the table 
 
 | Failure | Response |
 |---------|----------|
-| Invalid token, missing required actor information, an issuer not trusted for the outermost actor pair, unacceptable incomplete chain, a completed check that fails to establish required completeness or total depth under the applicable chain-validation rule, excessive depth, or certificate mismatch | HTTP 401, `invalid_token` |
+| Invalid token, missing required actor information, a profile-conforming outermost actor that identifies the subject, an issuer not trusted for the outermost actor pair, unacceptable incomplete chain, a completed check that fails to establish required completeness or total depth under the applicable chain-validation rule, excessive depth, or certificate mismatch | HTTP 401, `invalid_token` |
 | DPoP proof validation failure for a `cnf.jkt`-bound token | HTTP 401 per {{Section 7 of RFC9449}} |
 | The token lacks the scope that the operation requires | HTTP 403, `insufficient_scope` ({{Section 3.1 of RFC6750}}) |
 | A required identifier reconciliation that concludes without establishing that the identifiers identify the same entity, or, when the token carries every scope that the operation requires and the subject has the operation's authority, an actor check that concludes without establishing that the actor may exercise that authority for the subject, including when the RS does not accept the token's scope as evidence for that pair | HTTP 403, `actor_unauthorized`. The RS MUST NOT use `insufficient_scope` for actor-policy denial. |
@@ -1315,7 +1316,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 
 * Removed requirements that restated a dependency or repeated another rule in this document, made requirements with no observable outcome and most operational and Security Considerations requirements descriptive, and removed permissions that granted nothing.
 * Applied the JWT assertion grant, Token Exchange, and TTS procedures only where Applicability requires the profile or the issuer's configuration selects it; other requests follow their own grant and token specifications.
-* Made the actor that an independent delegation basis identifies outside Token Exchange a new actor for the output chain, and rejected a new actor that is the subject.
+* Made the actor that an independent delegation basis identifies outside Token Exchange a new actor for the output chain, rejected a new actor that is the subject, and required issuers and resource servers to reject a profile-conforming inbound chain whose outermost actor identifies the subject.
 * Required an implemented credential validation profile before an inbound `act` is processed, gave assertion grants a recognition rule and a `subject_token_type`, applied ID-JAG's redemption rules to an ID-JAG `subject_token`, and rejected an ID Token that carries `act`.
 * Required an actor identifier based on a `client_id` to be unique across tenants, allowing a tenant-specific `act.iss`, prohibited deriving an actor pair that equals the token's own (`iss`, `sub`) for a different entity, derived a WIMSE actor's `act.sub` from its normalized identifier and `act.iss` from that identifier's Workload Identifier Origin, and required a WPT's `wth` to cover a workload-credential `actor_token`.
 * Stated once that a delegated token is bound only to a key or certificate established as the outermost actor's, listed the evidence, including a key-bound authorization code and a key that an authenticated client proves in the same request, and rejected with `invalid_request` a request whose required binding cannot be met; a bearer access token is permitted otherwise, and an output whose `token_type` is `N_A` is unbound only where its specification permits.
