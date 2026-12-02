@@ -537,7 +537,7 @@ Two preconditions apply regardless of how the Token Exchange request is structur
 1.  The `subject_token` issuer is trusted under local policy to assert `may_act` on behalf of the subject.
 2.  The canonical `may_act` identifier matches the derived actor identity under [Identifier Reconciliation](#identifier-reconciliation), using the `subject_token`'s validated tenant context, if any.
 
-The canonical `may_act` identifier is (`may_act.iss`, `may_act.sub`) when `may_act` carries `iss`, and (`subject_token.iss`, `may_act.sub`) otherwise.
+The canonical `may_act` identifier is (`may_act.iss`, `may_act.sub`) when `may_act` carries `iss`, and (`subject_token.iss`, `may_act.sub`) when only the `subject_token` carries `iss`. When neither carries `iss`, the claim has no canonical identifier and cannot meet the second precondition.
 
 If `may_act.iss` is present but is not a valid StringOrURI, the AS MUST NOT use that `may_act` claim to authorize delegation and MUST NOT fall back to `subject_token.iss`.
 
