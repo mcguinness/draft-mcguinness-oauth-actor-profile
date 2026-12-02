@@ -260,7 +260,7 @@ act-object = {
   "iss"           : StringOrURI,        ; REQUIRED
   ? "sub_profile" : JSON String,        ; OPTIONAL
   ? "act"         : act-object,         ; OPTIONAL
-  * StringOrURI => any                  ; extension claims with other names
+  * StringOrURI => any                  ; other extension claims
 }
 ~~~
 
