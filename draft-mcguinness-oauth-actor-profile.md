@@ -750,7 +750,7 @@ If the issuer rejects a request because it cannot establish the proposed output 
 When more than one check fails, these groups govern which error the AS or TTS returns, not the order in which it makes the checks.  Among errors in these groups, it returns one from the earliest group that applies:
 
 1.  Client-authentication and proof-mechanism errors.
-2.  The input-validation errors above and other `invalid_request` errors, including a rejection because the issuer cannot establish the proposed output key or certificate as the outermost actor's.
+2.  The input-validation errors above, `invalid_grant` for a refresh token that its recorded delegation state makes unusable, and other `invalid_request` errors, including a rejection because the issuer cannot establish the proposed output key or certificate as the outermost actor's.
 3.  `invalid_target`, `actor_unauthorized`, and `invalid_scope`, among which it can return any that applies.
 
 Actor-authorization denials use the `actor_unauthorized` error code, an extension error permitted by {{Section 2.2.2 of RFC8693}}.
@@ -767,7 +767,7 @@ The following error codes apply to both AS and TTS endpoints:
 
 | Error | Condition |
 |-------|-----------|
-| `invalid_request` | Malformed request, missing required request parameter, an actor addition that would exceed the depth limit, bearer continuation when sender-constrained output is required, or a rejection because the issuer cannot establish the proposed output key or certificate as the outermost actor's; on a Token Exchange, authorization code, or `refresh_token` request, or a companion-defined grant type whose profile gives no input-validation error, also input-validation failures under this profile |
+| `invalid_request` | Malformed request, missing required request parameter, an actor addition that would exceed the depth limit or whose total depth the issuer cannot establish as within its limit, bearer continuation when sender-constrained output is required, or a rejection because the issuer cannot establish the proposed output key or certificate as the outermost actor's; on a Token Exchange, authorization code, or `refresh_token` request, or a companion-defined grant type whose profile gives no input-validation error, also input-validation failures under this profile |
 | `invalid_grant` | On a JWT assertion grant request: input-validation failures, including an invalid assertion, untrusted issuer, or failed grant binding; on a `refresh_token` grant request: a refresh token that its recorded delegation state makes unusable, or a refresh that the AS refuses because a delegation on which the grant depends has been revoked |
 | `invalid_scope` | No effective scope remains for reasons other than categorical actor denial, or a Transaction Token's scope authority cannot be determined |
 | `actor_unauthorized` | Actor policy prohibits the request, rejects the actor type, or cannot confirm the required delegation relationship, except a `refresh_token` grant request that the AS refuses because a delegation on which the grant depends has been revoked |
