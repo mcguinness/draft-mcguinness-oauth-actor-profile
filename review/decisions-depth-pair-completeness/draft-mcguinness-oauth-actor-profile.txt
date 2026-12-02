@@ -1974,11 +1974,11 @@ Table of Contents
     | Invalid token, missing required actor     | HTTP 401,           |
     | information, an issuer not trusted for    | invalid_token       |
     | the outermost actor pair, unacceptable    |                     |
-    | incomplete chain, required completeness   |                     |
-    | or total-depth evidence that the token,   |                     |
-    | its introspection response, and any       |                     |
-    | applicable agreement do not supply,       |                     |
-    | excessive depth, or certificate mismatch  |                     |
+    | incomplete chain, failure to establish    |                     |
+    | required completeness or total depth      |                     |
+    | under the applicable chain-validation     |                     |
+    | rule, excessive depth, or certificate     |                     |
+    | mismatch                                  |                     |
     +-------------------------------------------+---------------------+
     | DPoP proof validation failure for a       | HTTP 401 per        |
     | cnf.jkt-bound token                       | Section 7 of        |
@@ -2090,15 +2090,14 @@ Table of Contents
       complete, and false that actors were omitted or filtered.  The AS
       MAY return true only when it has established that the token's
       chain was complete when issued and that the response includes
-      every actor in that chain.  For example, an AS that added every
-      actor in the chain, or that established, as Omitting Prior Actors
-      (Section 3.6.3) requires of a recipient, that the inbound chain it
-      extended was complete, has established that the chain was complete
-      when issued.  When it has not established that and the rules below
-      do not require false, it MUST omit the member; the response then
-      makes no claim about completeness, and an RS whose policy requires
-      a complete chain establishes completeness as Omitting Prior Actors
-      (Section 3.6.3) requires.
+      every actor in that chain.  For example, the AS can establish
+      completeness when it originates the chain or extends an inbound
+      chain it has established as complete, and it includes every actor
+      in the token it issues.  When it has not established that and the
+      rules below do not require false, it MUST omit the member; the
+      response then makes no claim about completeness, and an RS whose
+      policy requires a complete chain establishes completeness as
+      Omitting Prior Actors (Section 3.6.3) requires.
 
    For a sender-constrained token, the AS MUST include the top-level cnf
    member in an active response, as Section 6.2 of [RFC9449] and
