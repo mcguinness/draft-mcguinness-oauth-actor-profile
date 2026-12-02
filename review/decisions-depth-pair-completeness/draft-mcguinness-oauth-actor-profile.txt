@@ -1974,11 +1974,11 @@ Table of Contents
     | Invalid token, missing required actor     | HTTP 401,           |
     | information, an issuer not trusted for    | invalid_token       |
     | the outermost actor pair, unacceptable    |                     |
-    | incomplete chain, failure to establish    |                     |
-    | required completeness or total depth      |                     |
-    | under the applicable chain-validation     |                     |
-    | rule, excessive depth, or certificate     |                     |
-    | mismatch                                  |                     |
+    | incomplete chain, a completed check that  |                     |
+    | fails to establish required completeness  |                     |
+    | or total depth under the applicable       |                     |
+    | chain-validation rule, excessive depth,   |                     |
+    | or certificate mismatch                   |                     |
     +-------------------------------------------+---------------------+
     | DPoP proof validation failure for a       | HTTP 401 per        |
     | cnf.jkt-bound token                       | Section 7 of        |
@@ -2002,10 +2002,11 @@ Table of Contents
     | as evidence for that pair                 |                     |
     +-------------------------------------------+---------------------+
     | A temporary failure, such as an           | A server error      |
-    | unavailable policy or mapping service,    | (HTTP 5xx), so that |
-    | that prevents identifier reconciliation   | the client can      |
-    | or the subject or actor check from        | retry               |
-    | reaching a decision                       |                     |
+    | unavailable policy, mapping, or evidence  | (HTTP 5xx), so that |
+    | service, that prevents identifier         | the client can      |
+    | reconciliation, a completeness or total-  | retry               |
+    | depth check, or the subject or actor      |                     |
+    | check from reaching a decision            |                     |
     +-------------------------------------------+---------------------+
 
                   Table 8: Resource Server Error Responses

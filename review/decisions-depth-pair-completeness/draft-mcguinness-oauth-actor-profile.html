@@ -2537,7 +2537,7 @@ An assertion grant is self-issued when its <code>iss</code> identifies the entit
             </thead>
             <tbody>
               <tr>
-                <td class="text-left" rowspan="1" colspan="1">Invalid token, missing required actor information, an issuer not trusted for the outermost actor pair, unacceptable incomplete chain, failure to establish required completeness or total depth under the applicable chain-validation rule, excessive depth, or certificate mismatch</td>
+                <td class="text-left" rowspan="1" colspan="1">Invalid token, missing required actor information, an issuer not trusted for the outermost actor pair, unacceptable incomplete chain, a completed check that fails to establish required completeness or total depth under the applicable chain-validation rule, excessive depth, or certificate mismatch</td>
                 <td class="text-left" rowspan="1" colspan="1">HTTP 401, <code>invalid_token</code>
 </td>
               </tr>
@@ -2555,7 +2555,7 @@ An assertion grant is self-issued when its <code>iss</code> identifies the entit
                 <td class="text-left" rowspan="1" colspan="1">HTTP 403, <code>actor_unauthorized</code>. The RS <span class="bcp14">MUST NOT</span> use <code>insufficient_scope</code> for actor-policy denial.</td>
               </tr>
               <tr>
-                <td class="text-left" rowspan="1" colspan="1">A temporary failure, such as an unavailable policy or mapping service, that prevents identifier reconciliation or the subject or actor check from reaching a decision</td>
+                <td class="text-left" rowspan="1" colspan="1">A temporary failure, such as an unavailable policy, mapping, or evidence service, that prevents identifier reconciliation, a completeness or total-depth check, or the subject or actor check from reaching a decision</td>
                 <td class="text-left" rowspan="1" colspan="1">A server error (HTTP 5xx), so that the client can retry</td>
               </tr>
             </tbody>
