@@ -585,6 +585,7 @@ After validating the inputs for the applicable grant, the issuer MUST apply the 
 * Apply the steps in [Delegation Chains](#delegation-chains) to determine `act`. The issuer vouches for an actor it derives from an `actor_token`; the output alone does not establish whether the `subject_token` issuer endorsed that actor.
 * For `sub_profile` ([Actor Object Structure](#actor-object-structure)):
   * If the issuer includes a top-level `sub_profile`, set it per {{Section 4.2 of I-D.mora-oauth-entity-profiles}}; it classifies only `sub`.  An issuer that carries a trusted inbound top-level `sub_profile` into the issued token MUST preserve the values it does not recognize.
+  * A new outermost actor's `act.sub_profile` comes from a classification that the actor's validated credential, its client registration, or local policy for its (`act.iss`, `act.sub`) pair establishes.
   * An issuer that processes actor classification ({{I-D.mora-oauth-entity-profiles}}) MUST validate inbound `sub_profile` values, at the top level and in inherited actor objects, against that specification's syntax and MUST reject malformed values.
   * Such an issuer MUST also reject a top-level or outermost-actor value that the applicable registry, a deployment-specific allowed set, or the local policy for the issued token disallows.  It does not apply this check to inner actors, which are prior-actor context ([Validate the Inbound Chain](#validate-inbound-chain)).
   * Such an issuer MUST preserve unrecognized but syntactically valid values that it carries forward.
