@@ -449,7 +449,7 @@ Each subsection below gives a `subject_token` type's validation, its issuer trus
 | JWT assertion grant | `sub`, `sub_profile`, top-level `cnf`, `act` | Allowed | Prohibited if bound; otherwise allowed | Its `scope` claim when present, otherwise what its direct redemption would authorize |
 | JWT access token | `sub`, `sub_profile`, top-level `cnf`, `act` | Allowed | Supersedes its binding | Its effective scope |
 | Transaction Token | `sub`, `sub_profile`, top-level `cnf`, `act` | Allowed | Supersedes its binding | The authority it represents |
-| ID Token | `sub` only; no chain | Not allowed | Allowed; no binding | None; scope comes from the `actor_token` (if any), {{RFC8693}}, and local policy |
+| ID Token | `sub` only; no chain | Not allowed | Allowed; no binding | None; local policy determines the subject's authority, and an `actor_token`'s scope can only restrict it |
 | Refresh token | `sub`, recorded chain | Not allowed | Requires proof of its binding | Its authorized scope |
 {: #subject-token-rules title="Subject Token Rules by Type"}
 
