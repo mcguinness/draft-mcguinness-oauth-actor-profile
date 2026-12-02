@@ -684,7 +684,7 @@ The RS MUST respond to each failure that the following table lists as the table 
 
 | Failure | Response |
 |---------|----------|
-| Invalid token, missing required actor information, a profile-conforming outermost actor that identifies the subject, an issuer not trusted for the outermost actor pair, unacceptable incomplete chain, a completed check that fails to establish required completeness or total depth under the applicable chain-validation rule, excessive depth, or certificate mismatch | HTTP 401, `invalid_token` |
+| Invalid token, missing actor information that this profile requires, a profile-conforming outermost actor that identifies the subject, an issuer not trusted for the outermost actor pair, unacceptable incomplete chain, a completed check that fails to establish required completeness or total depth under the applicable chain-validation rule, excessive depth, or certificate mismatch | HTTP 401, `invalid_token` |
 | DPoP proof validation failure for a `cnf.jkt`-bound token | HTTP 401 per {{Section 7 of RFC9449}} |
 | The token lacks the scope that the operation requires | HTTP 403, `insufficient_scope` ({{Section 3.1 of RFC6750}}) |
 | A required identifier reconciliation that concludes without establishing that the identifiers identify the same entity, or, when the token carries every scope that the operation requires and the subject has the operation's authority, an actor check that concludes without establishing that the actor may exercise that authority for the subject, including when the RS does not accept the token's scope as evidence for that pair | HTTP 403, `actor_unauthorized`. The RS MUST NOT use `insufficient_scope` for actor-policy denial. |
