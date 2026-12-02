@@ -282,7 +282,7 @@ act-object = {
   A top-level `sub_profile` claim ({{Section 4.2 of I-D.mora-oauth-entity-profiles}}) classifies only the token's `sub`; it does not affect `sub_profile` values within `act` objects.
 
 `act`:
-: OPTIONAL. An actor object identifying the preceding visible actor in the [delegation chain](#delegation-chains).
+: OPTIONAL.  The actor object of the next prior actor in the [delegation chain](#delegation-chains).
 
 Issuers and consumers MUST ignore unrecognized `act` members unless another specification or local policy defines their meaning.  An issuer that preserves a validated delegation chain copies them in inherited `act` objects unchanged, as [Determine the Output Chain](#determine-output-chain) requires.  Extension members identify or describe the actor ({{Section 4.1 of RFC8693}}), and their names follow the claim-name rules in {{Section 4 of RFC7519}}.
 
