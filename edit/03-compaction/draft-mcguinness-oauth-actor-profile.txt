@@ -126,29 +126,27 @@ Table of Contents
      10.1.  Authorization Server Metadata
      10.2.  Protected Resource Metadata
    11. Companion Profiles and Extension Points
-   12. Deployment Considerations
-   13. Security Considerations
-     13.1.  Delegation Chain Integrity and Trust
-     13.2.  Self-Issued Authorization Grants
-     13.3.  Confused Deputy
-     13.4.  Actor-Authorization Bypass
-     13.5.  Client Identity and Delegation
-     13.6.  Entity Profile Trust
-     13.7.  Subject Namespace Translation
-     13.8.  Presenter Binding
-     13.9.  Delegation Depth Limits
-     13.10. Actor Identity Rotation
-     13.11. Delegation Revocation
-   14. Privacy Considerations
-   15. IANA Considerations
-     15.1.  OAuth URI Registration
-     15.2.  OAuth Authorization Server Metadata Registry
-     15.3.  OAuth Protected Resource Metadata Registry
-     15.4.  OAuth Error Registry
-     15.5.  OAuth Token Introspection Response Registry
-   16. References
-     16.1.  Normative References
-     16.2.  Informative References
+   12. Security Considerations
+     12.1.  Delegation Chain Integrity and Trust
+     12.2.  Self-Issued Authorization Grants
+     12.3.  Confused Deputy
+     12.4.  Actor-Authorization Bypass
+     12.5.  Client Identity and Delegation
+     12.6.  Subject Namespace Translation
+     12.7.  Presenter Binding
+     12.8.  Delegation Depth Limits
+     12.9.  Actor Identity Rotation
+     12.10. Delegation Revocation
+   13. Privacy Considerations
+   14. IANA Considerations
+     14.1.  OAuth URI Registration
+     14.2.  OAuth Authorization Server Metadata Registry
+     14.3.  OAuth Protected Resource Metadata Registry
+     14.4.  OAuth Error Registry
+     14.5.  OAuth Token Introspection Response Registry
+   15. References
+     15.1.  Normative References
+     15.2.  Informative References
    Appendix A.  Cross-Domain Delegation Example
      A.1.  ID-JAG from the Enterprise AS
      A.2.  Access Token from the Travel Provider AS
@@ -213,8 +211,8 @@ Table of Contents
 
    Cross-Domain Delegation Example (Appendix A) gives the requests and
    tokens for this flow, and Service-to-Service Delegation Example
-   (Appendix B) gives a shorter flow that ends in a resource server's
-   authorization decision.
+   (Appendix B) gives a shorter flow with a resource server's
+   authorization decision and a refresh.
 
    OAuth 2.0 Token Exchange [RFC8693] defines the act claim for the
    current actor and prior actors, but leaves "the specifics of
@@ -307,8 +305,7 @@ Table of Contents
 
    *  *WIMSE Workload Identity ([I-D.ietf-wimse-workload-creds],
       [I-D.ietf-wimse-wpt])* defines workload credentials and proofs
-      used in the cross-domain example (Appendix A).  This profile also
-      supports other presenter-authentication mechanisms.
+      used in the cross-domain example (Appendix A).
 
 2.  Conventions and Definitions
 
@@ -357,8 +354,8 @@ Table of Contents
    Deployment Profile:  Rules that a deployment defines outside this
       document, such as a Transaction Token's confirmation method,
       presenter proof, and rejection procedure (Transaction Token Claims
-      (Section 7.1)), or a proof mechanism that it uses at a token
-      endpoint.
+      (Section 7.1), Transaction Token Processing (Section 8.1.2)), or a
+      proof mechanism that it uses at a token endpoint.
 
    Omission Marking:  An indication, defined by the profile or trust
       agreement that permits omission, that an issuer omitted inner
@@ -663,7 +660,7 @@ Table of Contents
    (Section 3.6.2)), still apply to every actor object.  A revocation
    check for a prior delegation uses the AS's own issuance records or
    independently verifiable evidence, not nested act objects (Delegation
-   Revocation (Section 13.11)).
+   Revocation (Section 12.10)).
 
    An inner act object is endorsed only by the carrier token's
    signature, not by independent verification at each prior hop.  For
@@ -704,39 +701,57 @@ Table of Contents
 
                    Table 4: Issued Actor Chain by Request
 
-   If the new actor's pair matches the inbound outermost actor's only
-   through a local mapping, the second row applies.  Local policy can
-   limit repeated identifiers deeper in the chain as a structural check.
-   The AS confirms or evaluates the relationship under local policy.  If
-   the relationship is prohibited, or a required relationship cannot be
-   confirmed, the AS MUST reject the request with the actor_unauthorized
-   error code, except that when it rejects a refresh_token grant request
-   because a delegation on which the recorded grant depends has been
-   revoked (Delegation Revocation (Section 13.11)), it uses
-   invalid_grant (Error Responses (Section 9)).  The request establishes
-   no distinct actor when the new actor's (act.iss, act.sub) equals the
-   (iss, sub) of the input that establishes the subject and both are in
-   a namespace in which that pair is unique, or when Identifier
-   Reconciliation (Section 3.5) establishes, using any validated tenant
-   context, that the actor and the subject identify the same entity.
-   The AS MUST reject such a request as an input-validation failure
-   (Error Responses (Section 9)) rather than issue a token with or
-   without act.  Conversely, when an issuer adds a new outermost actor
-   object (the second row), it MUST NOT give it an (act.iss, act.sub)
-   equal to the issued token's (iss, sub) when the two identify
-   different entities; it uses a tenant-specific act.iss (Validate the
-   Actor Token (Section 5.2)) or rejects the request with
-   actor_unauthorized.  If an inherited or recorded actor is the
-   outermost actor and would identify the issued token's subject under
-   Profile Invariants (Section 3.2), for example because the issuer
-   translates sub or issues under a different iss than the input's, the
-   AS cannot produce the required chain.
+   The following rules refine the table:
+
+   *  *Matching.* If the new actor's pair matches the inbound outermost
+      actor's only through a local mapping, the second row applies.
+      Local policy can limit repeated identifiers deeper in the chain as
+      a structural check.
+
+   *  *Delegation check.* The AS confirms or evaluates the relationship
+      under local policy.  If the relationship is prohibited, or a
+      required relationship cannot be confirmed, the AS MUST reject the
+      request with the actor_unauthorized error code, except that when
+      it rejects a refresh_token grant request because a delegation on
+      which the recorded grant depends has been revoked (Delegation
+      Revocation (Section 12.10)), it uses invalid_grant (Error
+      Responses (Section 9)).
+
+   *  *New actor that is the subject.* The request establishes no
+      distinct actor when the new actor's (act.iss, act.sub) equals the
+      (iss, sub) of the input that establishes the subject and both are
+      in a namespace in which that pair is unique, or when Identifier
+      Reconciliation (Section 3.5) establishes, using any validated
+      tenant context, that the actor and the subject identify the same
+      entity.  The AS MUST reject such a request as an input-validation
+      failure (Error Responses (Section 9)) rather than issue a token
+      with or without act.
+
+   *  *New actor whose pair equals the issued token's.* When an issuer
+      adds a new outermost actor object (the second row), it MUST NOT
+      give it an (act.iss, act.sub) equal to the issued token's (iss,
+      sub) when the two identify different entities; it uses a tenant-
+      specific act.iss (Validate the Actor Token (Section 5.2)) or
+      rejects the request with actor_unauthorized.
+
+   *  *Carried actor that would be the subject.* If an inherited or
+      recorded actor is the outermost actor and would identify the
+      issued token's subject under Profile Invariants (Section 3.2), for
+      example because the issuer translates sub or issues under a
+      different iss than the input's, the AS cannot produce the required
+      chain.
 
    In the first three rows, the AS MUST preserve every inherited actor
    object and member unchanged, adding, removing, or rewriting no
    member, except as Omitting Prior Actors (Section 3.6.3) permits.  If
    it cannot produce the required chain, it MUST reject the request
    under Error Responses (Section 9).
+
+   A refreshed act claim, and any chain, actor object, or member that
+   this document requires an issuer to carry unchanged, is unchanged
+   when its parsed JSON value equals that of the recorded or inherited
+   original, including every nested actor object and extension member;
+   member order and whitespace can differ.
 
    If adding the new outermost actor would exceed the depth limit
    (Validate the Inbound Chain (Section 3.6.1)), the AS MUST reject with
@@ -755,7 +770,8 @@ Table of Contents
       only when a profile or a trust agreement permits it and binds
       every party that relies on the issuer's chains, including
       recipients of derived tokens, to recognize the omission and carry
-      its marking forward.
+      its marking forward; a party that implements only this document
+      cannot recognize the marking.
 
    *  *How an issuer omits actors*: An issuer that omits actors MUST
       first apply Validate the Inbound Chain (Section 3.6.1) and
@@ -791,10 +807,10 @@ Table of Contents
 
    *  *TTS and refresh tokens*: A TTS and an AS processing the
       refresh_token grant MUST NOT omit actors, and each MUST carry
-      forward any omission marking it recognizes (TTS Request Processing
-      (Section 7.2), Other Grants and Refresh Tokens (Section 6.5)).
-      Token Exchange with a refresh token as subject_token follows this
-      section like any other Token Exchange.
+      forward any omission marking it recognizes (Other Grants and
+      Refresh Tokens (Section 6.5)).  Token Exchange with a refresh
+      token as subject_token follows this section like any other Token
+      Exchange.
 
    [[ Open question for the working group: should a profile or trust
    agreement be able to let an issuer omit actors without a marking that
@@ -889,11 +905,12 @@ Table of Contents
     | token                         | all other issuance             |
     |                               | requirements                   |
     +-------------------------------+--------------------------------+
-    | Not established, with no such | MUST reject the request unless |
-    | requirement, for an output    | the output's specification, or |
-    | that is not an access token,  | for a Transaction Token the    |
-    | whose token_type is N_A       | deployment profile, explicitly |
-    | (Section 2.2.1 of [RFC8693])  | permits an unbound output      |
+    | Not established, with no such | MUST reject the request with   |
+    | requirement, for an output    | invalid_request unless the     |
+    | that is not an access token,  | output's specification, or for |
+    | whose token_type is N_A       | a Transaction Token the        |
+    | (Section 2.2.1 of [RFC8693])  | deployment profile, explicitly |
+    |                               | permits an unbound output      |
     +-------------------------------+--------------------------------+
 
                  Table 5: Output Binding by Proposed Key
@@ -966,7 +983,7 @@ Table of Contents
        issued assertion grant with invalid_grant unless another
        specification or local policy enables it.  Accepting one is
        outside the interoperable scope of this document (Self-Issued
-       Authorization Grants (Section 13.2)).
+       Authorization Grants (Section 12.2)).
 
    2.  The AS MUST validate the assertion's act claim under Validate the
        Inbound Chain (Section 3.6.1) and apply the delegation check in
@@ -1215,9 +1232,9 @@ Table of Contents
    in the token (step 2 of Token Exchange Processing (Section 5)), and
    that subject becomes sub in the issued token.  Signature validation
    alone is insufficient, and an expired, revoked, or otherwise invalid
-   token fails validation.  A refresh token MUST NOT be used as
-   actor_token.  The AS MUST NOT accept a refresh token that another AS
-   issued.
+   token fails validation.  A refresh token MUST NOT be treated as a
+   portable cross-domain delegation artifact or used as actor_token.
+   The AS MUST NOT accept a refresh token that another AS issued.
 
    The AS MUST verify that the requesting client or authenticated
    presenter is authorized to use the refresh token under the refresh
@@ -1238,11 +1255,12 @@ Table of Contents
        namespace context:
 
        *  For a JWT client assertion, the issuer identifier of the AS at
-          which the client is registered.  The AS MUST set act.iss to
-          the same value for the authenticated client on the may_act
+          which the client is registered.  The AS MUST also set act.iss
+          this way for the authenticated client on the may_act
           (Section 5.3) path and for an actor whose identifier it
           derives from a client registration (Other Grants and Refresh
-          Tokens (Section 6.5)).
+          Tokens (Section 6.5)), subject to the tenant rule after this
+          list.
 
        *  For a WIMSE workload identity credential, whether or not it
           carries iss, the Workload Identifier Origin, its scheme and
@@ -1265,21 +1283,22 @@ Table of Contents
        Whenever the AS sets act.iss for an actor whose act.sub is a
        client_id, as for a JWT client assertion, on the may_act
        (Section 5.3) path, or for an actor that a client registration or
-       consent record identifies (Other Grants and Refresh Tokens
-       (Section 6.5)), the pair MUST identify one actor across every
-       tenant that the AS serves: an AS whose client identifiers are
-       unique only within a tenant sets act.iss to an identifier of that
-       tenant's client namespace instead of its issuer identifier, and
-       an AS that has not configured such an identifier MUST reject a
-       request that requires that client as actor with
-       actor_unauthorized.  An actor whose pair the AS derived from a
-       client_id identifies that client under Identifier Reconciliation
-       (Section 3.5).  An actor credential whose issuer scopes sub by
-       tenant, such as a JWT access token from a multi-tenant AS,
-       establishes a new actor only when local policy maps it to a pair
-       that identifies one actor across that issuer's tenants, which the
-       AS then uses as (act.iss, act.sub) in place of the values above;
-       otherwise, the AS MUST reject the request with invalid_request.
+       consent record identifies (Delegation Chains (Section 3.6), Other
+       Grants and Refresh Tokens (Section 6.5)), the pair MUST identify
+       one actor across every tenant that the AS serves: an AS whose
+       client identifiers are unique only within a tenant sets act.iss
+       to an identifier of that tenant's client namespace instead of its
+       issuer identifier, and an AS that has not configured such an
+       identifier MUST reject a request that requires that client as
+       actor with actor_unauthorized.  An actor whose pair the AS
+       derived from a client_id identifies that client under Identifier
+       Reconciliation (Section 3.5).  An actor credential whose issuer
+       scopes sub by tenant, such as a JWT access token from a multi-
+       tenant AS, establishes a new actor only when local policy maps it
+       to a pair that identifies one actor across that issuer's tenants,
+       which the AS then uses as (act.iss, act.sub) in place of the
+       values above; otherwise, the AS MUST reject the request with
+       invalid_request.
 
    3.  If the subject_token carries a chain, local policy MAY require
        the actor established by the actor_token to identify the same
@@ -1356,19 +1375,20 @@ Table of Contents
    the trust domain of its sub (Section 3 of
    [I-D.ietf-wimse-workload-creds]).
 
-   A WIMSE Workload Proof Token (WPT, [I-D.ietf-wimse-wpt]) is such a
-   proof for a WIMSE credential (rule 4 of Validate the Actor Token
-   (Section 5.2)).  When a WPT accompanies a request whose actor_token
-   is a workload identity credential, the AS MUST reject the request
-   with invalid_request unless that credential is the one whose hash the
-   WPT's wth claim carries (Section 2 of [I-D.ietf-wimse-wpt]).  When
-   the request uses this credential to establish a sender-constrained
-   output token in presenter-rebind mode, the AS MUST also validate the
-   proof that the output's binding requires, made with the confirmation
-   key in the credential's cnf claim (cnf.jwk for a WIMSE credential).
-   A WPT validates the credential but does not establish a DPoP binding
-   of the output.  For a Transaction Token, the deployment profile
-   defines the proof, which can be the WPT.
+   Rule 4 of Validate the Actor Token (Section 5.2) covers any proof
+   that the workload-credential profile requires, such as a WIMSE
+   Workload Proof Token (WPT, [I-D.ietf-wimse-wpt]).  When a WPT
+   accompanies a request whose actor_token is a workload identity
+   credential, the AS MUST reject the request with invalid_request
+   unless that credential is the one whose hash the WPT's wth claim
+   carries (Section 2 of [I-D.ietf-wimse-wpt]).  When the request uses
+   this credential to establish a sender-constrained output token on a
+   presenter rebind, the AS MUST also validate the proof that the
+   output's binding requires, made with the confirmation key in the
+   credential's cnf claim (cnf.jwk for a WIMSE credential).  A WPT
+   validates the credential but does not establish a DPoP binding of the
+   output.  For a Transaction Token, the deployment profile defines the
+   proof, which can be the WPT.
 
 5.2.3.  JWT Access Token
 
@@ -1417,33 +1437,39 @@ Table of Contents
    meet both preconditions, the delegation check in Determine the Output
    Chain (Section 3.6.2) rests on another independent delegation basis.
 
-   *Without an actor_token, at an AS other than a TTS.* If continuation
-   is available under Determine the Presenter and Binding (Section 5.4),
-   the subject_token carries a validated inbound actor chain, and the
-   request meets the evidence requirements of either continuation row,
-   the AS MUST apply that row even when may_act names the authenticated
-   client.  For other requests, the AS decides under local policy
-   whether the request requires the authenticated client to become a new
-   actor, for example because local policy lets that client obtain
-   tokens for the subject only as a delegate.
+   *Without an actor_token, at an AS other than a TTS.* The AS decides
+   in this order:
 
-   *  If the request requires a new actor, the AS MUST reject the
-      request with actor_unauthorized unless the subject_token carries a
-      may_act claim that meets both preconditions above.
+   1.  If continuation is available under Determine the Presenter and
+       Binding (Section 5.4), the subject_token carries a validated
+       inbound actor chain, and the request meets the evidence
+       requirements of either continuation row, the AS MUST apply that
+       row even when may_act names the authenticated client.
 
-   *  Otherwise, the AS can still use the may_act path when may_act
-      meets both preconditions.
+   2.  Otherwise, the AS decides under local policy whether the request
+       requires the authenticated client to become a new actor, for
+       example because local policy lets that client obtain tokens for
+       the subject only as a delegate.
 
-   On the may_act path (without an actor_token, at an AS other than a
-   TTS), the authenticated client becomes the new actor.  The requesting
-   client MUST be a confidential client that has authenticated in the
-   request.  If the request requires a new actor and the client is a
-   public client, the AS MUST reject the request with
-   actor_unauthorized; a request that requires no new actor is not
-   rejected merely because its subject_token carries may_act.  The AS
-   sets act.sub to the client's client_id.  The authenticated client is
-   then the new presenter in presenter-rebind mode (Determine the
-   Presenter and Binding (Section 5.4)).
+       *  If the request requires a new actor, the AS MUST reject the
+          request with actor_unauthorized unless the subject_token
+          carries a may_act claim that meets both preconditions above.
+          If the request requires a new actor and the client is a public
+          client, the AS MUST reject the request with
+          actor_unauthorized.
+
+       *  Otherwise, the AS can still use the may_act path when may_act
+          meets both preconditions; a request that requires no new actor
+          is not rejected merely because its subject_token carries
+          may_act.
+
+   3.  On the may_act path, the authenticated client becomes the new
+       actor.  The requesting client MUST be a confidential client that
+       has authenticated in the request.  The AS sets act.sub to the
+       client's client_id and act.iss as rule 2 of Validate the Actor
+       Token (Section 5.2) specifies.  The authenticated client is then
+       the new presenter on a presenter rebind (Determine the Presenter
+       and Binding (Section 5.4)).
 
 5.4.  Determine the Presenter and Binding
 
@@ -1545,7 +1571,7 @@ Table of Contents
       subject.  The issuer MUST NOT translate sub into a different
       namespace unless local policy establishes that both identifiers
       refer to the same subject (Subject Namespace Translation
-      (Section 13.7)).
+      (Section 12.6)).
 
    *  Apply the steps in Delegation Chains (Section 3.6) to determine
       act.  The issuer vouches for an actor it derives from an
@@ -1581,8 +1607,9 @@ Table of Contents
       Constraint and Proof-of-Possession Validation (Section 3.7)).  For
       a sender-constrained delegated Token Exchange output, set it
       according to Determine the Presenter and Binding (Section 5.4).
-      In all other cases, subject to the first sentence, apply the grant
-      or token specification and its proof mechanism (for example,
+      In all other cases, subject to the first sentence and to Output
+      Binding by Proposed Key (Table 5), apply the grant or token
+      specification and its proof mechanism (for example,
       Section 9.11.1.1 of
       [I-D.ietf-oauth-identity-assertion-authz-grant] for an ID-JAG).
 
@@ -1641,8 +1668,10 @@ Table of Contents
    Outside Token Exchange, a client registration MAY supply an
    independent delegation basis (Delegation Chains (Section 3.6)) only
    if it uniquely identifies one acting entity and the AS can derive the
-   actor identifier from that registration alone.  A policy rule that
-   supplies such a basis can cover a class of acting parties.
+   actor identifier from that registration alone.  The AS sets that
+   actor's act.iss as rule 2 of Validate the Actor Token (Section 5.2)
+   specifies.  A policy rule that supplies such a basis can cover a
+   class of acting parties.
 
    For the authorization code grant, when an independent delegation
    basis establishes that the OAuth client is acting as a distinct actor
@@ -1655,29 +1684,32 @@ Table of Contents
 
    An AS that issues a refresh token together with a token carrying act
    MUST record that chain for the grant as issued, with any marking of
-   omitted actors (Omitting Prior Actors (Section 3.6.3)).  For the
-   refresh_token grant (Section 6 of [RFC6749]), the AS MUST carry the
-   act chain recorded for the grant, with any recorded marking, into the
-   refreshed token unchanged or reject the request.  Whether the AS
-   repeats either of two checks on a recorded chain is local policy:
-   that local policy still trusts the issuer that asserted the recorded
-   outermost actor's (act.iss, act.sub) pair to assert it, and that the
-   chain is within the AS's current depth limits; expiry of a token that
-   carried the chain does not affect the request.  The check in
-   Determine the Output Chain (Section 3.6.2) that a carried outermost
-   actor does not identify the issued token's subject still applies.  A
-   recheck that fails makes the refresh token unusable through its
-   recorded delegation state, and the AS uses invalid_grant on the
-   refresh_token grant and invalid_request on Token Exchange; a
-   temporary failure that prevents a recheck is a server error (Error
-   Responses (Section 9)).  A refreshed act claim, and any chain, actor
-   object, or member that this document requires an issuer to carry
-   unchanged, is unchanged when its parsed JSON value equals that of the
-   recorded or inherited original, including every nested actor object
-   and extension member; member order and whitespace can differ.  On the
-   refresh_token grant, a DPoP proof asks for a DPoP-bound access token
-   (Section 5 of [RFC9449]), including a proof that also proves the
-   refresh token's binding.
+   omitted actors (Omitting Prior Actors (Section 3.6.3)).  For a chain
+   recorded for a refresh token's grant:
+
+   *  *Carry.* For the refresh_token grant (Section 6 of [RFC6749]), the
+      AS MUST carry the act chain recorded for the grant, with any
+      recorded marking, into the refreshed token unchanged or reject the
+      request.
+
+   *  *Rechecks.* Whether the AS repeats either of two checks on a
+      recorded chain is local policy: that local policy still trusts the
+      issuer that asserted the recorded outermost actor's (act.iss,
+      act.sub) pair to assert it, and that the chain is within the AS's
+      current depth limits; expiry of a token that carried the chain
+      does not affect the request.  The check in Determine the Output
+      Chain (Section 3.6.2) that a carried outermost actor does not
+      identify the issued token's subject still applies.
+
+   *  *Failed recheck.* A recheck that fails makes the refresh token
+      unusable through its recorded delegation state, and the AS uses
+      invalid_grant on the refresh_token grant and invalid_request on
+      Token Exchange; a temporary failure that prevents a recheck is a
+      server error (Error Responses (Section 9)).
+
+   *  *Binding.* On the refresh_token grant, a DPoP proof asks for a
+      DPoP-bound access token (Section 5 of [RFC9449]), including a
+      proof that also proves the refresh token's binding.
 
 7.  Transaction Token Service Processing
 
@@ -1813,52 +1845,55 @@ Table of Contents
    The RS MUST respond to each failure that the following table lists as
    the table specifies.
 
-   +=============================================+=====================+
-   | Failure                                     | Response            |
-   +=============================================+=====================+
-   | Invalid token, missing actor information    | HTTP 401,           |
-   | that this profile requires, a profile-      | invalid_token       |
-   | conforming outermost actor that             |                     |
-   | identifies the subject, an issuer not       |                     |
-   | trusted for the outermost actor pair,       |                     |
-   | unacceptable incomplete chain, a            |                     |
-   | completed check that fails to establish     |                     |
-   | required completeness or total depth        |                     |
-   | under the applicable chain-validation       |                     |
-   | rule, excessive depth, or certificate       |                     |
-   | mismatch                                    |                     |
-   +---------------------------------------------+---------------------+
-   | DPoP proof validation failure for a         | HTTP 401 per        |
-   | cnf.jkt-bound token                         | Section 7 of        |
-   |                                             | [RFC9449]           |
-   +---------------------------------------------+---------------------+
-   | The token lacks the scope that the          | HTTP 403,           |
-   | operation requires                          | insufficient_scope  |
-   |                                             | (Section 3.1 of     |
-   |                                             | [RFC6750])          |
-   +---------------------------------------------+---------------------+
-   | When the token carries every scope that     | HTTP 403,           |
-   | the operation requires, a reconciliation    | actor_unauthorized. |
-   | that processing requires to establish       | The RS MUST NOT use |
-   | that two identifiers identify the same      | insufficient_scope  |
-   | entity, which concludes without             | for actor-policy    |
-   | establishing it, or, when the subject       | denial.             |
-   | also has the operation's authority, an      |                     |
-   | actor check that concludes without          |                     |
-   | establishing that the actor may exercise    |                     |
-   | that authority for the subject, including   |                     |
-   | when the RS does not accept the token's     |                     |
-   | scope as evidence for that pair             |                     |
-   +---------------------------------------------+---------------------+
-   | A temporary failure, such as an             | A server error      |
-   | unavailable policy, mapping, or evidence    | (HTTP 5xx), so that |
-   | service, that prevents identifier           | the client can      |
-   | reconciliation, a completeness or total-    | retry               |
-   | depth check, or the subject or actor        |                     |
-   | check from reaching a decision              |                     |
-   +---------------------------------------------+---------------------+
+    +============================================+====================+
+    | Failure                                    | Response           |
+    +============================================+====================+
+    | Invalid token, missing actor information   | HTTP 401,          |
+    | that this profile requires, a profile-     | invalid_token      |
+    | conforming outermost actor that identifies |                    |
+    | the subject, an issuer not trusted for the |                    |
+    | outermost actor pair, unacceptable         |                    |
+    | incomplete chain, a completed check that   |                    |
+    | fails to establish required completeness   |                    |
+    | or total depth under the applicable chain- |                    |
+    | validation rule, excessive depth, or       |                    |
+    | certificate mismatch                       |                    |
+    +--------------------------------------------+--------------------+
+    | DPoP proof validation failure for a        | HTTP 401 per       |
+    | cnf.jkt-bound token                        | Section 7 of       |
+    |                                            | [RFC9449]          |
+    +--------------------------------------------+--------------------+
+    | The token lacks the scope that the         | HTTP 403,          |
+    | operation requires                         | insufficient_scope |
+    |                                            | (Section 3.1 of    |
+    |                                            | [RFC6750])         |
+    +--------------------------------------------+--------------------+
+    | When the token carries every scope that    | HTTP 403,          |
+    | the operation requires, a reconciliation   | actor_unauthorized |
+    | that processing requires to establish that |                    |
+    | two identifiers identify the same entity,  |                    |
+    | which concludes without establishing it    |                    |
+    +--------------------------------------------+--------------------+
+    | When the token carries every scope that    | HTTP 403,          |
+    | the operation requires and the subject     | actor_unauthorized |
+    | also has the operation's authority, an     |                    |
+    | actor check that concludes without         |                    |
+    | establishing that the actor may exercise   |                    |
+    | that authority for the subject, including  |                    |
+    | when the RS does not accept the token's    |                    |
+    | scope as evidence for that pair            |                    |
+    +--------------------------------------------+--------------------+
+    | A temporary failure, such as an            | A server error     |
+    | unavailable policy, mapping, or evidence   | (HTTP 5xx), so     |
+    | service, that prevents identifier          | that the client    |
+    | reconciliation, a completeness or total-   | can retry          |
+    | depth check, or the subject or actor check |                    |
+    | from reaching a decision                   |                    |
+    +--------------------------------------------+--------------------+
 
                   Table 8: Resource Server Error Responses
+
+   The RS MUST NOT use insufficient_scope for actor-policy denial.
 
 8.1.2.  Transaction Token Processing
 
@@ -1962,8 +1997,9 @@ Table of Contents
    profile processing, it MUST use the error mappings in this section
    and construct the response per Section 5.2 of [RFC6749].  A check
    elsewhere in this document that names an error code gives the mapping
-   for that failure; an input-validation failure uses the error that
-   Errors by Grant Type (Table 9) gives for the request's grant type.
+   for that failure, except as the Token Exchange rule below maps
+   invalid_grant; an input-validation failure uses the error that Errors
+   by Grant Type (Table 9) gives for the request's grant type.
 
    Input-validation failures include an invalid or policy-unacceptable
    input, a missing required claim, invalid actor structure, excessive
@@ -2223,11 +2259,6 @@ Table of Contents
 
 11.  Companion Profiles and Extension Points
 
-   This document defines delegated identity as represented in the
-   current token; companion profiles can define supplementary behavior
-   such as provenance, transparency, or deployment-specific audit
-   material.
-
    A companion profile that builds on this profile:
 
    *  MAY define additional top-level JWT claims, OAuth metadata
@@ -2307,25 +2338,11 @@ Table of Contents
    An implementation that conforms only to this core profile MUST ignore
    unrecognized companion-profile claims, metadata parameters, and
    introspection response members unless another specification or local
-   policy defines their meaning.  A deployment that requires support for
-   a companion profile expresses that requirement through the companion
-   profile's own metadata, through out-of-band agreement, or through
-   another explicit local-policy mechanism.
+   policy defines their meaning.
 
-12.  Deployment Considerations
+12.  Security Considerations
 
-   Validate the Inbound Chain (Section 3.6.1) requires trust in the
-   token issuer's authority to assert the (act.iss, act.sub) pair.
-   Deployments establish that trust through federation metadata or
-   trust-framework configuration for the act.iss context (for example,
-   [OpenID.Federation]), pre-registration of the pairs or identifier
-   forms that an issuer may assert, or bilateral or deployment-local
-   policy rules that authorize the issuer to carry that class of actor
-   identifier.
-
-13.  Security Considerations
-
-13.1.  Delegation Chain Integrity and Trust
+12.1.  Delegation Chain Integrity and Trust
 
    An attacker who can inject or forge act claims can impersonate an
    arbitrary actor and exercise a subject's permissions without
@@ -2333,17 +2350,11 @@ Table of Contents
    the issuer's trust before extracting actor claims (Validating
    Delegated Requests (Section 8.1)).
 
-   Because inner act objects are set by upstream ASes and not re-signed
-   at each hop, the integrity of the entire delegation chain depends on
-   the signature of the token that carries it.  Short token lifetimes
-   limit how long a compromised chain stays usable, and an expired token
-   is rejected per Section 4.1.4 of [RFC7519] regardless of chain depth.
-
    An AS that grants cross-domain actors the same rights as same-domain
    actors without an explicit trust decision extends the reach of a
    compromised upstream issuer.
 
-13.2.  Self-Issued Authorization Grants
+12.2.  Self-Issued Authorization Grants
 
    In a self-issued assertion grant, the acting entity is itself the
    grant's iss and directly asserts delegation to itself without any
@@ -2357,7 +2368,7 @@ Table of Contents
    independent delegation basis, and deployments confine such grants to
    a single trust domain.
 
-13.3.  Confused Deputy
+12.3.  Confused Deputy
 
    A resource server that evaluates only sub when act is present is
    susceptible to a confused deputy attack: a malicious actor exploits a
@@ -2365,7 +2376,7 @@ Table of Contents
    consent.  The mitigation is to authorize the (subject, actor) pair,
    as Actor Authorization (Section 8.2) describes.
 
-13.4.  Actor-Authorization Bypass
+12.4.  Actor-Authorization Bypass
 
    A resource server that requires actor-profile information but does
    not apply Actor Authorization (Section 8.2) on every request path
@@ -2375,12 +2386,10 @@ Table of Contents
    true when the request paths a deployment documents as requiring
    delegated access differ from those it enforces.
 
-13.5.  Client Identity and Delegation
+12.5.  Client Identity and Delegation
 
    *  When act is present, implementations MUST NOT substitute
-      client_id, azp, or another client-identity signal for it.  A
-      trusted mapping can identify the client and actor as the same
-      entity.
+      client_id, azp, or another client-identity signal for it.
 
    *  When several actors share a client registration, an actor
       credential that names each actor, such as a workload identity
@@ -2393,66 +2402,41 @@ Table of Contents
 
    *  An AS MUST NOT waive an explicit-delegation requirement that
       applies to a request solely because the client uses a different
-      grant type.  Where explicit delegation is required, an AS rejects
-      a non-delegated exchange (Determine the Presenter and Binding
-      (Section 5.4)), and a resource rejects a token without act for a
-      request subject to a delegated-access requirement (Validating
-      Delegated Requests (Section 8.1)).
+      grant type.
 
-13.6.  Entity Profile Trust
+12.6.  Subject Namespace Translation
 
-   The token issuer asserts the sub_profile claim, so the claim is only
-   as trustworthy as that issuer.  A resource server can configure the
-   entity-type profiles it accepts per trust domain.
-
-13.7.  Subject Namespace Translation
-
-   An AS or TTS can translate sub when crossing identifier namespaces
-   only as Common Issuance Rules (Section 6.1) permits.  Trust to
-   perform that mapping is separate from trust to sign tokens.
+   Trust to translate sub across identifier namespaces (Common Issuance
+   Rules (Section 6.1)) is separate from trust to sign tokens.
 
    A translated sub is authoritative only within the trust context of
-   the issuer that performed the translation.  A recipient that relies
-   only on the issued token can evaluate the translated sub as the
-   subject in that issuer's namespace; equivalence to an upstream
+   the issuer that performed the translation; equivalence to an upstream
    subject needs additional evidence, such as another specification, an
    identity-chain mechanism, or an explicit trust agreement.
 
-13.8.  Presenter Binding
+12.7.  Presenter Binding
 
-   Without top-level presenter proof of possession, any party can replay
-   a leaked token.  A sender-constrained delegated token binds the
-   current presenter (the outermost actor), and the RS validates the
-   presenter proof against the top-level cnf claim (Validating Delegated
-   Requests (Section 8.1)).  Requesting delegated tokens with the
-   resource parameter ([RFC8707]) also restricts their audience, which
-   limits where a leaked token can be used.  Presenter rebind of a JWT
-   access token or Transaction Token requires no proof from the prior
-   presenter (Determine the Presenter and Binding (Section 5.4)), so a
-   requester holding a leaked bound JWT access token or Transaction
-   Token can rebind it to a new actor that the requester itself
-   establishes (Delegation Chains (Section 3.6)) and that is authorized
-   to act for the token's subject.  The checks on the requester for a
-   JWT access token or Transaction Token subject_token (JWT Access Token
+   Without top-level presenter proof of possession (Sender Constraint
+   and Proof-of-Possession Validation (Section 3.7)), any party can
+   replay a leaked token.  Presenter rebind of a JWT access token or
+   Transaction Token requires no proof from the prior presenter
+   (Determine the Presenter and Binding (Section 5.4)), so a requester
+   holding a leaked bound JWT access token or Transaction Token can
+   rebind it to a new actor that the requester itself establishes
+   (Delegation Chains (Section 3.6)) and that is authorized to act for
+   the token's subject.  The checks on the requester for a JWT access
+   token or Transaction Token subject_token (JWT Access Token
    (Section 5.1.2), Transaction Token (Section 5.1.3)) limit this to
    requesters that local policy permits to exchange such tokens, but
    neither check shows that the prior presenter agreed to the handoff.
 
-   This document does not define per-hop actor-key provenance within the
-   delegation chain.  Deployments that need stronger assurance for
-   prior-hop provenance use an additional mechanism outside the scope of
-   this document, such as signed hop receipts, transparency-log-based
-   recording, or another future extension; Actor Object Structure
-   (Section 3.4) prohibits interpreting act.iss as a hop-provenance
-   marker.
-
-13.9.  Delegation Depth Limits
+12.8.  Delegation Depth Limits
 
    The depth limit (Section 3.6.1) bounds parsing work.  If an omission
    marking conveys a count of omitted actors, that count can understate
    total depth when introspection filters additional actors.
 
-13.10.  Actor Identity Rotation
+12.9.  Actor Identity Rotation
 
    A key-derived act.sub, such as a JWK thumbprint, changes the actor
    identity on every key rotation.  Delegation grants and policy
@@ -2462,7 +2446,7 @@ Table of Contents
    tokens issued under the old identifier remain valid until they
    expire.
 
-13.11.  Delegation Revocation
+12.10.  Delegation Revocation
 
    Token revocation ([RFC7009]) does not by itself revoke a delegation
    relationship or propagate revocation to downstream tokens.  Without
@@ -2472,21 +2456,18 @@ Table of Contents
 
    An AS with authoritative knowledge that a delegation has been revoked
    SHOULD refuse to issue a token that relies on that delegation,
-   including on continuation or refresh.  Revocation of a prior hop is
-   enforced through the AS's own issuance records or independently
-   verifiable evidence, not through nested act objects.  When AS policy
-   requires a revocation check for a delegation, the AS MUST perform
-   that check regardless of the delegation's position in the inbound
-   chain.  A required check that the AS cannot complete leaves the
-   relationship unconfirmed (Determine the Output Chain
-   (Section 3.6.2)); a temporary failure is a server error (Error
-   Responses (Section 9)).
+   including on continuation or refresh.  When AS policy requires a
+   revocation check for a delegation, the AS MUST perform that check
+   regardless of the delegation's position in the inbound chain.  A
+   required check that the AS cannot complete leaves the relationship
+   unconfirmed (Determine the Output Chain (Section 3.6.2)); a temporary
+   failure is a server error (Error Responses (Section 9)).
 
    Long-lived refresh behavior can delay revalidation of upstream
    delegation; refresh-token policy, delegation-state storage, and
    cross-hop revocation remain deployment-specific.
 
-14.  Privacy Considerations
+13.  Privacy Considerations
 
    Delegation chains can reveal sensitive information about user
    behavior, enterprise topology, software suppliers, and internal tool
@@ -2497,22 +2478,14 @@ Table of Contents
    they create only the optional actor information that the token's
    recipients need, bearing in mind that a recipient requiring an actor
    type rejects a token without one (Actor Object Structure
-   (Section 3.4)).  Inherited actor objects are copied intact (Determine
-   the Output Chain (Section 3.6.2)); an issuer whose local privacy
-   requirements would require omitting one rejects the request rather
-   than truncating the chain, unless omission is permitted (Omitting
-   Prior Actors (Section 3.6.3)).  Introspection can filter inner actors
-   for a particular recipient, marking the response with chain_complete:
-   false (Token Introspection (Section 8.3)).
+   (Section 3.4)).  Inherited actor objects are copied intact unless
+   omission is permitted (Omitting Prior Actors (Section 3.6.3)), and
+   introspection can filter inner actors for a particular recipient
+   (Token Introspection (Section 8.3)).
 
    Pairwise subject identifiers can reduce correlation across relying
    parties.  Keeping an identifier stable and never reassigning it
    prevents a later entity from inheriting an earlier entity's identity.
-
-   The same logical entity can appear in different identifier
-   namespaces, such as azp, req_wl, and act.sub; Identifier
-   Reconciliation (Section 3.5) relates them only through configured
-   mapping rules, not string equality.
 
    A Transaction Token's txn value links service calls in the same
    transaction and can enable correlation across organizations.
@@ -2521,8 +2494,7 @@ Table of Contents
 
    The act.sub_profile claim reveals the actor's entity type, including
    whether it is an AI agent.  In some jurisdictions or deployment
-   contexts, this disclosure can be legally significant or can reveal
-   sensitive information about user behavior and tool composition.
+   contexts, this disclosure can be legally significant.
 
    The req_wl claim, which every Transaction Token carries (Section 9.2
    of [I-D.ietf-oauth-transaction-tokens]), can reveal internal workload
@@ -2531,9 +2503,9 @@ Table of Contents
    [I-D.ietf-oauth-transaction-tokens]), and an AS does not carry req_wl
    into a JWT access token (Transaction Token (Section 5.1.3)).
 
-15.  IANA Considerations
+14.  IANA Considerations
 
-15.1.  OAuth URI Registration
+14.1.  OAuth URI Registration
 
    This document requests IANA to register the following value in the
    "OAuth URI" registry:
@@ -2547,7 +2519,7 @@ Table of Contents
    *  Reference: Authorization Server Metadata (Section 10.1) of this
       document
 
-15.2.  OAuth Authorization Server Metadata Registry
+14.2.  OAuth Authorization Server Metadata Registry
 
    This document requests IANA to register the following value in the
    "OAuth Authorization Server Metadata" registry ([RFC8414]):
@@ -2563,7 +2535,7 @@ Table of Contents
    *  Reference: Authorization Server Metadata (Section 10.1) of this
       document
 
-15.3.  OAuth Protected Resource Metadata Registry
+14.3.  OAuth Protected Resource Metadata Registry
 
    This document requests IANA to register the following value in the
    "OAuth Protected Resource Metadata" registry ([RFC9728]):
@@ -2578,7 +2550,7 @@ Table of Contents
    *  Reference: Protected Resource Metadata (Section 10.2) of this
       document
 
-15.4.  OAuth Error Registry
+14.4.  OAuth Error Registry
 
    This document requests IANA to register the following value in the
    "OAuth Extensions Error Registry" (Section 11.4 of [RFC6749]):
@@ -2594,7 +2566,7 @@ Table of Contents
 
    *  Reference: Error Responses (Section 9) of this document
 
-15.5.  OAuth Token Introspection Response Registry
+14.5.  OAuth Token Introspection Response Registry
 
    This document requests IANA to register the following value in the
    "OAuth Token Introspection Response" registry (Section 3.1 of
@@ -2603,18 +2575,15 @@ Table of Contents
    *  Name: chain_complete
 
    *  Description: Boolean indicating whether the act delegation chain
-      in the introspection response is complete.  When false, one or
-      more inner act chain entries have been omitted during token
-      issuance at this or an earlier hop, or during introspection
-      filtering.
+      in the introspection response is complete.
 
    *  Change Controller: IETF
 
    *  Reference: Token Introspection (Section 8.3) of this document
 
-16.  References
+15.  References
 
-16.1.  Normative References
+15.1.  Normative References
 
    [RFC6749]  Hardt, D., Ed., "The OAuth 2.0 Authorization Framework",
               RFC 6749, DOI 10.17487/RFC6749, October 2012,
@@ -2751,7 +2720,7 @@ Table of Contents
               2119 Key Words", BCP 14, RFC 8174, DOI 10.17487/RFC8174,
               May 2017, <https://www.rfc-editor.org/info/rfc8174>.
 
-16.2.  Informative References
+15.2.  Informative References
 
    [RFC8725]  Sheffer, Y., Hardt, D., and M. Jones, "JSON Web Token Best
               Current Practices", BCP 225, RFC 8725,
@@ -2843,9 +2812,8 @@ A.1.  ID-JAG from the Enterprise AS
    &resource=https://api.travel-provider.example
    &scope=booking:create
 
-   The enterprise AS confirms that Alice permits the assistant to act
-   for her (Determine the Output Chain (Section 3.6.2)) and issues an
-   ID-JAG that names the assistant as actor and is bound to AgentJKT:
+   The enterprise AS issues an ID-JAG that names the assistant as actor
+   and is bound to AgentJKT:
 
    {
      "iss": "https://as.enterprise.example",
@@ -2890,9 +2858,6 @@ A.2.  Access Token from the Travel Provider AS
      client-assertion-type:jwt-bearer
 
    Under JWT Assertion Grants (Section 4), the travel provider AS
-   validates the ID-JAG and its jti, verifies that it trusts the
-   enterprise AS to assert this delegation and the assistant's (act.iss,
-   act.sub) pair, and verifies the DPoP proof against cnf.jkt.  It
    carries the chain unchanged into an access token that is still bound
    to AgentJKT:
 
@@ -2913,9 +2878,7 @@ A.2.  Access Token from the Travel Provider AS
    }
 
    The assistant calls the booking tool's API with this token and a DPoP
-   proof for AgentJKT.  The booking tool validates both and authorizes
-   Alice and the assistant as the (subject, actor) pair (Actor
-   Authorization (Section 8.2)).
+   proof for AgentJKT.
 
 A.3.  Transaction Token from the TTS
 
@@ -2949,14 +2912,13 @@ A.3.  Transaction Token from the TTS
   &scope=inventory:check
 
    This is a presenter rebind (Determine the Presenter and Binding
-   (Section 5.4)).  The TTS validates the credential and proof, confirms
-   that the booking tool may act for Alice, adds the tool as the
-   outermost actor over the inbound chain, and, as this deployment's
-   profile specifies, binds the Transaction Token to ToolJKT, the key in
-   the credential's cnf.jwk.  This deployment authorizes an inventory
-   check as part of creating a booking, so inventory:check stays within
-   the authority of the access token's booking:create (TTS Request
-   Processing (Section 7.2)):
+   (Section 5.4)).  The TTS adds the tool as the outermost actor over
+   the inbound chain and, as this deployment's profile specifies, binds
+   the Transaction Token to ToolJKT, the key in the credential's
+   cnf.jwk.  This deployment authorizes an inventory check as part of
+   creating a booking, so inventory:check stays within the authority of
+   the access token's booking:create (TTS Request Processing
+   (Section 7.2)):
 
    {
      "iss": "https://tts.travel-provider.example",
@@ -3013,10 +2975,7 @@ Appendix B.  Service-to-Service Delegation Example
    report worker.  The worker exchanges it at the AS, presenting its
    client assertion as both client_assertion and actor_token (JWT Client
    Assertion (Section 5.2.1)), and a DPoP proof for its key, WorkerJKT.
-   In this presenter rebind, the AS confirms that local policy lets the
-   worker exchange tokens addressed to the Reports API (JWT Access Token
-   (Section 5.1.2)) and act for the billing job (Determine the Output
-   Chain (Section 3.6.2)), and issues:
+   In this presenter rebind, the AS issues a token bound to WorkerJKT:
 
    {
      "iss": "https://as.example.com",
@@ -3068,10 +3027,9 @@ Appendix B.  Service-to-Service Delegation Example
 
    Client authentication establishes that the requester is the recorded
    outermost actor, and the DPoP proof shows that it holds WorkerJKT, so
-   the AS can bind the refreshed token to that key (Sender Constraint
-   and Proof-of-Possession Validation (Section 3.7)).  The AS carries
-   the recorded chain into the refreshed token; only token-specific
-   claims, such as jti, change:
+   the AS binds the refreshed token to that key (Output Binding by
+   Proposed Key (Table 5)).  The AS carries the recorded chain into the
+   refreshed token; only token-specific claims, such as jti, change:
 
    {
      "iss": "https://as.example.com",
@@ -3089,14 +3047,10 @@ Appendix B.  Service-to-Service Delegation Example
      }
    }
 
-   The refreshed act claim has the same parsed JSON value as the
-   recorded chain, as Other Grants and Refresh Tokens (Section 6.5)
-   requires, so a comparison of the two ignores member order and
-   whitespace.  If the AS can no longer recover the recorded chain, for
-   example because the grant still identifies a recorded chain but the
-   chain record it references is confirmed lost, it rejects the refresh
-   rather than issue a token without act; a temporary failure to read
-   that record is a server error instead (Error Responses (Section 9)):
+   If the AS can no longer recover the recorded chain, for example
+   because the grant still identifies a recorded chain but the chain
+   record it references is confirmed lost, it rejects the refresh rather
+   than issue a token without act:
 
    HTTP/1.1 400 Bad Request
    Content-Type: application/json
@@ -3125,8 +3079,10 @@ Document History
    *  Reduced the document: removed restatements of dependencies and of
       this document, made requirements with no observable outcome
       descriptive, named each error code at its check with one table of
-      input-validation codes by grant type, and left self-issued grant
-      controls to the specification that enables them.
+      input-validation codes by grant type, left self-issued grant
+      controls to the specification that enables them, and dropped the
+      introspection rule that rejected a token without act when only
+      token context indicated delegation.
 
    *  Rejected an actor that identifies the subject, whether inbound,
       new, or carried into the issued token, at both issuer and resource
@@ -3146,7 +3102,8 @@ Document History
 
    *  Gave each subject_token type its continuation, rebind, and scope-
       ceiling rules, gave continuation precedence over the may_act path,
-      and rejected bearer continuation when binding is required.
+      rejected bearer continuation when binding is required, and
+      rejected any Token Exchange that needs two DPoP keys.
 
    *  Gave assertion grants a recognition rule and a subject_token_type,
       applied ID-JAG's redemption rules on Token Exchange with its
@@ -3162,7 +3119,7 @@ Document History
       (an equal parsed JSON value) with optional rechecks, and gave
       unusable and revoked refresh grants invalid_grant.
 
-   *  Made the resource server's (subject, actor) check a MUST for every
+   *  Required the resource server's (subject, actor) check for every
       request accepted as delegated, extended its issuer trust to the
       actor pair, gave each failed decision one error, and barred
       rejecting visible depth 2 on paths configured for nested chains.
