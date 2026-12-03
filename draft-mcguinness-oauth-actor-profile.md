@@ -962,8 +962,6 @@ This document does not define per-hop actor-key provenance within the delegation
 
 The [depth limit](#validate-inbound-chain) bounds parsing work. If an omission marking conveys a count of omitted actors, that count can understate total depth when introspection filters additional actors.
 
-Extensions that attach per-hop signed material grow token size in proportion to chain depth.  Combined with the depth of 4 or more that [Validate the Inbound Chain](#validate-inbound-chain) recommends for cross-domain multi-hop implementations, such mechanisms can exceed transport limits (HTTP header limits are often 8 KB); token introspection ({{RFC7662}}) avoids carrying them inline.
-
 ## Actor Identity Rotation {#actor-identity-rotation}
 
 A key-derived `act.sub`, such as a JWK thumbprint, changes the actor identity on every key rotation.  Delegation grants and policy bindings that reference an actor identifier do not transfer when `act.sub` changes, for example because an agent instance is replaced or an identifier namespace migrates, so deployments re-establish them; tokens issued under the old identifier remain valid until they expire.
