@@ -862,40 +862,59 @@ Table of Contents
    proposes the subject_token's binding, whatever other proof it
    carries.
 
-   On a grant other than Token Exchange, if the request asks for a
-   sender-constrained delegated token, or local policy requires one, and
-   the issuer establishes the proposed output key or certificate as the
-   outermost actor's, the issuer MUST bind the output to it; on Token
-   Exchange, Determine the Presenter and Binding (Section 5.4) governs
-   the output binding.  This narrows Section 5 of [RFC9449], which lets
-   an authorization server issue an access token that is not DPoP-bound,
-   and Sections 9.11.1.2.3 and 9.11.2.2 of
+   The issuer handles a proposed output key or certificate as follows.
+   On Token Exchange, Determine the Presenter and Binding (Section 5.4)
+   governs the binding of a key or certificate that the issuer
+   establishes as the outermost actor's.
+
+    +===============================+================================+
+    | Proposed key or certificate   | Issuer                         |
+    +===============================+================================+
+    | Established as the outermost  | MUST bind the output to it     |
+    | actor's, on a grant other     |                                |
+    | than Token Exchange, when the |                                |
+    | request asks for a sender-    |                                |
+    | constrained delegated token   |                                |
+    | or local policy requires one  |                                |
+    +-------------------------------+--------------------------------+
+    | Not established, when the     | MUST reject the request,       |
+    | applicable grant, profile, or | whatever the source of the     |
+    | policy requires sender-       | actor, with invalid_request on |
+    | constrained output            | every grant type, even though  |
+    |                               | the grant and any proof are    |
+    |                               | valid                          |
+    +-------------------------------+--------------------------------+
+    | Not established, with no such | MAY issue a bearer access      |
+    | requirement, for an access    | token if the request satisfies |
+    | token                         | all other issuance             |
+    |                               | requirements                   |
+    +-------------------------------+--------------------------------+
+    | Not established, with no such | MUST reject the request unless |
+    | requirement, for an output    | the output's specification, or |
+    | that is not an access token,  | for a Transaction Token the    |
+    | whose token_type is N_A       | deployment profile, explicitly |
+    | (Section 2.2.1 of [RFC8693])  | permits an unbound output      |
+    +-------------------------------+--------------------------------+
+
+                 Table 5: Output Binding by Proposed Key
+
+   A grant profile that requires binding to a valid proof's key, as
+   Section 9.11.1.1 of [I-D.ietf-oauth-identity-assertion-authz-grant]
+   does for an ID-JAG, requires sender-constrained output.  The first
+   row narrows Section 5 of [RFC9449], which lets an authorization
+   server issue an access token that is not DPoP-bound, and Sections
+   9.11.1.2.3 and 9.11.2.2 of
    [I-D.ietf-oauth-identity-assertion-authz-grant], which let the AS
-   choose either token type for an ID-JAG without cnf.  If the issuer
-   cannot establish that the proposed output key or certificate belongs
-   to the outermost actor, it MUST reject the request when the
-   applicable grant, profile, or policy requires sender-constrained
-   output, whatever the source of the actor, with invalid_request on
-   every grant type, even though the grant and any proof are valid.  If
-   it cannot establish that and no such requirement applies, it MAY
-   issue a bearer access token if the request satisfies all other
-   issuance requirements.  For an output that is not an access token,
-   whose token_type is N_A (Section 2.2.1 of [RFC8693]), when the
-   request proposes an output key or certificate that the issuer cannot
-   establish as the outermost actor's, the issuer MUST reject the
-   request unless sender-constrained output is not required and the
-   output's specification, or for a Transaction Token the deployment
-   profile, explicitly permits an unbound output.  A grant profile that
-   requires binding to a valid proof's key, as Section 9.11.1.1 of
-   [I-D.ietf-oauth-identity-assertion-authz-grant] does for an ID-JAG,
-   requires sender-constrained output.  For DPoP, a token_type of Bearer
-   tells the client that the access token is not DPoP-bound, and a
-   client that needs DPoP protection discards the response (Section 5 of
-   [RFC9449]).  That signal does not reveal an omitted certificate
-   binding, because a client presents a certificate-bound access token
-   as [RFC6750] describes (Section 3 of [RFC8705]).  A missing required
-   proof, an invalid proof, and a valid proof that fails an input's own
-   binding remain errors under Error Responses (Section 9).
+   choose either token type for an ID-JAG without cnf.
+
+   For DPoP, a token_type of Bearer tells the client that the access
+   token is not DPoP-bound, and a client that needs DPoP protection
+   discards the response (Section 5 of [RFC9449]).  That signal does not
+   reveal an omitted certificate binding, because a certificate-bound
+   access token also uses the Bearer scheme (Section 3 of [RFC8705]).  A
+   missing required proof, an invalid proof, and a valid proof that
+   fails an input's own binding remain errors under Error Responses
+   (Section 9).
 
    A per-actor confirmation member such as act.cnf is extension data
    (Actor Object Structure (Section 3.4)) with no proof-of-possession
@@ -1020,7 +1039,7 @@ Table of Contents
    processing of requests to which this profile does not apply.  For a
    type defined in this section, the AS uses the rules in the input
    type's subsection and, for a subject_token, its entries in Subject
-   Token Rules by Type (Table 5); for a type that a companion profile
+   Token Rules by Type (Table 6); for a type that a companion profile
    defines, it uses that profile.  Steps 1 and 2 apply to each input;
    steps 3 and 4 apply to the request.
 
@@ -1108,7 +1127,7 @@ Table of Contents
    |           |            |              |binding   |                |
    +-----------+------------+--------------+----------+----------------+
 
-                    Table 5: Subject Token Rules by Type
+                    Table 6: Subject Token Rules by Type
 
 5.1.1.  JWT Assertion Grant
 
@@ -1448,7 +1467,7 @@ Table of Contents
 
    For a delegated request, the AS MUST apply exactly one transition
    below.  Continuation is available only for a subject_token whose
-   "Continuation" entry in Subject Token Rules by Type (Table 5) is
+   "Continuation" entry in Subject Token Rules by Type (Table 6) is
    "Allowed", and only when no source of a new actor (Section 3.6)
    establishes a new presenter.
 
@@ -1486,7 +1505,7 @@ Table of Contents
    |              | output.               |                            |
    +--------------+-----------------------+----------------------------+
 
-               Table 6: Presenter Evidence and Output Binding
+               Table 7: Presenter Evidence and Output Binding
 
    On bound continuation, after verifying the input binding, the issuer
    MAY issue a bearer output only when local policy permits removing the
@@ -1498,7 +1517,7 @@ Table of Contents
    establishes exactly the inbound outermost actor's (act.iss, act.sub)
    pair, the request is a presenter rebind.
 
-   The "Rebind" entry in Subject Token Rules by Type (Table 5) gives
+   The "Rebind" entry in Subject Token Rules by Type (Table 6) gives
    each subject_token type's rebind behavior; a binding that rebind
    supersedes requires no proof from the prior presenter.  For a type
    that a companion profile defines, that profile states whether rebind
@@ -1509,7 +1528,7 @@ Table of Contents
    (Section 5.1.5)).  On a presenter rebind, the issuer MAY upgrade a
    bearer input, an ID Token, or a refresh token to a sender-constrained
    output, with the proof and binding that the rebind row of Presenter
-   Evidence and Output Binding (Table 6) requires.
+   Evidence and Output Binding (Table 7) requires.
 
 6.  Token Issuance
 
@@ -1839,7 +1858,7 @@ Table of Contents
    | check from reaching a decision              |                     |
    +---------------------------------------------+---------------------+
 
-                  Table 7: Resource Server Error Responses
+                  Table 8: Resource Server Error Responses
 
 8.1.2.  Transaction Token Processing
 
@@ -1944,7 +1963,7 @@ Table of Contents
    and construct the response per Section 5.2 of [RFC6749].  A check
    elsewhere in this document that names an error code gives the mapping
    for that failure; an input-validation failure uses the error that
-   Errors by Grant Type (Table 8) gives for the request's grant type.
+   Errors by Grant Type (Table 9) gives for the request's grant type.
 
    Input-validation failures include an invalid or policy-unacceptable
    input, a missing required claim, invalid actor structure, excessive
@@ -1982,7 +2001,7 @@ Table of Contents
    |                   | invalid_request                              |
    +-------------------+----------------------------------------------+
 
-                      Table 8: Errors by Grant Type
+                      Table 9: Errors by Grant Type
 
    These codes follow Section 2.2.2 of [RFC8693], Section 3.1 of
    [RFC7523], Section 5 of [I-D.parecki-oauth-jwt-dpop-grant], and
@@ -2061,7 +2080,7 @@ Table of Contents
    |                                      |             |requests      |
    +--------------------------------------+-------------+--------------+
 
-                 Table 9: Actor Profile Metadata Parameters
+                Table 10: Actor Profile Metadata Parameters
 
    [I-D.ietf-oauth-identity-assertion-authz-grant] defines
    authorization_grant_profiles_supported,
@@ -2234,7 +2253,7 @@ Table of Contents
          Actor Token (Section 5.2)).
 
       -  *subject_token type:* the items for an input type, its entries
-         in Subject Token Rules by Type (Table 5), and whether presenter
+         in Subject Token Rules by Type (Table 6), and whether presenter
          rebind is prohibited, requires proof of the input's binding, or
          supersedes that binding; if rebind requires proof of both the
          input's binding and a different output key, how both proofs are
@@ -2795,7 +2814,7 @@ Appendix A.  Cross-Domain Delegation Example
      |                  | booking-tool                               |
      +------------------+--------------------------------------------+
 
-               Table 10: Parties in the Cross-Domain Example
+               Table 11: Parties in the Cross-Domain Example
 
 A.1.  ID-JAG from the Enterprise AS
 
@@ -2988,7 +3007,7 @@ Appendix B.  Service-to-Service Delegation Example
    | Reports API           | https://reports.example.com               |
    +-----------------------+-------------------------------------------+
 
-            Table 11: Parties in the Service-to-Service Example
+            Table 12: Parties in the Service-to-Service Example
 
    The billing job hands its access token for the Reports API to the
    report worker.  The worker exchanges it at the AS, presenting its
