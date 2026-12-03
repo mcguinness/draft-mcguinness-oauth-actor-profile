@@ -409,7 +409,7 @@ Unless the AS enforces a grant-level sender constraint, by validating the reques
 
 When [Applicability](#applicability) requires actor-profile conformance for a Token Exchange request ({{RFC8693}}), or the AS elects to issue a profile-conforming output for it ([Delegation Chains](#delegation-chains)), and the request presents a `subject_token` or `actor_token` of a type defined in this section or, at an AS that implements it, by a companion profile, the AS MUST apply the following steps.  They do not change the processing of requests to which this profile does not apply.  For a type defined in this section, the AS uses the rules in the input type's subsection and, for a `subject_token`, its entries in [Subject Token Rules by Type](#subject-token-rules); for a type that a companion profile defines, it uses that profile.  Steps 1 and 2 apply to each input; steps 3 and 4 apply to the request.
 
-1.  **Validate the input.**  The AS MUST validate the input as its subsection specifies.  Where the input's subsection gives an issuer trust check, the AS MUST verify that the input's issuer is trusted under local policy as that check states.  The AS MUST reject a failure of either check as [Error Responses](#actor-profile-error-responses) specifies.
+1.  **Validate the input.**  The AS MUST validate the input, including any issuer trust check, as its subsection specifies, and MUST reject a failure as [Error Responses](#actor-profile-error-responses) specifies.
 
 2.  **Establish the input's state.**
 
@@ -455,13 +455,11 @@ For a JWT access token output, the AS MAY use `req_wl` for audit or local policy
 
 An OpenID Connect ID Token {{OpenID.Core}} `subject_token` uses `subject_token_type=urn:ietf:params:oauth:token-type:id_token`.  The AS validates it per {{OpenID.Core}} and local policy.
 
-The AS MUST verify that the ID Token's `aud` contains a value that identifies the authenticated client under [Identifier Reconciliation](#identifier-reconciliation), as {{Section 4.3.3 of I-D.ietf-oauth-identity-assertion-authz-grant}} requires for an ID-JAG.  It MUST reject the request with `invalid_request` when the client is not authenticated or no `aud` value identifies it.  The AS MUST reject an ID Token `subject_token` that carries `act` with `invalid_request`.
+The AS MUST reject the request with `invalid_request` unless the client is authenticated and a value of the ID Token's `aud` identifies it under [Identifier Reconciliation](#identifier-reconciliation), as {{Section 4.3.3 of I-D.ietf-oauth-identity-assertion-authz-grant}} requires for an ID-JAG.  The AS MUST reject an ID Token `subject_token` that carries `act` with `invalid_request`.
 
 ### Refresh Token {#refresh-tokens}
 
-A refresh token `subject_token` uses `subject_token_type=urn:ietf:params:oauth:token-type:refresh_token`.  The AS MUST obtain its subject, authorized scope, and any `act` chain recorded for its grant from trusted refresh-token state, not from claims in the token (step 2 of [Token Exchange Processing](#token-exchange-processing)); that subject becomes `sub` in the issued token.  A refresh token MUST NOT be treated as a portable cross-domain delegation artifact or used as `actor_token`.  Client binding and cross-client presentation policies remain deployment-specific.
-
-The AS MUST validate the refresh token through its token store or other trusted refresh-token state; signature validation alone is insufficient, and an expired, revoked, or otherwise invalid token fails validation.  The AS MUST NOT accept a refresh token that another AS issued.
+A refresh token `subject_token` uses `subject_token_type=urn:ietf:params:oauth:token-type:refresh_token`.  The AS MUST validate the refresh token, and obtain its subject, authorized scope, and any `act` chain recorded for its grant, through its token store or other trusted refresh-token state, not from claims in the token (step 2 of [Token Exchange Processing](#token-exchange-processing)), and that subject becomes `sub` in the issued token.  Signature validation alone is insufficient, and an expired, revoked, or otherwise invalid token fails validation.  A refresh token MUST NOT be used as `actor_token`.  The AS MUST NOT accept a refresh token that another AS issued.
 
 The AS MUST verify that the requesting client or authenticated presenter is authorized to use the refresh token under the refresh token's client-binding, sender-constraint, rotation, and cross-client presentation policy.  If the requester is not authorized to use the refresh token, the AS MUST reject the request with `invalid_request`.
 
