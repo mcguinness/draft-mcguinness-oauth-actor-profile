@@ -598,9 +598,7 @@ A delegated JWT access token is a JWT access token {{RFC9068}} that carries an `
 
 ## Other Grants and Refresh Tokens {#delegated-token-issuance}
 
-When an AS issues, outside Token Exchange, a JWT access token whose delegation rests on an independent delegation basis ([Delegation Chains](#delegation-chains)), it MUST establish that basis for the (subject, actor) pair before including `act`.  Examples include a pre-registered delegation grant, an explicit consent record, or a policy rule covering the acting party or a class of acting parties.
-
-A client registration MAY supply the delegation basis only if it uniquely identifies one acting entity and the AS can derive the actor identifier from that registration alone.
+Outside Token Exchange, a client registration MAY supply an independent delegation basis ([Delegation Chains](#delegation-chains)) only if it uniquely identifies one acting entity and the AS can derive the actor identifier from that registration alone.  A policy rule that supplies such a basis can cover a class of acting parties.
 
 For the authorization code grant, when an independent delegation basis establishes that the OAuth client is acting as a distinct actor for the resource owner, the issued token represents delegation and carries `act` as [Delegation Chains](#delegation-chains) requires, regardless of the requested scope.  The actor identity MUST derive from that delegation basis.  On the authorization code grant, a DPoP proof that redeems a code bound to its key ({{Section 10 of RFC9449}}) asks for a DPoP-bound access token.
 
