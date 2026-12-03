@@ -715,7 +715,7 @@ The AS MUST return actor claims from the token's authorization context, includin
 
 If local privacy policy requires omitting inner actors, the AS MAY filter them but MUST include `"chain_complete": false`.  When it knows that the token's chain omits actors under [Omitting Prior Actors](#omit-prior-actors), it MUST include `"chain_complete": false` and the marking that the permitting profile or trust agreement defines.
 
-A `chain_complete` value of `false` leaves the subject and the outermost actor available for authorization.  An RS that does not require a complete chain and detects issuer omission through its marking processes the chain as the profile or trust agreement that permits omission defines ([Omitting Prior Actors](#omit-prior-actors)).
+A `chain_complete` value of `false` leaves the subject and the outermost actor available for authorization.  An RS receiving `chain_complete: false` without `act` in an active response MUST reject the token with HTTP 401 and `invalid_token`.  An RS that does not require a complete chain and detects issuer omission through its marking processes the chain as the profile or trust agreement that permits omission defines ([Omitting Prior Actors](#omit-prior-actors)).
 
 An introspecting RS MUST apply the same processing ([Validating Delegated Requests](#validating-delegated-requests)) as for equivalent locally validated JWT claims, including [Actor Authorization](#actor-authorization).
 
