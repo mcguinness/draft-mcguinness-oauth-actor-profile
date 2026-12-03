@@ -784,10 +784,11 @@ Table of Contents
    If adding the new outermost actor would exceed the depth limit
    (Validate the Inbound Chain (Section 3.6.1)), the AS MUST reject with
    invalid_request rather than truncate the chain (Error Responses
-   (Section 9)).  An AS that also limits total depth MUST likewise
-   reject with invalid_request unless it establishes, as that section
-   requires for an inbound chain, that the issued chain's total,
-   including every hidden actor, is within its limit.
+   (Section 9)).  When adding a new outermost actor, an AS that also
+   limits total depth MUST likewise reject with invalid_request unless
+   it establishes, as that section requires for an inbound chain, that
+   the issued chain's total, including every hidden actor, is within its
+   limit.
 
 3.6.3.  Omitting Prior Actors
 
