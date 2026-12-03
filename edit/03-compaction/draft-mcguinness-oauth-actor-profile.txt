@@ -1093,11 +1093,11 @@ Table of Contents
 
    4.  *Limit scope and issue the token.* The effective scope of the
        issued token MUST NOT exceed the subject_token's "Scope ceiling"
-       entry, if any; if the AS cannot determine that ceiling in the
-       output's scope vocabulary, it MUST reject the request with
-       invalid_scope.  Token Issuance (Section 6) governs the issued
-       token.  TTS Request Processing (Section 7.2) replaces this step
-       at a TTS for the subject_token types it covers.
+       entry, if any; if a completed evaluation cannot establish that
+       ceiling in the output's scope vocabulary, the AS MUST reject the
+       request with invalid_scope.  Token Issuance (Section 6) governs
+       the issued token.  TTS Request Processing (Section 7.2) replaces
+       this step at a TTS for the subject_token types it covers.
 
 5.1.  Validate the Subject Token
 
@@ -1774,9 +1774,9 @@ Table of Contents
    for a replacement Transaction Token, cannot keep sub unchanged.
 
    The TTS MUST keep the requested scope within the authority of the
-   subject token and reject the request with invalid_scope if it cannot
-   determine that authority (Sections 9.2, 13.6, and 13.14 of
-   [I-D.ietf-oauth-transaction-tokens]).
+   subject token and reject the request with invalid_scope if a
+   completed evaluation cannot determine that authority (Sections 9.2,
+   13.6, and 13.14 of [I-D.ietf-oauth-transaction-tokens]).
 
 8.  Resource Server Processing
 
@@ -1975,10 +1975,12 @@ Table of Contents
    marking that the permitting profile or trust agreement defines.
 
    A chain_complete value of false leaves the subject and the outermost
-   actor available for authorization.  An RS that does not require a
-   complete chain and detects issuer omission through its marking
-   processes the chain as the profile or trust agreement that permits
-   omission defines (Omitting Prior Actors (Section 3.6.3)).
+   actor available for authorization.  An RS receiving chain_complete:
+   false without act in an active response MUST reject the token with
+   HTTP 401 and invalid_token.  An RS that does not require a complete
+   chain and detects issuer omission through its marking processes the
+   chain as the profile or trust agreement that permits omission defines
+   (Omitting Prior Actors (Section 3.6.3)).
 
    An introspecting RS MUST apply the same processing (Validating
    Delegated Requests (Section 8.1)) as for equivalent locally validated
