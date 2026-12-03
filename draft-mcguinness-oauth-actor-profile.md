@@ -318,7 +318,7 @@ An AS or TTS MUST apply [Validate the Inbound Chain](#validate-inbound-chain) an
 
 ### Validate the Inbound Chain {#validate-inbound-chain}
 
-The AS MUST validate the token carrying the inbound chain (the *carrier token*) per the type-specific rules applicable to that token before extracting actor claims.  When the AS uses a chain recorded for a refresh token's grant, which it issued, on the `refresh_token` grant or for a refresh token `subject_token`, validation of the refresh token takes the place of carrier-token validation, the steps below, and the depth limits; [Other Grants and Refresh Tokens](#delegated-token-issuance) gives the checks that the AS can repeat.  For the outermost `act` object, the AS MUST:
+The AS MUST validate the token carrying the inbound chain (the *carrier token*) per the type-specific rules applicable to that token before extracting actor claims.  When the AS uses a chain recorded for a refresh token's grant, which it issued, on the `refresh_token` grant or for a refresh token `subject_token`, validation of the refresh token takes the place of carrier-token validation, the steps below, and the depth limits on that chain as recorded; [Other Grants and Refresh Tokens](#delegated-token-issuance) gives the checks that the AS can repeat.  For the outermost `act` object, the AS MUST:
 
 1.  Verify that `act.sub` is present.  If it is absent, reject the input under [Error Responses](#actor-profile-error-responses).
 2.  Verify that local policy trusts the token issuer to assert (`act.iss`, `act.sub`); otherwise, reject the input under [Error Responses](#actor-profile-error-responses).  [Deployment Considerations](#deployment-considerations) lists mechanisms for this deployment-specific trust decision.
