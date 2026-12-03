@@ -1287,6 +1287,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 -03
 
 * Gave bound and bearer continuation precedence over the `may_act` path and specified `invalid_request` for bearer continuation when sender-constrained output is required.
+* Named each error code at its check, with one table of input-validation codes by grant type; stated once that a requested key established as the outermost actor's binds the output; left self-issued grant controls to the specification that enables them; and generalized the actor-credential proof, scope-ceiling, and two-DPoP-key rules.
 * Bounded ID Token exchange scope by the subject's authority, made a JWT access token's `client_id` the requesting client, stated where a new actor's `sub_profile` comes from, and let a client-derived actor identify its client.
 * Made the resource server's error rows disjoint, gave a missing-`iss` input chain, an incomplete revocation check, and a failed recheck of a recorded refresh chain their outcomes, and rejected a request that needs two DPoP keys.
 * Removed requirements that restated a dependency or repeated another rule in this document, made requirements with no observable outcome and most operational and Security Considerations requirements descriptive, and removed permissions that granted nothing.
