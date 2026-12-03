@@ -708,7 +708,7 @@ Short cache lifetimes for introspection responses about delegated tokens limit h
 
 # Error Responses {#actor-profile-error-responses}
 
-When an AS or TTS rejects a request for reasons related to actor-profile processing, it MUST use the error mappings in this section and construct the response per {{Section 5.2 of RFC6749}}.  A check elsewhere in this document that names an error code gives the mapping for that failure; an input-validation failure uses the error that [Errors by Grant Type](#iv-errors) gives for the request's grant type.
+When an AS or TTS rejects a request for reasons related to actor-profile processing, it MUST use the error mappings in this section and construct the response per {{Section 5.2 of RFC6749}}.  A check elsewhere in this document that names an error code gives the mapping for that failure, except as the Token Exchange rule below maps `invalid_grant`; an input-validation failure uses the error that [Errors by Grant Type](#iv-errors) gives for the request's grant type.
 
 Input-validation failures include an invalid or policy-unacceptable input, a missing required claim, invalid actor structure, excessive inbound chain depth, a failed identifier reconciliation that processing requires other than the [`may_act`](#may-act) match, a valid proof whose key does not match the binding it must prove, and an input chain that cannot be carried into the output, including one whose outermost actor would identify the issued token's subject, except a recorded chain on the `refresh_token` grant.  On Token Exchange, a rule that this document or a grant profile states with `invalid_grant` for a JWT assertion grant uses `invalid_request`.
 
