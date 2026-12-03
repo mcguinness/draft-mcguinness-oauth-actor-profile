@@ -436,7 +436,7 @@ When [Applicability](#applicability) requires actor-profile conformance for a To
 
 3.  **Determine the presenter.**  For a delegated request, the AS selects one transition under [Determine the Presenter and Binding](#token-exchange-presenter-model); otherwise, it applies that section's rules for a non-delegated exchange.  In either case, the proof requirements of the request's input types apply.
 
-4.  **Limit scope and issue the token.**  The AS can reduce scope under local policy.  The effective scope of the issued token MUST NOT exceed the `subject_token`'s "Scope ceiling" entry, if any.  [Token Issuance](#token-issuance) governs the issued token.  [TTS Request Processing](#transaction-token-output-rules) replaces this step at a TTS for the `subject_token` types it covers.
+4.  **Limit scope and issue the token.**  The AS can reduce scope under local policy.  The effective scope of the issued token MUST NOT exceed the `subject_token`'s "Scope ceiling" entry, if any; if the AS cannot determine that ceiling in the output's scope vocabulary, it MUST reject the request with `invalid_scope`.  [Token Issuance](#token-issuance) governs the issued token.  [TTS Request Processing](#transaction-token-output-rules) replaces this step at a TTS for the `subject_token` types it covers.
 
 ## Validate the Subject Token {#token-exchange-input-processing}
 
@@ -467,7 +467,7 @@ A Transaction Token `subject_token` uses `subject_token_type=urn:ietf:params:oau
 
 When a Transaction Token `subject_token` is used for presenter rebind ([Determine the Presenter and Binding](#token-exchange-presenter-model)), the AS or TTS MUST reject the request with `invalid_request` unless local policy permits the authenticated requester to exchange Transaction Tokens from that TTS for that token's audience and any transaction context that the deployment profile names.  A Transaction Token's `aud` identifies a trust domain ({{Section 9.2 of I-D.ietf-oauth-transaction-tokens}}), so `aud` alone does not establish that permission.
 
-The `req_wl` claim identifies the workload that requested the Transaction Token from the TTS.  For a JWT access token output, the AS MAY use `req_wl` for audit or local policy decisions but MUST NOT carry it forward into the issued JWT access token.  When the AS cannot determine the authority the Transaction Token represents in the output's scope vocabulary, it MUST reject the request, as {{Section 13.14 of I-D.ietf-oauth-transaction-tokens}} requires of a TTS, with the `invalid_scope` error code, which this document assigns.  Other Transaction Token field semantics remain defined by {{I-D.ietf-oauth-transaction-tokens}}, {{RFC8693}}, and local policy.
+The `req_wl` claim identifies the workload that requested the Transaction Token from the TTS.  For a JWT access token output, the AS MAY use `req_wl` for audit or local policy decisions but MUST NOT carry it forward into the issued JWT access token.  Other Transaction Token field semantics remain defined by {{I-D.ietf-oauth-transaction-tokens}}, {{RFC8693}}, and local policy.
 
 ### OpenID Connect ID Token {#id-tokens}
 
