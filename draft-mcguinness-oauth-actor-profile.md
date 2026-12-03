@@ -698,7 +698,7 @@ The RS uses the `Bearer` scheme ({{Section 3 of RFC6750}}) for bearer and mTLS-b
 
 The RS validates a Transaction Token's signature, audience, temporal claims, and issuer under {{I-D.ietf-oauth-transaction-tokens}} and its deployment profile, identifying the issuer as [Transaction Token Claims](#transaction-tokens) specifies for `iss`.
 
-The RS validates any top-level `cnf` using the deployment's proof mechanism ([Sender Constraint and Proof-of-Possession Validation](#delegated-pop-validation)). The reconciliation check above applies when policy expects `req_wl`, which is supporting workload context only, to identify the current actor. The RS MUST reject through the deployment's Transaction Token rejection procedure, treating invalid tokens and proofs as validation failures, subject and actor-policy denials as authorization failures, and a temporary failure that prevents a decision as a server error.
+The RS validates any top-level `cnf` using the deployment's proof mechanism ([Sender Constraint and Proof-of-Possession Validation](#delegated-pop-validation)). The reconciliation check above applies when policy expects `req_wl`, which is supporting workload context only, to identify the current actor. The RS MUST reject through the deployment's Transaction Token rejection procedure, treating invalid tokens and proofs, and an outermost actor that identifies the subject, as validation failures, subject and actor-policy denials as authorization failures, and a temporary failure that prevents a decision as a server error.
 
 ## Actor Authorization {#actor-authorization}
 
