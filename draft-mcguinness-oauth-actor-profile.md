@@ -120,7 +120,7 @@ This document defines a common representation of delegated actors in OAuth JSON 
 
 Delegated requests can pass through several services and trust domains.  Each recipient needs to distinguish the subject whose authorization is exercised, the actor exercising it, and the OAuth client requesting the token: `sub` identifies the authorizing principal, `act.sub` the actor, and `client_id` the client registration.  This profile makes the actor explicit in the token rather than leaving it to be inferred from client registration, without redefining client identity or subject semantics.
 
-Alice authorizes an AI travel assistant to book a trip.  The enterprise AS issues an Identity Assertion JWT Authorization Grant (ID-JAG) naming the assistant as actor, the assistant redeems it at the travel provider for an access token, and the provider's booking tool exchanges that token for a Transaction Token.  Each trust domain issues a new token under its own policy, and the outermost actor changes only when a new presenter is established:
+Alice authorizes an AI travel assistant to book a trip.  The enterprise AS issues an Identity Assertion JWT Authorization Grant (ID-JAG) naming the assistant as actor.  The assistant redeems the ID-JAG at the travel provider for an access token.  The provider's booking tool exchanges that access token for a Transaction Token.  Each trust domain issues a new token under its own policy, and the outermost actor changes only when a new presenter is established:
 
 | Token | Subject | Outermost actor | Prior actor | Presenter key |
 |-------|---------|-----------------|-------------|---------------|
@@ -171,7 +171,7 @@ This profile applies to human, service, workload, and AI agent delegation.  The 
 
 *  **OAuth Token Exchange ({{RFC8693}})** defines the `act` claim and exchange mechanism profiled here.
 *  **Identity Chaining ({{I-D.ietf-oauth-identity-chaining}})** propagates subject identity across domains and can be combined with this profile's actor representation.
-*  **Identity Assertion JWT Authorization Grant (ID-JAG, {{I-D.ietf-oauth-identity-assertion-authz-grant}})** defines the issuance and consumption of JWT authorization grants.  It permits `actor_token` inputs but leaves their processing, and whether the issued grant carries the `act` claim, to future profiles or extensions; this document is one such profile, through its Token Exchange and JWT assertion-grant rules.
+*  **Identity Assertion JWT Authorization Grant (ID-JAG, {{I-D.ietf-oauth-identity-assertion-authz-grant}})** defines the issuance and consumption of JWT authorization grants.  It permits `actor_token` inputs but leaves their processing, and whether the issued grant carries the `act` claim, to future profiles or extensions.  This document is one such profile, through its Token Exchange and JWT assertion-grant rules.
 *  **OAuth Entity Profiles ({{I-D.mora-oauth-entity-profiles}})** defines the classification claims, metadata, and registry used by this profile.
 *  **Transaction Tokens ({{I-D.ietf-oauth-transaction-tokens}})** defines the token and service model extended here with actor claims and processing rules.
 *  **WIMSE Workload Identity ({{I-D.ietf-wimse-workload-creds}}, {{I-D.ietf-wimse-wpt}})** defines workload credentials and proofs used in [the cross-domain example](#appendix-cross-domain).
@@ -194,20 +194,20 @@ Delegated-Access Requirement:
 : A resource policy that permits a request on a particular path or for a particular operation only when the RS establishes that a distinct actor is authorized to act for the subject.
 
 Presenter:
-: The party that a token identifies as its current holder: for a delegated token, the outermost actor.  The party requesting a Token Exchange can differ from the presenter of its `subject_token`.  In presenter continuation, bound or bearer, no source of a new actor establishes the presenter, so the issued token keeps the `subject_token`'s presenter; in presenter rebind, a source of a new actor ([Delegation Chains](#delegation-chains)) establishes the issued token's presenter, even one that matches the inbound outermost actor ([Determine the Presenter and Binding](#token-exchange-presenter-model)).
+: The party that a token identifies as its current holder: for a delegated token, the outermost actor.  The party requesting a Token Exchange can differ from the presenter of its `subject_token`.  In presenter continuation, bound or bearer, no source of a new actor establishes the presenter, so the issued token keeps the `subject_token`'s presenter.  In presenter rebind, a source of a new actor ([Delegation Chains](#delegation-chains)) establishes the issued token's presenter, even when that presenter matches the inbound outermost actor ([Determine the Presenter and Binding](#token-exchange-presenter-model)).
 
 Grant Profile:
 : A specification that defines how a JWT authorization grant is issued and redeemed, such as ID-JAG {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
 
 Deployment Profile:
-: Rules that a deployment defines outside this document, such as a Transaction Token's confirmation method, presenter proof, and rejection procedure ([Transaction Token Claims](#transaction-tokens), [Transaction Token Processing](#txn-token-rs-processing)), or a proof mechanism that it uses at a token endpoint.
+: Rules that a deployment defines outside this document.  Examples include a Transaction Token's confirmation method, presenter proof, and rejection procedure ([Transaction Token Claims](#transaction-tokens), [Transaction Token Processing](#txn-token-rs-processing)), and a proof mechanism that the deployment uses at a token endpoint.
 
 Omission Marking:
-: An indication, defined by the profile or trust agreement that permits omission, that an issuer omitted inner actor objects; an issuer puts it in the token, and it is carried into introspection responses and recorded refresh-token state ([Omitting Prior Actors](#omit-prior-actors)).
+: An indication that an issuer omitted inner actor objects.  The profile or trust agreement that permits omission defines the marking.  An issuer puts the marking in the token, and the marking is carried into introspection responses and recorded refresh-token state ([Omitting Prior Actors](#omit-prior-actors)).
 
 Examples are illustrative and can omit claims, parameters, or validation steps unrelated to this profile.
 
-This document names nested claims by dot path: `act.sub` is the `sub` member of the `act` object, and `act.act.sub` is the `sub` member of the `act` object nested within it (the prior actor in a depth-2 chain).
+This document names nested claims by dot path.  For example, `act.sub` is the `sub` member of the `act` object, and `act.act.sub` is the `sub` member of the `act` object nested within it (the prior actor in a depth-2 chain).
 
 # Actor Profile for Delegation {#actor-profile}
 
@@ -215,7 +215,12 @@ This document names nested claims by dot path: `act.sub` is the `sub` member of 
 
 When an implementation uses this profile to represent an actor distinct from the subject, it MUST apply the applicable requirements of [Actor Profile for Delegation](#actor-profile).
 
-Profile conformance is required for a token or assertion on a path that the applicable grant profile or local policy designates as requiring it, and for a delegated token for a resource that requires it, as the resource's `actor_profile_required` metadata or configuration indicates ([Protected Resource Metadata](#protected-resource-metadata)); for an opaque access token, a documented introspection path that provides equivalent actor information meets that requirement ([Token Introspection](#token-introspection)).  Advertising support for this profile in AS metadata does not by itself require conformance for a particular exchange.
+Profile conformance is required for a token or assertion:
+
+*  on a path that the applicable grant profile or local policy designates as requiring it; and
+*  for a delegated token for a resource that requires it, as the resource's `actor_profile_required` metadata or configuration indicates ([Protected Resource Metadata](#protected-resource-metadata)).
+
+For an opaque access token, a documented introspection path that provides equivalent actor information meets that requirement ([Token Introspection](#token-introspection)).  Advertising support for this profile in AS metadata does not by itself require conformance for a particular exchange.
 
 ## Profile Invariants {#profile-invariants}
 
@@ -298,7 +303,7 @@ Delegation chains MUST use nested `act` objects as specified in {{Section 4.1 of
 
 A **hop** is one `act` object in a delegation chain; a chain's delegation depth is its number of hops.  The **inbound chain** is the complete `act` structure that an inbound token carries, of any depth.
 
-A token represents delegation when a distinct actor is authorized to act for the subject. Such a token MUST carry a conforming [actor object](#actor-object-structure). Otherwise the issuer MUST omit `act`. An issuer MUST NOT establish delegation, or make the OAuth client the actor, solely because `sub` differs from `client_id` or no explicit actor credential is present, and a recipient MUST NOT infer delegation from `client_id`, `azp`, or other client identity alone.
+A token represents delegation when a distinct actor is authorized to act for the subject. Such a token MUST carry a conforming [actor object](#actor-object-structure). Otherwise the issuer MUST omit `act`. An issuer MUST NOT establish delegation, or make the OAuth client the actor, solely because `sub` differs from `client_id` or no explicit actor credential is present.  A recipient MUST NOT infer delegation from `client_id`, `azp`, or other client identity alone.
 
 In Token Exchange, the AS establishes a new actor or carries an inbound chain under [Determine the Presenter and Binding](#token-exchange-presenter-model) and [Determine the Output Chain](#determine-output-chain).  Only the following sources establish a new actor:
 
@@ -306,9 +311,13 @@ In Token Exchange, the AS establishes a new actor or carries an inbound chain un
 *  the authenticated client, on the [`may_act`](#may-act) path at an AS other than a TTS; and
 *  a source that a companion profile defines ([Companion Profiles and Extension Points](#companion-profile-extensibility)).
 
-A grant, consent record, `may_act` claim, or policy rule that authorizes delegation is an independent delegation basis.  In Token Exchange, such a basis can authorize an actor only after the actor's identity has been established.  A Token Exchange that establishes no new actor and has no inbound `act` chain does not represent delegation.  Outside Token Exchange, an actor that an independent delegation basis identifies under [Other Grants and Refresh Tokens](#delegated-token-issuance), or that a source defined by a companion profile establishes, is a new actor in [Determine the Output Chain](#determine-output-chain).  This does not apply on a grant whose rules carry an existing chain forward instead: direct redemption of a JWT assertion grant that carries `act` ([JWT Assertion Grants](#jwt-assertion-grants)), the `refresh_token` grant, or a grant type whose companion profile says that its redemption carries the chain forward.
+A grant, consent record, `may_act` claim, or policy rule that authorizes delegation is an independent delegation basis.  In Token Exchange, such a basis can authorize an actor only after the actor's identity has been established.  A Token Exchange that establishes no new actor and has no inbound `act` chain does not represent delegation.  Outside Token Exchange, an actor that an independent delegation basis identifies under [Other Grants and Refresh Tokens](#delegated-token-issuance) is a new actor in [Determine the Output Chain](#determine-output-chain).  So is an actor that a source defined by a companion profile establishes.  Neither case applies on a grant whose rules carry an existing chain forward instead:
 
-An AS or TTS MUST apply [Validate the Inbound Chain](#validate-inbound-chain) and then [Determine the Output Chain](#determine-output-chain) when [Applicability](#applicability) requires actor-profile conformance or the issuer elects to issue a profile-conforming output.  The issuer makes that election from its configuration before it validates the request, for example for a grant profile, an endpoint, or a resource that requires conformance; the shape of an inbound or issued `act`, which {{Section 4.1 of RFC8693}} also permits to carry `iss`, does not make it, and neither does advertising support for this profile in AS metadata.  Nonconforming actor objects, including those missing `iss`, MUST NOT enter these steps; [Actor Object Structure](#actor-object-structure) defines the handling of an object missing `iss`.  On a request to which this profile applies, an `act` claim in a `subject_token` or authorization grant MUST NOT enter these steps unless the issuer implements a credential validation profile, in this document or in a companion profile, that applies to that input; recognizing the input's token-type URI alone does not show that one applies.  If none applies, the issuer MUST reject the request as an input-validation failure ([Error Responses](#actor-profile-error-responses)).  When this profile does not apply, the issuer processes the request under the applicable grant and token specifications, including when an input carries `act`.  The steps say "the AS"; they apply equally to a TTS.
+*  direct redemption of a JWT assertion grant that carries `act` ([JWT Assertion Grants](#jwt-assertion-grants));
+*  the `refresh_token` grant; or
+*  a grant type whose companion profile says that its redemption carries the chain forward.
+
+An AS or TTS MUST apply [Validate the Inbound Chain](#validate-inbound-chain) and then [Determine the Output Chain](#determine-output-chain) when [Applicability](#applicability) requires actor-profile conformance or the issuer elects to issue a profile-conforming output.  The issuer makes that election from its configuration before it validates the request, for example for a grant profile, an endpoint, or a resource that requires conformance.  The shape of an inbound or issued `act`, which {{Section 4.1 of RFC8693}} also permits to carry `iss`, does not make that election.  Neither does advertising support for this profile in AS metadata.  Nonconforming actor objects, including those missing `iss`, MUST NOT enter [Validate the Inbound Chain](#validate-inbound-chain) or [Determine the Output Chain](#determine-output-chain); [Actor Object Structure](#actor-object-structure) defines the handling of an object missing `iss`.  On a request to which this profile applies, an `act` claim in a `subject_token` or authorization grant MUST NOT enter these steps unless the issuer implements a credential validation profile, in this document or in a companion profile, that applies to that input.  Recognizing the input's token-type URI alone does not show that a credential validation profile applies to that input.  If none applies, the issuer MUST reject the request as an input-validation failure ([Error Responses](#actor-profile-error-responses)).  When this profile does not apply, the issuer processes the request under the applicable grant and token specifications, including when an input carries `act`.  The steps say "the AS"; they apply equally to a TTS.
 
 ### Validate the Inbound Chain {#validate-inbound-chain}
 
