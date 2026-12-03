@@ -512,7 +512,10 @@ Table of Contents
       "service ai_agent".  [I-D.mora-oauth-entity-profiles] defines its
       syntax, its values, and their registry.  An implementation that
       does not process actor classification handles act.sub_profile like
-      any other unrecognized actor member.
+      any other unrecognized actor member.  An issuer takes a new
+      outermost actor's act.sub_profile from a classification that the
+      actor's validated credential, its client registration, or local
+      policy for its (act.iss, act.sub) pair establishes.
 
       A recipient MUST NOT assume an entity type for an actor whose
       sub_profile is absent or unrecognized.  A resource that requires a
@@ -525,7 +528,9 @@ Table of Contents
       it does not affect sub_profile values within act objects.
 
    act:  OPTIONAL.  The actor object of the next prior actor in the
-      delegation chain (Section 3.6).
+      delegation chain (Section 3.6).  An actor object conforms to this
+      profile only when every actor object nested within it also
+      conforms.
 
    Issuers and consumers MUST ignore unrecognized act members unless
    another specification or local policy defines their meaning.  An
@@ -1709,11 +1714,6 @@ Table of Contents
          sub_profile into the issued token MUST preserve the values it
          does not recognize.
 
-      -  A new outermost actor's act.sub_profile comes from a
-         classification that the actor's validated credential, its
-         client registration, or local policy for its (act.iss, act.sub)
-         pair establishes.
-
       -  An issuer that processes actor classification
          ([I-D.mora-oauth-entity-profiles]) MUST validate inbound
          sub_profile values, at the top level and in inherited actor
@@ -1838,21 +1838,24 @@ Table of Contents
    that local policy still trusts the issuer that asserted the recorded
    outermost actor's (act.iss, act.sub) pair to assert it, and that the
    chain is within the AS's current depth limits; expiry of a token that
-   carried the chain does not affect the request.  A recheck that fails
-   makes the refresh token unusable through its recorded delegation
-   state, and the AS uses invalid_grant on the refresh_token grant and
-   invalid_request on Token Exchange; a temporary failure that prevents
-   a recheck is a server error (Error Responses (Section 9)).  A
-   refreshed act claim, and any chain, actor object, or member that this
-   document requires an issuer to carry unchanged, is unchanged when its
-   parsed JSON value equals that of the recorded or inherited original,
-   including every nested actor object and extension member; member
-   order and whitespace can differ.  When the grant has a recorded act
-   chain, a sender-constrained refreshed token follows Sender Constraint
-   and Proof-of-Possession Validation (Section 3.7), with the recorded
-   outermost actor as the actor.  On the refresh_token grant, a DPoP
-   proof asks for a DPoP-bound access token (Section 5 of [RFC9449]),
-   including a proof that also proves the refresh token's binding.
+   carried the chain does not affect the request.  The check in
+   Determine the Output Chain (Section 3.6.2) that a carried outermost
+   actor does not identify the issued token's subject still applies.  A
+   recheck that fails makes the refresh token unusable through its
+   recorded delegation state, and the AS uses invalid_grant on the
+   refresh_token grant and invalid_request on Token Exchange; a
+   temporary failure that prevents a recheck is a server error (Error
+   Responses (Section 9)).  A refreshed act claim, and any chain, actor
+   object, or member that this document requires an issuer to carry
+   unchanged, is unchanged when its parsed JSON value equals that of the
+   recorded or inherited original, including every nested actor object
+   and extension member; member order and whitespace can differ.  When
+   the grant has a recorded act chain, a sender-constrained refreshed
+   token follows Sender Constraint and Proof-of-Possession Validation
+   (Section 3.7), with the recorded outermost actor as the actor.  On
+   the refresh_token grant, a DPoP proof asks for a DPoP-bound access
+   token (Section 5 of [RFC9449]), including a proof that also proves
+   the refresh token's binding.
 
 7.  Transaction Token Service Processing
 
@@ -2088,9 +2091,10 @@ Table of Contents
    expects req_wl, which is supporting workload context only, to
    identify the current actor.  The RS MUST reject through the
    deployment's Transaction Token rejection procedure, treating invalid
-   tokens and proofs as validation failures, subject and actor-policy
-   denials as authorization failures, and a temporary failure that
-   prevents a decision as a server error.
+   tokens and proofs, and an outermost actor that identifies the
+   subject, as validation failures, subject and actor-policy denials as
+   authorization failures, and a temporary failure that prevents a
+   decision as a server error.
 
 8.2.  Actor Authorization
 
