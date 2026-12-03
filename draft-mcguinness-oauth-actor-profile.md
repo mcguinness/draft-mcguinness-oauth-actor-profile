@@ -215,9 +215,9 @@ This document names nested claims by dot path.  For example, `act.sub` is the `s
 
 When an implementation uses this profile to represent an actor distinct from the subject, it MUST apply the applicable requirements of [Actor Profile for Delegation](#actor-profile).
 
-Profile conformance is required for a token or assertion:
+Profile conformance is required for a token or assertion in either of these cases:
 
-*  on a path that the applicable grant profile or local policy designates as requiring it; and
+*  on a path that the applicable grant profile or local policy designates as requiring it; or
 *  for a delegated token for a resource that requires it, as the resource's `actor_profile_required` metadata or configuration indicates ([Protected Resource Metadata](#protected-resource-metadata)).
 
 For an opaque access token, a documented introspection path that provides equivalent actor information meets that requirement ([Token Introspection](#token-introspection)).  Advertising support for this profile in AS metadata does not by itself require conformance for a particular exchange.
