@@ -766,7 +766,7 @@ When more than one check fails, these groups govern which error the AS or TTS re
 
 An `error_description` can describe which aspect of actor-profile processing failed, to the extent the server's security and privacy policy permits.
 
-For a token-endpoint `actor_unauthorized` response, the client SHOULD check `entity_profiles_supported.actor` and any `error_description`.  A different actor credential or grant might resolve the failure; local-policy prohibitions might have no remediation.  After an RS returns this error, the client SHOULD obtain a token through a different actor credential or grant path.
+A client that receives `actor_unauthorized` can check `entity_profiles_supported.actor` and any `error_description`, and can try a different actor credential or grant path; a local-policy prohibition might have no remediation.
 
 # Metadata and Discovery {#metadata-and-discovery}
 
