@@ -380,10 +380,11 @@ Table of Contents
    distinct from the subject, it MUST apply the applicable requirements
    of Actor Profile for Delegation (Section 3).
 
-   Profile conformance is required for a token or assertion:
+   Profile conformance is required for a token or assertion in either of
+   these cases:
 
    *  on a path that the applicable grant profile or local policy
-      designates as requiring it; and
+      designates as requiring it; or
 
    *  for a delegated token for a resource that requires it, as the
       resource's actor_profile_required metadata or configuration
@@ -749,9 +750,11 @@ Table of Contents
    *  *New actor whose pair equals the issued token's.* When an issuer
       adds a new outermost actor object (the second row), it MUST NOT
       give it an (act.iss, act.sub) equal to the issued token's (iss,
-      sub) when the two pairs identify different entities.  Instead, it
-      uses a tenant-specific act.iss (Validate the Actor Token
-      (Section 5.2)) or rejects the request with actor_unauthorized.
+      sub) when the two pairs identify different entities, because
+      recipients then do not infer delegation (Profile Invariants
+      (Section 3.2)).  Instead, it uses a tenant-specific act.iss
+      (Validate the Actor Token (Section 5.2)) or rejects the request
+      with actor_unauthorized.
 
    *  *Carried actor that would be the subject.* If an inherited or
       recorded actor is the outermost actor and would identify the
@@ -811,10 +814,12 @@ Table of Contents
       request unless omission is permitted as the first item describes.
 
    *  *Establishing completeness*: The default above does not by itself
-      establish that a chain is complete; neither a chain's shape nor
-      the absence of an omission marking shows completeness.  A
-      recipient whose policy requires a complete chain MUST reject a
-      chain unless it establishes completeness from one of these:
+      establish that a chain is complete, because an issuer that
+      preserves every actor it receives can still have received an
+      incomplete chain; neither a chain's shape nor the absence of an
+      omission marking shows completeness.  A recipient whose policy
+      requires a complete chain MUST reject a chain unless it
+      establishes completeness from one of these:
 
       -  a trusted positive assertion, such as chain_complete: true in
          an introspection response (Token Introspection (Section 8.3))
@@ -1139,11 +1144,13 @@ Table of Contents
 
    4.  *Limit scope and issue the token.* The effective scope of the
        issued token MUST NOT exceed the subject_token's "Scope ceiling"
-       entry, if any.  If a completed evaluation cannot establish that
-       ceiling in the output's scope vocabulary, the AS MUST reject the
-       request with invalid_scope.  Token Issuance (Section 6) governs
-       the issued token.  TTS Request Processing (Section 7.2) replaces
-       this step at a TTS for the subject_token types it covers.
+       entry, if any.  If the AS completes its evaluation without
+       establishing that ceiling in the output's scope vocabulary, it
+       MUST reject the request with invalid_scope; a temporary failure
+       that prevents the evaluation is a server error (Error Responses
+       (Section 9)).  Token Issuance (Section 6) governs the issued
+       token.  TTS Request Processing (Section 7.2) replaces this step
+       at a TTS for the subject_token types it covers.
 
 5.1.  Validate the Subject Token
 
@@ -1867,9 +1874,11 @@ Table of Contents
    for a replacement Transaction Token, cannot keep sub unchanged.
 
    The TTS MUST keep the requested scope within the authority of the
-   subject token and reject the request with invalid_scope if a
-   completed evaluation cannot determine that authority (Sections 9.2,
-   13.6, and 13.14 of [I-D.ietf-oauth-transaction-tokens]).
+   subject token and reject the request with invalid_scope if it
+   completes its evaluation without determining that authority (Sections
+   9.2, 13.6, and 13.14 of [I-D.ietf-oauth-transaction-tokens]).  A
+   temporary failure that prevents that evaluation is a server error
+   (Error Responses (Section 9)).
 
 8.  Resource Server Processing
 
@@ -2080,7 +2089,9 @@ Table of Contents
    filter them but MUST include "chain_complete": false.  When it knows
    that the token's chain omits actors under Omitting Prior Actors
    (Section 3.6.3), it MUST include "chain_complete": false and the
-   marking that the permitting profile or trust agreement defines.
+   marking that the permitting profile or trust agreement defines, so
+   that the RS can distinguish issuer omission from introspection
+   filtering.
 
    A chain_complete value of false leaves the subject and the outermost
    actor available for authorization.  An RS receiving chain_complete:
@@ -2530,9 +2541,10 @@ Table of Contents
    *  Issuers MUST NOT rewrite client_id or azp to represent delegation
       (Common Issuance Rules (Section 6.1)).
 
-   *  An AS MUST NOT waive an explicit-delegation requirement that
-      applies to a request solely because the client uses a different
-      grant type.
+   *  An AS MUST NOT waive a requirement for explicit delegation
+      (Determine the Presenter and Binding (Section 5.4)) that applies
+      to a request solely because the client uses a different grant
+      type.
 
 12.6.  Subject Namespace Translation
 
@@ -3207,12 +3219,13 @@ Document History
       implemented credential validation profile before an inbound act is
       processed.
 
-   *  Reduced the document: removed restatements of dependencies and of
-      this document, made requirements with no observable outcome
-      descriptive, named each error code at its check with one table of
-      input-validation codes by grant type, left self-issued grant
-      controls to the specification that enables them, and dropped the
-      introspection rule that rejected a token without act when only
+   *  Reduced and simplified the document: removed restatements of
+      dependencies and of this document, made most requirements with no
+      observable outcome descriptive, split long sentences and condition
+      chains into lists, named each error code at its check with one
+      table of input-validation codes by grant type, left self-issued
+      grant controls to the specification that enables them, and dropped
+      the introspection rule that rejected a token without act when only
       token context indicated delegation.
 
    *  Rejected an actor that identifies the subject, whether inbound,
