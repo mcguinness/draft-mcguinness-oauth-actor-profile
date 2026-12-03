@@ -539,12 +539,13 @@ If `may_act.iss` is present but is not a valid StringOrURI, the AS MUST NOT use 
 
 **With an `actor_token`.**  When `may_act` is absent, unusable, or does not meet both preconditions, the delegation check in [Determine the Output Chain](#determine-output-chain) rests on another independent delegation basis.
 
-**Without an `actor_token`, at an AS other than a TTS.** If continuation is available under [Determine the Presenter and Binding](#token-exchange-presenter-model), the `subject_token` carries a validated inbound actor chain, and the request meets the evidence requirements of either continuation row, the AS MUST apply that row even when `may_act` names the authenticated client. For other requests, the AS decides under local policy whether the request requires the authenticated client to become a new actor, for example because local policy lets that client obtain tokens for the subject only as a delegate.
+**Without an `actor_token`, at an AS other than a TTS.**  The AS decides in this order:
 
-*  If the request requires a new actor, the AS MUST reject the request with `actor_unauthorized` unless the `subject_token` carries a `may_act` claim that meets both preconditions above.
-*  Otherwise, the AS can still use the `may_act` path when `may_act` meets both preconditions.
-
-On the `may_act` path (without an `actor_token`, at an AS other than a TTS), the authenticated client becomes the new actor.  The requesting client MUST be a confidential client that has authenticated in the request.  If the request requires a new actor and the client is a public client, the AS MUST reject the request with `actor_unauthorized`; a request that requires no new actor is not rejected merely because its `subject_token` carries `may_act`.  The AS sets `act.sub` to the client's `client_id` and `act.iss` as rule 2 of [Validate the Actor Token](#actor-tokens) specifies.  The authenticated client is then the new presenter on a presenter rebind ([Determine the Presenter and Binding](#token-exchange-presenter-model)).
+1.  If continuation is available under [Determine the Presenter and Binding](#token-exchange-presenter-model), the `subject_token` carries a validated inbound actor chain, and the request meets the evidence requirements of either continuation row, the AS MUST apply that row even when `may_act` names the authenticated client.
+2.  Otherwise, the AS decides under local policy whether the request requires the authenticated client to become a new actor, for example because local policy lets that client obtain tokens for the subject only as a delegate.
+    *  If the request requires a new actor, the AS MUST reject the request with `actor_unauthorized` unless the `subject_token` carries a `may_act` claim that meets both preconditions above.  If the request requires a new actor and the client is a public client, the AS MUST reject the request with `actor_unauthorized`.
+    *  Otherwise, the AS can still use the `may_act` path when `may_act` meets both preconditions; a request that requires no new actor is not rejected merely because its `subject_token` carries `may_act`.
+3.  On the `may_act` path, the authenticated client becomes the new actor.  The requesting client MUST be a confidential client that has authenticated in the request.  The AS sets `act.sub` to the client's `client_id` and `act.iss` as rule 2 of [Validate the Actor Token](#actor-tokens) specifies.  The authenticated client is then the new presenter on a presenter rebind ([Determine the Presenter and Binding](#token-exchange-presenter-model)).
 
 ## Determine the Presenter and Binding {#token-exchange-presenter-model}
 
