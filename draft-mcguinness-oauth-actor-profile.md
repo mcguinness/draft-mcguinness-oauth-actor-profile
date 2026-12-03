@@ -1179,7 +1179,7 @@ grant_type=refresh_token
   client-assertion-type:jwt-bearer
 ~~~
 
-Client authentication establishes that the requester is the recorded outermost actor, and the DPoP proof shows that it holds WorkerJKT, so the AS can bind the refreshed token to that key ([Sender Constraint and Proof-of-Possession Validation](#delegated-pop-validation)).  The AS carries the recorded chain into the refreshed token; only token-specific claims, such as `jti`, change:
+Client authentication establishes that the requester is the recorded outermost actor, and the DPoP proof shows that it holds WorkerJKT, so the AS binds the refreshed token to that key ([Output Binding by Proposed Key](#output-binding-rules)).  The AS carries the recorded chain into the refreshed token; only token-specific claims, such as `jti`, change:
 
 ~~~json
 {
