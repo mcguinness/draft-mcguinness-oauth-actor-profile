@@ -653,9 +653,9 @@ Table of Contents
    for a refresh token's grant, which it issued, on the refresh_token
    grant or for a refresh token subject_token, validation of the refresh
    token takes the place of carrier-token validation, the steps below,
-   and the depth limits; Other Grants and Refresh Tokens (Section 6.5)
-   gives the checks that the AS can repeat.  For the outermost act
-   object, the AS MUST:
+   and the depth limits on that chain as recorded; Other Grants and
+   Refresh Tokens (Section 6.5) gives the checks that the AS can repeat.
+   For the outermost act object, the AS MUST:
 
    1.  Verify that act.sub is present.  If it is absent, reject the
        input under Error Responses (Section 9).
@@ -761,19 +761,19 @@ Table of Contents
    the actor and the subject identify the same entity.  The AS MUST
    reject such a request as an input-validation failure (Error Responses
    (Section 9)) rather than issue a token with or without act.
-   Conversely, when an issuer derives a new outermost actor, it MUST NOT
-   give it an (act.iss, act.sub) equal to the issued token's (iss, sub)
-   when the two identify different entities, because recipients then do
-   not infer delegation (Profile Invariants (Section 3.2)); it uses a
-   tenant-specific act.iss (Validate the Actor Token (Section 5.2)) or
-   rejects the request with actor_unauthorized.  An inherited or
-   recorded actor is carried unchanged, as the table above and Other
-   Grants and Refresh Tokens (Section 6.5) require, with their error
-   codes.  If such an actor is the outermost actor and would identify
-   the issued token's subject under Profile Invariants (Section 3.2),
-   for example because the issuer translates sub or issues under a
-   different iss than the input's, the AS cannot produce the required
-   chain.
+   Conversely, when an issuer adds a new outermost actor object (the
+   second row), it MUST NOT give it an (act.iss, act.sub) equal to the
+   issued token's (iss, sub) when the two identify different entities,
+   because recipients then do not infer delegation (Profile Invariants
+   (Section 3.2)); it uses a tenant-specific act.iss (Validate the Actor
+   Token (Section 5.2)) or rejects the request with actor_unauthorized.
+   An inherited or recorded actor is carried unchanged, as the table
+   above and Other Grants and Refresh Tokens (Section 6.5) require, with
+   their error codes.  If such an actor is the outermost actor and would
+   identify the issued token's subject under Profile Invariants
+   (Section 3.2), for example because the issuer translates sub or
+   issues under a different iss than the input's, the AS cannot produce
+   the required chain.
 
    In the first three rows, the AS MUST preserve every inherited actor
    object and member unchanged, adding, removing, or rewriting no
@@ -1834,26 +1834,25 @@ Table of Contents
    refresh_token grant (Section 6 of [RFC6749]), the AS MUST carry the
    act chain recorded for the grant, with any recorded marking, into the
    refreshed token unchanged or reject the request.  Whether the AS
-   rechecks a recorded chain, for example whether local policy still
-   trusts the issuer that asserted the recorded outermost actor's
-   (act.iss, act.sub) pair to assert it, or whether the chain is within
-   the AS's current depth limits, is local policy; expiry of a token
-   that carried the chain does not affect the request.  A recheck that
-   fails makes the refresh token unusable through its recorded
-   delegation state, and the AS uses invalid_grant on the refresh_token
-   grant and invalid_request on Token Exchange; a temporary failure that
-   prevents a recheck is a server error (Error Responses (Section 9)).
-   A refreshed act claim, and any chain, actor object, or member that
-   this document requires an issuer to carry unchanged, is unchanged
-   when its parsed JSON value equals that of the recorded or inherited
-   original, including every nested actor object and extension member;
-   member order and whitespace can differ.  When the grant has a
-   recorded act chain, a sender-constrained refreshed token follows
-   Sender Constraint and Proof-of-Possession Validation (Section 3.7),
-   with the recorded outermost actor as the actor.  On the refresh_token
-   grant, a DPoP proof asks for a DPoP-bound access token (Section 5 of
-   [RFC9449]), including a proof that also proves the refresh token's
-   binding.
+   repeats either of two checks on a recorded chain is local policy:
+   that local policy still trusts the issuer that asserted the recorded
+   outermost actor's (act.iss, act.sub) pair to assert it, and that the
+   chain is within the AS's current depth limits; expiry of a token that
+   carried the chain does not affect the request.  A recheck that fails
+   makes the refresh token unusable through its recorded delegation
+   state, and the AS uses invalid_grant on the refresh_token grant and
+   invalid_request on Token Exchange; a temporary failure that prevents
+   a recheck is a server error (Error Responses (Section 9)).  A
+   refreshed act claim, and any chain, actor object, or member that this
+   document requires an issuer to carry unchanged, is unchanged when its
+   parsed JSON value equals that of the recorded or inherited original,
+   including every nested actor object and extension member; member
+   order and whitespace can differ.  When the grant has a recorded act
+   chain, a sender-constrained refreshed token follows Sender Constraint
+   and Proof-of-Possession Validation (Section 3.7), with the recorded
+   outermost actor as the actor.  On the refresh_token grant, a DPoP
+   proof asks for a DPoP-bound access token (Section 5 of [RFC9449]),
+   including a proof that also proves the refresh token's binding.
 
 7.  Transaction Token Service Processing
 
@@ -2023,50 +2022,52 @@ Table of Contents
    The RS MUST respond to each failure that the following table lists as
    the table specifies.
 
-   +============================================+=====================+
-   | Failure                                    | Response            |
-   +============================================+=====================+
-   | Invalid token, missing actor information   | HTTP 401,           |
-   | that this profile requires, a profile-     | invalid_token       |
-   | conforming outermost actor that identifies |                     |
-   | the subject, an issuer not trusted for the |                     |
-   | outermost actor pair, unacceptable         |                     |
-   | incomplete chain, a completed check that   |                     |
-   | fails to establish required completeness   |                     |
-   | or total depth under the applicable chain- |                     |
-   | validation rule, excessive depth, or       |                     |
-   | certificate mismatch                       |                     |
-   +--------------------------------------------+---------------------+
-   | DPoP proof validation failure for a        | HTTP 401 per        |
-   | cnf.jkt-bound token                        | Section 7 of        |
-   |                                            | [RFC9449]           |
-   +--------------------------------------------+---------------------+
-   | The token lacks the scope that the         | HTTP 403,           |
-   | operation requires                         | insufficient_scope  |
-   |                                            | (Section 3.1 of     |
-   |                                            | [RFC6750])          |
-   +--------------------------------------------+---------------------+
-   | When the token carries every scope that    | HTTP 403,           |
-   | the operation requires, a required         | actor_unauthorized. |
-   | identifier reconciliation that concludes   | The RS MUST NOT use |
-   | without establishing that the identifiers  | insufficient_scope  |
-   | identify the same entity, or, when the     | for actor-policy    |
-   | subject also has the operation's           | denial.             |
-   | authority, an actor check that concludes   |                     |
-   | without establishing that the actor may    |                     |
-   | exercise that authority for the subject,   |                     |
-   | including when the RS does not accept the  |                     |
-   | token's scope as evidence for that pair    |                     |
-   +--------------------------------------------+---------------------+
-   | A temporary failure, such as an            | A server error      |
-   | unavailable policy, mapping, or evidence   | (HTTP 5xx), so that |
-   | service, that prevents identifier          | the client can      |
-   | reconciliation, a completeness or total-   | retry               |
-   | depth check, or the subject or actor check |                     |
-   | from reaching a decision                   |                     |
-   +--------------------------------------------+---------------------+
+   +=============================================+=====================+
+   | Failure                                     | Response            |
+   +=============================================+=====================+
+   | Invalid token, missing actor information    | HTTP 401,           |
+   | that this profile requires, a profile-      | invalid_token       |
+   | conforming outermost actor that             |                     |
+   | identifies the subject, an issuer not       |                     |
+   | trusted for the outermost actor pair,       |                     |
+   | unacceptable incomplete chain, a            |                     |
+   | completed check that fails to establish     |                     |
+   | required completeness or total depth        |                     |
+   | under the applicable chain-validation       |                     |
+   | rule, excessive depth, or certificate       |                     |
+   | mismatch                                    |                     |
+   +---------------------------------------------+---------------------+
+   | DPoP proof validation failure for a         | HTTP 401 per        |
+   | cnf.jkt-bound token                         | Section 7 of        |
+   |                                             | [RFC9449]           |
+   +---------------------------------------------+---------------------+
+   | The token lacks the scope that the          | HTTP 403,           |
+   | operation requires                          | insufficient_scope  |
+   |                                             | (Section 3.1 of     |
+   |                                             | [RFC6750])          |
+   +---------------------------------------------+---------------------+
+   | When the token carries every scope that     | HTTP 403,           |
+   | the operation requires, a reconciliation    | actor_unauthorized. |
+   | that processing requires to establish       | The RS MUST NOT use |
+   | that two identifiers identify the same      | insufficient_scope  |
+   | entity, which concludes without             | for actor-policy    |
+   | establishing it, or, when the subject       | denial.             |
+   | also has the operation's authority, an      |                     |
+   | actor check that concludes without          |                     |
+   | establishing that the actor may exercise    |                     |
+   | that authority for the subject, including   |                     |
+   | when the RS does not accept the token's     |                     |
+   | scope as evidence for that pair             |                     |
+   +---------------------------------------------+---------------------+
+   | A temporary failure, such as an             | A server error      |
+   | unavailable policy, mapping, or evidence    | (HTTP 5xx), so that |
+   | service, that prevents identifier           | the client can      |
+   | reconciliation, a completeness or total-    | retry               |
+   | depth check, or the subject or actor        |                     |
+   | check from reaching a decision              |                     |
+   +---------------------------------------------+---------------------+
 
-                 Table 8: Resource Server Error Responses
+                  Table 8: Resource Server Error Responses
 
    The RS uses the Bearer scheme (Section 3 of [RFC6750]) for bearer and
    mTLS-bound tokens (Section 3 of [RFC8705]) and the DPoP scheme
@@ -2244,7 +2245,8 @@ Table of Contents
    An unusable input chain, including one whose outermost actor would
    identify the issued token's subject, is an input-validation failure:
    invalid_request on Token Exchange, including at a TTS, and
-   invalid_grant on a JWT assertion grant.  Valid inputs whose output
+   invalid_grant on a JWT assertion grant; on the refresh_token grant, a
+   recorded chain follows the rule below.  Valid inputs whose output
    cannot meet a resource's actor_profile_required use invalid_target
    (Protected Resource Metadata (Section 10.2)).  On the refresh_token
    grant, a refresh token that its recorded delegation state makes
@@ -3545,9 +3547,8 @@ Document History
 
    *  Made the resource server's error rows disjoint, gave a missing-iss
       input chain, an incomplete revocation check, and a failed recheck
-      of a recorded refresh chain their outcomes, applied the unbound
-      N_A output rule only when a key is proposed, and rejected a
-      request that needs two DPoP keys.
+      of a recorded refresh chain their outcomes, and rejected a request
+      that needs two DPoP keys.
 
    *  Removed requirements that restated a dependency or repeated
       another rule in this document, made requirements with no
@@ -3587,8 +3588,8 @@ Document History
       an authenticated client proves in the same request, and rejected
       with invalid_request a request whose required binding cannot be
       met; a bearer access token is permitted otherwise, and an output
-      whose token_type is N_A is unbound only where its specification
-      permits.
+      whose token_type is N_A that cannot be bound to a proposed key is
+      issued unbound only where its specification permits.
 
    *  Gave each subject_token type's rebind behavior, keeping a refresh
       token's sender constraint on rebind.
