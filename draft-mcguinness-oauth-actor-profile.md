@@ -438,7 +438,7 @@ When [Applicability](#applicability) requires actor-profile conformance for a To
 
 3.  **Determine the presenter.**  For a delegated request, the AS selects one transition under [Determine the Presenter and Binding](#token-exchange-presenter-model); otherwise, it applies that section's rules for a non-delegated exchange.  In either case, the proof requirements of the request's input types apply.  If the request needs DPoP proofs with two different keys, such as one for an input's binding and one for a DPoP-bound output that applicable policy requires, one request cannot carry both ({{Section 4.3 of RFC9449}}), and the AS MUST reject it with `invalid_request` unless a companion profile that it implements defines how to convey and validate both.
 
-4.  **Limit scope and issue the token.**  The effective scope of the issued token MUST NOT exceed the `subject_token`'s "Scope ceiling" entry, if any; if the AS cannot determine that ceiling in the output's scope vocabulary, it MUST reject the request with `invalid_scope`.  [Token Issuance](#token-issuance) governs the issued token.  [TTS Request Processing](#transaction-token-output-rules) replaces this step at a TTS for the `subject_token` types it covers.
+4.  **Limit scope and issue the token.**  The effective scope of the issued token MUST NOT exceed the `subject_token`'s "Scope ceiling" entry, if any; if a completed evaluation cannot establish that ceiling in the output's scope vocabulary, the AS MUST reject the request with `invalid_scope`.  [Token Issuance](#token-issuance) governs the issued token.  [TTS Request Processing](#transaction-token-output-rules) replaces this step at a TTS for the `subject_token` types it covers.
 
 ## Validate the Subject Token {#token-exchange-input-processing}
 
@@ -645,7 +645,7 @@ The TTS authenticates the requester under {{Section 11.5 of I-D.ietf-oauth-trans
 
 For a replacement Transaction Token, the TTS MUST keep `sub` unchanged.  The TTS MUST reject the request with `invalid_request` if it cannot preserve the subject under [Common Issuance Rules](#common-issuance) or, for a replacement Transaction Token, cannot keep `sub` unchanged.
 
-The TTS MUST keep the requested scope within the authority of the subject token and reject the request with `invalid_scope` if it cannot determine that authority ({{Sections 9.2, 13.6, and 13.14 of I-D.ietf-oauth-transaction-tokens}}).
+The TTS MUST keep the requested scope within the authority of the subject token and reject the request with `invalid_scope` if a completed evaluation cannot determine that authority ({{Sections 9.2, 13.6, and 13.14 of I-D.ietf-oauth-transaction-tokens}}).
 
 # Resource Server Processing {#resource-server-processing}
 
