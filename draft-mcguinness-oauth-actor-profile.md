@@ -397,7 +397,7 @@ When the grant carries `act`:
 
 1.  The AS MUST verify that local policy trusts the assertion's `iss` as an authority to assert delegation from `sub` to the actor identified by the outermost (`act.iss`, `act.sub`) pair; otherwise, it MUST reject with `invalid_grant`.  This step decides only whether the issuer may assert that delegation; step 2 applies the delegation check for this request.
 
-    An assertion grant is self-issued when its `iss` identifies the entity that its outermost (`act.iss`, `act.sub`) pair identifies; an `iss` equal to `act.iss` alone does not make a grant self-issued.  The AS determines whether a grant is self-issued from trusted issuer and namespace information, because `act.sub` is scoped by `act.iss`; string equality of `iss` and `act.sub` alone is not sufficient.  A grant that is not self-issued is still accepted only when the issuer trust check above establishes the issuer's authority to assert this delegation.  The AS MUST reject a self-issued assertion grant with `invalid_grant` unless another specification or local policy enables it.  Accepting one is outside the interoperable scope of this document; [Self-Issued Authorization Grants](#security-self-issued-grants) gives the security controls such a deployment needs to establish independently.
+    An assertion grant is self-issued when its `iss` identifies the entity that its outermost (`act.iss`, `act.sub`) pair identifies; an `iss` equal to `act.iss` alone does not make a grant self-issued.  The AS determines whether a grant is self-issued from trusted issuer and namespace information, because `act.sub` is scoped by `act.iss`; string equality of `iss` and `act.sub` alone is not sufficient.  A grant that is not self-issued is still accepted only when the issuer trust check above establishes the issuer's authority to assert this delegation.  The AS MUST reject a self-issued assertion grant with `invalid_grant` unless another specification or local policy enables it.  Accepting one is outside the interoperable scope of this document ([Self-Issued Authorization Grants](#security-self-issued-grants)).
 
 2.  The AS MUST validate the assertion's `act` claim under [Validate the Inbound Chain](#validate-inbound-chain) and apply the delegation check in the matching row of [Issued Actor Chain by Request](#output-chain-rules) (on direct redemption, which establishes no new actor, the preserved-chain row), treating the assertion as the carrier token and rejecting input-validation failures with `invalid_grant`; an `act` object without `iss` is handled under [Actor Object Structure](#actor-object-structure) instead.
 
@@ -419,7 +419,7 @@ For DPoP, an AS that supports the `jwt-dpop` grant type rejects, with `invalid_g
 | The AS validates the request's proof of possession against the assertion's top-level `cnf` claim, as specified above | Replay prevention on the validated (`iss`, `jti`) pair adds defense in depth.  Any permitted reuse requires validation of that binding on each redemption. |
 {: title="Replay Rules by Grant Binding"}
 
-A grant in the first row is therefore single-use under this profile, including an ID-JAG that {{Section 4.4.4 of I-D.ietf-oauth-identity-assertion-authz-grant}} would let a client re-submit.  A proof used only for client authentication or to bind the issued token is not a grant-level sender constraint.  Reuse of a grant in the second row remains subject to the applicable grant profile's single-use requirements and, for a self-issued grant, to those in [Self-Issued Authorization Grants](#security-self-issued-grants).
+A grant in the first row is therefore single-use under this profile, including an ID-JAG that {{Section 4.4.4 of I-D.ietf-oauth-identity-assertion-authz-grant}} would let a client re-submit.  A proof used only for client authentication or to bind the issued token is not a grant-level sender constraint.  Reuse of a grant in the second row remains subject to the applicable grant profile's single-use requirements.
 
 # Token Exchange Processing {#token-exchange-processing}
 
@@ -925,19 +925,7 @@ An AS that grants cross-domain actors the same rights as same-domain actors with
 
 ## Self-Issued Authorization Grants {#security-self-issued-grants}
 
-In a self-issued assertion grant, the acting entity is itself the grant's `iss` and directly asserts delegation to itself without any upstream AS having authenticated the actor or pre-validated the delegation relationship.  [Validate Delegation When an Actor Is Present](#grant-delegation) requires rejecting such grants by default; this section gives the controls a deployment needs when another specification or local policy enables them.
-
-This section does not apply to client assertions used as `actor_token` ([JWT Client Assertion](#jwt-client-assertion-as-actor-token)), for which `iss = sub = client_id` is the conformant pattern.
-
-Because no upstream AS vouches for the actor's identity or the delegation relationship, the receiving AS MUST NOT treat the self-asserted delegation claim alone as a sufficient authorization basis.  When a deployment enables self-issued authorization grants, the receiving AS MUST at minimum:
-
-*  Validate the JWT signature using the key identified in the JWT header, obtained from a pre-registered or otherwise independently trusted source for the self-issuing party.
-*  Verify the `exp`, `iat`, and `nbf` claims per {{RFC7519}}.
-*  To prevent replay, reject an assertion whose validated (`iss`, `jti`) pair has already been accepted ([Verify Grant Binding and Prevent Replay](#grant-binding-replay)), for as long as the assertion remains acceptable, including any allowed clock skew.
-*  Apply the actor-profile validation and proof-of-possession requirements in [JWT Assertion Grants](#jwt-assertion-grants).
-*  Establish the delegation relationship from an independent delegation basis such as a pre-registered grant, explicit consent record, or equivalent deployment-specific artifact.
-
-In the absence of these controls, an attacker can self-assert an arbitrary (subject, actor) pair and bypass actor-profile authorization enforcement.  Deployments confine self-issued authorization grants to a single trust domain and do not propagate them across organizational boundaries.  Discovery of their acceptance is left to the enabling specification or local policy.
+In a self-issued assertion grant, the acting entity is itself the grant's `iss` and directly asserts delegation to itself without any upstream AS having authenticated the actor or pre-validated the delegation relationship, so the grant alone would let an attacker assert an arbitrary (subject, actor) pair.  [Validate Delegation When an Actor Is Present](#grant-delegation) therefore requires rejecting such grants by default.  A specification or local policy that enables them defines the controls that replace that missing vouching, such as keys pinned for the self-issuing party, replay protection, and an independent delegation basis, and deployments confine such grants to a single trust domain.
 
 ## Confused Deputy
 
