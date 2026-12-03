@@ -403,13 +403,7 @@ For DPoP, an AS that supports the `jwt-dpop` grant type rejects, with `invalid_g
 
 **Prevent replay.**  The AS has accepted a validated (`iss`, `jti`) pair once it has issued a token for that assertion: a request that fails does not consume the pair, and where the pair is single-use, concurrent requests cannot both consume it.
 
-| Grant | Replay rule |
-|-------|-------------|
-| No enforced grant-level sender constraint | The AS MUST reject with `invalid_grant` an assertion whose validated (`iss`, `jti`) pair it has already accepted, for as long as the assertion remains acceptable, including any allowed clock skew. |
-| The AS validates the request's proof of possession against the assertion's top-level `cnf` claim, as specified above | Replay prevention on the validated (`iss`, `jti`) pair adds defense in depth.  Any permitted reuse requires validation of that binding on each redemption. |
-{: title="Replay Rules by Grant Binding"}
-
-A grant in the first row is therefore single-use under this profile, including an ID-JAG that {{Section 4.4.4 of I-D.ietf-oauth-identity-assertion-authz-grant}} would let a client re-submit.  A proof used only for client authentication or to bind the issued token is not a grant-level sender constraint.  Reuse of a grant in the second row remains subject to the applicable grant profile's single-use requirements.
+Unless the AS enforces a grant-level sender constraint, by validating the request's proof of possession against the assertion's top-level `cnf` claim as specified above, it MUST reject with `invalid_grant` an assertion whose validated (`iss`, `jti`) pair it has already accepted, for as long as the assertion remains acceptable, including any allowed clock skew; such a grant is single-use under this profile, including an ID-JAG that {{Section 4.4.4 of I-D.ietf-oauth-identity-assertion-authz-grant}} would let a client re-submit.  A proof used only for client authentication or to bind the issued token is not a grant-level sender constraint.  Reuse of a grant whose binding the AS enforces requires validation of that binding on each redemption and remains subject to the applicable grant profile's single-use requirements.
 
 # Token Exchange Processing {#token-exchange-processing}
 
