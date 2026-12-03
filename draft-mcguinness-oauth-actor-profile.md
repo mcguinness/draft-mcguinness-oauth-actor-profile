@@ -174,7 +174,7 @@ This profile applies to human, service, workload, and AI agent delegation.  The 
 *  **Identity Assertion JWT Authorization Grant (ID-JAG, {{I-D.ietf-oauth-identity-assertion-authz-grant}})** defines the issuance and consumption of JWT authorization grants.  It permits `actor_token` inputs but leaves their processing, and whether the issued grant carries the `act` claim, to future profiles or extensions; this document is one such profile, through its Token Exchange and JWT assertion-grant rules.
 *  **OAuth Entity Profiles ({{I-D.mora-oauth-entity-profiles}})** defines the classification claims, metadata, and registry used by this profile.
 *  **Transaction Tokens ({{I-D.ietf-oauth-transaction-tokens}})** defines the token and service model extended here with actor claims and processing rules.
-*  **WIMSE Workload Identity ({{I-D.ietf-wimse-workload-creds}}, {{I-D.ietf-wimse-wpt}})** defines workload credentials and proofs used in [the cross-domain example](#appendix-cross-domain).  This profile also supports other presenter-authentication mechanisms.
+*  **WIMSE Workload Identity ({{I-D.ietf-wimse-workload-creds}}, {{I-D.ietf-wimse-wpt}})** defines workload credentials and proofs used in [the cross-domain example](#appendix-cross-domain).
 
 # Conventions and Definitions {#conventions}
 
@@ -839,8 +839,6 @@ The following is an example of a Protected Resource Metadata fragment:
 
 # Companion Profiles and Extension Points {#companion-profile-extensibility}
 
-This document defines delegated identity as represented in the current token; companion profiles can define supplementary behavior such as provenance, transparency, or deployment-specific audit material.
-
 A companion profile that builds on this profile:
 
 *  MAY define additional top-level JWT claims, OAuth metadata parameters, or introspection response members that apply only to a token that conforms to this profile or to an introspection response for a delegated opaque access token under [Token Introspection](#token-introspection);
@@ -859,19 +857,13 @@ A companion profile that builds on this profile:
 
 A companion profile can define authorization based on independently verifiable per-hop evidence that it carries in its own top-level claims, but not on nested `act` objects, which remain prior-actor context ([Validate the Inbound Chain](#validate-inbound-chain)).
 
-An implementation that conforms only to this core profile MUST ignore unrecognized companion-profile claims, metadata parameters, and introspection response members unless another specification or local policy defines their meaning.  A deployment that requires support for a companion profile expresses that requirement through the companion profile's own metadata, through out-of-band agreement, or through another explicit local-policy mechanism.
-
-# Deployment Considerations {#deployment-considerations}
-
-[Validate the Inbound Chain](#validate-inbound-chain) requires trust in the token issuer's authority to assert the (`act.iss`, `act.sub`) pair.  Deployments establish that trust through federation metadata or trust-framework configuration for the `act.iss` context (for example, {{OpenID.Federation}}), pre-registration of the pairs or identifier forms that an issuer may assert, or bilateral or deployment-local policy rules that authorize the issuer to carry that class of actor identifier.
+An implementation that conforms only to this core profile MUST ignore unrecognized companion-profile claims, metadata parameters, and introspection response members unless another specification or local policy defines their meaning.
 
 # Security Considerations
 
 ## Delegation Chain Integrity and Trust {#delegation-chain-integrity}
 
 An attacker who can inject or forge `act` claims can impersonate an arbitrary actor and exercise a subject's permissions without authorization.  RS implementations validate the token signature and the issuer's trust before extracting actor claims ([Validating Delegated Requests](#validating-delegated-requests)).
-
-Because inner `act` objects are set by upstream ASes and not re-signed at each hop, the integrity of the entire delegation chain depends on the signature of the token that carries it.  Short token lifetimes limit how long a compromised chain stays usable, and an expired token is rejected per {{Section 4.1.4 of RFC7519}} regardless of chain depth.
 
 An AS that grants cross-domain actors the same rights as same-domain actors without an explicit trust decision extends the reach of a compromised upstream issuer.
 
@@ -889,26 +881,20 @@ A resource server that requires actor-profile information but does not apply [Ac
 
 ## Client Identity and Delegation {#client-identity-delegation}
 
-* When `act` is present, implementations MUST NOT substitute `client_id`, `azp`, or another client-identity signal for it. A trusted mapping can identify the client and actor as the same entity.
+* When `act` is present, implementations MUST NOT substitute `client_id`, `azp`, or another client-identity signal for it.
 * When several actors share a client registration, an actor credential that names each actor, such as a workload identity credential, gives each a distinct (`act.iss`, `act.sub`) pair; a JWT client assertion or the [`may_act`](#may-act) path names the shared client, so recipients cannot tell those actors apart.
 * Issuers MUST NOT rewrite `client_id` or `azp` to represent delegation ([Common Issuance Rules](#common-issuance)).
-* An AS MUST NOT waive an explicit-delegation requirement that applies to a request solely because the client uses a different grant type.  Where explicit delegation is required, an AS rejects a non-delegated exchange ([Determine the Presenter and Binding](#token-exchange-presenter-model)), and a resource rejects a token without `act` for a request subject to a delegated-access requirement ([Validating Delegated Requests](#validating-delegated-requests)).
-
-## Entity Profile Trust {#subprofile-trust}
-
-The token issuer asserts the `sub_profile` claim, so the claim is only as trustworthy as that issuer.  A resource server can configure the entity-type profiles it accepts per trust domain.
+* An AS MUST NOT waive an explicit-delegation requirement that applies to a request solely because the client uses a different grant type.
 
 ## Subject Namespace Translation {#subject-namespace-translation}
 
-An AS or TTS can translate `sub` when crossing identifier namespaces only as [Common Issuance Rules](#common-issuance) permits.  Trust to perform that mapping is separate from trust to sign tokens.
+Trust to translate `sub` across identifier namespaces ([Common Issuance Rules](#common-issuance)) is separate from trust to sign tokens.
 
-A translated `sub` is authoritative only within the trust context of the issuer that performed the translation.  A recipient that relies only on the issued token can evaluate the translated `sub` as the subject in that issuer's namespace; equivalence to an upstream subject needs additional evidence, such as another specification, an identity-chain mechanism, or an explicit trust agreement.
+A translated `sub` is authoritative only within the trust context of the issuer that performed the translation; equivalence to an upstream subject needs additional evidence, such as another specification, an identity-chain mechanism, or an explicit trust agreement.
 
 ## Presenter Binding {#presenter-binding}
 
-Without top-level presenter proof of possession, any party can replay a leaked token.  A sender-constrained delegated token binds the current presenter (the outermost actor), and the RS validates the presenter proof against the top-level `cnf` claim ([Validating Delegated Requests](#validating-delegated-requests)).  Requesting delegated tokens with the `resource` parameter ({{RFC8707}}) also restricts their audience, which limits where a leaked token can be used.  Presenter rebind of a JWT access token or Transaction Token requires no proof from the prior presenter ([Determine the Presenter and Binding](#token-exchange-presenter-model)), so a requester holding a leaked bound JWT access token or Transaction Token can rebind it to a new actor that the requester itself establishes ([Delegation Chains](#delegation-chains)) and that is authorized to act for the token's subject.  The checks on the requester for a JWT access token or Transaction Token `subject_token` ([JWT Access Token](#jwt-access-token-as-subject-token), [Transaction Token](#txn-token-as-subject-token)) limit this to requesters that local policy permits to exchange such tokens, but neither check shows that the prior presenter agreed to the handoff.
-
-This document does not define per-hop actor-key provenance within the delegation chain.  Deployments that need stronger assurance for prior-hop provenance use an additional mechanism outside the scope of this document, such as signed hop receipts, transparency-log-based recording, or another future extension; [Actor Object Structure](#actor-object-structure) prohibits interpreting `act.iss` as a hop-provenance marker.
+Without top-level presenter proof of possession ([Sender Constraint and Proof-of-Possession Validation](#delegated-pop-validation)), any party can replay a leaked token.  Presenter rebind of a JWT access token or Transaction Token requires no proof from the prior presenter ([Determine the Presenter and Binding](#token-exchange-presenter-model)), so a requester holding a leaked bound JWT access token or Transaction Token can rebind it to a new actor that the requester itself establishes ([Delegation Chains](#delegation-chains)) and that is authorized to act for the token's subject.  The checks on the requester for a JWT access token or Transaction Token `subject_token` ([JWT Access Token](#jwt-access-token-as-subject-token), [Transaction Token](#txn-token-as-subject-token)) limit this to requesters that local policy permits to exchange such tokens, but neither check shows that the prior presenter agreed to the handoff.
 
 ## Delegation Depth Limits
 
@@ -922,21 +908,19 @@ A key-derived `act.sub`, such as a JWK thumbprint, changes the actor identity on
 
 Token revocation ({{RFC7009}}) does not by itself revoke a delegation relationship or propagate revocation to downstream tokens.  Without an additional revocation mechanism, those tokens can remain usable until expiration; short lifetimes, combined with introspection at sensitive resources, limit that delay.
 
-An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse to issue a token that relies on that delegation, including on continuation or refresh.  Revocation of a prior hop is enforced through the AS's own issuance records or independently verifiable evidence, not through nested `act` objects.  When AS policy requires a revocation check for a delegation, the AS MUST perform that check regardless of the delegation's position in the inbound chain.  A required check that the AS cannot complete leaves the relationship unconfirmed ([Determine the Output Chain](#determine-output-chain)); a temporary failure is a server error ([Error Responses](#actor-profile-error-responses)).
+An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse to issue a token that relies on that delegation, including on continuation or refresh.  When AS policy requires a revocation check for a delegation, the AS MUST perform that check regardless of the delegation's position in the inbound chain.  A required check that the AS cannot complete leaves the relationship unconfirmed ([Determine the Output Chain](#determine-output-chain)); a temporary failure is a server error ([Error Responses](#actor-profile-error-responses)).
 
 Long-lived refresh behavior can delay revalidation of upstream delegation; refresh-token policy, delegation-state storage, and cross-hop revocation remain deployment-specific.
 
 # Privacy Considerations {#privacy}
 
-Delegation chains can reveal sensitive information about user behavior, enterprise topology, software suppliers, and internal tool composition.  An issuer controls that disclosure where it makes the choice: which audiences receive a delegated token, and which optional members, such as `act.sub_profile` and extension members, it puts in an actor object it creates.  Issuers SHOULD include in an actor object they create only the optional actor information that the token's recipients need, bearing in mind that a recipient requiring an actor type rejects a token without one ([Actor Object Structure](#actor-object-structure)).  Inherited actor objects are copied intact ([Determine the Output Chain](#determine-output-chain)); an issuer whose local privacy requirements would require omitting one rejects the request rather than truncating the chain, unless omission is permitted ([Omitting Prior Actors](#omit-prior-actors)).  Introspection can filter inner actors for a particular recipient, marking the response with `chain_complete: false` ([Token Introspection](#token-introspection)).
+Delegation chains can reveal sensitive information about user behavior, enterprise topology, software suppliers, and internal tool composition.  An issuer controls that disclosure where it makes the choice: which audiences receive a delegated token, and which optional members, such as `act.sub_profile` and extension members, it puts in an actor object it creates.  Issuers SHOULD include in an actor object they create only the optional actor information that the token's recipients need, bearing in mind that a recipient requiring an actor type rejects a token without one ([Actor Object Structure](#actor-object-structure)).  Inherited actor objects are copied intact unless omission is permitted ([Omitting Prior Actors](#omit-prior-actors)), and introspection can filter inner actors for a particular recipient ([Token Introspection](#token-introspection)).
 
 Pairwise subject identifiers can reduce correlation across relying parties.  Keeping an identifier stable and never reassigning it prevents a later entity from inheriting an earlier entity's identity.
 
-The same logical entity can appear in different identifier namespaces, such as `azp`, `req_wl`, and `act.sub`; [Identifier Reconciliation](#identifier-reconciliation) relates them only through configured mapping rules, not string equality.
-
 A Transaction Token's `txn` value links service calls in the same transaction and can enable correlation across organizations.  {{Section 15 of I-D.ietf-oauth-transaction-tokens}} gives privacy guidance for Transaction Token claims and logging.
 
-The `act.sub_profile` claim reveals the actor's entity type, including whether it is an AI agent.  In some jurisdictions or deployment contexts, this disclosure can be legally significant or can reveal sensitive information about user behavior and tool composition.
+The `act.sub_profile` claim reveals the actor's entity type, including whether it is an AI agent.  In some jurisdictions or deployment contexts, this disclosure can be legally significant.
 
 The `req_wl` claim, which every Transaction Token carries ({{Section 9.2 of I-D.ietf-oauth-transaction-tokens}}), can reveal internal workload topology.  A Transaction Token is accepted only within the trust domain that its `aud` identifies ({{Section 9.2 of I-D.ietf-oauth-transaction-tokens}}), and an AS does not carry `req_wl` into a JWT access token ([Transaction Token](#txn-token-as-subject-token)).
 
@@ -984,7 +968,7 @@ This document requests IANA to register the following value in the "OAuth Extens
 This document requests IANA to register the following value in the "OAuth Token Introspection Response" registry ({{Section 3.1 of RFC7662}}):
 
 *  Name: `chain_complete`
-*  Description: Boolean indicating whether the `act` delegation chain in the introspection response is complete.  When `false`, one or more inner `act` chain entries have been omitted during token issuance at this or an earlier hop, or during introspection filtering.
+*  Description: Boolean indicating whether the `act` delegation chain in the introspection response is complete.
 *  Change Controller: IETF
 *  Reference: [Token Introspection](#token-introspection) of this document
 
@@ -1032,7 +1016,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &scope=booking:create
 ~~~
 
-The enterprise AS confirms that Alice permits the assistant to act for her ([Determine the Output Chain](#determine-output-chain)) and issues an ID-JAG that names the assistant as actor and is bound to AgentJKT:
+The enterprise AS issues an ID-JAG that names the assistant as actor and is bound to AgentJKT:
 
 ~~~json
 {
@@ -1074,7 +1058,7 @@ grant_type=urn:ietf:params:oauth:grant-type:jwt-dpop
   client-assertion-type:jwt-bearer
 ~~~
 
-Under [JWT Assertion Grants](#jwt-assertion-grants), the travel provider AS validates the ID-JAG and its `jti`, verifies that it trusts the enterprise AS to assert this delegation and the assistant's (`act.iss`, `act.sub`) pair, and verifies the DPoP proof against `cnf.jkt`.  It carries the chain unchanged into an access token that is still bound to AgentJKT:
+Under [JWT Assertion Grants](#jwt-assertion-grants), the travel provider AS carries the chain unchanged into an access token that is still bound to AgentJKT:
 
 ~~~json
 {
@@ -1094,7 +1078,7 @@ Under [JWT Assertion Grants](#jwt-assertion-grants), the travel provider AS vali
 }
 ~~~
 
-The assistant calls the booking tool's API with this token and a DPoP proof for AgentJKT.  The booking tool validates both and authorizes Alice and the assistant as the (subject, actor) pair ([Actor Authorization](#actor-authorization)).
+The assistant calls the booking tool's API with this token and a DPoP proof for AgentJKT.
 
 ## Transaction Token from the TTS {#example-txn-token}
 
@@ -1117,7 +1101,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &scope=inventory:check
 ~~~
 
-This is a presenter rebind ([Determine the Presenter and Binding](#token-exchange-presenter-model)).  The TTS validates the credential and proof, confirms that the booking tool may act for Alice, adds the tool as the outermost actor over the inbound chain, and, as this deployment's profile specifies, binds the Transaction Token to ToolJKT, the key in the credential's `cnf.jwk`.  This deployment authorizes an inventory check as part of creating a booking, so `inventory:check` stays within the authority of the access token's `booking:create` ([TTS Request Processing](#transaction-token-output-rules)):
+This is a presenter rebind ([Determine the Presenter and Binding](#token-exchange-presenter-model)).  The TTS adds the tool as the outermost actor over the inbound chain and, as this deployment's profile specifies, binds the Transaction Token to ToolJKT, the key in the credential's `cnf.jwk`.  This deployment authorizes an inventory check as part of creating a booking, so `inventory:check` stays within the authority of the access token's `booking:create` ([TTS Request Processing](#transaction-token-output-rules)):
 
 ~~~json
 {
@@ -1156,7 +1140,7 @@ A billing job runs as a workload, and a report worker acts for it.  Both the sub
 | Reports API | `https://reports.example.com` |
 {: title="Parties in the Service-to-Service Example"}
 
-The billing job hands its access token for the Reports API to the report worker.  The worker exchanges it at the AS, presenting its client assertion as both `client_assertion` and `actor_token` ([JWT Client Assertion](#jwt-client-assertion-as-actor-token)), and a DPoP proof for its key, WorkerJKT.  In this presenter rebind, the AS confirms that local policy lets the worker exchange tokens addressed to the Reports API ([JWT Access Token](#jwt-access-token-as-subject-token)) and act for the billing job ([Determine the Output Chain](#determine-output-chain)), and issues:
+The billing job hands its access token for the Reports API to the report worker.  The worker exchanges it at the AS, presenting its client assertion as both `client_assertion` and `actor_token` ([JWT Client Assertion](#jwt-client-assertion-as-actor-token)), and a DPoP proof for its key, WorkerJKT.  In this presenter rebind, the AS issues a token bound to WorkerJKT:
 
 ~~~json
 {
@@ -1215,7 +1199,7 @@ Client authentication establishes that the requester is the recorded outermost a
 }
 ~~~
 
-The refreshed `act` claim has the same parsed JSON value as the recorded chain, as [Other Grants and Refresh Tokens](#delegated-token-issuance) requires, so a comparison of the two ignores member order and whitespace.  If the AS can no longer recover the recorded chain, for example because the grant still identifies a recorded chain but the chain record it references is confirmed lost, it rejects the refresh rather than issue a token without `act`; a temporary failure to read that record is a server error instead ([Error Responses](#actor-profile-error-responses)):
+If the AS can no longer recover the recorded chain, for example because the grant still identifies a recorded chain but the chain record it references is confirmed lost, it rejects the refresh rather than issue a token without `act`:
 
 ~~~
 HTTP/1.1 400 Bad Request
