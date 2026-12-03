@@ -147,7 +147,7 @@ In the Transaction Token, the booking tool is the outermost actor, and the assis
 ~~~
 {: #travel-act-chain title="Delegation Chain in the Transaction Token"}
 
-[Cross-Domain Delegation Example](#appendix-cross-domain) gives the requests and tokens for this flow, and [Service-to-Service Delegation Example](#appendix-service-to-service) gives a shorter flow that ends in a resource server's authorization decision.
+[Cross-Domain Delegation Example](#appendix-cross-domain) gives the requests and tokens for this flow, and [Service-to-Service Delegation Example](#appendix-service-to-service) gives a shorter flow with a resource server's authorization decision and a refresh.
 
 OAuth 2.0 Token Exchange {{RFC8693}} defines the `act` claim for the current actor and prior actors, but leaves "the specifics of representing a composite token" to implementations ({{Section 1.1 of RFC8693}}).  It notes that the `iss` and `sub` claims together "might be necessary" to identify an actor ({{Section 4.1 of RFC8693}}), but it does not require an identifier context or classify actors.  Its delegation example derives the `act` claim from the subject of the `actor_token` ({{RFC8693, Appendix A.2.5}}), but it does not specify actor validation and derivation rules for each token type, how `act` propagates across JWT assertion grants, JWT access tokens, and Transaction Tokens, or how the actor relates to a sender-constrained presenter.  Without a common profile, deployments face five interoperability gaps:
 
@@ -200,7 +200,7 @@ Grant Profile:
 : A specification that defines how a JWT authorization grant is issued and redeemed, such as ID-JAG {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
 
 Deployment Profile:
-: Rules that a deployment defines outside this document, such as a Transaction Token's confirmation method, presenter proof, and rejection procedure ([Transaction Token Claims](#transaction-tokens)), or a proof mechanism that it uses at a token endpoint.
+: Rules that a deployment defines outside this document, such as a Transaction Token's confirmation method, presenter proof, and rejection procedure ([Transaction Token Claims](#transaction-tokens), [Transaction Token Processing](#txn-token-rs-processing)), or a proof mechanism that it uses at a token endpoint.
 
 Omission Marking:
 : An indication, defined by the profile or trust agreement that permits omission, that an issuer omitted inner actor objects; an issuer puts it in the token, and it is carried into introspection responses and recorded refresh-token state ([Omitting Prior Actors](#omit-prior-actors)).
