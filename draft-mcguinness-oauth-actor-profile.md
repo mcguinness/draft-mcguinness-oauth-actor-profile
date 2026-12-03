@@ -1004,7 +1004,7 @@ A resource server that requires actor-profile information but does not apply [Ac
 * When `act` is present, implementations MUST NOT substitute `client_id`, `azp`, or another client-identity signal for it.
 * When several actors share a client registration, an actor credential that names each actor, such as a workload identity credential, gives each a distinct (`act.iss`, `act.sub`) pair.  A JWT client assertion or the [`may_act`](#may-act) path instead names the shared client, so recipients cannot tell those actors apart.
 * Issuers MUST NOT rewrite `client_id` or `azp` to represent delegation ([Common Issuance Rules](#common-issuance)).
-* An AS MUST NOT waive an explicit-delegation requirement that applies to a request solely because the client uses a different grant type.
+* An AS MUST NOT waive a requirement for explicit delegation ([Determine the Presenter and Binding](#token-exchange-presenter-model)) that applies to a request solely because the client uses a different grant type.
 
 ## Subject Namespace Translation {#subject-namespace-translation}
 
