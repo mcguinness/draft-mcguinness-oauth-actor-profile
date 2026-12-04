@@ -1084,22 +1084,18 @@ The author thanks the OAuth Working Group for the specifications on which this p
 
 -03
 
-* Narrowed the base to actor representation, actor establishment and authorization, chain propagation, presenter binding, and resource server validation across Token Exchange, JWT assertion grants, and refresh; Transaction Tokens, the TTS, and workload identity credentials move to a companion profile.
-* Applied the profile's procedures only where Applicability requires it or the issuer's configuration selects it, and required an implemented credential validation profile before an inbound `act` is processed.
-* Removed the `sub_profile` processing rules and the `entity_profiles_supported` metadata, and reduced `actor_profile_token_exchange` to its three token-type arrays; an actor's `sub_profile` is an ordinary extension member.
-* Rejected an actor that identifies the subject, whether inbound, new, or carried into the issued token, at both issuer and resource server.
-* Made a `client_id`-based actor identifier unique across tenants and distinct from subject identifiers through a stable client-namespace `act.iss`, let equal identifiers from one namespace match without a mapping, and asked actors that share a client registration to present their own credentials.
-* Bound a delegated token only to a key or certificate established as the outermost actor's, from a closed list of evidence; a requested, established key binds the output outside Token Exchange and on presenter rebind, and a binding that is required, or requested on direct redemption of an unbound assertion grant, but cannot be met is rejected with `invalid_request`.
-* Gave each `subject_token` type its continuation, rebind, and scope-ceiling rules, gave continuation precedence over the `may_act` path, and rejected a Token Exchange that needs two DPoP keys unless a companion profile defines how to convey both.
-* Gave assertion grants a recognition rule and a `subject_token_type`, applied ID-JAG's redemption rules on Token Exchange, required a client that directly redeems an unbound grant to be its outermost actor or a redeemer that the grant names, and rejected an ID Token that carries `act`.
-* Kept the independent delegation-basis requirement and single use for self-issued grants.
-* Required positive evidence of completeness or total depth, made a known omission mark a chain incomplete for every recipient, and limited `chain_complete: true` to established completeness.
-* Treated a recorded refresh chain as grant state, carried unchanged (an equal parsed JSON value), and gave unusable and revoked refresh grants `invalid_grant`.
-* Required the resource server's (subject, actor) check for every request accepted as delegated, extended its issuer trust to the actor pair, and barred rejecting visible depth 2 on paths configured for nested chains.
-* Gave more rejections an error code and a precedence, and extended refusal of tokens that rely on a revoked delegation to continuation and refresh.
-* Widened the companion extension points to input and output token types, grant types, sources of a new actor, and methods that establish an actor's key, and required a chain-wide companion claim to define its absence.
-* Required explicit permission for an unbound output whose `token_type` is `N_A`, including on bearer continuation, and barred copying an unrecognized top-level claim into an issued token.
-* Rewrote the document: one issuance procedure for every grant, with each grant section defining only its inputs; tables where outcomes vary; each rule stated once; fewer requirements with no observable outcome.
+* Narrowed the base to actor representation, chain propagation, presenter binding, and resource server validation; Transaction Tokens, the TTS, and workload credentials move to a companion profile.
+* Removed the `sub_profile` rules and `entity_profiles_supported`, and reduced `actor_profile_token_exchange` to three token-type arrays.
+* Rewrote the processing as one issuance procedure for every grant, with each grant section defining only its inputs.
+* Applied the profile only where it is required or elected, and only to inputs that have a validation profile.
+* Rejected an actor that identifies the subject, and made client-based actor identifiers stable and unique across tenants.
+* Bound tokens only to a key established as the actor's, and required binding when it is requested and established.
+* Gave each subject token type its continuation, rebind, and scope-ceiling rules, with continuation before `may_act`.
+* Added a redeemer check for unbound assertion grants and separated issuer authority from local actor policy.
+* Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.
+* Required the resource server's (subject, actor) check for every request accepted as delegated.
+* Gave more rejections an error code and a precedence.
+* Widened the companion extension points and barred copying unrecognized claims into issued tokens.
 
 -02
 
