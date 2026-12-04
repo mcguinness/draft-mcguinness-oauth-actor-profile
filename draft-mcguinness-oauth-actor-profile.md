@@ -271,7 +271,7 @@ Such a recipient MUST also reject a chain that an omission marking it recognizes
 
 ## Omitting Prior Actors {#omit-prior-actors}
 
-By default, an issuer that carries a chain forward or extends it includes all of it or rejects the request.  An issuer MAY omit inner actor objects only when both of the following hold:
+By default, an issuer that carries a chain forward or extends it includes all of it or rejects the request.  Except on the `refresh_token` grant, which never omits actors ([Refresh Token Grant](#refresh-token-grant)), an issuer MAY omit inner actor objects only when both of the following hold:
 
 *  a profile or trust agreement permits it; and
 *  that profile or agreement binds every party that relies on the issuer's chains, including recipients of derived tokens, to recognize the omission and carry its marking forward.
