@@ -404,7 +404,10 @@ Table of Contents
    object unless another specification or local policy defines them.
    Extension members identify or describe the actor (Section 4.1 of
    [RFC8693]), and their names follow the claim-name rules of Section 4
-   of [RFC7519].
+   of [RFC7519].  A recipient whose policy depends on an extension
+   member, such as an actor classification, MUST NOT treat that member's
+   absence, or a value that it does not recognize, as satisfying the
+   policy.
 
    An actor object without iss conforms to [RFC8693] but not to this
    profile.  Implementations MUST NOT infer semantics for its absent
@@ -460,10 +463,10 @@ Table of Contents
    trusted context establishes that the same authority assigned both in
    one namespace in which they are unique, or when configured mapping
    rules establish it.  String similarity and shared naming patterns do
-   not.  When no mapping applies or reconciliation fails, an
-   implementation MUST treat the identifiers as distinct.  It MUST then
-   reject a request or token whose processing requires them to identify
-   the same entity.
+   not.  If neither condition establishes that the identifiers identify
+   the same entity, an implementation MUST treat them as distinct.  It
+   MUST then reject a request or token whose processing requires them to
+   identify the same entity.
 
 4.4.  Delegation Chains
 
@@ -1129,18 +1132,19 @@ Table of Contents
    across every tenant that the AS serves.  The AS sets act.iss for such
    a pair to a stable identifier of its client namespace, instead of its
    issuer identifier, when its client identifiers are unique only within
-   a tenant (that tenant's client namespace) or share a namespace with
-   the subject identifiers that it issues.  It uses that value for the
-   client consistently, not only when a collision occurs, so that one
-   actor has one pair.  An AS that needs such an identifier and has none
-   MUST reject with actor_unauthorized a request that requires the
-   client as actor.  A pair that the AS derives from a client's
-   client_id identifies that client under Identifier Reconciliation
-   (Section 4.3).  When several actors share one client registration,
-   each actor SHOULD present an actor credential that names it, such as
-   a JWT access token issued to it, so that each has a distinct
-   (act.iss, act.sub); a JWT client assertion or the may_act path names
-   only the shared client.
+   a tenant (that tenant's client namespace), or when a pair using its
+   issuer identifier could equal the (iss, sub) of a different entity in
+   a token it issues, as when its client and user registries can contain
+   the same identifier.  It uses that value for the client consistently,
+   not only when a collision occurs, so that one actor has one pair.  An
+   AS that needs such an identifier and has none MUST reject with
+   actor_unauthorized a request that requires the client as actor.  A
+   pair that the AS derives from a client's client_id identifies that
+   client under Identifier Reconciliation (Section 4.3).  When several
+   actors share one client registration, each actor SHOULD present an
+   actor credential that names it, such as a JWT access token issued to
+   it, so that each has a distinct (act.iss, act.sub); a JWT client
+   assertion or the may_act path names only the shared client.
 
    The same holds for a credential whose issuer scopes sub by tenant,
    such as a JWT access token from a multi-tenant AS.  It establishes a
@@ -1379,8 +1383,10 @@ Table of Contents
    *  an independent delegation basis other than the assertion
       establishes that the outermost actor may act for sub.
 
-   Accepting a self-issued assertion is outside the interoperable scope
-   of this document (Self-Issued Grants (Section 13.2)).
+   An AS that accepts self-issued JWT assertion grants MUST accept them
+   only within its own trust domain.  Accepting a self-issued assertion
+   is outside the interoperable scope of this document (Self-Issued
+   Grants (Section 13.2)).
 
    Direct redemption carries the assertion's chain forward (Identifying
    the Actor (Section 5.2)).  If the assertion carries no top-level cnf,
@@ -1917,8 +1923,8 @@ Table of Contents
    specification expressly permits repeated redemption of a sender-
    constrained grant (JWT Assertion Grants (Section 7)).  The enabling
    specification or policy defines the other controls, such as keys
-   pinned for the self-issuing party.  Deployments confine such grants
-   to a single trust domain.
+   pinned for the self-issuing party.  The AS accepts such grants only
+   within its own trust domain (JWT Assertion Grants (Section 7)).
 
 13.3.  Confused Deputy and Authorization Bypass
 
