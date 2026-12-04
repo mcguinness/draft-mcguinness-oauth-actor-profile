@@ -932,10 +932,14 @@ Table of Contents
    When issuing a token under this profile, an issuer MUST NOT copy an
    unrecognized top-level claim from an input token unless a
    specification or local policy that it applies identifies the claim as
-   one that issuers carry unchanged.  A claim carried this way is not
-   asserted by the issuer; its meaning comes from the specification that
-   defines it.  Constructing the Issued Chain (Section 5.4) governs the
-   preservation of members within inherited actor objects.
+   one that issuers carry unchanged.  The issuer's signature covers a
+   claim carried this way, but carrying it shows only that the claim was
+   in an input token: it shows neither who originated the value nor that
+   the issuer verified what the claim states.  A recipient that needs
+   either relies on the specification that defines the claim, such as
+   evidence that the claim itself carries.  Constructing the Issued
+   Chain (Section 5.4) governs the preservation of members within
+   inherited actor objects.
 
    Client identifiers MUST retain their client-identity meaning, and the
    AS MUST NOT rewrite client_id or azp to represent delegation.  A JWT
@@ -1148,10 +1152,12 @@ Table of Contents
 
    The same holds for a credential whose issuer scopes sub by tenant,
    such as a JWT access token from a multi-tenant AS.  It establishes a
-   new actor only when local policy maps it to a pair that identifies
-   one actor across that issuer's tenants, and the AS then uses the
-   mapped pair.  Without such a mapping, the AS MUST reject the request
-   with invalid_request.
+   new actor only when validated tenant context identifies the issuer's
+   tenant namespace in which sub is unique.  The AS then keeps the
+   credential's sub as act.sub and sets act.iss to a stable identifier
+   of that tenant namespace, such as a tenant-specific issuer identifier
+   that the credential's issuer defines.  Without such context, the AS
+   MUST reject the request with invalid_request.
 
    A JWT access token uses actor_token_type=urn:ietf:params:oauth:token-
    type:access_token.  A client assertion [RFC7523] uses
@@ -1326,7 +1332,8 @@ Table of Contents
    MUST NOT issue a non-delegated token instead if the request does any
    of the following:
 
-   *  supplies an actor_token;
+   *  presents an actor_token, or another credential or parameter that a
+      companion profile defines to establish a new actor;
 
    *  carries an inbound chain; or
 
