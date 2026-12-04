@@ -693,6 +693,15 @@ When several checks fail, the AS returns an error from the first of these groups
 `authorization_grant_profiles_supported`:
 : OPTIONAL.  The AS metadata ({{RFC8414}}) array that {{I-D.ietf-oauth-identity-assertion-authz-grant}} defines.  An AS that processes JWT authorization grants carrying `act` under this profile SHOULD include `urn:ietf:params:oauth:grant-profile:actor-profile`.  The value advertises the processing of [JWT Assertion Grants](#jwt-assertion-grants) on the paths where the AS applies this profile, not the grant types it accepts.  An AS that advertises it MUST list in `grant_types_supported` each grant type it accepts for direct redemption of such grants: `urn:ietf:params:oauth:grant-type:jwt-bearer`, `urn:ietf:params:oauth:grant-type:jwt-dpop` ({{Section 5.2 of I-D.parecki-oauth-jwt-dpop-grant}}), or both.
 
+`actor_profile_token_exchange`:
+: OPTIONAL.  A JSON object that advertises the Token Exchange inputs and outputs that the AS accepts in requests to which this profile can apply.  When the parameter is absent, the AS makes no claim about Token Exchange support under this profile.  Its members are OPTIONAL JSON arrays of token type URIs:
+
+  *  `subject_token_types_supported`: values of `subject_token_type`.  This document uses `urn:ietf:params:oauth:token-type:jwt`, `urn:ietf:params:oauth:token-type:id-jag`, `urn:ietf:params:oauth:token-type:access_token`, `urn:ietf:params:oauth:token-type:id_token`, and `urn:ietf:params:oauth:token-type:refresh_token`.
+  *  `actor_token_types_supported`: values of `actor_token_type`.  This document uses `urn:ietf:params:oauth:token-type:jwt` and `urn:ietf:params:oauth:token-type:access_token`.
+  *  `requested_token_types_supported`: values of `requested_token_type`.  This document uses `urn:ietf:params:oauth:token-type:access_token`, `urn:ietf:params:oauth:token-type:jwt`, and `urn:ietf:params:oauth:token-type:id-jag`.
+
+  Companion profiles can add values ([Extension Points](#companion-profile-extensibility)).
+
 ## Protected Resource Metadata {#protected-resource-metadata}
 
 `actor_profile_required`:
@@ -772,6 +781,15 @@ IANA is requested to register the following value in the "OAuth URI" registry:
 
 *  URN: `urn:ietf:params:oauth:grant-profile:actor-profile`
 *  Common Name: OAuth Actor Profile for Delegation
+*  Change Controller: IETF
+*  Reference: [Authorization Server Metadata](#authorization-server-metadata) of this document
+
+## OAuth Authorization Server Metadata Registry
+
+IANA is requested to register the following value in the "OAuth Authorization Server Metadata" registry ({{RFC8414}}):
+
+*  Metadata Name: `actor_profile_token_exchange`
+*  Metadata Description: JSON object advertising the Token Exchange inputs and outputs that the AS accepts in requests to which this profile can apply
 *  Change Controller: IETF
 *  Reference: [Authorization Server Metadata](#authorization-server-metadata) of this document
 
@@ -1049,7 +1067,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 
 * Narrowed the base to actor representation, actor establishment and authorization, chain propagation, presenter binding, and resource server validation across Token Exchange, JWT assertion grants, and refresh; Transaction Tokens, the TTS, and workload identity credentials move to a companion profile.
 * Applied the profile's procedures only where Applicability requires it or the issuer's configuration selects it, and required an implemented credential validation profile before an inbound `act` is processed.
-* Removed the `sub_profile` processing rules and the `actor_profile_token_exchange` and `entity_profiles_supported` metadata; an actor's `sub_profile` is an ordinary extension member.
+* Removed the `sub_profile` processing rules and the `entity_profiles_supported` metadata, and reduced `actor_profile_token_exchange` to its three token-type arrays; an actor's `sub_profile` is an ordinary extension member.
 * Rejected an actor that identifies the subject, whether inbound, new, or carried into the issued token, at both issuer and resource server.
 * Made a `client_id`-based actor identifier unique across tenants, which can change an actor's pair from -02.
 * Bound a delegated token only to a key or certificate established as the outermost actor's, from a closed list of evidence; a requested, established key binds the output outside Token Exchange and on presenter rebind, and a binding that is required, or requested on direct redemption of an unbound assertion grant, but cannot be met is rejected with `invalid_request`.
