@@ -441,16 +441,18 @@ Table of Contents
                     Table 3: Roles of Delegation Claims
 
    The (act.iss, act.sub) pair is the actor's canonical identifier.  An
-   outermost actor identifies the subject if its pair equals the token's
-   (iss, sub) in a namespace in which that pair is unique, or if
-   Identifier Reconciliation (Section 4.3), using any validated tenant
-   context, establishes that the two identify the same entity.  Such a
-   token does not represent delegation; Validating an Inbound Chain
-   (Section 5.1), Constructing the Issued Chain (Section 5.4), and
-   Validating a Delegated Request (Section 9.1) reject it.  A recipient
-   MUST NOT infer delegation from client_id, azp, or other client
-   identity alone.  When act is present, an implementation MUST NOT
-   substitute client_id, azp, or another client-identity signal for it.
+   actor identifier SHOULD remain stable across rotation of its
+   presenter key.  An outermost actor identifies the subject if its pair
+   equals the token's (iss, sub) in a namespace in which that pair is
+   unique, or if Identifier Reconciliation (Section 4.3), using any
+   validated tenant context, establishes that the two identify the same
+   entity.  Such a token does not represent delegation; Validating an
+   Inbound Chain (Section 5.1), Constructing the Issued Chain
+   (Section 5.4), and Validating a Delegated Request (Section 9.1)
+   reject it.  A recipient MUST NOT infer delegation from client_id,
+   azp, or other client identity alone.  When act is present, an
+   implementation MUST NOT substitute client_id, azp, or another client-
+   identity signal for it.
 
 4.3.  Identifier Reconciliation
 
@@ -1122,7 +1124,11 @@ Table of Contents
    actor has one pair.  An AS that needs such an identifier and has none
    MUST reject a request that requires the client as actor with
    actor_unauthorized.  Such a pair identifies that client under
-   Identifier Reconciliation (Section 4.3).
+   Identifier Reconciliation (Section 4.3).  When several actors share
+   one client registration, each actor SHOULD present an actor
+   credential that names it, such as a JWT access token issued to it, so
+   that each has a distinct (act.iss, act.sub); a JWT client assertion
+   or the may_act path names only the shared client.
 
    The same holds for a credential whose issuer scopes sub by tenant,
    such as a JWT access token from a multi-tenant AS.  It establishes a
@@ -1252,35 +1258,39 @@ Table of Contents
    request that establishes exactly the inbound outermost actor's
    (act.iss, act.sub) is a rebind.
 
-   +==============+============================+======================+
-   | Transition   | Evidence                   | Issued token's       |
-   |              |                            | presenter and        |
-   |              |                            | binding              |
-   +==============+============================+======================+
-   | Bound        | The requester MUST prove   | The same presenter;  |
-   | continuation | possession of the          | a sender-constrained |
-   |              | subject_token's top-level  | output keeps that    |
-   |              | binding.                   | binding.             |
-   +--------------+----------------------------+----------------------+
-   | Bearer       | The subject_token has no   | The same presenter,  |
-   | continuation | top-level binding, and the | unbound.  If binding |
-   |              | authenticated requester    | is required, the AS  |
-   |              | matches the outermost      | MUST reject the      |
-   |              | (act.iss, act.sub) under   | request with         |
-   |              | Identifier Reconciliation  | invalid_request.     |
-   |              | (Section 4.3).             |                      |
-   +--------------+----------------------------+----------------------+
-   | Rebind       | A source of a new actor    | The new presenter,   |
-   |              | (Identifying the Actor     | bound as Binding the |
-   |              | (Section 5.2)) establishes | Token (Section 5.5)  |
-   |              | the new presenter, and the | specifies.  For a    |
-   |              | subject_token's type       | sender-constrained   |
-   |              | permits rebind.  The AS    | output, the AS MUST  |
-   |              | MUST validate any          | verify the new       |
-   |              | presenter proof that the   | presenter's proof    |
-   |              | deployment requires, even  | under the output     |
-   |              | for an unbound output.     | binding mechanism.   |
-   +--------------+----------------------------+----------------------+
+   +==============+===========================+=======================+
+   | Transition   | Evidence                  | Issued token's        |
+   |              |                           | presenter and binding |
+   +==============+===========================+=======================+
+   | Bound        | The requester MUST prove  | The same presenter; a |
+   | continuation | possession of the         | sender-constrained    |
+   |              | subject_token's top-level | output keeps that     |
+   |              | binding.                  | binding.              |
+   +--------------+---------------------------+-----------------------+
+   | Bearer       | The subject_token has no  | The same presenter,   |
+   | continuation | top-level binding, and    | unbound.  If binding  |
+   |              | the authenticated         | is required, or the   |
+   |              | requester matches the     | output's token_type   |
+   |              | outermost (act.iss,       | is N_A and its        |
+   |              | act.sub) under Identifier | specification does    |
+   |              | Reconciliation            | not explicitly permit |
+   |              | (Section 4.3).            | an unbound output,    |
+   |              |                           | the AS MUST reject    |
+   |              |                           | the request with      |
+   |              |                           | invalid_request.      |
+   +--------------+---------------------------+-----------------------+
+   | Rebind       | A source of a new actor   | The new presenter,    |
+   |              | (Identifying the Actor    | bound as Binding the  |
+   |              | (Section 5.2))            | Token (Section 5.5)   |
+   |              | establishes the new       | specifies.  For a     |
+   |              | presenter, and the        | sender-constrained    |
+   |              | subject_token's type      | output, the AS MUST   |
+   |              | permits rebind.  The AS   | verify the new        |
+   |              | MUST validate any         | presenter's proof     |
+   |              | presenter proof that the  | under the output      |
+   |              | deployment requires, even | binding mechanism.    |
+   |              | for an unbound output.    |                       |
+   +--------------+---------------------------+-----------------------+
 
                       Table 7: Presenter Transitions
 
@@ -1414,7 +1424,8 @@ Table of Contents
       authentication or to bind the issued token does not count); or
 
    *  it is self-issued, and the specification that enables it does not
-      expressly permit repeated redemption.
+      expressly permit repeated redemption; local policy that enables
+      self-issued grants does not by itself permit it.
 
    This includes an ID-JAG that Section 4.4.4 of
    [I-D.ietf-oauth-identity-assertion-authz-grant] would let a client
@@ -1623,11 +1634,12 @@ Table of Contents
 
    A chain_complete value of false leaves the subject and the outermost
    actor available for authorization.  An RS that receives
-   chain_complete: false without act in an active response MUST reject
-   the token with HTTP 401 and invalid_token.  An introspecting RS MUST
-   process the response as it would the equivalent JWT (Validating a
-   Delegated Request (Section 9.1)), including Actor Authorization
-   (Section 9.2).
+   chain_complete, with either value, without act in an active response
+   MUST reject the token with HTTP 401 and invalid_token.  An active
+   response with neither member can still serve a request that has no
+   delegated-access requirement.  An introspecting RS MUST process the
+   response as it would the equivalent JWT (Validating a Delegated
+   Request (Section 9.1)), including Actor Authorization (Section 9.2).
 
    For a revoked delegated token, the response is "active": false
    (Section 2.2 of [RFC7662]) and MUST NOT include act.
@@ -1878,10 +1890,12 @@ Table of Contents
    the delegation, so the grant alone would let an attacker assert any
    (subject, actor) pair.  This profile therefore rejects such grants by
    default and, when they are enabled, requires an independent
-   delegation basis and single use (JWT Assertion Grants (Section 7)).
-   The enabling specification or policy defines the other controls, such
-   as keys pinned for the self-issuing party.  Deployments confine such
-   grants to a single trust domain.
+   delegation basis and single use, unless the enabling specification
+   expressly permits repeated redemption of a sender-constrained grant
+   (JWT Assertion Grants (Section 7)).  The enabling specification or
+   policy defines the other controls, such as keys pinned for the self-
+   issuing party.  Deployments confine such grants to a single trust
+   domain.
 
 13.3.  Confused Deputy and Authorization Bypass
 
