@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                         3 December 2026
-Expires: 6 June 2027
+Intended status: Standards Track                         4 December 2026
+Expires: 7 June 2027
 
 
                    OAuth Actor Profile for Delegation
@@ -56,7 +56,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 6 June 2027.
+   This Internet-Draft will expire on 7 June 2027.
 
 Copyright Notice
 
@@ -1025,8 +1025,11 @@ Table of Contents
        act.iss.  String equality of iss and act.sub alone is not
        sufficient.  The AS MUST reject a self-issued assertion grant
        with invalid_grant unless another specification or local policy
-       enables it.  Accepting one is outside the interoperable scope of
-       this document (Self-Issued Authorization Grants (Section 12.2)).
+       enables it and an independent delegation basis (Delegation Chains
+       (Section 3.6)) other than the grant itself establishes that the
+       outermost actor may act for sub.  Accepting one is outside the
+       interoperable scope of this document (Self-Issued Authorization
+       Grants (Section 12.2)).
 
    2.  The AS MUST validate the assertion's act claim under Validate the
        Inbound Chain (Section 3.6.1) and apply the delegation check in
@@ -2503,10 +2506,11 @@ Table of Contents
    relationship, so the grant alone would let an attacker assert an
    arbitrary (subject, actor) pair.  Validate Delegation When an Actor
    Is Present (Section 4.2) therefore requires rejecting such grants by
-   default.  A specification or local policy that enables them defines
-   the controls that replace that missing vouching, such as keys pinned
-   for the self-issuing party, replay protection, and an independent
-   delegation basis.  Deployments confine such grants to a single trust
+   default, and requires an independent delegation basis other than the
+   grant when they are enabled.  A specification or local policy that
+   enables them defines the other controls that replace that missing
+   vouching, such as keys pinned for the self-issuing party and replay
+   protection.  Deployments confine such grants to a single trust
    domain.
 
 12.3.  Confused Deputy
@@ -3223,20 +3227,21 @@ Document History
       dependencies and of this document, made most requirements with no
       observable outcome descriptive, split long sentences and condition
       chains into lists, named each error code at its check with one
-      table of input-validation codes by grant type, left self-issued
-      grant controls to the specification that enables them, and dropped
-      the introspection rule that rejected a token without act when only
-      token context indicated delegation.
+      table of input-validation codes by grant type, retained the
+      independent delegation-basis requirement for self-issued grants
+      and left additional controls to the enabling specification or
+      local policy, and dropped the introspection rule that rejected a
+      token without act when only token context indicated delegation.
 
    *  Rejected an actor that identifies the subject, whether inbound,
       new, or carried into the issued token, at both issuer and resource
       server, and prohibited deriving an actor pair equal to the token's
       (iss, sub) for a different entity.
 
-   *  Made a client_id-based actor identifier unique across tenants,
+   *  Made a client_id-based actor identifier unique across tenants and
       took a WIMSE actor's act.iss from its Workload Identifier Origin,
-      and required a WPT's wth to cover a workload-credential
-      actor_token.
+      both of which can change an actor's pair from -02, and required a
+      WPT's wth to cover a workload-credential actor_token.
 
    *  Bound a delegated token only to a key or certificate established
       as the outermost actor's, from a closed list of evidence; a
@@ -3268,14 +3273,14 @@ Document History
       actor pair, gave each failed decision one error, and barred
       rejecting visible depth 2 on paths configured for nested chains.
 
-   *  Gave every rejection an error code and precedence, including an
+   *  Gave more rejections an error code and a precedence, including an
       output chain the issuer cannot produce, a non-delegated exchange
       that policy requires to be delegated, and a failed proof that
       authenticates the client.
 
-   *  Required a policy-required revocation check at any position in the
-      chain; an AS that knows a delegation is revoked refuses tokens
-      that rely on it.
+   *  Extended refusal of tokens that rely on a revoked delegation to
+      continuation and refresh; a required revocation check that cannot
+      complete leaves the relationship unconfirmed.
 
    *  Widened the companion extension points to input, grant, and output
       types, sources of a new actor, and methods that establish an
