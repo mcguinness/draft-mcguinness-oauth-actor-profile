@@ -587,7 +587,7 @@ When the grant profile or local policy requires a DPoP- or mTLS-bound grant, the
 An assertion is single-use if either of the following holds:
 
 *  the AS does not enforce a grant-level sender constraint for it, that is, it does not validate the request's proof against the assertion's top-level `cnf` (a proof used only for client authentication or to bind the issued token does not count); or
-*  it is self-issued, and the specification that enables it does not expressly permit repeated redemption.
+*  it is self-issued, and the specification that enables it does not expressly permit repeated redemption; local policy that enables self-issued grants does not by itself permit it.
 
 This includes an ID-JAG that {{Section 4.4.4 of I-D.ietf-oauth-identity-assertion-authz-grant}} would let a client re-submit.  The AS has accepted an assertion's validated (`iss`, `jti`) pair once it has issued a token for that assertion; a request that fails does not consume the pair, and concurrent requests cannot both consume a single-use pair.  While a single-use assertion remains acceptable, including any allowed clock skew, the AS MUST reject it with `invalid_grant` if it has already accepted its pair.  Reuse of any other assertion requires validating its binding on each redemption and remains subject to the grant profile's single-use rules.
 
@@ -760,7 +760,7 @@ An attacker who can inject or forge `act` claims can impersonate any actor and e
 
 ## Self-Issued Grants {#security-self-issued-grants}
 
-In a self-issued assertion grant, the actor is the grant's issuer and asserts its own delegation.  No upstream AS vouches for the actor or the delegation, so the grant alone would let an attacker assert any (subject, actor) pair.  This profile therefore rejects such grants by default and, when they are enabled, requires an independent delegation basis and single use ([JWT Assertion Grants](#jwt-assertion-grants)).  The enabling specification or policy defines the other controls, such as keys pinned for the self-issuing party.  Deployments confine such grants to a single trust domain.
+In a self-issued assertion grant, the actor is the grant's issuer and asserts its own delegation.  No upstream AS vouches for the actor or the delegation, so the grant alone would let an attacker assert any (subject, actor) pair.  This profile therefore rejects such grants by default and, when they are enabled, requires an independent delegation basis and single use, unless the enabling specification expressly permits repeated redemption of a sender-constrained grant ([JWT Assertion Grants](#jwt-assertion-grants)).  The enabling specification or policy defines the other controls, such as keys pinned for the self-issuing party.  Deployments confine such grants to a single trust domain.
 
 ## Confused Deputy and Authorization Bypass
 
