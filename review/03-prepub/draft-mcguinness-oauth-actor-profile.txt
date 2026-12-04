@@ -1044,14 +1044,16 @@ Table of Contents
        treating the assertion as the carrier token.  An act object
        without iss is handled under Actor Object Structure (Section 3.4)
        instead.  On direct redemption, which establishes no new actor,
-       the matching row is the preserved-chain row.  On direct
-       redemption of a grant that carries no top-level cnf, the AS MUST
-       reject the request as an input-validation failure unless the
-       authenticated client matches the outermost (act.iss, act.sub)
-       under Identifier Reconciliation (Section 3.5) or the grant
-       identifies that client as authorized to redeem it under its grant
-       profile, as an ID-JAG's client_id claim does (Section 4.4.1 of
-       [I-D.ietf-oauth-identity-assertion-authz-grant]).
+       the matching row is the preserved-chain row.
+
+       On direct redemption of a grant that carries no top-level cnf,
+       the AS MUST reject the request as an input-validation failure
+       unless the authenticated client matches the outermost (act.iss,
+       act.sub) under Identifier Reconciliation (Section 3.5) or the
+       grant identifies that client as authorized to redeem it under its
+       grant profile, as an ID-JAG's client_id claim does (Section 4.4.1
+       of [I-D.ietf-oauth-identity-assertion-authz-grant]).  The grant
+       profile's client-binding requirements also apply.
 
    3.  The assertion is pre-chained when its act object contains a
        nested act object, or when an omission marking that the AS
@@ -1653,16 +1655,9 @@ Table of Contents
    that binding.  Rebind changes only the output presenter: the
    requester still meets the subject_token type's conditions for using
    it, such as a refresh token's sender constraint (Refresh Token
-   (Section 5.1.5)).  On a presenter rebind, the issuer MAY upgrade any
-   of the following to a sender-constrained output, with the proof and
-   binding that the rebind row of Presenter Evidence and Output Binding
-   (Table 7) requires:
-
-   *  a bearer input;
-
-   *  an ID Token; or
-
-   *  a refresh token.
+   (Section 5.1.5)).  On a presenter rebind, a bearer input, an ID
+   Token, or a refresh token can yield a sender-constrained output, as
+   Output Binding by Proposed Key (Table 5) determines.
 
 6.  Token Issuance
 
@@ -2530,9 +2525,10 @@ Table of Contents
    enables them defines the other controls that replace that missing
    vouching, such as keys pinned for the self-issuing party.  Such
    grants stay single-use unless the enabling specification expressly
-   permits repeated redemption (Verify Grant Binding and Prevent Replay
-   (Section 4.3)).  Deployments confine such grants to a single trust
-   domain.
+   permits repeated redemption and the AS enforces the grant's sender
+   constraint on each redemption (Verify Grant Binding and Prevent
+   Replay (Section 4.3)).  Deployments confine such grants to a single
+   trust domain.
 
 12.3.  Confused Deputy
 
