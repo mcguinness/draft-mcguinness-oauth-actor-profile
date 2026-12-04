@@ -617,8 +617,8 @@ An RS evaluates a JWT access token as delegated when the token carries `act` or 
 
 When it evaluates a token as delegated, the RS MUST:
 
-1.  Validate the token under {{Section 4 of RFC9068}}, and `nbf`, when present, under {{RFC7519}}.  Validate a `cnf.jkt` binding under {{Section 7 of RFC9449}} and a `cnf.x5t#S256` binding under {{Section 3 of RFC8705}}.  Verify that the issuer is trusted for the claims it carries.  For a conforming outermost actor, that includes its (`act.iss`, `act.sub`) pair, as [Validating an Inbound Chain](#validate-inbound-chain) requires of an AS; for an actor object processed under local rules, local policy decides that trust.
-2.  Reject a token without `act` or with more visible hops than its depth limit, and apply the completeness and total-depth rules of [Delegation Chains](#delegation-chains) that its policy requires.  Where conformance is required ([Applicability](#applicability)), apply [Actor Object](#actor-object-structure) to every visible actor object; otherwise, the RS MAY process a nonconforming `act` under local rules without inferring semantics for absent claims.
+1.  Validate the token under {{Section 4 of RFC9068}}, and `nbf`, when present, under {{RFC7519}}.  Validate a `cnf.jkt` binding under {{Section 7 of RFC9449}} and a `cnf.x5t#S256` binding under {{Section 3 of RFC8705}}.  Verify that the issuer is trusted for the claims that the token carries.  For a conforming outermost actor, that includes its (`act.iss`, `act.sub`) pair, as [Validating an Inbound Chain](#validate-inbound-chain) requires of an AS; for an actor object processed under local rules, local policy decides that trust.
+2.  Reject a token without `act` or with more visible hops than the RS's depth limit, and apply the completeness and total-depth rules of [Delegation Chains](#delegation-chains) that the RS's policy requires.  Where conformance is required ([Applicability](#applicability)), apply [Actor Object](#actor-object-structure) to every visible actor object; otherwise, the RS MAY process a nonconforming `act` under local rules without inferring semantics for absent claims.
 3.  Reject the token if a conforming outermost actor identifies the subject ([Actor Identity](#profile-invariants)).  When local policy expects `client_id` or `azp` to identify the actor, [Identifier Reconciliation](#identifier-reconciliation) applies.
 4.  For a conforming outermost actor, apply [Actor Authorization](#actor-authorization).
 
@@ -648,7 +648,7 @@ For every request that it accepts as delegated under this profile, the RS MUST e
 Accepting a request as delegated under this profile requires a conforming outermost actor; an RS that accepts a token whose `act` lacks `iss` does so outside this profile.  If either check fails or cannot be completed, the RS MUST reject the request:
 
 *  with the response that [Validating a Delegated Request](#validating-delegated-requests) gives for that failure; or
-*  for a subject failure that it does not list, as it would reject a non-delegated request.
+*  for a subject failure not listed there, as it would reject a non-delegated request.
 
 The RS can base the actor check on a delegation registered for the pair, or on the token's `scope` when it trusts the issuer to grant that scope for the subject and actor together.
 
