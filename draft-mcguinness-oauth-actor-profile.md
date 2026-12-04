@@ -512,7 +512,7 @@ A client can present one assertion as both `client_assertion` and `actor_token`.
 
 A JWT access token without `act` makes a service or workload the actor.  The AS validates it under {{RFC9068}}, and local policy MUST trust its issuer for the actor's identity.  The AS MUST reject the request with `invalid_request` unless a value of its `aud` identifies an audience that the AS accepts for actor credentials, and MUST NOT reject it solely because `aud` omits the token endpoint.  A token without a top-level `cnf` is acceptable only when its `sub` identifies the authenticated client under [Identifier Reconciliation](#identifier-reconciliation); otherwise, the AS MUST reject the request with `invalid_request`.
 
-## The may_act Path {#may-act}
+## Authorized Actor Claim {#may-act}
 
 A `may_act` claim ({{Section 4.4 of RFC8693}}) in a validated `subject_token` MAY satisfy the delegation check ([Delegation Check](#delegation-check)) for an actor established by other means, without a separately registered grant.  The AS MUST NOT copy `may_act` into any issued token.  A `may_act` claim is usable only when both of the following hold:
 
@@ -533,7 +533,7 @@ A Token Exchange is delegated when it establishes a new actor or carries an inbo
 
 For a non-delegated exchange, the AS applies {{RFC8693}} and local policy, and the requester MUST prove possession of any top-level binding of the `subject_token`.  The AS MUST reject a non-delegated exchange with `actor_unauthorized` if it knows that AS policy, the client's registration, or resource policy requires delegation for the request.  It MUST NOT waive that requirement because the client uses a different grant type.  The AS MAY also reject a non-delegated exchange with `actor_unauthorized` for other actor-policy reasons.
 
-For a delegated exchange, the AS MUST apply exactly one transition from the following table, and MUST reject a request that meets none with `invalid_request`, except a request that [The may_act Path](#may-act) rejects with `actor_unauthorized`.  Continuation is available only for a `subject_token` whose type allows it ([Subject Tokens](#subject-token-rules)) and only when no new actor is established.  A request that establishes exactly the inbound outermost actor's (`act.iss`, `act.sub`) is a rebind.
+For a delegated exchange, the AS MUST apply exactly one transition from the following table, and MUST reject a request that meets none with `invalid_request`, except a request that [Authorized Actor Claim](#may-act) rejects with `actor_unauthorized`.  Continuation is available only for a `subject_token` whose type allows it ([Subject Tokens](#subject-token-rules)) and only when no new actor is established.  A request that establishes exactly the inbound outermost actor's (`act.iss`, `act.sub`) is a rebind.
 
 | Transition | Evidence | Issued token's presenter and binding |
 |---|---|---|
