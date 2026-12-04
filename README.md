@@ -6,16 +6,17 @@ This is the working area for a family of individual Internet-Drafts that make OA
 
 ## The Document Family
 
-The family is one base profile plus three optional companion profiles.  Each document answers a distinct question about a delegated token, with a distinct signer as its trust anchor:
+The family is one base profile plus four optional companion profiles.  Each document answers a distinct question about a delegated token, with the trust anchors shown below:
 
 | Document | Question it answers | Evidence signer |
 |---|---|---|
 | Actor Profile (base) | Who is acting, and through whom? | Outer token issuer |
+| Transaction Tokens and Workload Credentials | How does a workload obtain and present a delegated Transaction Token? | Workload credential issuer and Transaction Token Service |
 | Actor Receipts | Which issuer added each hop, and when? | Each hop's authorization server |
 | Actor Proofs | Did the actor itself participate, and toward what target? | Each hop's actor |
 | Authority Bounds | Did authority ever widen across the chain? | Each hop's authorization server |
 
-**How they relate.**  The base profile defines the representation layer: a normalized RFC 8693 `act` chain that every companion aligns against, and that stands alone with no dependency on the companions.  The companions add evidence layers on top:
+**How they relate.**  The base profile defines the representation layer: a normalized RFC 8693 `act` chain that every companion aligns against, and that stands alone with no dependency on the companions.  The Transaction Token companion supplies token- and credential-specific processing. Three companions add evidence:
 
 * **Receipts and proofs are parallel per-hop evidence arrays** (`actor_receipts`, `actor_proofs`) carried inside the token, aligned index-for-index with the visible `act` chain, hash-chained internally, byte-preserved, and verifiable by any recipient offline, with no retained-state or retrieval dependency on the issuing servers.  They attest the same hops from opposite sides of the trust relationship: the receipt says "this authorization server validated and added this hop"; the proof says "this actor signed its own participation and the target it authorized, before issuance."  When both are present, sibling references (`proof_jti`, `receipt_jti`) bind the two chains together.
 * **Bounds rides inside receipts** as per-receipt claims recording the authority values (`scope`, `aud`, `resource`, `authorization_details`) in effect at each hop, with cross-hop monotonicity rules: `scope` and `authorization_details` may narrow but not widen (and `aud` and `resource` when a resource server requires it), except at an explicit re-authorization that the hop's issuer records in its receipt, naming the dimensions it resets.  When proofs are also present, bounds cross-checks issued authority against actor-consented target bindings.
@@ -24,12 +25,16 @@ Each companion is independently adoptable, and the layers are matched to their t
 
 ## OAuth Actor Profile for Delegation
 
-The base profile.  Normalizes how delegation is represented in tokens across OAuth grant types (Token Exchange, JWT assertion grants, actor tokens, Transaction Tokens): a conforming `act` chain with issuer-namespaced actor identifier pairs, actor classification via `sub_profile`, delegation-authorization processing rules for authorization servers and Transaction Token Services, resource-server validation and error semantics, and introspection behavior.  Published and self-contained; everything else in this repository builds on it.
+The base profile defines actor identity, chain propagation, presenter binding, and resource authorization across Token Exchange, JWT assertion grants, and refresh.
 
 * [Editor's Copy](https://mcguinness.github.io/draft-mcguinness-oauth-actor-profile/#go.draft-mcguinness-oauth-actor-profile.html)
 * [Datatracker Page](https://datatracker.ietf.org/doc/draft-mcguinness-oauth-actor-profile)
 * [Individual Draft](https://datatracker.ietf.org/doc/html/draft-mcguinness-oauth-actor-profile)
 * [Compare Editor's Copy to Individual Draft](https://mcguinness.github.io/draft-mcguinness-oauth-actor-profile/#go.draft-mcguinness-oauth-actor-profile.diff)
+
+## Transaction Tokens and Workload Credentials
+
+Workload actor identification, Transaction Token exchange and issuance, and resource server validation. [Companion draft](draft-mcguinness-oauth-actor-transaction-tokens.md)
 
 ## OAuth Actor Receipts for Delegation Provenance
 
