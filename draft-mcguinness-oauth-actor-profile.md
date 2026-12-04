@@ -418,7 +418,7 @@ A per-actor confirmation member such as `act.cnf` is extension data with no proo
 The issued scope MUST NOT exceed any ceiling that the input sets ([Subject Tokens](#subject-token-rules)).  The AS can reduce it further under local policy, including on the basis of the subject and the outermost actor.  The AS MUST reject the request:
 
 *  with `invalid_scope`, if no scope remains before actor-based restrictions, or if it completes its evaluation without establishing the ceiling in the output's scope vocabulary; or
-*  if only actor-based restrictions leave no scope, with `actor_unauthorized` when the actor is categorically unauthorized for the scope that remained, and with `invalid_scope` otherwise.
+*  if only actor-based restrictions leave no scope, with `actor_unauthorized` when local policy bars the actor from acting for the subject at that resource altogether, and with `invalid_scope` when the actor may act there but none of the requested scope can be granted.
 
 A temporary failure that prevents the evaluation is a server error.
 
