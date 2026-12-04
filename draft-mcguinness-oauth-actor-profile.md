@@ -92,7 +92,7 @@ informative:
 
 --- abstract
 
-This document defines a common representation of delegated actors in OAuth JSON Web Token (JWT) assertion grants and JWT access tokens.  It profiles the `act` claim defined by OAuth 2.0 Token Exchange and requires issuer-scoped actor identifiers.  It specifies how an actor is established and authorized, how the delegation chain propagates through Token Exchange, JWT assertion grants, and refresh, how the actor relates to a sender-constrained presenter, and how resource servers validate delegated requests, so that issuers and resource servers in different trust domains interpret delegated actors consistently.
+This document defines a common representation of delegated actors in OAuth JSON Web Token (JWT) assertion grants and JWT access tokens.  It profiles the `act` claim defined by OAuth 2.0 Token Exchange and requires issuer-scoped actor identifiers.  It specifies how an actor is established and authorized; how the delegation chain propagates through Token Exchange, JWT assertion grants, and refresh; how the actor relates to a sender-constrained presenter; and how resource servers validate delegated requests, so that issuers and resource servers in different trust domains interpret delegated actors consistently.
 
 --- middle
 
@@ -161,7 +161,7 @@ This document uses the OAuth terminology defined in {{RFC6749}} and {{RFC8693}}.
 This document uses the following terms:
 
 Actor:
-: A party that acts for the subject.  A delegated token identifies the current actor, which makes the request and is called the outermost actor, in its top-level `act` object, and any prior actors in the `act` objects nested within it.
+: A party that acts for the subject.  A delegated token identifies the current actor in its top-level `act` object and any prior actors in the `act` objects nested within it.  The current actor makes the request and is called the outermost actor.
 
 Subject:
 : The principal whose authorization is exercised, identified by the token's `sub` claim.
@@ -176,7 +176,7 @@ Grant Profile:
 : A specification that defines how a JWT assertion grant is issued and redeemed, such as ID-JAG {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
 
 Omission Marking:
-: An indication, defined by the profile or trust agreement that permits omission, that an issuer omitted inner actor objects ([Omitting Prior Actors](#omit-prior-actors)).
+: An indication that an issuer omitted inner actor objects ([Omitting Prior Actors](#omit-prior-actors)).  The profile or trust agreement that permits the omission defines the indication.
 
 Examples are illustrative and can omit claims, parameters, or validation steps unrelated to this profile.  This document names nested claims by dot path: `act.sub` is the `sub` member of the `act` object, and `act.act.sub` is the `sub` member of the `act` object nested within it.
 
@@ -191,7 +191,7 @@ Profile conformance is required for a token or assertion in either of these case
 
 For an opaque access token, a documented introspection path that provides equivalent actor information meets that requirement ([Token Introspection](#token-introspection)).  Advertising support for this profile in AS metadata does not by itself require conformance.
 
-An issuer can also elect to issue a conforming token.  It makes that election from its configuration before it validates the request, for example for a grant profile, an endpoint, or a resource.  The shape of an inbound `act` claim, which {{Section 4.1 of RFC8693}} also permits to carry `iss`, does not make that election.  When conformance is neither required nor elected, the issuer processes the request under the applicable grant and token specifications, even if an input carries `act`.  In this document, this profile applies to a request when conformance is required for it or the issuer elects it.
+An issuer can also elect to issue a conforming token.  It makes that election from its configuration before it validates the request, for example for a grant profile, an endpoint, or a resource.  The shape of an inbound `act` claim, which can also carry `iss` under {{Section 4.1 of RFC8693}}, does not make that election.  When conformance is neither required nor elected, the issuer processes the request under the applicable grant and token specifications, even if an input carries `act`.  In this document, this profile applies to a request when conformance is required for it or the issuer elects it.
 
 This document covers the following credentials.  Companion profiles can add others ([Extension Points](#companion-profile-extensibility)).
 
