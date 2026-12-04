@@ -173,7 +173,7 @@ Delegated-Access Requirement:
 : A resource policy that permits a request on a particular path or for a particular operation only when the RS establishes that a distinct actor is authorized to act for the subject.
 
 Grant Profile:
-: A specification that defines how a JWT authorization grant is issued and redeemed, such as ID-JAG {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
+: A specification that defines how a JWT assertion grant is issued and redeemed, such as ID-JAG {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
 
 Omission Marking:
 : An indication, defined by the profile or trust agreement that permits omission, that an issuer omitted inner actor objects ([Omitting Prior Actors](#omit-prior-actors)).
@@ -191,7 +191,7 @@ Profile conformance is required for a token or assertion in either of these case
 
 For an opaque access token, a documented introspection path that provides equivalent actor information meets that requirement ([Token Introspection](#token-introspection)).  Advertising support for this profile in AS metadata does not by itself require conformance.
 
-An issuer can also elect to issue a conforming token.  It makes that election from its configuration before it validates the request, for example for a grant profile, an endpoint, or a resource.  The shape of an inbound `act` claim, which {{Section 4.1 of RFC8693}} also permits to carry `iss`, does not make that election.  When conformance is neither required nor elected, the issuer processes the request under the applicable grant and token specifications, even if an input carries `act`.
+An issuer can also elect to issue a conforming token.  It makes that election from its configuration before it validates the request, for example for a grant profile, an endpoint, or a resource.  The shape of an inbound `act` claim, which {{Section 4.1 of RFC8693}} also permits to carry `iss`, does not make that election.  When conformance is neither required nor elected, the issuer processes the request under the applicable grant and token specifications, even if an input carries `act`.  In this document, this profile applies to a request when conformance is required for it or the issuer elects it.
 
 This document covers the following credentials.  Companion profiles can add others ([Extension Points](#companion-profile-extensibility)).
 
@@ -307,7 +307,7 @@ The AS MUST validate an input before relying on its claims, and MUST complete ev
 
 ## Validating an Inbound Chain {#validate-inbound-chain}
 
-An input that carries `act` is a carrier token.  The AS MUST reject an `act` claim in a `subject_token` or authorization grant as an input-validation failure unless the AS implements a validation profile for that input type, in this document or a companion profile.  Recognizing the input's token type URI is not enough.
+An input that carries `act` is a carrier token.  The AS MUST reject an `act` claim in a `subject_token` or JWT assertion grant as an input-validation failure unless the AS implements a validation profile for that input type, in this document or a companion profile.  Recognizing the input's token type URI is not enough.
 
 Before reading any actor claim, the AS MUST validate the carrier token under the rules for its type.  It MUST then reject the input as an input-validation failure if any of the following holds:
 
@@ -517,7 +517,7 @@ With an `actor_token`, a `may_act` claim that is absent or unusable leaves the d
 
 1.  When continuation is available ([Presenter Transitions](#token-exchange-presenter-model)), the `subject_token` carries a validated chain, and the request meets the continuation evidence, the AS MUST apply continuation, even when `may_act` names the client.
 2.  Otherwise, local policy decides whether the request requires the authenticated client to become a new actor, for example because that client may obtain tokens for the subject only as a delegate.  If it does, the AS MUST reject the request with `actor_unauthorized` unless the client is a confidential client and the `subject_token` carries a usable `may_act` claim.  If it does not, the AS can still use the `may_act` path when the claim is usable; a request that requires no new actor is not rejected merely because its `subject_token` carries `may_act`.
-3.  On the `may_act` path, the requesting client MUST be a confidential client that authenticated in the request.  It becomes the new actor and presenter: `act.sub` is its `client_id`, and `act.iss` follows rule 3 of [Actor Tokens](#actor-tokens).
+3.  On the `may_act` path, where the authenticated client becomes the new actor through a usable `may_act` claim, the requesting client MUST be a confidential client that authenticated in the request.  It becomes the new actor and presenter: `act.sub` is its `client_id`, and `act.iss` follows rule 3 of [Actor Tokens](#actor-tokens).
 
 ## Presenter Transitions {#token-exchange-presenter-model}
 
@@ -546,7 +546,7 @@ When a check on the actor, its proof, or the delegation fails, the AS MUST NOT i
 
 # JWT Assertion Grants {#jwt-assertion-grants}
 
-This section applies, when this profile applies ([Applicability](#applicability)), to a JWT authorization grant ({{RFC7521}}, {{RFC7523}}), including an ID-JAG {{I-D.ietf-oauth-identity-assertion-authz-grant}}, that an AS either redeems directly while it carries `act` or receives as a Token Exchange `subject_token`.  Direct redemption uses the `jwt-bearer` grant type ({{RFC7523}}) or, for a DPoP-bound grant, the `jwt-dpop` grant type ({{I-D.parecki-oauth-jwt-dpop-grant}}).  Actor claims in client authentication assertions are outside the scope of this document.
+This section applies, when this profile applies ([Applicability](#applicability)), to a JWT assertion grant, that is, a JWT authorization grant ({{RFC7521}}, {{RFC7523}}), including an ID-JAG {{I-D.ietf-oauth-identity-assertion-authz-grant}}, that an AS either redeems directly while it carries `act` or receives as a Token Exchange `subject_token`.  Direct redemption uses the `jwt-bearer` grant type ({{RFC7523}}) or, for a DPoP-bound grant, the `jwt-dpop` grant type ({{I-D.parecki-oauth-jwt-dpop-grant}}).  Actor claims in client authentication assertions are outside the scope of this document.
 
 ## Validating the Assertion {#jwt-assertion-grants-processing}
 
@@ -696,7 +696,7 @@ When several checks fail, the AS returns an error from the first of these groups
 ## Authorization Server Metadata {#authorization-server-metadata}
 
 `authorization_grant_profiles_supported`:
-: OPTIONAL.  The AS metadata ({{RFC8414}}) array that {{I-D.ietf-oauth-identity-assertion-authz-grant}} defines.  An AS that processes JWT authorization grants carrying `act` under this profile SHOULD include `urn:ietf:params:oauth:grant-profile:actor-profile`.  The value advertises the processing of [JWT Assertion Grants](#jwt-assertion-grants) on the paths where the AS applies this profile, not the grant types it accepts.  An AS that advertises it MUST list in `grant_types_supported` each grant type it accepts for direct redemption of such grants: `urn:ietf:params:oauth:grant-type:jwt-bearer`, `urn:ietf:params:oauth:grant-type:jwt-dpop` ({{Section 5.2 of I-D.parecki-oauth-jwt-dpop-grant}}), or both.
+: OPTIONAL.  The AS metadata ({{RFC8414}}) array that {{I-D.ietf-oauth-identity-assertion-authz-grant}} defines.  An AS that processes JWT assertion grants carrying `act` under this profile SHOULD include `urn:ietf:params:oauth:grant-profile:actor-profile`.  The value advertises the processing of [JWT Assertion Grants](#jwt-assertion-grants) on the paths where the AS applies this profile, not the grant types it accepts.  An AS that advertises it MUST list in `grant_types_supported` each grant type it accepts for direct redemption of such grants: `urn:ietf:params:oauth:grant-type:jwt-bearer`, `urn:ietf:params:oauth:grant-type:jwt-dpop` ({{Section 5.2 of I-D.parecki-oauth-jwt-dpop-grant}}), or both.
 
 `actor_profile_token_exchange`:
 : OPTIONAL.  A JSON object that advertises the Token Exchange inputs and outputs that the AS accepts in requests to which this profile can apply.  When the parameter is absent, the AS makes no claim about Token Exchange support under this profile.  Its members are OPTIONAL JSON arrays of token type URIs:
@@ -1028,7 +1028,7 @@ grant_type=refresh_token
   client-assertion-type:jwt-bearer
 ~~~
 
-Client authentication establishes that the requester is the recorded outermost actor, and the DPoP proof shows that it holds WorkerJKT, so the AS binds the refreshed token to that key ([Output Binding by Proposed Key](#output-binding-rules)).  The AS carries the recorded chain into the refreshed token; only token-specific claims, such as `jti`, change:
+Client authentication establishes that the requester is the recorded outermost actor, and the DPoP proof shows that it holds WorkerJKT, so the AS binds the refreshed token to that key ([Binding by Proposed Key](#output-binding-rules)).  The AS carries the recorded chain into the refreshed token; only token-specific claims, such as `jti`, change:
 
 ~~~json
 {
