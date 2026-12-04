@@ -249,7 +249,7 @@ The (`act.iss`, `act.sub`) pair is the actor's canonical identifier.  An outermo
 
 ## Identifier Reconciliation {#identifier-reconciliation}
 
-Identifiers from different claims or namespaces identify the same entity only when configured mapping rules establish it; string similarity and shared naming patterns do not.  When no mapping applies or reconciliation fails, an implementation MUST treat the identifiers as distinct.  It MUST then reject a request or token whose processing requires them to identify the same entity.
+Two identifiers identify the same entity when they are equal and trusted context establishes that the same authority assigned both in one namespace in which they are unique, or when configured mapping rules establish it.  String similarity and shared naming patterns do not.  When no mapping applies or reconciliation fails, an implementation MUST treat the identifiers as distinct.  It MUST then reject a request or token whose processing requires them to identify the same entity.
 
 ## Delegation Chains {#delegation-chains}
 
