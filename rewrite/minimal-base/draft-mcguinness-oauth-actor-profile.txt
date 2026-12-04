@@ -2400,8 +2400,7 @@ Document History
       new, or carried into the issued token, at both issuer and resource
       server.
 
-   *  Made a client_id-based actor identifier unique across tenants,
-      which can change an actor's pair from -02.
+   *  Made a client_id-based actor identifier unique across tenants.
 
    *  Bound a delegated token only to a key or certificate established
       as the outermost actor's, from a closed list of evidence; a
