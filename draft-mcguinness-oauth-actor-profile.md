@@ -245,7 +245,7 @@ The claims of a delegated token have these roles:
 | Top-level `cnf` | The current presenter's key or certificate |
 {: title="Roles of Delegation Claims"}
 
-The (`act.iss`, `act.sub`) pair is the actor's canonical identifier.  An outermost actor identifies the subject if its pair equals the token's (`iss`, `sub`) in a namespace in which that pair is unique, or if [Identifier Reconciliation](#identifier-reconciliation), using any validated tenant context, establishes that the two identify the same entity.  A recipient MUST NOT infer delegation from such a token.  A recipient also MUST NOT infer delegation from `client_id`, `azp`, or other client identity alone.  When `act` is present, an implementation MUST NOT substitute `client_id`, `azp`, or another client-identity signal for it.
+The (`act.iss`, `act.sub`) pair is the actor's canonical identifier.  An outermost actor identifies the subject if its pair equals the token's (`iss`, `sub`) in a namespace in which that pair is unique, or if [Identifier Reconciliation](#identifier-reconciliation), using any validated tenant context, establishes that the two identify the same entity.  Such a token does not represent delegation; [Validating an Inbound Chain](#validate-inbound-chain), [Constructing the Issued Chain](#determine-output-chain), and [Validating a Delegated Request](#validating-delegated-requests) reject it.  A recipient MUST NOT infer delegation from `client_id`, `azp`, or other client identity alone.  When `act` is present, an implementation MUST NOT substitute `client_id`, `azp`, or another client-identity signal for it.
 
 ## Identifier Reconciliation {#identifier-reconciliation}
 
