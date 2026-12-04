@@ -562,7 +562,7 @@ The AS validates the assertion per {{Section 3 of RFC7523}}.  The `jti` claim is
 
 ## Delegation in the Assertion {#grant-delegation}
 
-When the assertion carries `act`, the AS validates the chain with the assertion as the carrier token ([Validating an Inbound Chain](#validate-inbound-chain)).  The AS MUST also verify that local policy trusts the assertion's `iss` to assert delegation from `sub` to the outermost actor.  If it does not, the AS MUST reject the request with `invalid_grant`.
+When the assertion carries `act`, the AS validates the chain with the assertion as the carrier token ([Validating an Inbound Chain](#validate-inbound-chain)).  The AS MUST also verify that local policy trusts the assertion's `iss` to assert this delegation, from `sub` to the outermost actor, within the scope of its trust agreement.  If it does not, the AS MUST reject the request with `invalid_grant`.  Whether the AS itself permits that actor to act for that subject is a separate question, decided by the [Delegation Check](#delegation-check), whose denial uses `actor_unauthorized`.  For an ID-JAG, the conditions for which {{Section 4.4.3 of I-D.ietf-oauth-identity-assertion-authz-grant}} gives `access_denied`, an end user or client that the AS does not authorize, keep that code.
 
 An assertion is self-issued when its `iss` identifies the same entity as its outermost (`act.iss`, `act.sub`).  Because `act.sub` is scoped by `act.iss`, the AS decides this from trusted issuer and namespace information; `iss` equal to `act.iss`, or string equality of `iss` and `act.sub`, is not enough.  The AS MUST reject a self-issued assertion with `invalid_grant` unless both of the following hold:
 
