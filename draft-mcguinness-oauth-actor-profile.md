@@ -691,7 +691,7 @@ An AS that rejects a request for a reason that this profile defines MUST use the
 
 These codes follow {{Section 2.2.2 of RFC8693}}, {{Section 3.1 of RFC7523}}, {{Section 5 of I-D.parecki-oauth-jwt-dpop-grant}}, and {{Section 5.2 of RFC6749}}.
 
-An invalid proof uses its mechanism's code, such as `invalid_dpop_proof`, or `use_dpop_nonce` for a nonce challenge ({{RFC9449, Sections 5 and 8}}); otherwise, it is an input-validation failure.  When a request requires a DPoP proof and none is present, the AS uses `invalid_dpop_proof`, or `use_dpop_nonce` with a `DPoP-Nonce` header when a nonce is required, on every grant type, including `jwt-dpop` ({{Section 5 of I-D.parecki-oauth-jwt-dpop-grant}}).  The exception is direct redemption of an ID-JAG that carries `cnf.jkt`, which uses `invalid_grant` ({{Section 9.11.1.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}).  Any other missing required proof uses its mechanism's missing-proof code, otherwise an input-validation failure.
+An invalid proof uses its mechanism's code, such as `invalid_dpop_proof`, or `use_dpop_nonce` for a nonce challenge ({{Sections 5 and 8 of RFC9449}}); otherwise, it is an input-validation failure.  When a request requires a DPoP proof and none is present, the AS uses `invalid_dpop_proof`, or `use_dpop_nonce` with a `DPoP-Nonce` header when a nonce is required, on every grant type, including `jwt-dpop` ({{Section 5 of I-D.parecki-oauth-jwt-dpop-grant}}).  The exception is direct redemption of an ID-JAG that carries `cnf.jkt`, which uses `invalid_grant` ({{Section 9.11.1.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}).  Any other missing required proof uses its mechanism's missing-proof code or, if the mechanism defines none, is an input-validation failure.
 
 [[ Note to the working group: Section 9.11.1.2.2 of ID-JAG and Section 5 of the JWT-DPoP grant draft require different errors for a missing proof on direct redemption of a DPoP-bound ID-JAG.  This document follows ID-JAG until the two align. ]]
 
@@ -738,7 +738,7 @@ Metadata does not guarantee that a particular request, or every combination of a
 
 # Extension Points {#companion-profile-extensibility}
 
-A companion profile MAY define top-level claims, metadata parameters, and introspection response members that apply only to tokens that conform to this profile or to introspection responses for delegated opaque access tokens.  It MAY also define input, grant, and output token types, sources of a new actor, and methods that establish a key as the actor's.  For each, it MUST specify the following:
+A companion profile MAY define top-level claims, metadata parameters, and introspection response members that apply only to tokens that conform to this profile or to introspection responses for delegated opaque access tokens.  It MAY also define input and output token types, grant types, sources of a new actor, and methods that establish a key as the actor's.  For each, it MUST specify the following:
 
 | Extension | The companion profile specifies |
 |---|---|
@@ -752,7 +752,7 @@ A companion profile MAY define top-level claims, metadata parameters, and intros
 
 A companion profile MUST preserve the meanings of `sub`, the (`act.iss`, `act.sub`) pair, the order of the nested chain, and the top-level `cnf` claim.  It MUST NOT treat `act.iss`, nested `act` objects, or `cnf` as independently trusted evidence about prior hops.  A companion profile that defines data aligned to the visible chain MUST specify the alignment, the behavior when coverage is partial, and the behavior when filtering or omission hides part of the chain.  A companion profile that defines a claim describing the chain as a whole MUST specify how recipients process a token or introspection response from which the claim is absent.
 
-An implementation of this document alone MUST ignore claims, metadata parameters, and introspection members that it does not recognize, unless another specification or local policy defines them.
+An implementation of this document alone MUST ignore claims, metadata parameters, and introspection response members that it does not recognize, unless another specification or local policy defines them.
 
 # Security Considerations
 
