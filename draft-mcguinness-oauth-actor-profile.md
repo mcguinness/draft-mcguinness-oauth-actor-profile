@@ -409,7 +409,7 @@ The AS then handles the proposed key or certificate as the following table shows
 | Established as the outermost actor's, and binding is asked for or required | MUST bind the token to it |
 | Not established, and binding is required | MUST reject the request with `invalid_request`, even though the grant and any proof are valid |
 | Not established, binding not required, for an access token | MAY issue a bearer access token |
-| Not established, binding not required, for a token whose `token_type` is `N_A` ({{Section 2.2.1 of RFC8693}}) | MUST reject the request with `invalid_request` unless the output's specification permits an unbound output |
+| Not established, binding not required, for a token whose `token_type` is `N_A` ({{Section 2.2.1 of RFC8693}}) | MUST reject the request with `invalid_request` unless the output's specification explicitly permits an unbound output |
 {: #output-binding-rules title="Binding by Proposed Key"}
 
 The first row narrows {{Section 5 of RFC9449}}, which lets an AS issue an access token that is not DPoP-bound.  It also narrows {{Sections 9.11.1.2.3 and 9.11.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}, which let the AS choose either token type for an ID-JAG without `cnf`, and {{Section 6 of I-D.parecki-oauth-jwt-dpop-grant}}, which lets the AS issue a bearer access token on `jwt-dpop` redemption.
@@ -677,7 +677,7 @@ An AS that rejects a request for a reason that this profile defines MUST use the
 *  a missing required claim or an invalid actor object;
 *  an inbound chain that exceeds the depth limit;
 *  a failed identifier reconciliation that processing requires, other than the `may_act` match;
-*  a valid proof whose key does not match the binding it must prove; and
+*  a valid proof whose key does not match the binding that it is meant to prove; and
 *  an inbound chain that cannot be carried into the issued token, except a recorded chain on the `refresh_token` grant.
 
 | Grant type | Input-validation error |
@@ -727,6 +727,8 @@ When several checks fail, the AS returns an error from the first of these groups
 When an AS knows, from configuration or this metadata, that a resource requires conformance, it MUST reject with `invalid_target` a request that would produce a nonconforming delegated token for that resource.  The exception is an opaque access token for which a documented introspection path, not inferred from this parameter, provides equivalent actor information ([Token Introspection](#token-introspection)).
 
 Metadata does not guarantee that a particular request, or every combination of advertised capabilities, is accepted.
+
+The following is an example of Protected Resource Metadata for a resource that requires conforming actor information:
 
 ~~~json
 {
@@ -1086,16 +1088,17 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Applied the profile's procedures only where Applicability requires it or the issuer's configuration selects it, and required an implemented credential validation profile before an inbound `act` is processed.
 * Removed the `sub_profile` processing rules and the `entity_profiles_supported` metadata, and reduced `actor_profile_token_exchange` to its three token-type arrays; an actor's `sub_profile` is an ordinary extension member.
 * Rejected an actor that identifies the subject, whether inbound, new, or carried into the issued token, at both issuer and resource server.
-* Made a `client_id`-based actor identifier unique across tenants.
+* Made a `client_id`-based actor identifier unique across tenants and distinct from subject identifiers through a stable client-namespace `act.iss`, let equal identifiers from one namespace match without a mapping, and asked actors that share a client registration to present their own credentials.
 * Bound a delegated token only to a key or certificate established as the outermost actor's, from a closed list of evidence; a requested, established key binds the output outside Token Exchange and on presenter rebind, and a binding that is required, or requested on direct redemption of an unbound assertion grant, but cannot be met is rejected with `invalid_request`.
 * Gave each `subject_token` type its continuation, rebind, and scope-ceiling rules, gave continuation precedence over the `may_act` path, and rejected a Token Exchange that needs two DPoP keys unless a companion profile defines how to convey both.
 * Gave assertion grants a recognition rule and a `subject_token_type`, applied ID-JAG's redemption rules on Token Exchange, required a client that directly redeems an unbound grant to be its outermost actor or a redeemer that the grant names, and rejected an ID Token that carries `act`.
 * Kept the independent delegation-basis requirement and single use for self-issued grants.
-* Required positive evidence of completeness or total depth; `chain_complete` is `true` only after completeness is established.
+* Required positive evidence of completeness or total depth, made a known omission mark a chain incomplete for every recipient, and limited `chain_complete: true` to established completeness.
 * Treated a recorded refresh chain as grant state, carried unchanged (an equal parsed JSON value), and gave unusable and revoked refresh grants `invalid_grant`.
 * Required the resource server's (subject, actor) check for every request accepted as delegated, extended its issuer trust to the actor pair, and barred rejecting visible depth 2 on paths configured for nested chains.
 * Gave more rejections an error code and a precedence, and extended refusal of tokens that rely on a revoked delegation to continuation and refresh.
-* Widened the companion extension points to input, grant, and output types, sources of a new actor, and methods that establish an actor's key.
+* Widened the companion extension points to input and output token types, grant types, sources of a new actor, and methods that establish an actor's key, and required a chain-wide companion claim to define its absence.
+* Required explicit permission for an unbound output whose `token_type` is `N_A`, including on bearer continuation, and barred copying an unrecognized top-level claim into an issued token.
 * Rewrote the document: one issuance procedure for every grant, with each grant section defining only its inputs; tables where outcomes vary; each rule stated once; fewer requirements with no observable outcome.
 
 -02
