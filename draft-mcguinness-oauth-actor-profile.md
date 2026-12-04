@@ -228,7 +228,7 @@ act-object = {
 `act`:
 : OPTIONAL.  The actor object of the next prior actor.  An actor object conforms to this profile only when every actor object nested within it also conforms.
 
-Issuers and recipients MUST ignore unrecognized members of an actor object unless another specification or local policy defines them.  Extension members identify or describe the actor ({{Section 4.1 of RFC8693}}), and their names follow the claim-name rules of {{Section 4 of RFC7519}}.
+Issuers and recipients MUST ignore unrecognized members of an actor object unless another specification or local policy defines them.  Extension members identify or describe the actor ({{Section 4.1 of RFC8693}}), and their names follow the claim-name rules of {{Section 4 of RFC7519}}.  A recipient whose policy depends on an extension member, such as an actor classification, MUST NOT treat that member's absence, or a value that it does not recognize, as satisfying the policy.
 
 An actor object without `iss` conforms to {{RFC8693}} but not to this profile.  Implementations MUST NOT infer semantics for its absent claims.  A recipient MUST reject a token or assertion that carries one when conformance is required for it ([Applicability](#applicability)) or when the recipient is an issuer that has elected to issue a conforming token.  Otherwise, an AS MAY process the object under local rules, but it MUST NOT carry it into a conforming token, including by adding `iss`, and it MUST reject, as an input-validation failure, a request that requires a conforming token.
 
