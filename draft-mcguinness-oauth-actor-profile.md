@@ -550,7 +550,7 @@ On rebind, if the `subject_token`'s type lets rebind supersede its binding, that
 
 When a check on the actor, its proof, or the delegation fails, the AS MUST NOT issue a non-delegated token instead if the request does any of the following:
 
-*  supplies an `actor_token`;
+*  presents an `actor_token`, or another credential or parameter that a companion profile defines to establish a new actor;
 *  carries an inbound chain; or
 *  requires the client to become a new actor.
 
