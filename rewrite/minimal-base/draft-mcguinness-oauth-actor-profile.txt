@@ -79,7 +79,7 @@ Table of Contents
      1.1.  Relationship to Related Work
    2.  Conventions and Definitions
    3.  Applicability
-   4.  The Actor Claim
+   4.  Actor Representation
      4.1.  Actor Object
      4.2.  Actor Identity
      4.3.  Identifier Reconciliation
@@ -90,7 +90,7 @@ Table of Contents
      5.2.  Identifying the Actor
      5.3.  Delegation Check
      5.4.  Constructing the Issued Chain
-     5.5.  Binding the Token
+     5.5.  Presenter Binding
      5.6.  Effective Scope
      5.7.  Token Contents
    6.  Token Exchange
@@ -101,7 +101,7 @@ Table of Contents
        6.1.4.  Refresh Token
      6.2.  Actor Tokens
        6.2.1.  JWT Client Assertion
-       6.2.2.  JWT Access Token
+       6.2.2.  JWT Access Token as Actor Credential
      6.3.  Authorized Actor Claim
      6.4.  Presenter Transitions
    7.  JWT Assertion Grants
@@ -115,7 +115,7 @@ Table of Contents
      9.1.  Validating a Delegated Request
      9.2.  Actor Authorization
      9.3.  Token Introspection
-   10. Error Responses
+   10. Token Endpoint Errors
    11. Metadata
      11.1.  Authorization Server Metadata
      11.2.  Protected Resource Metadata
@@ -124,7 +124,7 @@ Table of Contents
      13.1.  Forged Actor Claims
      13.2.  Self-Issued Grants
      13.3.  Confused Deputy and Authorization Bypass
-     13.4.  Client Identity
+     13.4.  Shared Client Registrations
      13.5.  Subject Namespace Translation
      13.6.  Presenter Rebind
      13.7.  Delegation Revocation
@@ -373,7 +373,7 @@ Table of Contents
    Opaque access tokens as Token Exchange inputs are outside the
    interoperable scope of this document.
 
-4.  The Actor Claim
+4.  Actor Representation
 
 4.1.  Actor Object
 
@@ -586,7 +586,7 @@ Table of Contents
        (Section 5.4)).
 
    5.  Bind the token to the outermost actor's key where binding applies
-       (Binding the Token (Section 5.5)).
+       (Presenter Binding (Section 5.5)).
 
    6.  Determine the token's scope (Effective Scope (Section 5.6)).
 
@@ -595,7 +595,7 @@ Table of Contents
    The AS MUST validate an input before relying on its claims, and MUST
    complete every check before issuing a token.  Within these
    constraints, it can make the checks in any order that produces the
-   same token or error; when several checks fail, Error Responses
+   same token or error; when several checks fail, Token Endpoint Errors
    (Section 10) determines which error it returns.
 
 5.1.  Validating an Inbound Chain
@@ -778,13 +778,13 @@ Table of Contents
    also limits total depth MUST reject the request with invalid_request
    unless it establishes that the issued chain's total depth, including
    every hidden actor, is within its limit.  The AS MUST reject the
-   request (Error Responses (Section 10)) if it cannot produce the
+   request (Token Endpoint Errors (Section 10)) if it cannot produce the
    required chain for any other reason, including when a carried
    outermost actor would identify the issued token's subject, for
    example because the AS translates sub or issues under a different
    iss.
 
-5.5.  Binding the Token
+5.5.  Presenter Binding
 
    [RFC9449] and [RFC8705] define how proof of possession is presented
    and validated.  This profile adds rules for which key a delegated
@@ -1031,17 +1031,18 @@ Table of Contents
    that its grant profile defines, such as urn:ietf:params:oauth:token-
    type:id-jag.  The AS validates it as JWT Assertion Grants (Section 7)
    specifies, including its issuer check, with the Token Exchange error
-   codes (Error Responses (Section 10)).  The grant profile's redemption
-   rules also apply, including on rebind.  For an ID-JAG, the AS applies
-   Section 4.4.1 of [I-D.ietf-oauth-identity-assertion-authz-grant],
-   including its tenant, client_id, and resource rules, and the issued
-   token stays within the resources that the ID-JAG permits.  When the
-   AS declines a requested resource that the ID-JAG permits, it uses
-   invalid_target.  When the request names no resource, the AS can issue
-   for a subset of the ID-JAG's resources.  Any other condition for
-   which Section 4.4.3 of
-   [I-D.ietf-oauth-identity-assertion-authz-grant] gives invalid_grant
-   or access_denied uses invalid_request (Section 2.2.2 of [RFC8693]).
+   codes (Token Endpoint Errors (Section 10)).  The grant profile's
+   redemption rules also apply, including on rebind.  For an ID-JAG, the
+   AS applies Section 4.4.1 of
+   [I-D.ietf-oauth-identity-assertion-authz-grant], including its
+   tenant, client_id, and resource rules, and the issued token stays
+   within the resources that the ID-JAG permits.  When the AS declines a
+   requested resource that the ID-JAG permits, it uses invalid_target.
+   When the request names no resource, the AS can issue for a subset of
+   the ID-JAG's resources.  Any other condition for which Section 4.4.3
+   of [I-D.ietf-oauth-identity-assertion-authz-grant] gives
+   invalid_grant or access_denied uses invalid_request (Section 2.2.2 of
+   [RFC8693]).
 
 6.1.2.  JWT Access Token
 
@@ -1183,7 +1184,7 @@ Table of Contents
    client_assertion.  A client that authenticates another way can
    present a separate client assertion naming itself.
 
-6.2.2.  JWT Access Token
+6.2.2.  JWT Access Token as Actor Credential
 
    A JWT access token without act makes a service or workload the actor.
    The AS validates it under [RFC9068], and local policy MUST trust its
@@ -1289,8 +1290,8 @@ Table of Contents
    |              |                           | invalid_request.      |
    +--------------+---------------------------+-----------------------+
    | Rebind       | A source of a new actor   | The new presenter,    |
-   |              | (Identifying the Actor    | bound as Binding the  |
-   |              | (Section 5.2))            | Token (Section 5.5)   |
+   |              | (Identifying the Actor    | bound as Presenter    |
+   |              | (Section 5.2))            | Binding (Section 5.5) |
    |              | establishes the new       | specifies.  For a     |
    |              | presenter, and the        | sender-constrained    |
    |              | subject_token's type      | output, the AS MUST   |
@@ -1396,7 +1397,7 @@ Table of Contents
    grant's actor: the client cannot continue as that actor in Token
    Exchange, and a binding request on direct redemption fails with
    invalid_request unless the AS has independent evidence that the key
-   is the actor's (Binding the Token (Section 5.5)).  When the actor
+   is the actor's (Presenter Binding (Section 5.5)).  When the actor
    identifier and the client registration identify the same entity, a
    trusted mapping (Identifier Reconciliation (Section 4.3)) makes the
    client the actor.
@@ -1416,8 +1417,8 @@ Table of Contents
    NOT substitute a locally registered key or certificate.  The AS MUST
    reject a request whose required proof is missing or does not match:
    with invalid_grant for a mismatch and with the missing-proof error of
-   Error Responses (Section 10) for a missing proof.  For DPoP, the AS
-   validates the proof as [I-D.parecki-oauth-jwt-dpop-grant] and
+   Token Endpoint Errors (Section 10) for a missing proof.  For DPoP,
+   the AS validates the proof as [I-D.parecki-oauth-jwt-dpop-grant] and
    [RFC9449] specify for the grant type in use.  A certificate-bound
    assertion is redeemed with jwt-bearer (Section 9.11.2.2 of
    [I-D.ietf-oauth-identity-assertion-authz-grant]), so an issuer SHOULD
@@ -1655,7 +1656,7 @@ Table of Contents
    For a revoked delegated token, the response is "active": false
    (Section 2.2 of [RFC7662]) and MUST NOT include act.
 
-10.  Error Responses
+10.  Token Endpoint Errors
 
    An AS that rejects a request for a reason that this profile defines
    MUST use the error codes of this section and construct the response
@@ -1925,7 +1926,7 @@ Table of Contents
    overinterpret actor_profile_required: true when the paths a
    deployment documents differ from those it enforces.
 
-13.4.  Client Identity
+13.4.  Shared Client Registrations
 
    When several actors share one client registration, a JWT client
    assertion and the may_act path name the shared client, so recipients
@@ -2040,7 +2041,8 @@ Table of Contents
 
    *  Change Controller: IETF
 
-   *  Reference: Error Responses (Section 10) of this document
+   *  Reference: Token Endpoint Errors (Section 10) and Validating a
+      Delegated Request (Section 9.1) of this document
 
 15.5.  OAuth Token Introspection Response Registry
 
@@ -2347,7 +2349,7 @@ A.3.  Access Token for the Inventory Service
    (Section 6.4)).  The AS confirms that the tool may act for Alice,
    adds it as the outermost actor over the inbound chain, and binds the
    token to ToolJKT, which the tool's client authentication and DPoP
-   proof establish as its key (Binding the Token (Section 5.5)).  This
+   proof establish as its key (Presenter Binding (Section 5.5)).  This
    AS's policy treats an inventory check as part of creating a booking,
    so inventory:check stays within the access token's scope ceiling
    (Token Exchange (Section 6)):
