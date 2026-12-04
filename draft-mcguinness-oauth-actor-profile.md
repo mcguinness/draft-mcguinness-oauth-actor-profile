@@ -275,7 +275,8 @@ By default, an issuer that carries a chain forward or extends it includes all of
 
 *  a profile or trust agreement permits it; and
 *  that profile or agreement binds every party that relies on the issuer's chains, including recipients of derived tokens, to recognize the omission and carry its marking forward.
-  A party that implements only this document cannot recognize the marking.
+
+A party that implements only this document cannot recognize the marking.
 
 An issuer that omits actors:
 
@@ -490,7 +491,8 @@ A JWT access token uses `actor_token_type=urn:ietf:params:oauth:token-type:acces
 
 *  it is also the request's `client_assertion`, of type `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`, and its `sub` equals the authenticating client's `client_id`; or
 *  its `iss` and `sub` both equal the authenticated client's `client_id` ({{Section 5.2 of RFC7521}}).
-  The AS MUST reject the request with `invalid_request` unless exactly one credential type that it supports applies.
+
+The AS MUST reject the request with `invalid_request` unless exactly one credential type that it supports applies.
 
 ### JWT Client Assertion {#jwt-client-assertion-as-actor-token}
 
@@ -558,13 +560,15 @@ An assertion is self-issued when its `iss` identifies the same entity as its out
 
 *  another specification or local policy enables self-issued grants; and
 *  an independent delegation basis other than the assertion establishes that the outermost actor may act for `sub`.
-  Accepting a self-issued assertion is outside the interoperable scope of this document ([Self-Issued Grants](#security-self-issued-grants)).
+
+Accepting a self-issued assertion is outside the interoperable scope of this document ([Self-Issued Grants](#security-self-issued-grants)).
 
 Direct redemption carries the assertion's chain forward ([Identifying the Actor](#identifying-actor)).  If the assertion carries no top-level `cnf`, the AS MUST reject a direct redemption as an input-validation failure unless one of the following holds:
 
 *  the authenticated client matches the outermost (`act.iss`, `act.sub`) under [Identifier Reconciliation](#identifier-reconciliation); or
 *  the assertion names that client as an authorized redeemer under its grant profile, as an ID-JAG's `client_id` claim does ({{Section 4.4.1 of I-D.ietf-oauth-identity-assertion-authz-grant}}).
-  The grant profile's client-binding rules also apply.
+
+The grant profile's client-binding rules also apply.
 
 An assertion is pre-chained when its actor object contains a nested `act`, or when an omission marking that the AS recognizes shows that prior actors were omitted.  An AS that does not accept pre-chained assertions MUST reject one with `invalid_grant`.
 
@@ -635,7 +639,8 @@ Accepting a request as delegated under this profile requires a conforming outerm
 
 *  with the response that [Validating a Delegated Request](#validating-delegated-requests) gives for that failure; or
 *  for a subject failure that it does not list, as it would reject a non-delegated request.
-  The RS can base the actor check on a delegation registered for the pair, or on the token's `scope` when it trusts the issuer to grant that scope for the subject and actor together.
+
+The RS can base the actor check on a delegation registered for the pair, or on the token's `scope` when it trusts the issuer to grant that scope for the subject and actor together.
 
 ## Token Introspection {#token-introspection}
 
