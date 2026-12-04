@@ -444,20 +444,24 @@ Table of Contents
    outermost actor identifies the subject if its pair equals the token's
    (iss, sub) in a namespace in which that pair is unique, or if
    Identifier Reconciliation (Section 4.3), using any validated tenant
-   context, establishes that the two identify the same entity.  A
-   recipient MUST NOT infer delegation from such a token.  A recipient
-   also MUST NOT infer delegation from client_id, azp, or other client
+   context, establishes that the two identify the same entity.  Such a
+   token does not represent delegation; Validating an Inbound Chain
+   (Section 5.1), Constructing the Issued Chain (Section 5.4), and
+   Validating a Delegated Request (Section 9.1) reject it.  A recipient
+   MUST NOT infer delegation from client_id, azp, or other client
    identity alone.  When act is present, an implementation MUST NOT
    substitute client_id, azp, or another client-identity signal for it.
 
 4.3.  Identifier Reconciliation
 
-   Identifiers from different claims or namespaces identify the same
-   entity only when configured mapping rules establish it; string
-   similarity and shared naming patterns do not.  When no mapping
-   applies or reconciliation fails, an implementation MUST treat the
-   identifiers as distinct.  It MUST then reject a request or token
-   whose processing requires them to identify the same entity.
+   Two identifiers identify the same entity when they are equal and
+   trusted context establishes that the same authority assigned both in
+   one namespace in which they are unique, or when configured mapping
+   rules establish it.  String similarity and shared naming patterns do
+   not.  When no mapping applies or reconciliation fails, an
+   implementation MUST treat the identifiers as distinct.  It MUST then
+   reject a request or token whose processing requires them to identify
+   the same entity.
 
 4.4.  Delegation Chains
 
@@ -802,12 +806,16 @@ Table of Contents
 
    *  on the authorization code grant, trusted authorization state that
       identifies the client as the actor, together with a code bound to
-      the client's key (Section 10 of [RFC9449]) and a redemption proof
-      for that key; or
+      the client's key through dpop_jkt or a DPoP proof on a pushed
+      authorization request (Section 10 of [RFC9449], including
+      Section 10.1 of [RFC9449]), and a redemption proof for that key;
+      or
 
    *  a method that a companion profile defines.
 
-   This rule concerns the delegated token's cnf, not a refresh token's
+   A DPoP proof first presented when a code is redeemed, even with PKCE,
+   shows possession of a key, not that the key is the actor's.  This
+   rule concerns the delegated token's cnf, not a refresh token's
    binding to the client that holds it (Section 5 of [RFC9449]).
 
    A request asks for a sender-constrained token in any of these ways:
@@ -890,8 +898,10 @@ Table of Contents
       establishing the ceiling in the output's scope vocabulary; or
 
    *  if only actor-based restrictions leave no scope, with
-      actor_unauthorized when the actor is categorically unauthorized
-      for the scope that remained, and with invalid_scope otherwise.
+      actor_unauthorized when local policy bars the actor from acting
+      for the subject at that resource altogether, and with
+      invalid_scope when the actor may act there but none of the
+      requested scope can be granted.
 
    A temporary failure that prevents the evaluation is a server error.
 
@@ -1339,7 +1349,15 @@ Table of Contents
       (Section 4.4.1 of
       [I-D.ietf-oauth-identity-assertion-authz-grant]).
 
-   The grant profile's client-binding rules also apply.
+   The grant profile's client-binding rules also apply.  Naming a client
+   as a redeemer authorizes it to redeem the grant, not to act as the
+   grant's actor: the client cannot continue as that actor in Token
+   Exchange, and a binding request on direct redemption fails with
+   invalid_request unless the AS has independent evidence that the key
+   is the actor's (Binding the Token (Section 5.5)).  When the actor
+   identifier and the client registration identify the same entity, a
+   trusted mapping (Identifier Reconciliation (Section 4.3)) makes the
+   client the actor.
 
    An assertion is pre-chained when its actor object contains a nested
    act, or when an omission marking that the AS recognizes shows that
@@ -1358,7 +1376,13 @@ Table of Contents
    for a mismatch and with the missing-proof error of Error Responses
    (Section 10) for a missing proof.  For DPoP, the AS validates the
    proof as [I-D.parecki-oauth-jwt-dpop-grant] and [RFC9449] specify for
-   the grant type in use.
+   the grant type in use.  A certificate-bound assertion is redeemed
+   with jwt-bearer (Section 9.11.2.2 of
+   [I-D.ietf-oauth-identity-assertion-authz-grant]), so an issuer SHOULD
+   issue one only for an AS that it knows enforces the assertion's
+   certificate binding on every enabled path that accepts the assertion.
+   Support for mTLS client authentication alone does not show that; a
+   trust agreement or explicit configuration can.
 
    An assertion is single-use if either of the following holds:
 
@@ -1642,13 +1666,20 @@ Table of Contents
    An invalid proof uses its mechanism's code, such as
    invalid_dpop_proof, or use_dpop_nonce for a nonce challenge (Sections
    5 and 8 of [RFC9449]); otherwise, it is an input-validation failure.
-   A missing proof under jwt-dpop uses invalid_dpop_proof, or
-   use_dpop_nonce when a nonce is required (Section 5 of
-   [I-D.parecki-oauth-jwt-dpop-grant]), except that a missing proof for
-   an ID-JAG that carries cnf uses invalid_grant (Section 9.11.1.2.2 of
+   When a request requires a DPoP proof and none is present, the AS uses
+   invalid_dpop_proof, or use_dpop_nonce with a DPoP-Nonce header when a
+   nonce is required, on every grant type, including jwt-dpop (Section 5
+   of [I-D.parecki-oauth-jwt-dpop-grant]).  The exception is direct
+   redemption of an ID-JAG that carries cnf.jkt, which uses
+   invalid_grant (Section 9.11.1.2.2 of
    [I-D.ietf-oauth-identity-assertion-authz-grant]).  Any other missing
    required proof uses its mechanism's missing-proof code, otherwise an
    input-validation failure.
+
+   [[ Note to the working group: Section 9.11.1.2.2 of ID-JAG and
+   Section 5 of the JWT-DPoP grant draft require different errors for a
+   missing proof on direct redemption of a DPoP-bound ID-JAG.  This
+   document follows ID-JAG until the two align. ]]
 
    An actor-authorization denial uses actor_unauthorized, an extension
    error that Section 2.2.2 of [RFC8693] permits.  A temporary failure,
