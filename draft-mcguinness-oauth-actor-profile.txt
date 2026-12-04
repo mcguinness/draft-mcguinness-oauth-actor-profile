@@ -911,53 +911,60 @@ Table of Contents
    proof whose key matches only the binding of the subject_token or
    grant asks for a sender-constrained delegated token only where the
    rules for that grant or exchange say so.  On a Token Exchange
-   presenter rebind, such a proof does not ask for one.  On bound
-   continuation, the request proposes the subject_token's binding,
-   whatever other proof it carries.
+   presenter rebind, such a proof does not ask for one, but a proof
+   whose key the issuer establishes as the new actor's does, even when
+   it also proves the input's binding.  On bound continuation, the
+   request proposes the subject_token's binding, whatever other proof it
+   carries.
 
    The issuer handles a proposed output key or certificate as follows.
-   On Token Exchange, Determine the Presenter and Binding (Section 5.4)
-   governs the binding of a key or certificate that the issuer
-   establishes as the outermost actor's.
+   On Token Exchange continuation, Determine the Presenter and Binding
+   (Section 5.4) governs the binding of a key or certificate that the
+   issuer establishes as the outermost actor's.
 
-    +===============================+================================+
-    | Proposed key or certificate   | Issuer                         |
-    +===============================+================================+
-    | Established as the outermost  | MUST bind the output to it     |
-    | actor's, on a grant other     |                                |
-    | than Token Exchange, when the |                                |
-    | request asks for a sender-    |                                |
-    | constrained delegated token   |                                |
-    | or local policy requires one  |                                |
-    +-------------------------------+--------------------------------+
-    | Not established, when the     | MUST reject the request,       |
-    | applicable grant, profile, or | whatever the source of the     |
-    | policy requires sender-       | actor, with invalid_request on |
-    | constrained output            | every grant type, even though  |
-    |                               | the grant and any proof are    |
-    |                               | valid                          |
-    +-------------------------------+--------------------------------+
-    | Not established, with no such | MAY issue a bearer access      |
-    | requirement, for an access    | token if the request satisfies |
-    | token                         | all other issuance             |
-    |                               | requirements                   |
-    +-------------------------------+--------------------------------+
-    | Not established, with no such | MUST reject the request with   |
-    | requirement, for an output    | invalid_request unless the     |
-    | that is not an access token,  | output's specification, or for |
-    | whose token_type is N_A       | a Transaction Token the        |
-    | (Section 2.2.1 of [RFC8693])  | deployment profile, explicitly |
-    |                               | permits an unbound output      |
-    +-------------------------------+--------------------------------+
+     +=================================+=============================+
+     | Proposed key or certificate     | Issuer                      |
+     +=================================+=============================+
+     | Established as the outermost    | MUST bind the output to it  |
+     | actor's, on a grant other than  |                             |
+     | Token Exchange or on a Token    |                             |
+     | Exchange presenter rebind, when |                             |
+     | the request asks for a sender-  |                             |
+     | constrained delegated token or  |                             |
+     | local policy requires one       |                             |
+     +---------------------------------+-----------------------------+
+     | Not established, when the       | MUST reject the request,    |
+     | applicable grant, profile, or   | whatever the source of the  |
+     | policy requires sender-         | actor, with invalid_request |
+     | constrained output              | on every grant type, even   |
+     |                                 | though the grant and any    |
+     |                                 | proof are valid             |
+     +---------------------------------+-----------------------------+
+     | Not established, with no such   | MAY issue a bearer access   |
+     | requirement, for an access      | token if the request        |
+     | token                           | satisfies all other         |
+     |                                 | issuance requirements       |
+     +---------------------------------+-----------------------------+
+     | Not established, with no such   | MUST reject the request     |
+     | requirement, for an output that | with invalid_request unless |
+     | is not an access token, whose   | the output's specification, |
+     | token_type is N_A               | or for a Transaction Token  |
+     | (Section 2.2.1 of [RFC8693])    | the deployment profile,     |
+     |                                 | explicitly permits an       |
+     |                                 | unbound output              |
+     +---------------------------------+-----------------------------+
 
-                 Table 5: Output Binding by Proposed Key
+                  Table 5: Output Binding by Proposed Key
 
    A grant profile that requires binding to a valid proof's key, as
    Section 9.11.1.1 of [I-D.ietf-oauth-identity-assertion-authz-grant]
-   does for an ID-JAG, requires sender-constrained output.  The first
-   row narrows Section 5 of [RFC9449], which lets an authorization
-   server issue an access token that is not DPoP-bound.  The first row
-   also narrows Sections 9.11.1.2.3 and 9.11.2.2 of
+   does for an ID-JAG, requires sender-constrained output.  This profile
+   requires sender-constrained output on direct redemption of an
+   assertion grant without a top-level cnf when the request asks for a
+   sender-constrained delegated token.  The first row narrows Section 5
+   of [RFC9449], which lets an authorization server issue an access
+   token that is not DPoP-bound.  The first row also narrows Sections
+   9.11.1.2.3 and 9.11.2.2 of
    [I-D.ietf-oauth-identity-assertion-authz-grant], which let the AS
    choose either token type for an ID-JAG without cnf.
 
@@ -1039,6 +1046,15 @@ Table of Contents
        instead.  On direct redemption, which establishes no new actor,
        the matching row is the preserved-chain row.
 
+       On direct redemption of a grant that carries no top-level cnf,
+       the AS MUST reject the request as an input-validation failure
+       unless the authenticated client matches the outermost (act.iss,
+       act.sub) under Identifier Reconciliation (Section 3.5) or the
+       grant identifies that client as authorized to redeem it under its
+       grant profile, as an ID-JAG's client_id claim does (Section 4.4.1
+       of [I-D.ietf-oauth-identity-assertion-authz-grant]).  The grant
+       profile's client-binding requirements also apply.
+
    3.  The assertion is pre-chained when its act object contains a
        nested act object, or when an omission marking that the AS
        recognizes (Omitting Prior Actors (Section 3.6.3)) shows that
@@ -1081,17 +1097,18 @@ Table of Contents
    The AS enforces a grant-level sender constraint when it validates the
    request's proof of possession against the assertion's top-level cnf
    claim, as specified above.  If the AS does not enforce one for an
-   assertion, it MUST reject that assertion with invalid_grant when it
-   has already accepted the assertion's validated (iss, jti) pair, for
-   as long as the assertion remains acceptable, including any allowed
-   clock skew.  Such a grant is single-use under this profile, including
-   an ID-JAG that Section 4.4.4 of
-   [I-D.ietf-oauth-identity-assertion-authz-grant] would let a client
-   re-submit.  A proof used only for client authentication or to bind
-   the issued token is not a grant-level sender constraint.  Reuse of a
-   grant whose binding the AS enforces requires validation of that
-   binding on each redemption and remains subject to the applicable
-   grant profile's single-use requirements.
+   assertion, or the assertion is a self-issued grant whose enabling
+   specification does not expressly permit repeated redemption, it MUST
+   reject that assertion with invalid_grant when it has already accepted
+   the assertion's validated (iss, jti) pair, for as long as the
+   assertion remains acceptable, including any allowed clock skew.  Such
+   a grant is single-use under this profile, including an ID-JAG that
+   Section 4.4.4 of [I-D.ietf-oauth-identity-assertion-authz-grant]
+   would let a client re-submit.  A proof used only for client
+   authentication or to bind the issued token is not a grant-level
+   sender constraint.  Reuse of a grant whose binding the AS enforces
+   requires validation of that binding on each redemption and remains
+   subject to the applicable grant profile's single-use requirements.
 
 5.  Token Exchange Processing
 
@@ -1580,41 +1597,42 @@ Table of Contents
    "Allowed", and only when no source of a new actor (Section 3.6)
    establishes a new presenter.
 
-   +==============+=======================+============================+
-   | Transition   | Required evidence     | Output presenter and       |
-   |              |                       | binding                    |
-   +==============+=======================+============================+
-   | Presenter    | Requester MUST prove  | Same presenter.  A sender- |
-   | continuation | possession of the     | constrained output retains |
-   | (bound)      | subject token's top-  | the binding.               |
-   |              | level binding.        |                            |
-   +--------------+-----------------------+----------------------------+
-   | Presenter    | Subject token has no  | Same presenter, bearer     |
-   | continuation | top-level binding,    | output.  If the applicable |
-   | (bearer)     | and the               | grant, profile, or policy  |
-   |              | authenticated         | requires sender-           |
-   |              | requester matches     | constrained output, the    |
-   |              | the outermost         | issuer MUST reject the     |
-   |              | (act.iss, act.sub)    | request with               |
-   |              | under Identifier      | invalid_request.           |
-   |              | Reconciliation        |                            |
-   |              | (Section 3.5).        |                            |
-   +--------------+-----------------------+----------------------------+
-   | Presenter    | A source of a new     | New presenter.  For a      |
-   | rebind       | actor (Section 3.6)   | sender-constrained output, |
-   |              | establishes the new   | the issuer MUST verify the |
-   |              | presenter, and the    | new presenter's proof and  |
-   |              | subject_token's type  | bind the output to that    |
-   |              | permits rebind.  The  | key or certificate if it   |
-   |              | issuer MUST validate  | is established as the new  |
-   |              | any presenter proof   | actor's (Sender Constraint |
-   |              | required by the       | and Proof-of-Possession    |
-   |              | deployment,           | Validation (Section 3.7)). |
-   |              | including for bearer  |                            |
-   |              | output.               |                            |
-   +--------------+-----------------------+----------------------------+
+   +==============+======================+============================+
+   | Transition   | Required evidence    | Output presenter and       |
+   |              |                      | binding                    |
+   +==============+======================+============================+
+   | Presenter    | Requester MUST prove | Same presenter.  A sender- |
+   | continuation | possession of the    | constrained output retains |
+   | (bound)      | subject token's top- | the binding.               |
+   |              | level binding.       |                            |
+   +--------------+----------------------+----------------------------+
+   | Presenter    | Subject token has no | Same presenter, bearer     |
+   | continuation | top-level binding,   | output.  If the applicable |
+   | (bearer)     | and the              | grant, profile, or policy  |
+   |              | authenticated        | requires sender-           |
+   |              | requester matches    | constrained output, the    |
+   |              | the outermost        | issuer MUST reject the     |
+   |              | (act.iss, act.sub)   | request with               |
+   |              | under Identifier     | invalid_request.           |
+   |              | Reconciliation       |                            |
+   |              | (Section 3.5).       |                            |
+   +--------------+----------------------+----------------------------+
+   | Presenter    | A source of a new    | New presenter, with the    |
+   | rebind       | actor (Section 3.6)  | binding that Output        |
+   |              | establishes the new  | Binding by Proposed Key    |
+   |              | presenter, and the   | (Table 5) gives.  For a    |
+   |              | subject_token's type | sender-constrained output, |
+   |              | permits rebind.  The | the issuer MUST verify the |
+   |              | issuer MUST validate | new presenter's proof and  |
+   |              | any presenter proof  | bind the output to that    |
+   |              | required by the      | key or certificate if it   |
+   |              | deployment,          | is established as the new  |
+   |              | including for bearer | actor's (Sender Constraint |
+   |              | output.              | and Proof-of-Possession    |
+   |              |                      | Validation (Section 3.7)). |
+   +--------------+----------------------+----------------------------+
 
-               Table 7: Presenter Evidence and Output Binding
+              Table 7: Presenter Evidence and Output Binding
 
    On bound continuation, after verifying the input binding, the issuer
    MAY issue a bearer output only when both of the following hold:
@@ -1637,16 +1655,9 @@ Table of Contents
    that binding.  Rebind changes only the output presenter: the
    requester still meets the subject_token type's conditions for using
    it, such as a refresh token's sender constraint (Refresh Token
-   (Section 5.1.5)).  On a presenter rebind, the issuer MAY upgrade any
-   of the following to a sender-constrained output, with the proof and
-   binding that the rebind row of Presenter Evidence and Output Binding
-   (Table 7) requires:
-
-   *  a bearer input;
-
-   *  an ID Token; or
-
-   *  a refresh token.
+   (Section 5.1.5)).  On a presenter rebind, a bearer input, an ID
+   Token, or a refresh token can yield a sender-constrained output, as
+   Output Binding by Proposed Key (Table 5) determines.
 
 6.  Token Issuance
 
@@ -2215,7 +2226,10 @@ Table of Contents
 
    2.  Input-validation errors, invalid_grant for a refresh token that
        its recorded delegation state makes unusable, and other
-       invalid_request errors.
+       invalid_request errors.  Within this group, the AS returns the
+       error for an output key or certificate that it cannot establish
+       as the outermost actor's only when no other error in the group
+       applies.
 
    3.  invalid_target, actor_unauthorized, and invalid_scope, among
        which it can return any that applies.
@@ -2509,9 +2523,12 @@ Table of Contents
    default, and requires an independent delegation basis other than the
    grant when they are enabled.  A specification or local policy that
    enables them defines the other controls that replace that missing
-   vouching, such as keys pinned for the self-issuing party and replay
-   protection.  Deployments confine such grants to a single trust
-   domain.
+   vouching, such as keys pinned for the self-issuing party.  Such
+   grants stay single-use unless the enabling specification expressly
+   permits repeated redemption and the AS enforces the grant's sender
+   constraint on each redemption (Verify Grant Binding and Prevent
+   Replay (Section 4.3)).  Deployments confine such grants to a single
+   trust domain.
 
 12.3.  Confused Deputy
 
@@ -3228,10 +3245,11 @@ Document History
       observable outcome descriptive, split long sentences and condition
       chains into lists, named each error code at its check with one
       table of input-validation codes by grant type, retained the
-      independent delegation-basis requirement for self-issued grants
-      and left additional controls to the enabling specification or
-      local policy, and dropped the introspection rule that rejected a
-      token without act when only token context indicated delegation.
+      independent delegation-basis requirement and single-use default
+      for self-issued grants and left additional controls to the
+      enabling specification or local policy, and dropped the
+      introspection rule that rejected a token without act when only
+      token context indicated delegation.
 
    *  Rejected an actor that identifies the subject, whether inbound,
       new, or carried into the issued token, at both issuer and resource
@@ -3245,9 +3263,10 @@ Document History
 
    *  Bound a delegated token only to a key or certificate established
       as the outermost actor's, from a closed list of evidence; a
-      requested, established key binds the output outside Token
-      Exchange, and a required binding that cannot be met is rejected
-      with invalid_request.
+      requested, established key binds the output outside Token Exchange
+      and on presenter rebind, and a required binding that cannot be
+      met, including a requested one on direct redemption of an unbound
+      assertion grant, is rejected with invalid_request.
 
    *  Gave each subject_token type its continuation, rebind, and scope-
       ceiling rules, gave continuation precedence over the may_act path,
@@ -3256,8 +3275,9 @@ Document History
 
    *  Gave assertion grants a recognition rule and a subject_token_type,
       applied ID-JAG's redemption rules on Token Exchange with its
-      errors mapped to invalid_request, and rejected an ID Token that
-      carries act.
+      errors mapped to invalid_request, required a client that directly
+      redeems an unbound grant to be its outermost actor or a redeemer
+      that the grant names, and rejected an ID Token that carries act.
 
    *  Stated that preserve-or-reject does not establish a complete
       chain: requiring completeness or limiting total depth needs
