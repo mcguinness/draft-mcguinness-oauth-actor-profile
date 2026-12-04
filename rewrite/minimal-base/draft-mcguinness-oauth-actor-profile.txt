@@ -927,9 +927,12 @@ Table of Contents
    does not show whether the subject_token's issuer endorsed that actor.
 
    When issuing a token under this profile, an issuer MUST NOT copy an
-   unrecognized top-level claim from an input token.  Constructing the
-   Issued Chain (Section 5.4) governs the preservation of members within
-   inherited actor objects.
+   unrecognized top-level claim from an input token unless a
+   specification or local policy that it applies identifies the claim as
+   one that issuers carry unchanged.  A claim carried this way is not
+   asserted by the issuer; its meaning comes from the specification that
+   defines it.  Constructing the Issued Chain (Section 5.4) governs the
+   preservation of members within inherited actor objects.
 
    Client identifiers MUST retain their client-identity meaning, and the
    AS MUST NOT rewrite client_id or azp to represent delegation.  A JWT
@@ -1882,9 +1885,10 @@ Table of Contents
    that defines data aligned to the visible chain MUST specify the
    alignment, the behavior when coverage is partial, and the behavior
    when filtering or omission hides part of the chain.  A companion
-   profile that defines a claim describing the chain as a whole MUST
-   specify how recipients process a token or introspection response from
-   which the claim is absent.
+   profile that defines a top-level claim MUST specify whether an issuer
+   carries it unchanged, recomputes it, or omits it when issuing from an
+   input that carries it, and how recipients process a token or
+   introspection response from which it is absent.
 
    An implementation of this document alone MUST ignore claims, metadata
    parameters, and introspection response members that it does not
@@ -2530,8 +2534,9 @@ Document History
 
    *  Gave more rejections an error code and a precedence.
 
-   *  Widened the companion extension points and barred copying
-      unrecognized claims into issued tokens.
+   *  Widened the companion extension points, and allowed copying an
+      unrecognized claim into an issued token only under a defined
+      propagation rule.
 
    -02
 
