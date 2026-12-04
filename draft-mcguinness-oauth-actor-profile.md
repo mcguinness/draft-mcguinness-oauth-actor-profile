@@ -204,7 +204,7 @@ This document covers the following credentials.  Companion profiles can add othe
 
 An AS need not support every combination of input and issued token.  Opaque access tokens as Token Exchange inputs are outside the interoperable scope of this document.
 
-# The Actor Claim {#actor-profile}
+# Actor Representation {#actor-profile}
 
 ## Actor Object {#actor-object-structure}
 
@@ -510,7 +510,7 @@ A JWT client assertion makes the OAuth client itself the actor.  Its `sub` and `
 
 A client can present one assertion as both `client_assertion` and `actor_token`.  The AS MAY then derive the actor from the client authentication it already performed; the checks above still apply, and the AS MUST NOT reject the `actor_token` as a replay of the `client_assertion`.  A client that authenticates another way can present a separate client assertion naming itself.
 
-### JWT Access Token {#jwt-access-token-as-actor-token}
+### JWT Access Token as Actor Credential {#jwt-access-token-as-actor-token}
 
 A JWT access token without `act` makes a service or workload the actor.  The AS validates it under {{RFC9068}}, and local policy MUST trust its issuer for the actor's identity.  The AS MUST reject the request with `invalid_request` unless a value of its `aud` identifies an audience that the AS accepts for actor credentials, and MUST NOT reject it solely because `aud` omits the token endpoint.  A token without a top-level `cnf` is acceptable only when its `sub` identifies the authenticated client under [Identifier Reconciliation](#identifier-reconciliation); otherwise, the AS MUST reject the request with `invalid_request`.
 
@@ -770,7 +770,7 @@ In a self-issued JWT assertion grant, the actor is the grant's issuer and assert
 
 An RS that evaluates only `sub` when `act` is present lets an actor exploit the subject's permissions without the subject's ongoing consent.  An RS that applies [Actor Authorization](#actor-authorization) on some request paths but not others, including introspection-based paths, lets an attacker bypass its actor policy.  Clients can also overinterpret `actor_profile_required: true` when the paths a deployment documents differ from those it enforces.
 
-## Client Identity
+## Shared Client Registrations
 
 When several actors share one client registration, a JWT client assertion and the `may_act` path name the shared client, so recipients cannot tell those actors apart.  An actor credential that names each actor, such as a JWT access token issued to each, gives each a distinct (`act.iss`, `act.sub`) pair.
 
