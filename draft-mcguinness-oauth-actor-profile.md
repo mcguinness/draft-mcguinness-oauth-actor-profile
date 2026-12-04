@@ -375,7 +375,7 @@ If adding a new outermost actor would exceed the AS's depth limit, the AS MUST r
 
 ## Binding the Token {#delegated-pop-validation}
 
-{{RFC9449}} and {{RFC8705}} define how proof of possession is presented and validated.  This profile adds which key a delegated token is bound to and when the AS binds it.
+{{RFC9449}} and {{RFC8705}} define how proof of possession is presented and validated.  This profile adds which key a delegated token is bound to and when the AS binds it.  A DPoP proof sent to the token endpoint does not need an `ath` claim, even when the request presents an access token as `subject_token`: {{Section 4.2 of RFC9449}} requires `ath` only in protected resource access.
 
 In a delegated token, the top-level `cnf` claim ({{RFC7800}}) identifies the outermost actor's key or certificate.  With DPoP or mTLS, `cnf.jkt` or `cnf.x5t#S256` MUST identify it.  A recipient MUST NOT treat a token that carries a top-level `cnf` claim as a bearer token solely because it does not support the confirmation method.
 
