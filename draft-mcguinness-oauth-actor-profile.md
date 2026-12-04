@@ -842,7 +842,7 @@ IANA is requested to register the following value in the "OAuth Token Introspect
 
 # Cross-Domain Delegation Example {#appendix-cross-domain}
 
-Alice authorizes a travel assistant to book a trip. The enterprise AS issues an ID-JAG naming the assistant as actor. The assistant redeems it at the travel provider for an access token. When the booking tool exchanges that token for an access token to the inventory service, the travel provider AS authenticates the tool, authorizes it to act for Alice, and adds it as the outermost actor.
+Alice authorizes a travel assistant to book a trip.  The enterprise AS issues an ID-JAG naming the assistant as actor.  The assistant redeems it at the travel provider for an access token.  When the booking tool exchanges that token for an access token to the inventory service, the travel provider AS authenticates the tool, authorizes it to act for Alice, and adds it as the outermost actor.
 
 The examples show only the members relevant to this profile and omit others, such as `exp` and `iat`.  Request parameters are shown one per line without URL encoding, and long lines are wrapped as {{RFC8792}} specifies.  AgentJKT and ToolJKT, as in [the Introduction's table](#illustrative-use-case), name the assistant's and the booking tool's keys; `cnf.jkt` carries their thumbprints.  The `examples` directory of the [draft's repository](https://github.com/mcguinness/draft-mcguinness-oauth-actor-profile) has a fuller variant of this flow, a metadata preflight, and a service-to-service example with a human subject.
 
@@ -858,7 +858,7 @@ The examples show only the members relevant to this profile and omit others, suc
 
 ## ID-JAG from the Enterprise AS {#example-id-jag}
 
-The assistant presents Alice's ID Token as `subject_token`.  Its client assertion serves as both `client_assertion` and `actor_token` ([JWT Client Assertion](#jwt-client-assertion-as-actor-token)), and its DPoP proof shows the key (AgentJKT) that the ID-JAG will bind:
+The assistant presents Alice's ID Token as `subject_token`.  Its client assertion serves as both `client_assertion` and `actor_token` ([JWT Client Assertion](#jwt-client-assertion-as-actor-token)), and its DPoP proof is for AgentJKT, the key to which the enterprise AS binds the ID-JAG:
 
 ~~~
 NOTE: '\' line wrapping per RFC 8792
@@ -901,7 +901,7 @@ The enterprise AS issues an ID-JAG that names the assistant as actor and is boun
 }
 ~~~
 
-`client_id` names the assistant's client registration at the travel provider, which ID-JAG requires.  `act.sub` is the `sub` of the assistant's client assertion, its `client_id` at the enterprise AS, and `act.iss` is the enterprise AS ([Actor Tokens](#actor-tokens)).
+`client_id` names the assistant's client registration at the travel provider, which ID-JAG requires.  `act.sub` is the `sub` of the assistant's client assertion (its `client_id` at the enterprise AS), and `act.iss` is the enterprise AS ([Actor Tokens](#actor-tokens)).
 
 ## Access Token from the Travel Provider AS {#example-access-token}
 
@@ -944,7 +944,7 @@ The assistant calls the booking tool's API with this token and a DPoP proof for 
 
 ## Access Token for the Inventory Service {#example-inventory-token}
 
-The booking tool cannot present the access token to the inventory service, because that token is bound to AgentJKT.  It exchanges the access token at the travel provider AS, presenting its client assertion as both `client_assertion` and `actor_token` and a DPoP proof for its own key, ToolJKT:
+The booking tool cannot present the access token to the inventory service, because that token is bound to AgentJKT.  It exchanges the access token at the travel provider AS, presenting its client assertion as both `client_assertion` and `actor_token`, and a DPoP proof for its own key, ToolJKT:
 
 ~~~
 NOTE: '\' line wrapping per RFC 8792
@@ -967,7 +967,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &scope=inventory:check
 ~~~
 
-The access token's `aud` names the booking tool's API, an audience that the tool may use in a subject token ([JWT Access Token](#jwt-access-token-as-subject-token)).  This is a presenter rebind ([Presenter Transitions](#token-exchange-presenter-model)).  The AS confirms that the tool may act for Alice, adds it as the outermost actor over the inbound chain, and binds the token to ToolJKT, which the tool's client authentication establishes as its key ([Binding the Token](#delegated-pop-validation)).  This AS's policy treats an inventory check as part of creating a booking, so `inventory:check` stays within the access token's scope ceiling ([Token Exchange](#token-exchange-processing)):
+The access token's `aud` names the booking tool's API, an audience that the tool may use in a subject token ([JWT Access Token](#jwt-access-token-as-subject-token)).  This is a presenter rebind ([Presenter Transitions](#token-exchange-presenter-model)).  The AS confirms that the tool may act for Alice, adds it as the outermost actor over the inbound chain, and binds the token to ToolJKT, which the tool's client authentication and DPoP proof establish as its key ([Binding the Token](#delegated-pop-validation)).  This AS's policy treats an inventory check as part of creating a booking, so `inventory:check` stays within the access token's scope ceiling ([Token Exchange](#token-exchange-processing)):
 
 ~~~json
 {
@@ -1088,7 +1088,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Rejected an actor that identifies the subject, whether inbound, new, or carried into the issued token, at both issuer and resource server.
 * Made a `client_id`-based actor identifier unique across tenants.
 * Bound a delegated token only to a key or certificate established as the outermost actor's, from a closed list of evidence; a requested, established key binds the output outside Token Exchange and on presenter rebind, and a binding that is required, or requested on direct redemption of an unbound assertion grant, but cannot be met is rejected with `invalid_request`.
-* Gave each `subject_token` type its continuation, rebind, and scope-ceiling rules, gave continuation precedence over the `may_act` path, and rejected any Token Exchange that needs two DPoP keys.
+* Gave each `subject_token` type its continuation, rebind, and scope-ceiling rules, gave continuation precedence over the `may_act` path, and rejected a Token Exchange that needs two DPoP keys unless a companion profile defines how to convey both.
 * Gave assertion grants a recognition rule and a `subject_token_type`, applied ID-JAG's redemption rules on Token Exchange, required a client that directly redeems an unbound grant to be its outermost actor or a redeemer that the grant names, and rejected an ID Token that carries `act`.
 * Kept the independent delegation-basis requirement and single use for self-issued grants.
 * Required positive evidence of completeness or total depth; `chain_complete` is `true` only after completeness is established.
