@@ -1353,8 +1353,8 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Stated that preserve-or-reject does not establish a complete chain: requiring completeness or limiting total depth needs positive evidence, and `chain_complete` is `true` only after completeness is established.
 * Treated a recorded refresh chain as grant state, carried unchanged (an equal parsed JSON value) with optional rechecks, and gave unusable and revoked refresh grants `invalid_grant`.
 * Required the resource server's (subject, actor) check for every request accepted as delegated, extended its issuer trust to the actor pair, gave each failed decision one error, and barred rejecting visible depth 2 on paths configured for nested chains.
-* Gave every rejection an error code and precedence, including an output chain the issuer cannot produce, a non-delegated exchange that policy requires to be delegated, and a failed proof that authenticates the client.
-* Required a policy-required revocation check at any position in the chain; an AS that knows a delegation is revoked refuses tokens that rely on it.
+* Gave more rejections an error code and a precedence, including an output chain the issuer cannot produce, a non-delegated exchange that policy requires to be delegated, and a failed proof that authenticates the client.
+* Extended refusal of tokens that rely on a revoked delegation to continuation and refresh; a required revocation check that cannot complete leaves the relationship unconfirmed.
 * Widened the companion extension points to input, grant, and output types, sources of a new actor, and methods that establish an actor's key.
 * Defined Deployment Profile and Omission Marking, imported Trust Domain, folded Capability Signaling Usage into Metadata, and updated the examples to WIMSE WPT -02, with a refresh in the service-to-service example.
 
