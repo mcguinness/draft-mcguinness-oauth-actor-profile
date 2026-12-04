@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="en" class="Internet-Draft">
+<head>
+<meta charset="utf-8">
+<meta content="Common,Latin" name="scripts">
+<meta content="initial-scale=1.0" name="viewport">
+<title>OAuth Actor Profile for Delegation</title>
+<meta content="Karl McGuinness" name="author">
+<meta content="
+       This document profiles the OAuth Token Exchange actor claim for delegated access. It specifies how an authorization server identifies the actor, verifies delegation, and carries the actor chain across token exchange, JWT assertion grants, and refresh. It also specifies how a resource server verifies the presenter and authorizes the actor to exercise the subject's authority. 
+    " name="description">
+<meta content="xml2rfc 3.35.0" name="generator">
+<meta content="oauth" name="keyword">
+<meta content="delegation" name="keyword">
+<meta content="actor" name="keyword">
+<meta content="token exchange" name="keyword">
+<meta content="token" name="keyword">
+<meta content="draft-mcguinness-oauth-actor-profile-latest" name="ietf.draft">
+<!-- Generator version information:
+  xml2rfc 3.35.0
+    Python 3.14.10
+    ConfigArgParse 1.10.2
+    google-i18n-address 3.1.1
+    intervaltree 3.2.1
+    Jinja2 3.1.6
+    lxml 6.2.1
+    natsort 8.4.0
+    platformdirs 4.14.9
+    pycountry 24.6.1
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
+-->
+<link href="draft-mcguinness-oauth-actor-profile.xml" rel="alternate" type="application/rfc+xml">
+<link href="#copyright" rel="license">
+<style type="text/css">@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: local('Lora SemiBold'), local('Lora-SemiBold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-semibold-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Oxygen Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Oxygen Mono'), local('OxygenMono-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/oxygenmono-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Oxygen Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Oxygen Mono'), local('OxygenMono-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/oxygenmono-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-greek.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-greek.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light dark;
+  --background-color: #fff;
+  --text-color: #222;
+  --title-color: #191919;
+  --link-color: #2a6496;
+  --highlight-color: #f9f9f9;
+  --line-color: #eee;
+  --pilcrow-weak: #ddd;
+  --pilcrow-strong: #bbb;
+  --small-font-size: 14.5px;
+  --font-mono: 'Oxygen Mono', monospace;
+  --font-title: "Sofia Sans Semi Condensed", sans-serif;
+  scrollbar-color: #bbb #eee;
+}
+body {
+  max-width: 600px;
+  margin: 75px auto;
+  padding: 0 5px;
+  color: var(--text-color);
+  background-color: var(--background-color);
+  font: 16px/22px "Lora", serif;
+  scroll-behavior: smooth;
+}
+
+.ears {
+  display: none;
+}
+
+/* headings */
+section {
+  clear: both;
+}
+.section-number {
+  padding-right: 0.5em;
+}
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-title);
+  font-weight: 680;
+  margin: 0.8em 0 0.3em;
+  font-size-adjust: 0.5;
+  color: var(--title-color);
+}
+h1 {
+  &#title {
+    font-size: 32px;
+    line-height: 40px;
+    clear: both;
+    margin: 1.5em 0 0.2em;
+  }
+  &#rfcnum {
+    margin: 1.5em 0 0.2em;
+    & + h1#title {
+      margin: 0.2em 0;
+    }
+  }
+}
+
+h1, h2, h3 {
+  font-size: 22px;
+  line-height: 27px;
+}
+h4, h5, h6 {
+  font-size: 20px;
+  line-height: 24px;
+}
+
+/* general structure */
+.author {
+  padding-bottom: 0.3em;
+  vertical-align: top;
+}
+#abstract+p {
+  font-size: 18px;
+  line-height: 24px;
+  & code, & samp, & tt {
+    font-size: 16px;
+    line-height: 0;
+  }
+}
+
+p {
+  padding: 0;
+  margin: 0.5em 0;
+  text-align: left;
+}
+div {
+  margin: 0;
+}
+.alignRight {
+  margin: 1em 0;
+  &.art-text {
+    background-color: var(--highlight-color);
+    border: 1px solid var(--line-color);
+    border-radius: 3px;
+    padding: 0.5em 1em 0;
+    margin-bottom: 0.5em;
+    & pre {
+      padding: 0;
+      width: auto;
+    }
+  }
+  & > *:first-child {
+    border: none;
+    margin: 0;
+    float: right;
+    clear: both;
+  }
+  & > *:nth-child(2) {
+    clear: both;
+    display: block;
+    border: none;
+  }
+}
+svg {
+  display: block;
+  /* font-family isn't space-separated, but =~ will have to do */
+  &[font-family~="monospace" i], & [font-family~="monospace" i] {
+    font-family: var(--font-mono);
+  }
+}
+.alignCenter {
+  margin: 1em 0;
+  &.art-text {
+    background-color: var(--highlight-color);
+    border: 1px solid var(--line-color);
+    border-radius: 3px;
+    padding: 0.5em 1em 0;
+    margin-bottom: 0.5em;
+    & pre {
+      padding: 0;
+      width: auto;
+    }
+  }
+  & > *:first-child {
+    border: none;
+    /* this isn't optimal, but it's an existence proof.  PrinceXML doesn't
+       support flexbox yet.
+    */
+    display: table;
+    margin: 0 auto;
+  }
+}
+
+/* lists */
+ol, ul {
+  padding: 0;
+  margin: 0 0 0.5em 2em;
+  & :is(ol, ul) {
+    margin-left: 1em;
+  }
+}
+li {
+  margin: 0 0 0.25em 0;
+}
+ul.empty, .ulEmpty {
+  list-style-type: none;
+  & li {
+    margin-top: 0.5em;
+  }
+}
+:is(ul, ol).compact, .ulCompact, .olCompact {
+  margin: 0 0 0 2em;
+  & li {
+    margin: 0;
+    & :first-child { margin-top: 0; }
+    & :last-child { margin-bottom: 0; }
+  }
+}
+
+/* definition lists */
+dl {
+  clear: left;
+  --indent: 3ch;
+  /* --indent: attr(indent ch); not supported in any browser, but we can dream */
+  &.olPercent {
+    --indent: 5ch;
+    & > dt {
+      min-width: calc(var(--indent) - 2ch);
+      float: none;
+    }
+  }
+
+  dl > dd > & {
+    margin-top: 0.5em;
+    margin-bottom: 0;
+  }
+
+  &:not(.dlNewline) > dt {
+    float: left;
+    margin-right: 2ch;
+    min-width: 8ch;
+  }
+  & > dd {
+    margin-bottom: .8em;
+    margin-left: var(--indent) !important; /* stupid element overrides */
+    min-height: 2ex;
+  }
+}
+:is(dl.compact, .dlCompact) > dd {
+  margin-bottom: 0;
+  & > :is(:first-child, .break:first-child + *) {
+    margin-top: 0;
+  }
+  & > :is(:last-child) {
+    margin-bottom: 0;
+  }
+}
+:is(dd, span).break {
+  display: none;
+}
+
+/* links */
+a {
+  text-decoration: none;
+  &[href] {
+    color: var(--link-color);
+    &:hover { text-decoration: underline; }
+    &.selfRef {
+      color: var(--text-color);
+      &:hover {
+        text-decoration: none;
+        background-color: var(--highlight-color);
+      }
+    }
+  }
+}
+.iref + a[href].internal {
+  color: var(--text-color);
+}
+a.xref:is(.cite, .auto), :is(#status-of-memo, #copyright) a {
+  white-space: nowrap;
+}
+
+/* Figures */
+tt, code, pre {
+  background-color: var(--highlight-color);
+  font: 14px/22px var(--font-mono);
+}
+tt, code {
+  /* changing the font for inline elements leads to different ascender
+     and descender heights; as we want to retain baseline alignment,
+     remove leading to avoid altering the final height of lines
+     note: this fails if these blocks take an entire line,
+     a different solution would be great */
+  line-height: 0;
+}
+:is(h1, h2, h3, h4, h5, h6) :is(tt, code) {
+  font-size: 84%;
+}
+pre {
+  border: 1px solid var(--line-color);
+  font-size: 13.5px;
+  line-height: 16px;
+  letter-spacing: -0.2px;
+  margin: 5px;
+  padding: 5px;
+}
+img {
+  max-width: 100%;
+}
+figure {
+  margin: 0.5em 0;
+  padding: 0;
+  & blockquote {
+    margin: 0.8em 0.4em 0.4em;
+  }
+}
+figcaption, caption {
+  font-style: italic;
+  margin: 0.5em 1.5em;
+  text-align: left;
+  caption-side: bottom;
+}
+@media screen {
+  /* Auto-collapse boilerplate. */
+  :is(#status-of-memo, #copyright) {
+    & p {
+      margin: -2px 0;
+      max-height: 0;
+      transition: max-height 2s ease, margin 0.5s ease 0.5s;
+      overflow: hidden;
+    }
+    &:hover p,
+    & h2:target ~ p {
+      margin: 0.5em 0;
+      max-height: 500px;
+      overflow: auto;
+    }
+  }
+  pre, svg {
+    display: inline-block;
+    /* In the horizontal direction, sometimes people make over-sized figures.
+       Scrollbars for those is therefore necessary: auto adds them as necessary..
+       In the vertical direction, the line-height can combine with the font
+       asender/descender height to produce scrollbars: hidden avoids that. */
+    overflow: auto hidden;
+  }
+  pre {
+    max-width: 100%;
+    width: calc(100% - 22px - 1em);
+  }
+  svg {
+    max-width: calc(100% - 22px - 1em);
+  }
+  figure pre {
+    display: block;
+    width: calc(100% - 25px);
+  }
+  :is(pre, svg) + .pilcrow {
+    display: inline-block;
+    vertical-align: text-bottom;
+    padding-bottom: 8px;
+  }
+}
+
+/* aside, blockquote */
+aside, blockquote {
+  margin-left: 0;
+  padding: 0 2em;
+  font-style: italic;
+}
+blockquote {
+  margin: 1em 0;
+  border-left: 2px var(--pilcrow-strong) solid;
+}
+cite {
+  display: block;
+  text-align: right;
+  font-style: italic;
+}
+
+/* tables */
+table {
+  width: auto;
+  max-width: 100%;
+  margin: 0 0 1em;
+  border-collapse: collapse;
+  &.right { margin-left: auto; }
+  &.center { margin-left: auto; margin-right: auto; }
+  &.left { margin-right: auto; }
+  & .text-left { text-align: left; }
+  & .text-center { text-align: center; }
+  & .text-right { text-align: right; }
+  & caption {
+    margin: 0;
+    padding: 3px 0 3px 1em;
+  }
+  & p { margin: 0; }
+}
+
+thead, tbody {
+  border: 1px solid var(--line-color);
+}
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 5px 10px;
+}
+th {
+  background-color: var(--line-color);
+}
+:is(tr:nth-child(2n), thead+tbody > tr:nth-child(2n+1)) > td {
+  background-color: var(--background-color);
+}
+:is(tr:nth-child(2n+1), thead+tbody > tr:nth-child(2n)) > td {
+  background-color: var(--highlight-color);
+}
+
+/* pilcrow */
+a.pilcrow {
+  margin-left: 3px;
+  opacity: 0.2;
+  user-select: none;
+  &[href] {
+    color: var(--pilcrow-weak);
+    &:hover { text-decoration: none; }
+  }
+  @media not print {
+    :hover > &, &:focus {
+      opacity: 1;
+    }
+    &[href]:hover {
+      color: var(--pilcrow-strong);
+      background-color: transparent;
+    }
+  }
+  @media print {
+    display: none;
+  }
+}
+
+/* misc */
+hr {
+  border: 0;
+  border-top: 1px solid var(--line-color);
+}
+.bcp14 {
+  font-variant: small-caps;
+  font-weight: 600;
+  font-size: var(--small-font-size);
+}
+.role {
+  font-variant: all-small-caps;
+}
+sub, sup {
+  line-height: 1;
+  font-size: 80%;
+}
+
+/* info block */
+#identifiers {
+  margin: 0;
+  font-size: var(--small-font-size);
+  line-height: 18px;
+  --identifier-width: 15ch;
+  & dt {
+    width: var(--identifier-width);
+    min-width: var(--identifier-width);
+    clear: left;
+    float: left;
+    text-align: right;
+    margin-right: 1ch;
+  }
+  & dd {
+    margin: 0;
+    margin-left: calc(1em + var(--identifier-width)) !important;
+    min-width: 5em;
+  }
+  & .authors {
+    & .author {
+      display: inline-block;
+      margin-right: 1.5em;
+    }
+    & .org {
+      font-style: italic;
+    }
+  }
+}
+
+/* The prepared/rendered info at the very bottom of the page */
+.docInfo {
+  color: #999;
+  font-size: 0.9em;
+  font-style: italic;
+  margin-top: 2em;
+  & .prepared {
+    float: right;
+  }
+}
+
+/* table of contents */
+#toc {
+  padding: 0.75em 0 2em 0;
+  margin-bottom: 1em;
+
+  & nav {
+    & ul {
+      margin: 0 0.5em 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    & li {
+      line-height: 1.3em;
+      margin: 2px 0;
+      padding-left: 1.2em;
+      text-indent: -1.2em;
+    }
+  }
+  & a.xref {
+    white-space: normal;
+  }
+}
+
+.references {
+  & > dt {
+    text-align: right;
+    font-weight: bold;
+    min-width: 10ch;
+    margin-right: 1.5ch;
+    &:target::before {
+      content: "⇒";
+      margin: 0 10px 0 -25px;
+    }
+  }
+  & > dd {
+    margin-left: 12ch !important;
+    overflow: visible;
+    & .refInstance {
+      margin-bottom: 0.8em;
+    }
+    & .ascii {
+      margin-bottom: 0.25em;
+    }
+  }
+}
+
+#rfc\.index\.index + ul {
+  margin-left: 0;
+}
+
+/* authors */
+address.vcard {
+  font-style: normal;
+  max-width: 20em;
+  margin: 1em auto 1em 0;
+
+  & .nameRole {
+    font-weight: 700;
+    margin-left: 0;
+  }
+  & .label {
+    margin: 0.5em 0;
+  }
+  & .type {
+    display: none;
+  }
+  & .alternative-contact {
+    margin: 0.5em 0 0.25em 0;
+  }
+  & .non-ascii {
+    margin: 0 0 0 2em;
+  }
+  & div.left {
+    text-align: left;
+  }
+  & div.right {
+    text-align: right;
+  }
+}
+
+hr.addr {
+  border-top: 1px dashed;
+  margin: 0;
+  color: #ddd;
+  max-width: calc(100% - 16px);
+}
+@media (min-width: 500px) {
+  #authors-addresses {
+    & > section {
+      column-count: 2;
+      column-gap: 20px;
+    }
+    & > section > h2 {
+      column-span: all;
+    }
+    /* hack for break-inside: avoid-column */
+    & address {
+      display: inline-block;
+      break-inside: avoid-column;
+    }
+  }
+}
+
+/* Comments */
+.rfcEditorRemove {
+  & p:first-of-type {
+    font-style: italic;
+  }
+}
+.cref {
+  background-color: rgba(249, 232, 105, 0.3);
+  padding: 2px 4px;
+}
+.crefSource {
+  font-style: italic;
+}
+
+@media screen {
+  #toc {
+    & nav {
+      font-family: var(--font-title);
+      font-weight: 360;
+      & > ul { margin-bottom: 2em; }
+      & ul {
+        margin: 0 0 0 4px;
+        & :is(p, li) {
+          margin: 2px 0;
+        }
+      }
+    }
+    & a.toplink {
+      float: right;
+    }
+  }
+}
+@media not screen {
+  #toc a.toplink {
+    display: none;
+  }
+}
+
+
+/* TOC layout for smaller screens */
+@media screen and (max-width: 929px) {
+  #toc {
+    position: fixed;
+    z-index: 2;
+    top: 0;
+    right: 0;
+    padding: 1px 0 0 0;
+    margin: 0;
+    border-bottom: 1px solid #ccc;
+    opacity: 0.6;
+    & h2 {
+      margin: 0;
+      padding: 2px 0 2px 6px;
+      padding-right: 1em;
+      font-size: 18px;
+      line-height: 24px;
+      min-width: 190px;
+      text-align: right;
+      background-color: #444;
+      color: white;
+      cursor: pointer;
+      &::before { /* css hamburger */
+        float: right;
+        position: relative;
+        width: 1em;
+        height: 1px;
+        left: -164px;
+        margin: 8px 0 0 0;
+        background: white none repeat scroll 0 0;
+        box-shadow: 0 4px 0 0 white, 0 8px 0 0 white;
+        content: "";
+      }
+    }
+    & nav {
+      display: none;
+      background-color: var(--background-color);
+      padding: 0.5em 1em 1em;
+      overflow: auto;
+      overscroll-behavior: contain;
+      height: calc(100vh - 48px);
+      border-left: 1px solid #ddd;
+    }
+    &.active {
+      opacity: 1;
+      & nav { display: block; }
+    }
+    /* Make the collapsed ToC header render white on gray also when it's a link */
+    & h2 a,
+    & h2 a:is(:link, :focus, :hover),
+    & a.toplink,
+    & a.toplink:hover {
+      color: white;
+      background-color: #444;
+      text-decoration: none;
+    }
+    & a.toplink {
+      margin: 2px 0.5em 0;
+    }
+  }
+}
+
+/* TOC layout for wide screens */
+@media screen and (min-width: 930px) {
+  body {
+    padding-right: 360px;
+    padding-right: calc(min(180px + 20%, 500px));
+  }
+  #toc {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    right: calc(50vw - 480px);
+    width: 312px;
+    margin: 0;
+    padding: 0;
+    z-index: 1;
+    & h2 {
+      margin: 0;
+      padding: 0.25em 1em 1em 0;
+    }
+    & nav {
+      display: block;
+      height: calc(90vh - 84px);
+      bottom: 0;
+      padding: 0.5em 0 2em;
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+    & a.toplink {
+      margin: 8px 0.5em 0;
+    }
+  }
+  img { /* future proofing */
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* pagination */
+@media print {
+  body {
+    width: 100%;
+  }
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+  #n-copyright-notice {
+    border-bottom: none;
+  }
+  #toc {
+    page-break-before: always;
+    border-top: none;
+    padding-top: 0;
+  }
+  #n-introduction {
+    page-break-before: always;
+  }
+  figure, pre, .vcard {
+    page-break-inside: avoid;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+  }
+  :is(h2, h3, h4, h5, h6)+*, dd {
+    page-break-before: avoid;
+  }
+  pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-size: 10pt;
+  }
+  table {
+    border: 1px solid #ddd;
+  }
+  td {
+    border-top: 1px solid #ddd;
+  }
+}
+
+@page :first {
+  padding-top: 0;
+  @top-left {
+    content: normal;
+    border: none;
+  }
+  @top-center {
+    content: normal;
+    border: none;
+  }
+  @top-right {
+    content: normal;
+    border: none;
+  }
+}
+
+@page {
+  size: A4;
+  margin-bottom: 45mm;
+  padding-top: 20px;
+}
+
+/* Dark mode. */
+@media (prefers-color-scheme: dark) {
+:root {
+  --background-color: #121212;
+  --text-color: #f0f0f0;
+  --title-color: #fff;
+  --link-color: #4da4f0;
+  --highlight-color: #282828;
+  --line-color: #444;
+  --pilcrow-weak: #444;
+  --pilcrow-strong: #666;
+  scrollbar-color: #777 #333;
+}
+}
+
+/* SVG Trick: a prefix match works because only black and white are allowed */
+svg {
+  & :is([stroke="black"], [stroke^="#000"]) {
+    stroke: var(--text-color);
+  }
+  & :is([stroke="white"], [stroke^="#fff"]) {
+    stroke: var(--background-color);
+  }
+  & :is([fill="black"], [fill^="#000"], :not([fill], [fill] *)) {
+    fill: var(--text-color);
+  }
+  & :is([fill="white"], [fill^="#fff"]) {
+    fill: var(--background-color);
+  }
+}
+</style>
+
+</head>
+<body class="xml2rfc">
+<table class="ears">
+<thead><tr>
+<td class="left">Internet-Draft</td>
+<td class="center">OAuth Actor Profile</td>
+<td class="right">December 2026</td>
+</tr></thead>
+<tfoot><tr>
+<td class="left">McGuinness</td>
+<td class="center">Expires 7 June 2027</td>
+<td class="right">[Page]</td>
+</tr></tfoot>
+</table>
+<div id="external-metadata" class="document-information"></div>
+<div id="internal-metadata" class="document-information">
+<dl id="identifiers">
+<dt class="label-workgroup">Workgroup:</dt>
+<dd class="workgroup">Web Authorization Protocol</dd>
+<dt class="label-internet-draft">Internet-Draft:</dt>
+<dd class="internet-draft">draft-mcguinness-oauth-actor-profile-latest</dd>
+<dt class="label-published">Published:</dt>
+<dd class="published">
+<time datetime="2026-12-04" class="published">4 December 2026</time>
+    </dd>
+<dt class="label-intended-status">Intended Status:</dt>
+<dd class="intended-status">Standards Track</dd>
+<dt class="label-expires">Expires:</dt>
+<dd class="expires"><time datetime="2027-06-07">7 June 2027</time></dd>
+<dt class="label-authors">Author:</dt>
+<dd class="authors">
+<div class="author">
+      <div class="author-name">K. McGuinness</div>
+<div class="org">Independent</div>
+</div>
+</dd>
+</dl>
+</div>
+<h1 id="title">OAuth Actor Profile for Delegation</h1>
+<section id="section-abstract">
+      <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
+<p id="section-abstract-1">This document profiles the OAuth Token Exchange actor claim for delegated access. It specifies how an authorization server identifies the actor, verifies delegation, and carries the actor chain across token exchange, JWT assertion grants, and refresh. It also specifies how a resource server verifies the presenter and authorizes the actor to exercise the subject's authority.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+</section>
+<section class="note rfcEditorRemove" id="section-note.1">
+      <h2 id="name-about-this-document">
+<a href="#name-about-this-document" class="section-name selfRef">About This Document</a>
+      </h2>
+<p id="section-note.1-1">This note is to be removed before publishing as an RFC.<a href="#section-note.1-1" class="pilcrow">¶</a></p>
+<p id="section-note.1-2">
+        The latest revision of this draft can be found at <span><a href="https://mcguinness.github.io/draft-mcguinness-oauth-actor-profile/draft-mcguinness-oauth-actor-profile.html">https://mcguinness.github.io/draft-mcguinness-oauth-actor-profile/draft-mcguinness-oauth-actor-profile.html</a></span>.
+        Status information for this document may be found at <span><a href="https://datatracker.ietf.org/doc/draft-mcguinness-oauth-actor-profile/">https://datatracker.ietf.org/doc/draft-mcguinness-oauth-actor-profile/</a></span>.<a href="#section-note.1-2" class="pilcrow">¶</a></p>
+<p id="section-note.1-3">
+        Discussion of this document takes place on the
+        Web Authorization Protocol Working Group mailing list (<span><a href="mailto:oauth@ietf.org">mailto:oauth@ietf.org</a></span>),
+        which is archived at <span><a href="https://mailarchive.ietf.org/arch/browse/oauth/">https://mailarchive.ietf.org/arch/browse/oauth/</a></span>.
+        Subscribe at <span><a href="https://www.ietf.org/mailman/listinfo/oauth/">https://www.ietf.org/mailman/listinfo/oauth/</a></span>.<a href="#section-note.1-3" class="pilcrow">¶</a></p>
+<p id="section-note.1-4">Source for this draft and an issue tracker can be found at
+        <span><a href="https://github.com/mcguinness/draft-mcguinness-oauth-actor-profile">https://github.com/mcguinness/draft-mcguinness-oauth-actor-profile</a></span>.<a href="#section-note.1-4" class="pilcrow">¶</a></p>
+</section>
+<div id="status-of-memo">
+<section id="section-boilerplate.1">
+        <h2 id="name-status-of-this-memo">
+<a href="#name-status-of-this-memo" class="section-name selfRef">Status of This Memo</a>
+        </h2>
+<p id="section-boilerplate.1-1">
+        This Internet-Draft is submitted in full conformance with the
+        provisions of BCP 78 and BCP 79.<a href="#section-boilerplate.1-1" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-2">
+        Internet-Drafts are working documents of the Internet Engineering Task
+        Force (IETF). Note that other groups may also distribute working
+        documents as Internet-Drafts. The list of current Internet-Drafts is
+        at <span><a href="https://datatracker.ietf.org/drafts/current/">https://datatracker.ietf.org/drafts/current/</a></span>.<a href="#section-boilerplate.1-2" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-3">
+        Internet-Drafts are draft documents valid for a maximum of six months
+        and may be updated, replaced, or obsoleted by other documents at any
+        time. It is inappropriate to use Internet-Drafts as reference
+        material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-4">
+        This Internet-Draft will expire on 7 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="copyright">
+<section id="section-boilerplate.2">
+        <h2 id="name-copyright-notice">
+<a href="#name-copyright-notice" class="section-name selfRef">Copyright Notice</a>
+        </h2>
+<p id="section-boilerplate.2-1">
+            Copyright (c) 2026 IETF Trust and the persons identified as the
+            document authors. All rights reserved.<a href="#section-boilerplate.2-1" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.2-2">
+            This document is subject to BCP 78 and the IETF Trust's Legal
+            Provisions Relating to IETF Documents
+            (<span><a href="https://trustee.ietf.org/license-info">https://trustee.ietf.org/license-info</a></span>) in effect on the date of
+            publication of this document. Please review these documents
+            carefully, as they describe your rights and restrictions with
+            respect to this document. Code Components extracted from this
+            document must include Revised BSD License text as described in
+            Section 4.e of the Trust Legal Provisions and are provided without
+            warranty as described in the Revised BSD License.<a href="#section-boilerplate.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="toc">
+<section id="section-toc.1">
+        <a href="#" onclick="scroll(0,0)" class="toplink">▲</a><h2 id="name-table-of-contents">
+<a href="#name-table-of-contents" class="section-name selfRef">Table of Contents</a>
+        </h2>
+<nav class="toc"><ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1">
+            <p id="section-toc.1-1.1.1" class="keepWithNext"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1">
+                <p id="section-toc.1-1.1.2.1.1" class="keepWithNext"><a href="#section-1.1" class="auto internal xref">1.1</a>.  <a href="#name-conventions-and-applicabili" class="internal xref">Conventions and applicability</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2">
+            <p id="section-toc.1-1.2.1"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-identifying-the-actor" class="internal xref">Identifying the actor</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2.2.1">
+                <p id="section-toc.1-1.2.2.1.1" class="keepWithNext"><a href="#section-2.1" class="auto internal xref">2.1</a>.  <a href="#name-actor-object" class="internal xref">Actor object</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2.2.2">
+                <p id="section-toc.1-1.2.2.2.1"><a href="#section-2.2" class="auto internal xref">2.2</a>.  <a href="#name-comparing-identities" class="internal xref">Comparing identities</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3">
+            <p id="section-toc.1-1.3.1"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-issuing-delegated-tokens" class="internal xref">Issuing delegated tokens</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.1">
+                <p id="section-toc.1-1.3.2.1.1"><a href="#section-3.1" class="auto internal xref">3.1</a>.  <a href="#name-accepting-a-chain" class="internal xref">Accepting a chain</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.2">
+                <p id="section-toc.1-1.3.2.2.1"><a href="#section-3.2" class="auto internal xref">3.2</a>.  <a href="#name-determining-the-output-chai" class="internal xref">Determining the output chain</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.3">
+                <p id="section-toc.1-1.3.2.3.1"><a href="#section-3.3" class="auto internal xref">3.3</a>.  <a href="#name-subject-and-authority-of-th" class="internal xref">Subject and authority of the output</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.4">
+                <p id="section-toc.1-1.3.2.4.1"><a href="#section-3.4" class="auto internal xref">3.4</a>.  <a href="#name-omission-and-completeness" class="internal xref">Omission and completeness</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4">
+            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-token-exchange" class="internal xref">Token Exchange</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.1">
+                <p id="section-toc.1-1.4.2.1.1"><a href="#section-4.1" class="auto internal xref">4.1</a>.  <a href="#name-subject-token" class="internal xref">Subject token</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.2">
+                <p id="section-toc.1-1.4.2.2.1"><a href="#section-4.2" class="auto internal xref">4.2</a>.  <a href="#name-actor-token" class="internal xref">Actor token</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.3">
+                <p id="section-toc.1-1.4.2.3.1"><a href="#section-4.3" class="auto internal xref">4.3</a>.  <a href="#name-authorized-actor" class="internal xref">Authorized actor</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.4">
+                <p id="section-toc.1-1.4.2.4.1"><a href="#section-4.4" class="auto internal xref">4.4</a>.  <a href="#name-presenter-transition" class="internal xref">Presenter transition</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5">
+            <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-jwt-assertion-grants" class="internal xref">JWT assertion grants</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
+            <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-refresh-and-other-grants" class="internal xref">Refresh and other grants</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7">
+            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-output-binding" class="internal xref">Output binding</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
+            <p id="section-toc.1-1.8.1"><a href="#section-8" class="auto internal xref">8</a>.  <a href="#name-resource-server-processing" class="internal xref">Resource server processing</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.1">
+                <p id="section-toc.1-1.8.2.1.1"><a href="#section-8.1" class="auto internal xref">8.1</a>.  <a href="#name-authorization-failures" class="internal xref">Authorization failures</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.2">
+                <p id="section-toc.1-1.8.2.2.1"><a href="#section-8.2" class="auto internal xref">8.2</a>.  <a href="#name-introspection" class="internal xref">Introspection</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9">
+            <p id="section-toc.1-1.9.1"><a href="#section-9" class="auto internal xref">9</a>.  <a href="#name-token-endpoint-errors" class="internal xref">Token endpoint errors</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
+            <p id="section-toc.1-1.10.1"><a href="#section-10" class="auto internal xref">10</a>. <a href="#name-discovery" class="internal xref">Discovery</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.1">
+                <p id="section-toc.1-1.10.2.1.1"><a href="#section-10.1" class="auto internal xref">10.1</a>.  <a href="#name-authorization-server-metada" class="internal xref">Authorization server metadata</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.2">
+                <p id="section-toc.1-1.10.2.2.1"><a href="#section-10.2" class="auto internal xref">10.2</a>.  <a href="#name-protected-resource-metadata" class="internal xref">Protected resource metadata</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11">
+            <p id="section-toc.1-1.11.1"><a href="#section-11" class="auto internal xref">11</a>. <a href="#name-extensions" class="internal xref">Extensions</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
+            <p id="section-toc.1-1.12.1"><a href="#section-12" class="auto internal xref">12</a>. <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
+            <p id="section-toc.1-1.13.1"><a href="#section-13" class="auto internal xref">13</a>. <a href="#name-privacy-considerations" class="internal xref">Privacy Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
+            <p id="section-toc.1-1.14.1"><a href="#section-14" class="auto internal xref">14</a>. <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.1">
+                <p id="section-toc.1-1.14.2.1.1"><a href="#section-14.1" class="auto internal xref">14.1</a>.  <a href="#name-oauth-uri-registration" class="internal xref">OAuth URI Registration</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.2">
+                <p id="section-toc.1-1.14.2.2.1"><a href="#section-14.2" class="auto internal xref">14.2</a>.  <a href="#name-oauth-authorization-server-" class="internal xref">OAuth Authorization Server Metadata Registry</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.3">
+                <p id="section-toc.1-1.14.2.3.1"><a href="#section-14.3" class="auto internal xref">14.3</a>.  <a href="#name-oauth-protected-resource-me" class="internal xref">OAuth Protected Resource Metadata Registry</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.4">
+                <p id="section-toc.1-1.14.2.4.1"><a href="#section-14.4" class="auto internal xref">14.4</a>.  <a href="#name-oauth-error-registry" class="internal xref">OAuth Error Registry</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.5">
+                <p id="section-toc.1-1.14.2.5.1"><a href="#section-14.5" class="auto internal xref">14.5</a>.  <a href="#name-oauth-token-introspection-r" class="internal xref">OAuth Token Introspection Response Registry</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15">
+            <p id="section-toc.1-1.15.1"><a href="#section-15" class="auto internal xref">15</a>. <a href="#name-normative-references" class="internal xref">Normative References</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16">
+            <p id="section-toc.1-1.16.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-example" class="internal xref">Example</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17">
+            <p id="section-toc.1-1.17.1"><a href="#appendix-B" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18">
+            <p id="section-toc.1-1.18.1"><a href="#appendix-C" class="auto internal xref"></a><a href="#name-document-history" class="internal xref">Document History</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19">
+            <p id="section-toc.1-1.19.1"><a href="#appendix-D" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
+</li>
+        </ul>
+</nav>
+</section>
+</div>
+<div id="introduction">
+<section id="section-1">
+      <h2 id="name-introduction">
+<a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
+      </h2>
+<p id="section-1-1">A user authorizes a reporting service to read invoices. The access token identifies the user in <code>sub</code> and the reporting service in <code>act</code>. The invoices API needs both identities. The user must have access to the invoices, and the reporting service must have permission to read them for that user. A client registration alone does not establish that relationship.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2"><span><a href="https://rfc-editor.org/rfc/rfc8693#section-4.1" class="relref">Section 4.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> defines the <code>act</code> claim and its nesting. This profile specifies which namespace identifies each actor, what evidence permits an issuer to add an actor, and what happens when another grant carries the same delegation forward. An issuer can issue a JWT access token <span>[<a href="#RFC9068" class="cite xref">RFC9068</a>]</span> or a JWT authorization grant <span>[<a href="#RFC7523" class="cite xref">RFC7523</a>]</span>. An RS can obtain equivalent claims by introspection <span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span>. The companion <a href="https://mcguinness.github.io/draft-mcguinness-oauth-actor-profile/draft-mcguinness-oauth-actor-transaction-tokens.html">OAuth Actor Profile for Transaction Tokens and Workload Credentials</a> specifies how a workload participates in a transaction.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<div id="applicability">
+<section id="section-1.1">
+        <h3 id="name-conventions-and-applicabili">
+<a href="#section-1.1" class="section-number selfRef">1.1. </a><a href="#name-conventions-and-applicabili" class="section-name selfRef">Conventions and applicability</a>
+        </h3>
+<p id="section-1.1-1">The key words "<span class="bcp14">MUST</span>", "<span class="bcp14">MUST NOT</span>", "<span class="bcp14">REQUIRED</span>", "<span class="bcp14">SHALL</span>", "<span class="bcp14">SHALL NOT</span>", "<span class="bcp14">SHOULD</span>", "<span class="bcp14">SHOULD NOT</span>", "<span class="bcp14">RECOMMENDED</span>", "<span class="bcp14">NOT RECOMMENDED</span>",
+"<span class="bcp14">MAY</span>", and "<span class="bcp14">OPTIONAL</span>" in this document are to be interpreted as
+described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span> when, and only when, they
+appear in all capitals, as shown here.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
+<p id="section-1.1-2">This document uses the terminology of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> and <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>. AS means authorization server. RS means resource server. The <em>subject</em> is the principal whose authority is exercised. The <em>current actor</em> exercises it. The <em>presenter</em> is the intended holder of the token. For a delegated token, the current actor is its presenter. The OAuth client requesting the token can be a different party.<a href="#section-1.1-2" class="pilcrow">¶</a></p>
+<p id="section-1.1-3">The AS applies this profile when the grant profile or resource requires it, or when its configuration selects it for the request. It makes this determination before validating the inputs. Neither a token's shape nor the AS's advertisement of support selects the profile. Other requests follow the applicable OAuth specifications. An AS <span class="bcp14">MUST</span> enforce a resource's delegation requirement across the grant types it accepts.<a href="#section-1.1-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="actor-profile">
+<section id="section-2">
+      <h2 id="name-identifying-the-actor">
+<a href="#section-2" class="section-number selfRef">2. </a><a href="#name-identifying-the-actor" class="section-name selfRef">Identifying the actor</a>
+      </h2>
+<p id="section-2-1">A token representing delegation <span class="bcp14">MUST</span> carry an <code>act</code> object. On a non-delegated issuance, the issuer <span class="bcp14">MUST</span> omit <code>act</code>. Differences between <code>sub</code> and <code>client_id</code> do not establish delegation. The <code>client_id</code> and <code>azp</code> claims retain their client-identity meanings.<a href="#section-2-1" class="pilcrow">¶</a></p>
+<div id="actor-object-structure">
+<section id="section-2.1">
+        <h3 id="name-actor-object">
+<a href="#section-2.1" class="section-number selfRef">2.1. </a><a href="#name-actor-object" class="section-name selfRef">Actor object</a>
+        </h3>
+<p id="section-2.1-1">Each <code>act</code> object has the following members:<a href="#section-2.1-1" class="pilcrow">¶</a></p>
+<table class="center" id="table-1">
+          <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Member</th>
+              <th class="text-left" rowspan="1" colspan="1">Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>iss</code>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <span class="bcp14">REQUIRED</span>. A StringOrURI <span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span> identifying the namespace that assigned or asserts the actor identifier.</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>sub</code>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <span class="bcp14">REQUIRED</span>. A StringOrURI identifying one actor in that namespace.</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>act</code>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <span class="bcp14">OPTIONAL</span>. An actor object identifying the immediately preceding actor.</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>sub_profile</code>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <span class="bcp14">OPTIONAL</span>. Entity classification of this actor under <span>[<a href="#I-D.mora-oauth-entity-profiles" class="cite xref">I-D.mora-oauth-entity-profiles</a>]</span>.</td>
+            </tr>
+          </tbody>
+        </table>
+<p id="section-2.1-3">Together, (<code>act.iss</code>, <code>act.sub</code>) identify the actor. The token issuer vouches for that pair. The namespace in <code>act.iss</code> need not be the token issuer and does not identify who signed an earlier hop. An actor object is conforming only if every nested actor object conforms. A recipient <span class="bcp14">MUST</span> reject a nonconforming chain where the profile applies. An RFC 8693 actor without <code>iss</code> can be processed under other rules on another path. An issuer <span class="bcp14">MUST NOT</span> fill in its missing namespace or import it into a conforming output.<a href="#section-2.1-3" class="pilcrow">¶</a></p>
+<p id="section-2.1-4">Extension member names follow <span><a href="https://rfc-editor.org/rfc/rfc7519#section-4" class="relref">Section 4</a> of [<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>. A recipient ignores members whose semantics it does not implement. Unknown members still travel with an inherited chain. When an issuer carries a chain unchanged, its parsed JSON value <span class="bcp14">MUST</span> equal the original, including nested objects and unknown members. Whitespace and object member order can differ.<a href="#section-2.1-4" class="pilcrow">¶</a></p>
+<p id="section-2.1-5">The top-level <code>sub_profile</code> classifies the subject. An issuer assigning a new actor's class obtains it from the validated credential, registration, or policy for that pair. An implementation using classification validates its syntax and applies its allowed values to the subject and current actor. A carried, syntactically valid classification retains unrecognized values. A resource requiring a particular class <span class="bcp14">MUST</span> establish it from a trusted issuer.<a href="#section-2.1-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="identifier-reconciliation">
+<section id="section-2.2">
+        <h3 id="name-comparing-identities">
+<a href="#section-2.2" class="section-number selfRef">2.2. </a><a href="#name-comparing-identities" class="section-name selfRef">Comparing identities</a>
+        </h3>
+<p id="section-2.2-1">Compare actor pairs by their exact issuer and subject values. Identifiers in different claims or namespaces identify the same entity only when a configured mapping establishes equivalence in the validated tenant context. A completed check that cannot establish a required match fails. A temporary mapping-service failure that prevents a decision is a server error.<a href="#section-2.2-1" class="pilcrow">¶</a></p>
+<p id="section-2.2-2">An actor derived from a client registration has the client's <code>client_id</code> as <code>act.sub</code> and the registering AS's issuer identifier as <code>act.iss</code>. When client identifiers are tenant-local, the AS <span class="bcp14">MUST</span> use the tenant's client namespace as <code>act.iss</code>. If it cannot derive a unique pair it <span class="bcp14">MUST</span> reject with <code>actor_unauthorized</code>. The pair derived from that registration identifies that client for identity comparisons.<a href="#section-2.2-2" class="pilcrow">¶</a></p>
+<p id="section-2.2-3">For an externally issued actor credential with a tenant-local subject, the AS needs a trusted mapping to a pair unique across that issuer's tenants. Absence of that mapping is an invalid input.<a href="#section-2.2-3" class="pilcrow">¶</a></p>
+<p id="section-2.2-4">An issuer or RS <span class="bcp14">MUST</span> reject a delegated token whose outermost actor pair equals the token's (<code>iss</code>, <code>sub</code>), or whose current actor and subject are the same entity under a configured mapping. When establishing a new actor, compare it with the input subject in the namespace where the pair is unique, using any validated tenant context. Check the final output again after any subject translation. When assigning a new outermost pair would give distinct entities identical pairs in the output, use the appropriate tenant-specific client namespace or reject with <code>actor_unauthorized</code>. If an inherited outermost actor would identify the output subject, the chain cannot be carried unchanged. Reject with the grant's <span><a href="#actor-profile-error-responses" class="internal xref">input-validation error</a> (<a href="#actor-profile-error-responses" class="auto internal xref">Section 9</a>)</span>, including <code>invalid_grant</code> for a recorded chain on refresh.<a href="#section-2.2-4" class="pilcrow">¶</a></p>
+<p id="section-2.2-5">A recipient that relies on equivalence between a translated subject and an upstream subject <span class="bcp14">MUST</span> establish that equivalence through a trusted mapping, an applicable trust agreement, or independently verifiable evidence.<a href="#section-2.2-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="delegation-chains">
+<section id="section-3">
+      <h2 id="name-issuing-delegated-tokens">
+<a href="#section-3" class="section-number selfRef">3. </a><a href="#name-issuing-delegated-tokens" class="section-name selfRef">Issuing delegated tokens</a>
+      </h2>
+<p id="section-3-1">The AS first validates the inputs under the applicable grant and credential profiles. It establishes the subject, current actor, and presenter as specified for the grant below. It then determines the output chain, binding, and authority. <span><a href="#actor-profile-error-responses" class="internal xref">Token endpoint errors</a> (<a href="#actor-profile-error-responses" class="auto internal xref">Section 9</a>)</span> gives the rejection codes.<a href="#section-3-1" class="pilcrow">¶</a></p>
+<div id="validate-inbound-chain">
+<section id="section-3.1">
+        <h3 id="name-accepting-a-chain">
+<a href="#section-3.1" class="section-number selfRef">3.1. </a><a href="#name-accepting-a-chain" class="section-name selfRef">Accepting a chain</a>
+        </h3>
+<p id="section-3.1-1">On a request subject to this profile, the issuer <span class="bcp14">MUST</span> reject a subject token or assertion grant carrying <code>act</code> as an invalid input if no implemented credential profile applies to it. A token-type URI alone does not select a credential profile. The issuer validates the carrier token under the applicable profile and <span class="bcp14">MUST</span> establish that it trusts the issuer of that token to assert the outermost actor pair.<a href="#section-3.1-1" class="pilcrow">¶</a></p>
+<p id="section-3.1-2">For a chain recorded with a refresh grant, validate the refresh token and use the recorded state. <span><a href="#delegated-token-issuance" class="internal xref">Refresh</a> (<a href="#delegated-token-issuance" class="auto internal xref">Section 6</a>)</span> specifies which checks on that state are optional, both on refresh and on Token Exchange with a refresh token. Extending the chain remains subject to the output depth limits.<a href="#section-3.1-2" class="pilcrow">¶</a></p>
+<p id="section-3.1-3">Each <code>act</code> object is one hop. An implementation <span class="bcp14">MUST</span> enforce a local maximum on visible hops. The minimum supported depth is one. On a path configured to extend chains, an issuer <span class="bcp14">MUST NOT</span> reject an otherwise permitted extension from one visible hop to two solely because of its visible-depth limit. The same rule applies to a recipient configured to accept nested chains when it receives an otherwise valid two-hop chain. Cross-domain multi-hop implementations <span class="bcp14">SHOULD</span> support at least four.<a href="#section-3.1-3" class="pilcrow">¶</a></p>
+<p id="section-3.1-4">Nested actors are informational under <span><a href="https://rfc-editor.org/rfc/rfc8693#section-4.1" class="relref">Section 4.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>. Recipients can check their structure and retain them for audit. They <span class="bcp14">MUST NOT</span> use them to authorize access or determine scope. The carrier's signature supplies no independent proof from prior actors or issuers.<a href="#section-3.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="determine-output-chain">
+<section id="section-3.2">
+        <h3 id="name-determining-the-output-chai">
+<a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-determining-the-output-chai" class="section-name selfRef">Determining the output chain</a>
+        </h3>
+<p id="section-3.2-1">An independent delegation basis authorizes a particular actor to act for the subject. Examples include a grant, a consent record, a policy for the pair, and a trusted <code>may_act</code> as specified below. Authenticating an actor does not by itself supply this authorization.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
+<p id="section-3.2-2">When the AS adds an actor from an <code>actor_token</code>, the issuing AS vouches for that actor. The output alone does not establish that the subject-token issuer identified or authorized the added actor.<a href="#section-3.2-2" class="pilcrow">¶</a></p>
+<p id="section-3.2-3">The AS <span class="bcp14">MUST</span> use the first applicable row:<a href="#section-3.2-3" class="pilcrow">¶</a></p>
+<table class="center" id="table-2">
+          <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Request</th>
+              <th class="text-left" rowspan="1" colspan="1">Delegation check</th>
+              <th class="text-left" rowspan="1" colspan="1">Issued chain</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Establishes an actor whose pair exactly equals the inbound outermost pair</td>
+              <td class="text-left" rowspan="1" colspan="1">Confirm authorization for the pair of subject and actor</td>
+              <td class="text-left" rowspan="1" colspan="1">Preserve the inbound chain unchanged</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Establishes any other actor</td>
+              <td class="text-left" rowspan="1" colspan="1">Confirm authorization for the pair of subject and actor</td>
+              <td class="text-left" rowspan="1" colspan="1">Place the new actor outside the entire inbound chain, if any</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Establishes no new actor and has a validated chain</td>
+              <td class="text-left" rowspan="1" colspan="1">The AS <span class="bcp14">SHOULD</span> evaluate the preserved relationship</td>
+              <td class="text-left" rowspan="1" colspan="1">Preserve the inbound chain unchanged</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Establishes no actor and has no chain</td>
+              <td class="text-left" rowspan="1" colspan="1">None</td>
+              <td class="text-left" rowspan="1" colspan="1">Omit <code>act</code>
+</td>
+            </tr>
+          </tbody>
+        </table>
+<p id="section-3.2-5">A match established only by mapping takes the second row. If the request establishes an actor that identifies the subject, the AS <span class="bcp14">MUST</span> reject it as an invalid input. It cannot turn the request into a non-delegated issuance. If the relationship is prohibited or a required authorization check concludes without confirming it, the AS <span class="bcp14">MUST</span> reject with <code>actor_unauthorized</code>. The refresh exception appears in <span><a href="#delegated-token-issuance" class="internal xref">Refresh</a> (<a href="#delegated-token-issuance" class="auto internal xref">Section 6</a>)</span>.<a href="#section-3.2-5" class="pilcrow">¶</a></p>
+<p id="section-3.2-6">The issuer <span class="bcp14">MUST</span> preserve every inherited actor and member unless <span><a href="#omit-prior-actors" class="internal xref">Omission and completeness</a> (<a href="#omit-prior-actors" class="auto internal xref">Section 3.4</a>)</span> permits omission. If the required chain cannot be issued, reject the request. Reject with <code>invalid_request</code> if adding a hop would exceed the visible-depth limit. When total depth is limited, the evidence must cover the resulting chain, including every hidden actor and the new hop. If it cannot establish that the result fits, reject with <code>invalid_request</code>. Re-establishing the exact same actor adds no hop.<a href="#section-3.2-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="common-issuance">
+<section id="section-3.3">
+        <h3 id="name-subject-and-authority-of-th">
+<a href="#section-3.3" class="section-number selfRef">3.3. </a><a href="#name-subject-and-authority-of-th" class="section-name selfRef">Subject and authority of the output</a>
+        </h3>
+<p id="section-3.3-1">Across all grants the issuer <span class="bcp14">MUST</span> preserve the subject's identity and keep the issued authority within the grant. A JWT access token follows <span>[<a href="#RFC9068" class="cite xref">RFC9068</a>]</span>. Its <code>client_id</code> identifies the requesting OAuth client. A JWT authorization grant follows <span><a href="#jwt-assertion-grants" class="internal xref">JWT assertion grants</a> (<a href="#jwt-assertion-grants" class="auto internal xref">Section 5</a>)</span>.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
+<p id="section-3.3-2">For either output, reject with <code>invalid_scope</code> if no scope remains after scope reduction and before actor restrictions. If the actor is categorically unauthorized for the remaining scope, reject with <code>actor_unauthorized</code>. If an actor's scope ceiling excludes all requested values, reject with <code>invalid_scope</code>. A temporary failure that prevents evaluation is a server error. When the granted scope differs from the requested scope, return the granted <code>scope</code> in the token response (<span><a href="https://rfc-editor.org/rfc/rfc6749#section-5.1" class="relref">Section 5.1</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> and <span><a href="https://rfc-editor.org/rfc/rfc8693#section-2.2.1" class="relref">Section 2.2.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>).<a href="#section-3.3-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="omit-prior-actors">
+<section id="section-3.4">
+        <h3 id="name-omission-and-completeness">
+<a href="#section-3.4" class="section-number selfRef">3.4. </a><a href="#name-omission-and-completeness" class="section-name selfRef">Omission and completeness</a>
+        </h3>
+<p id="section-3.4-1">By default an issuer preserves the full inherited chain or rejects the request. An issuer <span class="bcp14">MAY</span> omit inner actors only under a profile or trust agreement binding every relying party, including recipients of derived tokens. The agreement defines a detectable marking, its propagation, and the processing of incomplete chains. Before omission, the issuer <span class="bcp14">MUST</span> apply the input and output checks, including depth limits. It removes only whole inner actors, preserves the order and other members of retained actors, retains the outermost actor, and marks the issued token. Each issuer deriving a token from a marked chain carries the marking forward as the agreement specifies. An issuer that knows its input is incomplete <span class="bcp14">MUST</span> reject unless the agreement covers its output. Refresh never removes actors.<a href="#section-3.4-1" class="pilcrow">¶</a></p>
+<p id="section-3.4-2">A recipient requiring a complete chain <span class="bcp14">MUST</span> reject unless a trusted positive assertion or an applicable agreement establishes completeness for the chain delivered to that recipient. A recognized omission marking or <code>chain_complete: false</code> defeats that requirement. An issuer can preserve every actor it received and still have received a partial chain. Neither chain shape nor silence establishes completeness.<a href="#section-3.4-2" class="pilcrow">¶</a></p>
+<p id="section-3.4-3">A recipient enforcing a total-depth limit <span class="bcp14">MUST</span> establish that the complete chain fits, or obtain trusted evidence that its limit covers every visible and hidden hop. A recipient enforcing only visible depth counts the actors it received. <span><a href="#token-introspection" class="internal xref">Introspection</a> (<a href="#token-introspection" class="auto internal xref">Section 8.2</a>)</span> specifies filtering for a particular RS.<a href="#section-3.4-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="token-exchange-processing">
+<section id="section-4">
+      <h2 id="name-token-exchange">
+<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-token-exchange" class="section-name selfRef">Token Exchange</a>
+      </h2>
+<p id="section-4-1">On a request under <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> to which this profile applies, the AS <span class="bcp14">MUST</span> validate the subject token and any actor token under their respective credential profiles. For a delegated exchange it then selects a presenter transition. An implementation need support only the input and output types it advertises or configures. This document profiles JWT access tokens as exchange inputs. An opaque access token is outside the exchange input types defined here.<a href="#section-4-1" class="pilcrow">¶</a></p>
+<div id="token-exchange-input-processing">
+<section id="section-4.1">
+        <h3 id="name-subject-token">
+<a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-subject-token" class="section-name selfRef">Subject token</a>
+        </h3>
+<p id="section-4.1-1">The table uses suffixes of <code>urn:ietf:params:oauth:token-type:</code> for <code>subject_token_type</code>. Continuation carries an existing actor. Rebind establishes the presenter anew. The last column bounds the authority that the AS may issue.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+<table class="center" id="table-3">
+          <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Subject token type</th>
+              <th class="text-left" rowspan="1" colspan="1">Continuation</th>
+              <th class="text-left" rowspan="1" colspan="1">Rebind</th>
+              <th class="text-left" rowspan="1" colspan="1">Scope ceiling</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">JWT assertion grant (<code>jwt</code>, or its profile's type)</td>
+              <td class="text-left" rowspan="1" colspan="1">Allowed</td>
+              <td class="text-left" rowspan="1" colspan="1">Only for an unbound grant</td>
+              <td class="text-left" rowspan="1" colspan="1">Its <code>scope</code> claim when present, otherwise what direct redemption would authorize</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">JWT access token (<code>access_token</code>)</td>
+              <td class="text-left" rowspan="1" colspan="1">Allowed</td>
+              <td class="text-left" rowspan="1" colspan="1">Supersedes the input binding</td>
+              <td class="text-left" rowspan="1" colspan="1">Token's effective scope</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">OpenID Connect ID Token (<code>id_token</code>)</td>
+              <td class="text-left" rowspan="1" colspan="1">Unavailable</td>
+              <td class="text-left" rowspan="1" colspan="1">Allowed</td>
+              <td class="text-left" rowspan="1" colspan="1">Subject's authority under local policy</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Refresh token (<code>refresh_token</code>)</td>
+              <td class="text-left" rowspan="1" colspan="1">Unavailable</td>
+              <td class="text-left" rowspan="1" colspan="1">Requires proof of any input binding</td>
+              <td class="text-left" rowspan="1" colspan="1">Grant's authorized scope</td>
+            </tr>
+          </tbody>
+        </table>
+<ul class="normal">
+<li class="normal" id="section-4.1-3.1">
+            <p id="section-4.1-3.1.1"><strong>Assertion grant.</strong> Apply <span><a href="#jwt-assertion-grants" class="internal xref">JWT assertion grants</a> (<a href="#jwt-assertion-grants" class="auto internal xref">Section 5</a>)</span>, including the grant profile's redemption restrictions on every exchange, even on rebind. ID-JAG uses <code>id-jag</code>. Its tenant, client, and resource restrictions apply under <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.4.1" class="relref">Section 4.4.1</a> of [<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>.<a href="#section-4.1-3.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-4.1-3.2">
+            <p id="section-4.1-3.2.1"><strong>JWT access token.</strong> Validate per <span><a href="https://rfc-editor.org/rfc/rfc9068#section-4" class="relref">Section 4</a> of [<a href="#RFC9068" class="cite xref">RFC9068</a>]</span>, including time validity. At least one audience <span class="bcp14">MUST</span> be one that policy permits this requester to exchange from this issuer. The AS need not be that audience. This check matters on rebind, where the requester need not possess the previous presenter's key.<a href="#section-4.1-3.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-4.1-3.3">
+            <p id="section-4.1-3.3.1"><strong>ID Token.</strong> Validate under <span>[<a href="#OpenID.Core" class="cite xref">OpenID.Core</a>]</span>. The requester <span class="bcp14">MUST</span> authenticate and match an audience of the ID Token. Reject an ID Token containing <code>act</code>. An actor credential's scope can restrict the subject's authority but cannot establish it.<a href="#section-4.1-3.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-4.1-3.4">
+            <p id="section-4.1-3.4.1"><strong>Refresh token.</strong> Accept only a refresh token issued by this AS. Validate its status, requesting client, sender constraint, and any rotation or cross-client restrictions. Obtain the subject, authorized scope, and recorded chain from trusted grant state. A refresh token cannot serve as an actor credential.<a href="#section-4.1-3.4.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+</section>
+</div>
+<div id="actor-tokens">
+<section id="section-4.2">
+        <h3 id="name-actor-token">
+<a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-actor-token" class="section-name selfRef">Actor token</a>
+        </h3>
+<p id="section-4.2-1">An <code>actor_token</code> identifies its party in its top-level <code>sub</code>. The AS <span class="bcp14">MUST</span> reject an actor token that contains <code>act</code>. It <span class="bcp14">MUST</span> validate any proof required by the credential type or its binding, including for bearer output. The chain to propagate comes from the subject token. If policy requires the new actor to match the inbound actor, failure to establish equivalence is an invalid input.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
+<div id="jwt-client-assertion-as-actor-token">
+<p id="section-4.2-2"><strong>JWT client assertion.</strong> For <code>actor_token_type=urn:ietf:params:oauth:token-type:jwt</code>, the AS <span class="bcp14">MUST</span> identify exactly one supported actor-credential profile. A client assertion names the authenticating client in both <code>iss</code> and <code>sub</code>. The AS validates the registered client's private-key signature and the assertion under <span>[<a href="#RFC7521" class="cite xref">RFC7521</a>]</span> and <span>[<a href="#RFC7523" class="cite xref">RFC7523</a>]</span>, and verifies that policy permits its use as an actor credential. The actor pair derives from the client registration. The client can authenticate separately or submit the same assertion for both client authentication and actor identification. The AS <span class="bcp14">MUST NOT</span> reject the second use of the same assertion within that request as replay. When <code>client_assertion</code> and <code>actor_token</code> are different JWTs, the AS validates each for its own role.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
+</div>
+<p id="section-4.2-3"><strong>JWT access token.</strong> For <code>actor_token_type=urn:ietf:params:oauth:token-type:access_token</code>, validate under <span>[<a href="#RFC9068" class="cite xref">RFC9068</a>]</span>. The AS <span class="bcp14">MUST</span> trust the issuer for the actor identity and accept at least one audience for actor credentials. That audience need not be the token endpoint. Use the token's (<code>iss</code>, <code>sub</code>), subject to the tenant rule in <span><a href="#identifier-reconciliation" class="internal xref">Comparing identities</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 2.2</a>)</span>. A bearer actor token is acceptable only if its subject identifies the authenticated client.<a href="#section-4.2-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="may-act">
+<section id="section-4.3">
+        <h3 id="name-authorized-actor">
+<a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-authorized-actor" class="section-name selfRef">Authorized actor</a>
+        </h3>
+<p id="section-4.3-1">A validated subject token's <code>may_act</code> (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-4.4" class="relref">Section 4.4</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>) can authorize an independently identified actor. The AS <span class="bcp14">MUST</span> trust the issuer to authorize delegation for the subject and match the named actor under the validated tenant context. Use (<code>may_act.iss</code>, <code>may_act.sub</code>) if <code>may_act.iss</code> is present. Otherwise use (<code>subject_token.iss</code>, <code>may_act.sub</code>). A missing namespace or malformed explicit issuer makes this claim unusable. The issuer <span class="bcp14">MUST NOT</span> copy <code>may_act</code> into an output.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
+<p id="section-4.3-2">With an actor token, an unusable or absent <code>may_act</code> leaves the AS to establish another authorization basis. Without an actor token or another profile-defined actor source, the AS makes the following decision:<a href="#section-4.3-2" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-4.3-3">
+<li id="section-4.3-3.1">
+            <p id="section-4.3-3.1.1">If the subject token permits continuation, carries a valid chain, and the requester meets the continuation evidence requirements below, use continuation. This takes precedence even if <code>may_act</code> names the client.<a href="#section-4.3-3.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-4.3-3.2">
+            <p id="section-4.3-3.2.1">Otherwise the AS may establish the authenticated confidential client as actor when a usable <code>may_act</code> names that client. Derive the pair from the registration. If policy requires the client to become the new actor and this condition fails, reject with <code>actor_unauthorized</code>.<a href="#section-4.3-3.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-4.3-3.3">
+            <p id="section-4.3-3.3.1">If no actor is established and no chain is present, process the request as non-delegated unless policy requires delegation. In that case reject with <code>actor_unauthorized</code>. A failed check on a supplied actor, its proof, or an inherited chain cannot yield a non-delegated token.<a href="#section-4.3-3.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ol>
+</section>
+</div>
+<div id="token-exchange-presenter-model">
+<section id="section-4.4">
+        <h3 id="name-presenter-transition">
+<a href="#section-4.4" class="section-number selfRef">4.4. </a><a href="#name-presenter-transition" class="section-name selfRef">Presenter transition</a>
+        </h3>
+<p id="section-4.4-1">For a delegated exchange the AS <span class="bcp14">MUST</span> apply exactly one row, subject to the input-type rules above. If none applies, reject with <code>invalid_request</code>.<a href="#section-4.4-1" class="pilcrow">¶</a></p>
+<table class="center" id="table-4">
+          <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Transition</th>
+              <th class="text-left" rowspan="1" colspan="1">Required evidence</th>
+              <th class="text-left" rowspan="1" colspan="1">Output</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Bound continuation</td>
+              <td class="text-left" rowspan="1" colspan="1">No new actor source. Requester proves possession of the subject token's top-level binding.</td>
+              <td class="text-left" rowspan="1" colspan="1">Same presenter and binding. Bearer output is allowed only if policy permits removing the binding and the grant, request, and output-token rules allow it.</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Bearer continuation</td>
+              <td class="text-left" rowspan="1" colspan="1">No new actor source or input binding. The authenticated requester matches the outermost actor.</td>
+              <td class="text-left" rowspan="1" colspan="1">Same presenter, bearer output. Reject with <code>invalid_request</code> if sender constraint is required.</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Rebind</td>
+              <td class="text-left" rowspan="1" colspan="1">An actor token, the authorized-client procedure above, or a profile-defined source establishes the presenter. Verify any required presenter proof.</td>
+              <td class="text-left" rowspan="1" colspan="1">Apply <span><a href="#delegated-pop-validation" class="internal xref">Output binding</a> (<a href="#delegated-pop-validation" class="auto internal xref">Section 7</a>)</span> to the new presenter.</td>
+            </tr>
+          </tbody>
+        </table>
+<p id="section-4.4-3">Rebind includes an actor freshly established with the same pair. The AS still confirms its delegation and validates its evidence. The chain table then preserves the existing hop. On a non-delegated exchange the requester must prove any subject-token binding. If processing requires proofs from two different DPoP keys, reject with <code>invalid_request</code> unless an implemented profile specifies how to convey and verify both.<a href="#section-4.4-3" class="pilcrow">¶</a></p>
+<p id="section-4.4-4">For Token Exchange, the AS <span class="bcp14">MUST</span> limit the output to the subject token's scope ceiling in the output vocabulary. If it cannot establish that ceiling, reject with <code>invalid_scope</code>. Issue for every requested audience and resource or reject with <code>invalid_target</code>, unless the output specification permits a subset. To request a JWT authorization grant, use <code>urn:ietf:params:oauth:token-type:jwt</code> or the grant profile's type, such as <code>urn:ietf:params:oauth:token-type:id-jag</code>.<a href="#section-4.4-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="jwt-assertion-grants">
+<section id="section-5">
+      <h2 id="name-jwt-assertion-grants">
+<a href="#section-5" class="section-number selfRef">5. </a><a href="#name-jwt-assertion-grants" class="section-name selfRef">JWT assertion grants</a>
+      </h2>
+<p id="section-5-1">Apply this section when directly redeeming a JWT authorization grant carrying <code>act</code>, or using a JWT authorization grant as a subject token. A client authentication assertion is a different credential. The AS <span class="bcp14">MUST</span> distinguish the grant by the validation rules of its grant profile or its agreement with the issuer (<span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.12" class="relref">Section 3.12</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>). For example, ID-JAG uses <code>typ=oauth-id-jag+jwt</code>.<a href="#section-5-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-5-2">
+<li id="section-5-2.1">
+          <p id="section-5-2.1.1">Validate the grant under <span><a href="https://rfc-editor.org/rfc/rfc7523#section-3" class="relref">Section 3</a> of [<a href="#RFC7523" class="cite xref">RFC7523</a>]</span> and its grant profile. This profile requires <code>jti</code> on issuance and redemption. When the grant carries <code>act</code>, the AS <span class="bcp14">MUST</span> trust its issuer to assert this delegation from the subject to the outermost actor. Validate the chain under <span><a href="#validate-inbound-chain" class="internal xref">Accepting a chain</a> (<a href="#validate-inbound-chain" class="auto internal xref">Section 3.1</a>)</span>. If nested actors or a recognized omission marking indicate prior delegation, the AS <span class="bcp14">MUST</span> reject unless it accepts pre-chained grants.<a href="#section-5-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-5-2.2">
+          <p id="section-5-2.2.1">On direct redemption, carry the chain without adding an actor. For a grant without top-level <code>cnf</code>, the AS <span class="bcp14">MUST</span> reject with <code>invalid_grant</code> unless the authenticated client matches the current actor or the grant identifies that client as an authorized redeemer under its grant profile. The grant profile's own client-binding conditions also apply. In particular, ID-JAG requires the authenticated client to match its <code>client_id</code> even when that client is the actor.<a href="#section-5-2.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-5-2.3">
+          <p id="section-5-2.3.1">Enforce the grant's sender constraint. When policy or the grant profile requires a bound grant, reject with <code>invalid_grant</code> if the required confirmation member is absent. Validate the presenter's proof against the grant's own top-level <code>cnf</code>. A locally registered key cannot replace it. Reject an unsupported confirmation method. A valid proof for the wrong input key yields <code>invalid_grant</code> on direct redemption.<a href="#section-5-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-5-2.4">
+          <p id="section-5-2.4.1">Enforce single use for an assertion without an enforced grant-level sender constraint. Once token issuance succeeds, the AS <span class="bcp14">MUST</span> reject subsequent use of the validated (<code>iss</code>, <code>jti</code>) with <code>invalid_grant</code> throughout the assertion's acceptance window, including clock skew. Concurrent requests cannot both consume the assertion. A failed request does not consume it. Client authentication or proof used only for the output token does not establish a grant-level constraint.<a href="#section-5-2.4.1" class="pilcrow">¶</a></p>
+</li>
+      </ol>
+<p id="section-5-3">A grant is <em>self-issued</em> when its issuer and its outermost actor identify the same entity under trusted namespace information. The AS establishes this identity from trusted issuer and namespace information. The AS <span class="bcp14">MUST</span> reject a self-issued grant with <code>invalid_grant</code> unless local policy or another specification enables it and evidence independent of the grant establishes the delegation. Deployments confine self-issued grants to a single trust domain. A self-issued grant is single-use even when sender-constrained, unless the enabling specification expressly permits reuse. Any permitted reuse of a bound grant requires verification of the grant binding on every redemption and remains subject to its grant profile.<a href="#section-5-3" class="pilcrow">¶</a></p>
+<p id="section-5-4">Direct redemption uses the <code>jwt-bearer</code> or <code>jwt-dpop</code> grant type. The corresponding grant type URIs are <code>urn:ietf:params:oauth:grant-type:jwt-bearer</code> and <code>urn:ietf:params:oauth:grant-type:jwt-dpop</code>. An AS supporting <code>jwt-dpop</code> <span class="bcp14">MUST</span> reject <code>jwt-bearer</code> redemption of a grant carrying <code>cnf.jkt</code> with <code>invalid_grant</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-parecki-oauth-jwt-dpop-grant-02#section-5.2" class="relref">Section 5.2</a> of [<a href="#I-D.parecki-oauth-jwt-dpop-grant" class="cite xref">I-D.parecki-oauth-jwt-dpop-grant</a>]</span>). Verify a DPoP grant proof under <span><a href="https://rfc-editor.org/rfc/rfc9449#section-4.3" class="relref">Section 4.3</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> against that thumbprint. At the token endpoint the proof need not carry <code>ath</code>.<a href="#section-5-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="delegated-token-issuance">
+<section id="section-6">
+      <h2 id="name-refresh-and-other-grants">
+<a href="#section-6" class="section-number selfRef">6. </a><a href="#name-refresh-and-other-grants" class="section-name selfRef">Refresh and other grants</a>
+      </h2>
+<p id="section-6-1">When issuing a refresh token for a delegated grant, the AS <span class="bcp14">MUST</span> record the issued chain and any omission marking as grant state. On the <code>refresh_token</code> grant it <span class="bcp14">MUST</span> issue the recorded chain and marking unchanged or reject the request. Refresh establishes no new actor. Expiry of an access token that previously carried the chain does not invalidate the grant.<a href="#section-6-1" class="pilcrow">¶</a></p>
+<p id="section-6-2">The AS validates the refresh token under <span><a href="https://rfc-editor.org/rfc/rfc6749#section-6" class="relref">Section 6</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>. It may recheck trust in the issuer of the recorded actor pair and the recorded chain against current depth limits. If a recheck fails, the recorded chain cannot be carried, or the AS refuses refresh because a delegation on which the grant depends was revoked, return <code>invalid_grant</code>. A temporary failure reading state or evaluating policy is a server error. The same recorded state can supply an inbound chain on Token Exchange, where a failed recheck is <code>invalid_request</code> and the exchange can establish a new actor.<a href="#section-6-2" class="pilcrow">¶</a></p>
+<p id="section-6-3">Outside Token Exchange, a grant can establish an actor from trusted authorization state that identifies the actor and its delegation. A client registration alone can do so only when it uniquely identifies one acting entity and supplies that authorization. For example, if the consent recorded for an authorization code authorizes a distinct client to act for the subject, the issuer <span class="bcp14">MUST</span> include that actor regardless of the requested scope. Redemption of a grant that carries a chain and refresh of a recorded grant follow their preservation rules.<a href="#section-6-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="delegated-pop-validation">
+<section id="section-7">
+      <h2 id="name-output-binding">
+<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-output-binding" class="section-name selfRef">Output binding</a>
+      </h2>
+<p id="section-7-1">In a delegated token, top-level <code>cnf</code> <span>[<a href="#RFC7800" class="cite xref">RFC7800</a>]</span> binds the current actor's key or certificate. DPoP uses <code>cnf.jkt</code> <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> and mutual TLS uses <code>cnf.x5t#S256</code> <span>[<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>. A confirmation member inside <code>act</code> is extension data and does not bind the presenter.<a href="#section-7-1" class="pilcrow">¶</a></p>
+<p id="section-7-2">The issuer <span class="bcp14">MUST</span> establish that the proposed key belongs to the current actor before binding a token to it. Possession alone proves only that the requester holds the key. Only the following evidence establishes that association:<a href="#section-7-2" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-7-3.1">
+          <p id="section-7-3.1.1">a validated input or grant already binding that actor to that key, including a refresh token whose actor-key association the AS established at issuance;<a href="#section-7-3.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-7-3.2">
+          <p id="section-7-3.2.1">the confirmation key in the actor's validated credential;<a href="#section-7-3.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-7-3.3">
+          <p id="section-7-3.3.1">authentication of the client as the actor, together with proof of that key in the same request;<a href="#section-7-3.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-7-3.4">
+          <p id="section-7-3.4.1">authorization state identifying the client as actor, together with a code bound to its key and a matching redemption proof (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-10" class="relref">Section 10</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>); or<a href="#section-7-3.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-7-3.5">
+          <p id="section-7-3.5.1">a method specified by an implemented extension.<a href="#section-7-3.5.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-7-4">A DPoP proof proposes its key for output unless it serves only to prove an input binding. In that case the applicable grant or exchange rules determine whether it also requests output binding. Another proof can select a key under an applicable output profile. In the absence of a proof selecting the output binding, registration for certificate-bound access tokens requests binding to the client's certificate. DPoP or mTLS registration asks for binding and carries the requirements of its own mechanism.<a href="#section-7-4" class="pilcrow">¶</a></p>
+<p id="section-7-5">On rebind a proof used only for the input binding does not select an output key. A DPoP proof with a key established as the new actor's does select it, even when it also satisfies the input binding. On bound continuation the proposed key is the existing binding, whatever other proof the request carries. On authorization code redemption a proof matching a DPoP-bound code requests DPoP binding. On the refresh grant a DPoP proof requests binding even if it also proves the refresh token's binding.<a href="#section-7-5" class="pilcrow">¶</a></p>
+<table class="center" id="table-5">
+        <caption><a href="#table-5" class="selfRef">Table 5</a></caption>
+<thead>
+          <tr>
+            <th class="text-left" rowspan="1" colspan="1">Condition</th>
+            <th class="text-left" rowspan="1" colspan="1">Issuer action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Actor's key established, and binding requested or required</td>
+            <td class="text-left" rowspan="1" colspan="1">On rebind and grants other than Token Exchange, the issuer <span class="bcp14">MUST</span> bind the output to that key and verify the required presenter proof. Continuation follows <span><a href="#token-exchange-presenter-model" class="internal xref">Presenter transition</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 4.4</a>)</span>.</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Actor's key cannot be established and binding is required</td>
+            <td class="text-left" rowspan="1" colspan="1">Reject with <code>invalid_request</code>. This includes direct redemption of an unbound delegated assertion when the client requests binding.</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Actor's key cannot be established and binding is optional</td>
+            <td class="text-left" rowspan="1" colspan="1">A bearer access token is permitted. For a non-access-token output with <code>token_type=N_A</code>, reject with <code>invalid_request</code> unless its output specification expressly permits an unbound token.</td>
+          </tr>
+        </tbody>
+      </table>
+<p id="section-7-7">Mandatory binding of a requested, established key narrows the output choice in <span><a href="https://rfc-editor.org/rfc/rfc9449#section-5" class="relref">Section 5</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> and the unbound ID-JAG cases in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-9.11" class="relref">Section 9.11</a> of [<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>. A client can detect a DPoP downgrade from the access token type. A certificate-bound access token also uses the Bearer scheme. Grant profiles that require a particular output binding retain that requirement.<a href="#section-7-7" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="resource-server-processing">
+<section id="section-8">
+      <h2 id="name-resource-server-processing">
+<a href="#section-8" class="section-number selfRef">8. </a><a href="#name-resource-server-processing" class="section-name selfRef">Resource server processing</a>
+      </h2>
+<p id="section-8-1">An RS evaluates a request as delegated when the token carries <code>act</code> or the operation requires delegated access. For a request under this profile, the RS <span class="bcp14">MUST</span> perform the following checks, whether it validates a JWT locally or obtains claims by introspection.<a href="#section-8-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-8-2">
+<li id="section-8-2.1">
+          <p id="section-8-2.1.1"><strong>Validate the token and presenter.</strong> Validate a JWT access token under <span><a href="https://rfc-editor.org/rfc/rfc9068#section-4" class="relref">Section 4</a> of [<a href="#RFC9068" class="cite xref">RFC9068</a>]</span>, including its intended audience and applicable time limits. For introspection, require an active response from a trusted AS. Validate top-level <code>cnf</code> using the indicated method, including <span><a href="https://rfc-editor.org/rfc/rfc9449#section-7" class="relref">Section 7</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> or <span><a href="https://rfc-editor.org/rfc/rfc8705#section-3" class="relref">Section 3</a> of [<a href="#RFC8705" class="cite xref">RFC8705</a>]</span> as applicable. Reject an unsupported binding. A DPoP proof accompanying a token without <code>cnf</code> does not convert it into a bound token.<a href="#section-8-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-8-2.2">
+          <p id="section-8-2.2.1"><strong>Validate the actor.</strong> Require a conforming <code>act</code> chain and trust in the token issuer to assert the outermost actor pair. Reject a current actor that identifies the subject. Where policy requires an identifier such as <code>client_id</code> or <code>azp</code> to match the actor, use <span><a href="#identifier-reconciliation" class="internal xref">Comparing identities</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 2.2</a>)</span>. Apply the visible-depth limit and any completeness or total-depth requirements. Where the operation requires delegated access, absence of <code>act</code> is an invalid token. An operation that also accepts ordinary access tokens can process a token without <code>act</code> as non-delegated.<a href="#section-8-2.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-8-2.3">
+          <p id="section-8-2.3.1"><strong>Authorize the request.</strong> The RS <span class="bcp14">MUST</span> establish both that the subject has authority for the operation and that the current actor may exercise that authority for that subject. Scope suffices for the actor check only if the RS trusts the issuer to grant that scope for the subject and actor together. Otherwise the RS needs another basis, such as a registered delegation for the pair.<a href="#section-8-2.3.1" class="pilcrow">¶</a></p>
+</li>
+      </ol>
+<div id="actor-authorization">
+<section id="section-8.1">
+        <h3 id="name-authorization-failures">
+<a href="#section-8.1" class="section-number selfRef">8.1. </a><a href="#name-authorization-failures" class="section-name selfRef">Authorization failures</a>
+        </h3>
+<p id="section-8.1-1">The following responses apply to access tokens, including when validated by introspection:<a href="#section-8.1-1" class="pilcrow">¶</a></p>
+<table class="center" id="table-6">
+          <caption><a href="#table-6" class="selfRef">Table 6</a></caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Failure</th>
+              <th class="text-left" rowspan="1" colspan="1">Response</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Invalid token, missing required actor, self-delegation, untrusted pair, failed chain-policy check, or certificate mismatch</td>
+              <td class="text-left" rowspan="1" colspan="1">HTTP 401, <code>invalid_token</code>
+</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Failed DPoP proof</td>
+              <td class="text-left" rowspan="1" colspan="1">HTTP 401 under <span><a href="https://rfc-editor.org/rfc/rfc9449#section-7" class="relref">Section 7</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>
+</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Missing required scope</td>
+              <td class="text-left" rowspan="1" colspan="1">HTTP 403, <code>insufficient_scope</code> under <span>[<a href="#RFC6750" class="cite xref">RFC6750</a>]</span>
+</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Other subject denial</td>
+              <td class="text-left" rowspan="1" colspan="1">Same response as for ordinary access to the operation</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Required scope present, but a required identity match fails</td>
+              <td class="text-left" rowspan="1" colspan="1">HTTP 403, <code>actor_unauthorized</code>
+</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Subject authorized, but the actor check concludes without establishing permission for the pair</td>
+              <td class="text-left" rowspan="1" colspan="1">HTTP 403, <code>actor_unauthorized</code>
+</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Temporary failure prevents a required mapping, evidence, or authorization decision</td>
+              <td class="text-left" rowspan="1" colspan="1">HTTP 5xx</td>
+            </tr>
+          </tbody>
+        </table>
+<p id="section-8.1-3">An RS <span class="bcp14">MUST NOT</span> disclose actor-specific rejection details beyond the error code outside its trust domain.<a href="#section-8.1-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="token-introspection">
+<section id="section-8.2">
+        <h3 id="name-introspection">
+<a href="#section-8.2" class="section-number selfRef">8.2. </a><a href="#name-introspection" class="section-name selfRef">Introspection</a>
+        </h3>
+<p id="section-8.2-1">An active introspection response for a delegated token <span class="bcp14">MUST</span> include <code>sub</code>, the issued <code>act</code> chain, and effective <code>scope</code>. Include <code>iss</code> when the AS has a stable issuer identifier, <code>sub_profile</code> when present in the authorization context, and top-level <code>cnf</code> for a bound token. The RS applies the same authorization and proof checks as for equivalent JWT claims.<a href="#section-8.2-1" class="pilcrow">¶</a></p>
+<p id="section-8.2-2">For privacy, the AS <span class="bcp14">MAY</span> omit inner actors from the response to a particular RS. It <span class="bcp14">MUST</span> retain the current actor. The optional boolean <code>chain_complete</code> describes the chain delivered to that RS:<a href="#section-8.2-2" class="pilcrow">¶</a></p>
+<table class="center" id="table-7">
+          <caption><a href="#table-7" class="selfRef">Table 7</a></caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Value</th>
+              <th class="text-left" rowspan="1" colspan="1">When to return it</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>false</code>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">Required if the AS filters actors in this response or knows that the issued token omitted actors. For known issuer omission, also return the agreement's marking.</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>true</code>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">Permitted only if the AS established completeness at issuance and returned every actor. For example, it established every actor itself or received trusted evidence covering the inherited chain.</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Absent</td>
+              <td class="text-left" rowspan="1" colspan="1">Makes no claim. Omit the member when completeness is unknown and no condition requires <code>false</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+<p id="section-8.2-4">Filtering leaves the issued token intact. An RS receiving an active response with <code>chain_complete: false</code> and no <code>act</code> <span class="bcp14">MUST</span> reject with HTTP 401 and <code>invalid_token</code>. A partial chain can still support authorization of the outermost actor when the RS's chain policy permits it. A revoked token returns an inactive response under <span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span> without actor or classification information.<a href="#section-8.2-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="actor-profile-error-responses">
+<section id="section-9">
+      <h2 id="name-token-endpoint-errors">
+<a href="#section-9" class="section-number selfRef">9. </a><a href="#name-token-endpoint-errors" class="section-name selfRef">Token endpoint errors</a>
+      </h2>
+<p id="section-9-1">Use the token error response of <span><a href="https://rfc-editor.org/rfc/rfc6749#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>. Invalid inputs include malformed or untrusted credentials, invalid actor structures, failed required identity matches other than the <span><a href="#may-act" class="internal xref"><code>may_act</code> check</a> (<a href="#may-act" class="auto internal xref">Section 4.3</a>)</span>, excessive inbound depth, and an inherited chain that the issuer cannot carry. A valid proof for a different key than the required input binding is also an invalid input.<a href="#section-9-1" class="pilcrow">¶</a></p>
+<table class="center" id="table-8">
+        <caption><a href="#table-8" class="selfRef">Table 8</a></caption>
+<thead>
+          <tr>
+            <th class="text-left" rowspan="1" colspan="1">Request</th>
+            <th class="text-left" rowspan="1" colspan="1">Input-validation error</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Token Exchange</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>invalid_request</code>. For an assertion grant, this also replaces <code>invalid_grant</code> on direct redemption. ID-JAG redemption restrictions yielding <code>access_denied</code> likewise map to <code>invalid_request</code>. Declining a requested resource that ID-JAG permits is <code>invalid_target</code>.</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Direct assertion redemption</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>invalid_grant</code>
+</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Authorization code</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>invalid_request</code>, or <code>invalid_grant</code> for an invalid, expired, or revoked code</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Refresh</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>invalid_request</code>, or <code>invalid_grant</code> for an unusable refresh token or recorded grant as specified in <span><a href="#delegated-token-issuance" class="internal xref">Refresh</a> (<a href="#delegated-token-issuance" class="auto internal xref">Section 6</a>)</span>
+</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Extension grant</td>
+            <td class="text-left" rowspan="1" colspan="1">The extension's error, otherwise <code>invalid_request</code>
+</td>
+          </tr>
+        </tbody>
+      </table>
+<p id="section-9-3">A proof failure that also fails client authentication uses <code>invalid_client</code>. For an invalid proof use the proof mechanism's error, such as <code>invalid_dpop_proof</code> or the <code>use_dpop_nonce</code> challenge. For a missing proof use the mechanism's missing-proof error. If the mechanism supplies no applicable error, use the input-validation error. Under <code>jwt-dpop</code>, a missing DPoP proof yields <code>invalid_dpop_proof</code> or a nonce challenge, except that the ID-JAG profile specifies <code>invalid_grant</code> for a grant carrying <code>cnf</code>.<a href="#section-9-3" class="pilcrow">¶</a></p>
+<p id="section-9-4">When several errors apply, return one from the earliest applicable group:<a href="#section-9-4" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-9-5">
+<li id="section-9-5.1">
+          <p id="section-9-5.1.1">Client-authentication and proof-mechanism errors.<a href="#section-9-5.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-9-5.2">
+          <p id="section-9-5.2.1">Input-validation failures, unusable refresh grants, and other <code>invalid_request</code> errors. Report inability to establish the output key only if no other error in this group applies.<a href="#section-9-5.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-9-5.3">
+          <p id="section-9-5.3.1"><code>invalid_target</code>, <code>actor_unauthorized</code>, or <code>invalid_scope</code>, as specified at the failing check.<a href="#section-9-5.3.1" class="pilcrow">¶</a></p>
+</li>
+      </ol>
+<p id="section-9-6">A temporary failure that prevents a required decision yields a server error. This distinction allows the client to retry without discarding a valid grant.<a href="#section-9-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="metadata-and-discovery">
+<section id="section-10">
+      <h2 id="name-discovery">
+<a href="#section-10" class="section-number selfRef">10. </a><a href="#name-discovery" class="section-name selfRef">Discovery</a>
+      </h2>
+<div id="authorization-server-metadata">
+<section id="section-10.1">
+        <h3 id="name-authorization-server-metada">
+<a href="#section-10.1" class="section-number selfRef">10.1. </a><a href="#name-authorization-server-metada" class="section-name selfRef">Authorization server metadata</a>
+        </h3>
+<p id="section-10.1-1">An AS can advertise the following in its <span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span> metadata:<a href="#section-10.1-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-10.1-2.1">
+            <p id="section-10.1-2.1.1"><code>authorization_grant_profiles_supported</code> is defined in <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>. An AS that processes JWT authorization grants under this profile <span class="bcp14">SHOULD</span> include <code>urn:ietf:params:oauth:grant-profile:actor-profile</code>. An AS advertising it <span class="bcp14">MUST</span> also list each grant type it accepts for direct redemption in <code>grant_types_supported</code>.<a href="#section-10.1-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-10.1-2.2">
+            <p id="section-10.1-2.2.1"><code>actor_profile_token_exchange</code> is an <span class="bcp14">OPTIONAL</span> JSON object. Its optional members <code>subject_token_types_supported</code>, <code>actor_token_types_supported</code>, and <code>requested_token_types_supported</code> are arrays of token-type URI strings accepted in the corresponding request parameters. Absence makes no claim about support. An advertisement does not promise that every combination is accepted.<a href="#section-10.1-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-10.1-2.3">
+            <p id="section-10.1-2.3.1">An AS supporting entity classification can advertise accepted actor types in <code>entity_profiles_supported.actor</code> under <span>[<a href="#I-D.mora-oauth-entity-profiles" class="cite xref">I-D.mora-oauth-entity-profiles</a>]</span>.<a href="#section-10.1-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+</section>
+</div>
+<div id="protected-resource-metadata">
+<section id="section-10.2">
+        <h3 id="name-protected-resource-metadata">
+<a href="#section-10.2" class="section-number selfRef">10.2. </a><a href="#name-protected-resource-metadata" class="section-name selfRef">Protected resource metadata</a>
+        </h3>
+<p id="section-10.2-1"><code>actor_profile_required</code> is an <span class="bcp14">OPTIONAL</span> boolean in <span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</span> metadata. True means delegated access to the resource requires conforming actor information. False or absent makes no claim. An RS expecting this information <span class="bcp14">SHOULD</span> advertise true. It can advertise true conservatively for a resource with different requirements on individual paths.<a href="#section-10.2-1" class="pilcrow">¶</a></p>
+<p id="section-10.2-2">If the AS knows the resource requires this information, it <span class="bcp14">MUST</span> reject with <code>invalid_target</code> a request that would issue a nonconforming delegated token. An opaque token satisfies the requirement if a documented introspection path supplies equivalent claims. The boolean alone does not establish that path or require delegation for ordinary requests.<a href="#section-10.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="companion-profile-extensibility">
+<section id="section-11">
+      <h2 id="name-extensions">
+<a href="#section-11" class="section-number selfRef">11. </a><a href="#name-extensions" class="section-name selfRef">Extensions</a>
+      </h2>
+<p id="section-11-1">A profile defining an input specifies its type, unambiguous recognition, issuer trust, validation, replay handling, and required proofs. For a bound input, it specifies whether its proof also requests output binding. For a subject token it also specifies its authority ceiling, when continuation or rebind is allowed, and which input bindings survive. A grant profile specifies whether redemption preserves the chain or establishes a new actor and how it reports failure. An actor source specifies when it applies, how it authenticates the actor, derives its pair, and proves the presenter. An additional actor-key method must specify how the issuer establishes key ownership.<a href="#section-11-1" class="pilcrow">¶</a></p>
+<p id="section-11-2">An output profile specifies how recipients find the issuer, chain, and binding and validate them. Extensions <span class="bcp14">MUST</span> preserve the meanings of the subject, actor pair, chain order, and top-level confirmation. A profile adding per-hop evidence specifies alignment, partial coverage, and behavior after omission or introspection filtering. It cannot treat the nested chain itself as independent provenance. Implementations ignore unrecognized extension claims and metadata unless another applicable specification or agreement assigns them meaning.<a href="#section-11-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="security-considerations">
+<section id="section-12">
+      <h2 id="name-security-considerations">
+<a href="#section-12" class="section-number selfRef">12. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
+      </h2>
+<ul class="normal">
+<li class="normal" id="section-12-1.1">
+          <p id="section-12-1.1.1"><strong>Issuer and actor trust.</strong> A valid signature establishes the token issuer. Trust to assert an actor namespace, translate a subject, and authorize a delegation are separate policy decisions. Using client identity as a substitute for actor identity can give one client the privileges of another actor sharing its registration.<a href="#section-12-1.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-12-1.2">
+          <p id="section-12-1.2.1"><strong>Rebind.</strong> Superseding an access token's input binding does not demonstrate the previous presenter's consent. The requester, audience, actor proof, and delegation checks in <span><a href="#token-exchange-processing" class="internal xref">Token Exchange</a> (<a href="#token-exchange-processing" class="auto internal xref">Section 4</a>)</span> limit who can obtain the new token. Cross-domain actors <span class="bcp14">SHOULD NOT</span> receive the rights of local actors without an explicit trust decision.<a href="#section-12-1.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-12-1.3">
+          <p id="section-12-1.3.1"><strong>Revocation.</strong> Revoking a token under <span>[<a href="#RFC7009" class="cite xref">RFC7009</a>]</span> does not revoke the delegation in every derived token. An AS with authoritative knowledge of a revoked delegation <span class="bcp14">SHOULD</span> refuse issuance, continuation, or refresh that relies on it. If policy requires checking a delegation, the AS <span class="bcp14">MUST</span> check it at any position using its own records or independently verifiable evidence. Short token lifetimes and up-to-date introspection limit how long an earlier decision remains effective.<a href="#section-12-1.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-12-1.4">
+          <p id="section-12-1.4.1"><strong>Identity continuity.</strong> Key rotation and namespace migration can change an actor identifier. Authorization records tied to the previous pair require a trusted mapping or a new grant. Identifiers used for delegation should never be reassigned.<a href="#section-12-1.4.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+</section>
+</div>
+<div id="privacy-considerations">
+<section id="section-13">
+      <h2 id="name-privacy-considerations">
+<a href="#section-13" class="section-number selfRef">13. </a><a href="#name-privacy-considerations" class="section-name selfRef">Privacy Considerations</a>
+      </h2>
+<p id="section-13-1">A chain discloses who acted for a subject and can reveal service relationships across domains. Limit audiences and include only optional actor information recipients need. A pairwise subject identifier can reduce correlation. Filtering the introspection response lets the AS limit disclosure for one recipient while preserving the issued chain.<a href="#section-13-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="iana-considerations">
+<section id="section-14">
+      <h2 id="name-iana-considerations">
+<a href="#section-14" class="section-number selfRef">14. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
+      </h2>
+<div id="iana-oauth-uri">
+<section id="section-14.1">
+        <h3 id="name-oauth-uri-registration">
+<a href="#section-14.1" class="section-number selfRef">14.1. </a><a href="#name-oauth-uri-registration" class="section-name selfRef">OAuth URI Registration</a>
+        </h3>
+<p id="section-14.1-1">This document requests IANA to register the following value in the "OAuth URI" registry:<a href="#section-14.1-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-14.1-2.1">
+            <p id="section-14.1-2.1.1">URN: <code>urn:ietf:params:oauth:grant-profile:actor-profile</code><a href="#section-14.1-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-14.1-2.2">
+            <p id="section-14.1-2.2.1">Common Name: OAuth Actor Profile for Delegation<a href="#section-14.1-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-14.1-2.3">
+            <p id="section-14.1-2.3.1">Change Controller: IETF<a href="#section-14.1-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-14.1-2.4">
+            <p id="section-14.1-2.4.1">Reference: <span><a href="#authorization-server-metadata" class="internal xref">Authorization Server Metadata</a> (<a href="#authorization-server-metadata" class="auto internal xref">Section 10.1</a>)</span> of this document<a href="#section-14.1-2.4.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+</section>
+</div>
+<div id="oauth-authorization-server-metadata-registry">
+<section id="section-14.2">
+        <h3 id="name-oauth-authorization-server-">
+<a href="#section-14.2" class="section-number selfRef">14.2. </a><a href="#name-oauth-authorization-server-" class="section-name selfRef">OAuth Authorization Server Metadata Registry</a>
+        </h3>
+<p id="section-14.2-1">This document requests IANA to register the following value in the "OAuth Authorization Server Metadata" registry (<span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>):<a href="#section-14.2-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-14.2-2.1">
+            <p id="section-14.2-2.1.1">Metadata Name: <code>actor_profile_token_exchange</code><a href="#section-14.2-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-14.2-2.2">
+            <p id="section-14.2-2.2.1">Metadata Description: JSON object advertising coarse Token Exchange capabilities for requests in which actor-profile processing can apply<a href="#section-14.2-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-14.2-2.3">
+            <p id="section-14.2-2.3.1">Change Controller: IETF<a href="#section-14.2-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-14.2-2.4">
+            <p id="section-14.2-2.4.1">Reference: <span><a href="#authorization-server-metadata" class="internal xref">Authorization Server Metadata</a> (<a href="#authorization-server-metadata" class="auto internal xref">Section 10.1</a>)</span> of this document<a href="#section-14.2-2.4.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+</section>
+</div>
+<div id="oauth-protected-resource-metadata-registry">
+<section id="section-14.3">
+        <h3 id="name-oauth-protected-resource-me">
+<a href="#section-14.3" class="section-number selfRef">14.3. </a><a href="#name-oauth-protected-resource-me" class="section-name selfRef">OAuth Protected Resource Metadata Registry</a>
+        </h3>
+<p id="section-14.3-1">This document requests IANA to register the following value in the "OAuth Protected Resource Metadata" registry (<span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</span>):<a href="#section-14.3-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-14.3-2.1">
+            <p id="section-14.3-2.1.1">Metadata Name: <code>actor_profile_required</code><a href="#section-14.3-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-14.3-2.2">
+            <p id="section-14.3-2.2.1">Metadata Description: Boolean indicating that delegated access to the resource requires actor information conforming to this profile<a href="#section-14.3-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-14.3-2.3">
+            <p id="section-14.3-2.3.1">Change Controller: IETF<a href="#section-14.3-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-14.3-2.4">
+            <p id="section-14.3-2.4.1">Reference: <span><a href="#protected-resource-metadata" class="internal xref">Protected Resource Metadata</a> (<a href="#protected-resource-metadata" class="auto internal xref">Section 10.2</a>)</span> of this document<a href="#section-14.3-2.4.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+</section>
+</div>
+<div id="iana-error-codes">
+<section id="section-14.4">
+        <h3 id="name-oauth-error-registry">
+<a href="#section-14.4" class="section-number selfRef">14.4. </a><a href="#name-oauth-error-registry" class="section-name selfRef">OAuth Error Registry</a>
+        </h3>
+<p id="section-14.4-1">This document requests IANA to register the following value in the "OAuth Extensions Error Registry" (<span><a href="https://rfc-editor.org/rfc/rfc6749#section-11.4" class="relref">Section 11.4</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>):<a href="#section-14.4-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-14.4-2.1">
+            <p id="section-14.4-2.1.1">Error Name: <code>actor_unauthorized</code><a href="#section-14.4-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-14.4-2.2">
+            <p id="section-14.4-2.2.1">Error Usage Location: token error response, resource access error response<a href="#section-14.4-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-14.4-2.3">
+            <p id="section-14.4-2.3.1">Related Protocol Extension: OAuth Actor Profile for Delegation<a href="#section-14.4-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-14.4-2.4">
+            <p id="section-14.4-2.4.1">Change Controller: IETF<a href="#section-14.4-2.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-14.4-2.5">
+            <p id="section-14.4-2.5.1">Reference: <span><a href="#actor-profile-error-responses" class="internal xref">Error Responses</a> (<a href="#actor-profile-error-responses" class="auto internal xref">Section 9</a>)</span> of this document<a href="#section-14.4-2.5.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+</section>
+</div>
+<div id="oauth-token-introspection-response-registry">
+<section id="section-14.5">
+        <h3 id="name-oauth-token-introspection-r">
+<a href="#section-14.5" class="section-number selfRef">14.5. </a><a href="#name-oauth-token-introspection-r" class="section-name selfRef">OAuth Token Introspection Response Registry</a>
+        </h3>
+<p id="section-14.5-1">This document requests IANA to register the following value in the "OAuth Token Introspection Response" registry (<span><a href="https://rfc-editor.org/rfc/rfc7662#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC7662" class="cite xref">RFC7662</a>]</span>):<a href="#section-14.5-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-14.5-2.1">
+            <p id="section-14.5-2.1.1">Name: <code>chain_complete</code><a href="#section-14.5-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-14.5-2.2">
+            <p id="section-14.5-2.2.1">Description: Boolean indicating whether the <code>act</code> delegation chain in the introspection response is complete.<a href="#section-14.5-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-14.5-2.3">
+            <p id="section-14.5-2.3.1">Change Controller: IETF<a href="#section-14.5-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-14.5-2.4">
+            <p id="section-14.5-2.4.1">Reference: <span><a href="#token-introspection" class="internal xref">Token Introspection</a> (<a href="#token-introspection" class="auto internal xref">Section 8.2</a>)</span> of this document<a href="#section-14.5-2.4.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+</section>
+</div>
+</section>
+</div>
+<div id="sec-normative-references">
+<section id="section-15">
+      <h2 id="name-normative-references">
+<a href="#section-15" class="section-number selfRef">15. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
+      </h2>
+<dl class="references">
+<dt id="RFC6749">[RFC6749]</dt>
+      <dd>
+<span class="refAuthor">Hardt, D., Ed.</span>, <span class="refTitle">"The OAuth 2.0 Authorization Framework"</span>, <span class="seriesInfo">RFC 6749</span>, <span class="seriesInfo">DOI 10.17487/RFC6749</span>, <time datetime="2012-10" class="refDate">October 2012</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc6749">https://www.rfc-editor.org/info/rfc6749</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC6750">[RFC6750]</dt>
+      <dd>
+<span class="refAuthor">Jones, M.</span> and <span class="refAuthor">D. Hardt</span>, <span class="refTitle">"The OAuth 2.0 Authorization Framework: Bearer Token Usage"</span>, <span class="seriesInfo">RFC 6750</span>, <span class="seriesInfo">DOI 10.17487/RFC6750</span>, <time datetime="2012-10" class="refDate">October 2012</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc6750">https://www.rfc-editor.org/info/rfc6750</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7009">[RFC7009]</dt>
+      <dd>
+<span class="refAuthor">Lodderstedt, T., Ed.</span>, <span class="refAuthor">Dronia, S.</span>, and <span class="refAuthor">M. Scurtescu</span>, <span class="refTitle">"OAuth 2.0 Token Revocation"</span>, <span class="seriesInfo">RFC 7009</span>, <span class="seriesInfo">DOI 10.17487/RFC7009</span>, <time datetime="2013-08" class="refDate">August 2013</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc7009">https://www.rfc-editor.org/info/rfc7009</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7519">[RFC7519]</dt>
+      <dd>
+<span class="refAuthor">Jones, M.</span>, <span class="refAuthor">Bradley, J.</span>, and <span class="refAuthor">N. Sakimura</span>, <span class="refTitle">"JSON Web Token (JWT)"</span>, <span class="seriesInfo">RFC 7519</span>, <span class="seriesInfo">DOI 10.17487/RFC7519</span>, <time datetime="2015-05" class="refDate">May 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc7519">https://www.rfc-editor.org/info/rfc7519</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7521">[RFC7521]</dt>
+      <dd>
+<span class="refAuthor">Campbell, B.</span>, <span class="refAuthor">Mortimore, C.</span>, <span class="refAuthor">Jones, M.</span>, and <span class="refAuthor">Y. Goland</span>, <span class="refTitle">"Assertion Framework for OAuth 2.0 Client Authentication and Authorization Grants"</span>, <span class="seriesInfo">RFC 7521</span>, <span class="seriesInfo">DOI 10.17487/RFC7521</span>, <time datetime="2015-05" class="refDate">May 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc7521">https://www.rfc-editor.org/info/rfc7521</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7523">[RFC7523]</dt>
+      <dd>
+<span class="refAuthor">Jones, M.</span>, <span class="refAuthor">Campbell, B.</span>, and <span class="refAuthor">C. Mortimore</span>, <span class="refTitle">"JSON Web Token (JWT) Profile for OAuth 2.0 Client Authentication and Authorization Grants"</span>, <span class="seriesInfo">RFC 7523</span>, <span class="seriesInfo">DOI 10.17487/RFC7523</span>, <time datetime="2015-05" class="refDate">May 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc7523">https://www.rfc-editor.org/info/rfc7523</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7800">[RFC7800]</dt>
+      <dd>
+<span class="refAuthor">Jones, M.</span>, <span class="refAuthor">Bradley, J.</span>, and <span class="refAuthor">H. Tschofenig</span>, <span class="refTitle">"Proof-of-Possession Key Semantics for JSON Web Tokens (JWTs)"</span>, <span class="seriesInfo">RFC 7800</span>, <span class="seriesInfo">DOI 10.17487/RFC7800</span>, <time datetime="2016-04" class="refDate">April 2016</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc7800">https://www.rfc-editor.org/info/rfc7800</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8705">[RFC8705]</dt>
+      <dd>
+<span class="refAuthor">Campbell, B.</span>, <span class="refAuthor">Bradley, J.</span>, <span class="refAuthor">Sakimura, N.</span>, and <span class="refAuthor">T. Lodderstedt</span>, <span class="refTitle">"OAuth 2.0 Mutual-TLS Client Authentication and Certificate-Bound Access Tokens"</span>, <span class="seriesInfo">RFC 8705</span>, <span class="seriesInfo">DOI 10.17487/RFC8705</span>, <time datetime="2020-02" class="refDate">February 2020</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc8705">https://www.rfc-editor.org/info/rfc8705</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7662">[RFC7662]</dt>
+      <dd>
+<span class="refAuthor">Richer, J., Ed.</span>, <span class="refTitle">"OAuth 2.0 Token Introspection"</span>, <span class="seriesInfo">RFC 7662</span>, <span class="seriesInfo">DOI 10.17487/RFC7662</span>, <time datetime="2015-10" class="refDate">October 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc7662">https://www.rfc-editor.org/info/rfc7662</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8414">[RFC8414]</dt>
+      <dd>
+<span class="refAuthor">Jones, M.</span>, <span class="refAuthor">Sakimura, N.</span>, and <span class="refAuthor">J. Bradley</span>, <span class="refTitle">"OAuth 2.0 Authorization Server Metadata"</span>, <span class="seriesInfo">RFC 8414</span>, <span class="seriesInfo">DOI 10.17487/RFC8414</span>, <time datetime="2018-06" class="refDate">June 2018</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc8414">https://www.rfc-editor.org/info/rfc8414</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9728">[RFC9728]</dt>
+      <dd>
+<span class="refAuthor">Jones, M.B.</span>, <span class="refAuthor">Hunt, P.</span>, and <span class="refAuthor">A. Parecki</span>, <span class="refTitle">"OAuth 2.0 Protected Resource Metadata"</span>, <span class="seriesInfo">RFC 9728</span>, <span class="seriesInfo">DOI 10.17487/RFC9728</span>, <time datetime="2025-04" class="refDate">April 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc9728">https://www.rfc-editor.org/info/rfc9728</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8693">[RFC8693]</dt>
+      <dd>
+<span class="refAuthor">Jones, M.</span>, <span class="refAuthor">Nadalin, A.</span>, <span class="refAuthor">Campbell, B., Ed.</span>, <span class="refAuthor">Bradley, J.</span>, and <span class="refAuthor">C. Mortimore</span>, <span class="refTitle">"OAuth 2.0 Token Exchange"</span>, <span class="seriesInfo">RFC 8693</span>, <span class="seriesInfo">DOI 10.17487/RFC8693</span>, <time datetime="2020-01" class="refDate">January 2020</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc8693">https://www.rfc-editor.org/info/rfc8693</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9068">[RFC9068]</dt>
+      <dd>
+<span class="refAuthor">Bertocci, V.</span>, <span class="refTitle">"JSON Web Token (JWT) Profile for OAuth 2.0 Access Tokens"</span>, <span class="seriesInfo">RFC 9068</span>, <span class="seriesInfo">DOI 10.17487/RFC9068</span>, <time datetime="2021-10" class="refDate">October 2021</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc9068">https://www.rfc-editor.org/info/rfc9068</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8725">[RFC8725]</dt>
+      <dd>
+<span class="refAuthor">Sheffer, Y.</span>, <span class="refAuthor">Hardt, D.</span>, and <span class="refAuthor">M. Jones</span>, <span class="refTitle">"JSON Web Token Best Current Practices"</span>, <span class="seriesInfo">BCP 225</span>, <span class="seriesInfo">RFC 8725</span>, <span class="seriesInfo">DOI 10.17487/RFC8725</span>, <time datetime="2020-02" class="refDate">February 2020</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc8725">https://www.rfc-editor.org/info/rfc8725</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9449">[RFC9449]</dt>
+      <dd>
+<span class="refAuthor">Fett, D.</span>, <span class="refAuthor">Campbell, B.</span>, <span class="refAuthor">Bradley, J.</span>, <span class="refAuthor">Lodderstedt, T.</span>, <span class="refAuthor">Jones, M.</span>, and <span class="refAuthor">D. Waite</span>, <span class="refTitle">"OAuth 2.0 Demonstrating Proof of Possession (DPoP)"</span>, <span class="seriesInfo">RFC 9449</span>, <span class="seriesInfo">DOI 10.17487/RFC9449</span>, <time datetime="2023-09" class="refDate">September 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc9449">https://www.rfc-editor.org/info/rfc9449</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.ietf-oauth-identity-assertion-authz-grant">[I-D.ietf-oauth-identity-assertion-authz-grant]</dt>
+      <dd>
+<span class="refAuthor">Parecki, A.</span>, <span class="refAuthor">McGuinness, K.</span>, and <span class="refAuthor">B. Campbell</span>, <span class="refTitle">"Identity Assertion JWT Authorization Grant"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-oauth-identity-assertion-authz-grant-06</span>, <time datetime="2026-10-31" class="refDate">31 October 2026</time>, <span>&lt;<a href="https://www.ietf.org/archive/id/draft-ietf-oauth-identity-assertion-authz-grant-06.txt">https://www.ietf.org/archive/id/draft-ietf-oauth-identity-assertion-authz-grant-06.txt</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="OpenID.Core">[OpenID.Core]</dt>
+      <dd>
+<span class="refAuthor">OpenID Foundation</span>, <span class="refTitle">"OpenID Connect Core 1.0"</span>, <time datetime="2014-11-08" class="refDate">8 November 2014</time>, <span>&lt;<a href="https://openid.net/specs/openid-connect-core-1_0.html">https://openid.net/specs/openid-connect-core-1_0.html</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.mora-oauth-entity-profiles">[I-D.mora-oauth-entity-profiles]</dt>
+      <dd>
+<span class="refAuthor">Mora, S. C.</span>, <span class="refAuthor">Dingle, P.</span>, and <span class="refAuthor">K. McGuinness</span>, <span class="refTitle">"OAuth Entity Profiles"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-mora-oauth-entity-profiles-02</span>, <time datetime="2026-10-16" class="refDate">16 October 2026</time>, <span>&lt;<a href="https://www.ietf.org/archive/id/draft-mora-oauth-entity-profiles-02.txt">https://www.ietf.org/archive/id/draft-mora-oauth-entity-profiles-02.txt</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.parecki-oauth-jwt-dpop-grant">[I-D.parecki-oauth-jwt-dpop-grant]</dt>
+      <dd>
+<span class="refAuthor">Parecki, A.</span>, <span class="refTitle">"OAuth 2.0 JWT Authorization Grant with DPoP Binding"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-parecki-oauth-jwt-dpop-grant-02</span>, <time datetime="2026-10-30" class="refDate">30 October 2026</time>, <span>&lt;<a href="https://www.ietf.org/archive/id/draft-parecki-oauth-jwt-dpop-grant-02.txt">https://www.ietf.org/archive/id/draft-parecki-oauth-jwt-dpop-grant-02.txt</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC2119">[RFC2119]</dt>
+      <dd>
+<span class="refAuthor">Bradner, S.</span>, <span class="refTitle">"Key words for use in RFCs to Indicate Requirement Levels"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 2119</span>, <span class="seriesInfo">DOI 10.17487/RFC2119</span>, <time datetime="1997-03" class="refDate">March 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc2119">https://www.rfc-editor.org/info/rfc2119</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8174">[RFC8174]</dt>
+    <dd>
+<span class="refAuthor">Leiba, B.</span>, <span class="refTitle">"Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 8174</span>, <span class="seriesInfo">DOI 10.17487/RFC8174</span>, <time datetime="2017-05" class="refDate">May 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc8174">https://www.rfc-editor.org/info/rfc8174</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="example">
+<section id="appendix-A">
+      <h2 id="name-example">
+<a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-example" class="section-name selfRef">Example</a>
+      </h2>
+<p id="appendix-A-1">Alice authorizes a reporting service to read invoices. The service authenticates at the AS and presents its client assertion as an actor token with Alice's access token as the subject token. The AS verifies the input audience and Alice's authorization of the service. It verifies the service's DPoP proof and associates the key with the authenticated service. Relevant claims of the resulting JWT access token are:<a href="#appendix-A-1" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="appendix-A-2">
+<pre>
+{
+  "iss": "https://as.example",
+  "sub": "alice",
+  "aud": "https://invoices.example",
+  "client_id": "reports",
+  "scope": "invoices.read",
+  "act": { "iss": "https://as.example", "sub": "reports" },
+  "cnf": { "jkt": "0ZcOCORZNYy9ZhHiZN..." }
+}
+</pre><a href="#appendix-A-2" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A-3">The invoices API validates the access token and the DPoP proof, checks Alice's access, and checks that <code>reports</code> may read invoices for Alice. If the AS also issued the service a refresh token, a successful refresh retains the same parsed <code>act</code> value.<a href="#appendix-A-3" class="pilcrow">¶</a></p>
+<p id="appendix-A-4">The invoices API then needs an invoice from the archive API. It authenticates to the archive AS as <code>invoices-client</code> and presents the first access token as its subject token. As its actor token, it presents a separate, non-delegated JWT access token issued by <code>https://services.example</code> to identify <code>invoices-api</code>, and proves possession of that token's DPoP key.<a href="#appendix-A-4" class="pilcrow">¶</a></p>
+<p id="appendix-A-5">The archive AS validates both inputs and permits the invoices API to exchange tokens addressed to it. It establishes Alice's identity in its namespace through a trusted mapping and confirms that the invoices API may read archived invoices for her. The following claims from the issued JWT access token show the new presenter binding and the inherited chain:<a href="#appendix-A-5" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="appendix-A-6">
+<pre>
+{
+  "iss": "https://archive-as.example",
+  "sub": "alice-417",
+  "aud": "https://archive.example",
+  "client_id": "invoices-client",
+  "scope": "invoices.read",
+  "act": {
+    "iss": "https://services.example",
+    "sub": "invoices-api",
+    "act": { "iss": "https://as.example", "sub": "reports" }
+  },
+  "cnf": { "jkt": "r5ZPjBt36hfR4sv2..." }
+}
+</pre><a href="#appendix-A-6" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A-7">The archive API validates the token and the invoices API's DPoP proof. It checks that <code>alice-417</code> may read the invoice and that the actor (<code>https://services.example</code>, <code>invoices-api</code>) may do so for her. The reporting service appears in the chain as the prior actor.<a href="#appendix-A-7" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="acknowledgments">
+<section id="appendix-B">
+      <h2 id="name-acknowledgments">
+<a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
+      </h2>
+<p id="appendix-B-1">The author thanks the OAuth Working Group for its work on token exchange, assertion grants, sender-constrained tokens, and delegation transparency.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="document-history">
+<section id="appendix-C">
+      <h2 id="name-document-history">
+<a href="#name-document-history" class="section-name selfRef">Document History</a>
+      </h2>
+<p id="appendix-C-1">The RFC Editor is requested to remove this section before publication.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
+<p id="appendix-C-2">-03<a href="#appendix-C-2" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="appendix-C-3.1">
+          <p id="appendix-C-3.1.1">Reorganized the profile around actor identification, issuance, presenter binding, and resource access. Moved Transaction Token, workload credential, and Transaction Token Service processing to a companion.<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-3.2">
+          <p id="appendix-C-3.2.1">Defined profile selection, tenant-scoped actor identifiers, validation of inherited chains, and positive evidence for completeness and total depth.<a href="#appendix-C-3.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-3.3">
+          <p id="appendix-C-3.3.1">Specified presenter transitions, actor-key evidence, unbound assertion redemption, self-issued grant replay, refresh state, and errors by grant. Required authorization of the subject and outermost actor on each request accepted as delegated.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="appendix-C-4">The history through -02 appears in the <a href="https://www.ietf.org/archive/id/draft-mcguinness-oauth-actor-profile-02.html">published -02 draft</a>.<a href="#appendix-C-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="authors-addresses">
+<section id="appendix-D">
+      <h2 id="name-authors-address">
+<a href="#name-authors-address" class="section-name selfRef">Author's Address</a>
+      </h2>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Karl McGuinness</span></div>
+<div dir="auto" class="left"><span class="org">Independent</span></div>
+<div class="email">
+<span>Email:</span>
+<a href="mailto:public@karlmcguinness.com" class="email">public@karlmcguinness.com</a>
+</div>
+</address>
+</section>
+</div>
+<script>const toc = document.getElementById("toc");
+toc.querySelector("h2").addEventListener("click", e => {
+  toc.classList.toggle("active");
+});
+toc.querySelector("nav").addEventListener("click", e => {
+  toc.classList.remove("active");
+});
+</script>
+</body>
+</html>
