@@ -750,7 +750,7 @@ A companion profile MAY define top-level claims, metadata parameters, and intros
 | Actor-key method | The requests to which it applies, and how the issuer verifies that the key is the actor's |
 {: title="Companion Profile Obligations"}
 
-A companion profile MUST preserve the meanings of `sub`, the (`act.iss`, `act.sub`) pair, the order of the nested chain, and the top-level `cnf` claim.  It MUST NOT treat `act.iss`, nested `act` objects, or `cnf` as independently trusted evidence about prior hops.  A companion profile that defines data aligned to the visible chain MUST specify the alignment, the behavior when coverage is partial, and the behavior when filtering or omission hides part of the chain.
+A companion profile MUST preserve the meanings of `sub`, the (`act.iss`, `act.sub`) pair, the order of the nested chain, and the top-level `cnf` claim.  It MUST NOT treat `act.iss`, nested `act` objects, or `cnf` as independently trusted evidence about prior hops.  A companion profile that defines data aligned to the visible chain MUST specify the alignment, the behavior when coverage is partial, and the behavior when filtering or omission hides part of the chain.  A companion profile that defines a claim describing the chain as a whole MUST specify how recipients process a token or introspection response from which the claim is absent.
 
 An implementation of this document alone MUST ignore claims, metadata parameters, and introspection members that it does not recognize, unless another specification or local policy defines them.
 
