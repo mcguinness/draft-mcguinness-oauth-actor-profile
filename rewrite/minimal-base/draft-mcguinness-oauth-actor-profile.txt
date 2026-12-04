@@ -502,8 +502,10 @@ Table of Contents
    An issuer that carries every actor it receives can still have
    received an incomplete chain, so neither a chain's shape nor the
    absence of an omission marking shows that it is complete.  A
-   recipient whose policy requires a complete chain MUST reject a chain
-   unless it establishes completeness from one of these:
+   recognized omission marking or a chain_complete value of false
+   establishes that the chain as delivered is incomplete.  Otherwise, a
+   recipient MUST NOT treat the chain as complete unless it establishes
+   completeness from one of these:
 
    *  a trusted positive assertion, such as chain_complete: true in an
       introspection response (Token Introspection (Section 9.3)) or an
@@ -514,9 +516,8 @@ Table of Contents
       delivered to that recipient, including any introspection
       filtering.
 
-   Such a recipient MUST also reject a chain that an omission marking it
-   recognizes, or a chain_complete value of false, shows to be
-   incomplete.
+   A recipient whose policy requires a complete chain MUST reject a
+   chain unless it establishes completeness as described above.
 
 4.5.  Omitting Prior Actors
 
@@ -923,6 +924,11 @@ Table of Contents
    that both identifiers refer to the same subject.  The AS vouches for
    an actor that it derives from an actor_token; the issued token alone
    does not show whether the subject_token's issuer endorsed that actor.
+
+   When issuing a token under this profile, an issuer MUST NOT copy an
+   unrecognized top-level claim from an input token.  Constructing the
+   Issued Chain (Section 5.4) governs the preservation of members within
+   inherited actor objects.
 
    Client identifiers MUST retain their client-identity meaning, and the
    AS MUST NOT rewrite client_id or azp to represent delegation.  A JWT
@@ -1865,7 +1871,10 @@ Table of Contents
    independently trusted evidence about prior hops.  A companion profile
    that defines data aligned to the visible chain MUST specify the
    alignment, the behavior when coverage is partial, and the behavior
-   when filtering or omission hides part of the chain.
+   when filtering or omission hides part of the chain.  A companion
+   profile that defines a claim describing the chain as a whole MUST
+   specify how recipients process a token or introspection response from
+   which the claim is absent.
 
    An implementation of this document alone MUST ignore claims, metadata
    parameters, and introspection members that it does not recognize,
