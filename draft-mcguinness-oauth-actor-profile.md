@@ -141,9 +141,11 @@ The top-level `sub_profile` classifies the subject. An issuer assigning a new ac
 
 Compare actor pairs by their exact issuer and subject values. Identifiers in different claims or namespaces identify the same entity only when a configured mapping establishes equivalence in the validated tenant context. A completed check that cannot establish a required match fails. A temporary mapping-service failure that prevents a decision is a server error.
 
-An actor derived from a client registration has the client's `client_id` as `act.sub` and the registering AS's issuer identifier as `act.iss`. When client identifiers are tenant-local, the AS MUST use the tenant's client namespace as `act.iss`. If it cannot derive a unique pair it MUST reject with `actor_unauthorized`. For an externally issued actor credential with a tenant-local subject, the AS needs a trusted mapping to a pair unique across that issuer's tenants. Absence of that mapping is an invalid input.
+An actor derived from a client registration has the client's `client_id` as `act.sub` and the registering AS's issuer identifier as `act.iss`. When client identifiers are tenant-local, the AS MUST use the tenant's client namespace as `act.iss`. If it cannot derive a unique pair it MUST reject with `actor_unauthorized`. The pair derived from that registration identifies that client for identity comparisons.
 
-An issuer or RS MUST reject a delegated token whose outermost actor pair equals the token's (`iss`, `sub`), or whose current actor and subject are the same entity under a configured mapping. An issuer MUST also apply this test to a newly established actor and to the final output after any subject translation. If distinct entities would receive identical pairs, the issuer must use the appropriate distinct client namespace or reject with `actor_unauthorized`. An inherited pair cannot be rewritten to resolve a collision.
+For an externally issued actor credential with a tenant-local subject, the AS needs a trusted mapping to a pair unique across that issuer's tenants. Absence of that mapping is an invalid input.
+
+An issuer or RS MUST reject a delegated token whose outermost actor pair equals the token's (`iss`, `sub`), or whose current actor and subject are the same entity under a configured mapping. When establishing a new actor, compare it with the input subject in the namespace where the pair is unique, using any validated tenant context. Check the final output again after any subject translation. When assigning a new outermost pair would give distinct entities identical pairs in the output, use the appropriate tenant-specific client namespace or reject with `actor_unauthorized`. If an inherited outermost actor would identify the output subject, the chain cannot be carried unchanged. Reject with the grant's [input-validation error](#actor-profile-error-responses), including `invalid_grant` for a recorded chain on refresh.
 
 A recipient that relies on equivalence between a translated subject and an upstream subject MUST establish that equivalence through a trusted mapping, an applicable trust agreement, or independently verifiable evidence.
 
@@ -153,9 +155,11 @@ The AS first validates the inputs under the applicable grant and credential prof
 
 ## Accepting a chain {#validate-inbound-chain}
 
-Before using an input's `act`, the issuer MUST validate the token carrying it under an implemented credential profile. It MUST establish that it trusts the token issuer to assert the outermost actor pair. Recognizing the input's token-type URI alone is insufficient. A recorded refresh grant uses [Refresh](#delegated-token-issuance) in place of carrier-token validation.
+On a request subject to this profile, the issuer MUST reject a subject token or assertion grant carrying `act` as an invalid input if no implemented credential profile applies to it. A token-type URI alone does not select a credential profile. The issuer validates the carrier token under the applicable profile and MUST establish that it trusts the issuer of that token to assert the outermost actor pair.
 
-Each `act` object is one hop. An implementation MUST enforce a local maximum on visible hops. The minimum supported depth is one. An issuer configured to extend chains, or a recipient configured to accept nested chains, MUST support visible depth two on that path. Cross-domain multi-hop implementations SHOULD support at least four. These minima do not require authorization of a particular delegation.
+For a chain recorded with a refresh grant, validate the refresh token and use the recorded state. [Refresh](#delegated-token-issuance) specifies which checks on that state are optional, both on refresh and on Token Exchange with a refresh token. Extending the chain remains subject to the output depth limits.
+
+Each `act` object is one hop. An implementation MUST enforce a local maximum on visible hops. The minimum supported depth is one. On a path configured to extend chains, an issuer MUST NOT reject an otherwise permitted extension from one visible hop to two solely because of its visible-depth limit. The same rule applies to a recipient configured to accept nested chains when it receives an otherwise valid two-hop chain. Cross-domain multi-hop implementations SHOULD support at least four.
 
 Nested actors are informational under {{Section 4.1 of RFC8693}}. Recipients can check their structure and retain them for audit. They MUST NOT use them to authorize access or determine scope. The carrier's signature supplies no independent proof from prior actors or issuers.
 
@@ -202,7 +206,7 @@ The table uses suffixes of `urn:ietf:params:oauth:token-type:` for `subject_toke
 
 | Subject token type | Continuation | Rebind | Scope ceiling |
 |---|---|---|---|
-| JWT assertion grant (`jwt`, or its profile's type) | Allowed | Only for an unbound grant | Granted scope, or what direct redemption would authorize |
+| JWT assertion grant (`jwt`, or its profile's type) | Allowed | Only for an unbound grant | Its `scope` claim when present, otherwise what direct redemption would authorize |
 | JWT access token (`access_token`) | Allowed | Supersedes the input binding | Token's effective scope |
 | OpenID Connect ID Token (`id_token`) | Unavailable | Allowed | Subject's authority under local policy |
 | Refresh token (`refresh_token`) | Unavailable | Requires proof of any input binding | Grant's authorized scope |
@@ -270,7 +274,7 @@ Outside Token Exchange, a grant can establish an actor from trusted authorizatio
 
 In a delegated token, top-level `cnf` {{RFC7800}} binds the current actor's key or certificate. DPoP uses `cnf.jkt` {{RFC9449}} and mutual TLS uses `cnf.x5t#S256` {{RFC8705}}. A confirmation member inside `act` is extension data and does not bind the presenter.
 
-The issuer MUST establish that the proposed key belongs to the current actor before binding a token to it. Possession alone proves only that the requester holds the key. The issuer can establish the association from:
+The issuer MUST establish that the proposed key belongs to the current actor before binding a token to it. Possession alone proves only that the requester holds the key. Only the following evidence establishes that association:
 
 * a validated input or grant already binding that actor to that key, including a refresh token whose actor-key association the AS established at issuance;
 * the confirmation key in the actor's validated credential;
@@ -278,7 +282,7 @@ The issuer MUST establish that the proposed key belongs to the current actor bef
 * authorization state identifying the client as actor, together with a code bound to its key and a matching redemption proof ({{Section 10 of RFC9449}}); or
 * a method specified by an implemented extension.
 
-A DPoP proof proposes its key for output. Another proof can select a key under an applicable output profile. In the absence of a proof selecting the output binding, registration for certificate-bound access tokens requests binding to the client's certificate. DPoP or mTLS registration asks for binding and carries the requirements of its own mechanism.
+A DPoP proof proposes its key for output unless it serves only to prove an input binding. In that case the applicable grant or exchange rules determine whether it also requests output binding. Another proof can select a key under an applicable output profile. In the absence of a proof selecting the output binding, registration for certificate-bound access tokens requests binding to the client's certificate. DPoP or mTLS registration asks for binding and carries the requirements of its own mechanism.
 
 On rebind a proof used only for the input binding does not select an output key. A DPoP proof with a key established as the new actor's does select it, even when it also satisfies the input binding. On bound continuation the proposed key is the existing binding, whatever other proof the request carries. On authorization code redemption a proof matching a DPoP-bound code requests DPoP binding. On the refresh grant a DPoP proof requests binding even if it also proves the refresh token's binding.
 
@@ -330,7 +334,7 @@ Filtering leaves the issued token intact. An RS receiving an active response wit
 
 # Token endpoint errors {#actor-profile-error-responses}
 
-Use the token error response of {{Section 5.2 of RFC6749}}. Invalid inputs include malformed or untrusted credentials, invalid actor structures, failed required identity matches, excessive inbound depth, and an inherited chain that the issuer cannot carry. A valid proof for a different key than the required input binding is also an invalid input.
+Use the token error response of {{Section 5.2 of RFC6749}}. Invalid inputs include malformed or untrusted credentials, invalid actor structures, failed required identity matches other than the [`may_act` check](#may-act), excessive inbound depth, and an inherited chain that the issuer cannot carry. A valid proof for a different key than the required input binding is also an invalid input.
 
 | Request | Input-validation error |
 |---|---|
@@ -368,7 +372,7 @@ If the AS knows the resource requires this information, it MUST reject with `inv
 
 # Extensions {#companion-profile-extensibility}
 
-A profile defining an input specifies its type, unambiguous recognition, issuer trust, validation, replay handling, and required proofs. For a subject token it also specifies its authority ceiling, when continuation or rebind is allowed, and which input bindings survive. A grant profile specifies whether redemption preserves the chain or establishes a new actor and how it reports failure. An actor source specifies when it applies, how it authenticates the actor, derives its pair, and proves the presenter. An additional actor-key method must specify how the issuer establishes key ownership.
+A profile defining an input specifies its type, unambiguous recognition, issuer trust, validation, replay handling, and required proofs. For a bound input, it specifies whether its proof also requests output binding. For a subject token it also specifies its authority ceiling, when continuation or rebind is allowed, and which input bindings survive. A grant profile specifies whether redemption preserves the chain or establishes a new actor and how it reports failure. An actor source specifies when it applies, how it authenticates the actor, derives its pair, and proves the presenter. An additional actor-key method must specify how the issuer establishes key ownership.
 
 An output profile specifies how recipients find the issuer, chain, and binding and validate them. Extensions MUST preserve the meanings of the subject, actor pair, chain order, and top-level confirmation. A profile adding per-hop evidence specifies alignment, partial coverage, and behavior after omission or introspection filtering. It cannot treat the nested chain itself as independent provenance. Implementations ignore unrecognized extension claims and metadata unless another applicable specification or agreement assigns them meaning.
 
