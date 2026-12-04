@@ -333,7 +333,7 @@ A request either establishes a new actor or carries an existing chain forward.  
 *  on another grant, an actor that an independent delegation basis identifies ([Authorization Code and Refresh Token Grants](#delegated-token-issuance)); or
 *  a source that a companion profile defines ([Extension Points](#companion-profile-extensibility)).
 
-A grant, consent record, `may_act` claim, or policy rule that authorizes delegation is an independent delegation basis.  In Token Exchange, a basis authorizes an actor only after an `actor_token` or the `may_act` path has established that actor.  Outside Token Exchange, a client registration MAY serve as an independent delegation basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone; `act.iss` then follows rule 3 of [Actor Tokens](#actor-tokens).  A policy rule that serves as a basis can cover a class of acting parties.
+A grant, consent record, `may_act` claim, or policy rule that authorizes delegation is an independent delegation basis.  In Token Exchange, a basis authorizes an actor only after one of these sources has established that actor.  Outside Token Exchange, a client registration MAY serve as an independent delegation basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone; `act.iss` then follows rule 3 of [Actor Tokens](#actor-tokens).  A policy rule that serves as a basis can cover a class of acting parties.
 
 The following carry the inbound chain forward and establish no new actor: Token Exchange presenter continuation ([Presenter Transitions](#token-exchange-presenter-model)), direct redemption of a JWT assertion grant that carries `act`, the `refresh_token` grant, and a grant type whose companion profile says so.
 
@@ -431,7 +431,7 @@ A delegated JWT access token is a JWT access token {{RFC9068}} that carries a co
 This section applies to a Token Exchange request ({{RFC8693}}) when this profile applies to it ([Applicability](#applicability)) and it presents a `subject_token` or `actor_token` of a type that this section, or a companion profile that the AS implements, defines.  It does not change the processing of other requests.  The AS processes the request as [Issuing a Delegated Token](#issuance) specifies, with these Token Exchange specifics:
 
 *  The AS validates each input under its rules below and establishes the state that the `subject_token` carries ([Subject Tokens](#subject-token-rules)).
-*  An `actor_token` or the [`may_act` path](#may-act) establishes a new actor; otherwise, the request carries the `subject_token`'s chain forward.
+*  A source of a new actor ([Identifying the Actor](#identifying-actor)) establishes a new actor; otherwise, the request carries the `subject_token`'s chain forward.
 *  The AS selects one presenter transition ([Presenter Transitions](#token-exchange-presenter-model)).
 *  The issued token's scope MUST NOT exceed the `subject_token`'s scope ceiling.
 
@@ -529,7 +529,7 @@ For a delegated exchange, the AS MUST apply exactly one transition from the foll
 |---|---|---|
 | Bound continuation | The requester MUST prove possession of the `subject_token`'s top-level binding. | The same presenter; a sender-constrained output keeps that binding. |
 | Bearer continuation | The `subject_token` has no top-level binding, and the authenticated requester matches the outermost (`act.iss`, `act.sub`) under [Identifier Reconciliation](#identifier-reconciliation). | The same presenter, unbound.  If binding is required, the AS MUST reject the request with `invalid_request`. |
-| Rebind | An `actor_token`, the `may_act` path, or a source that a companion profile defines establishes the new presenter, and the `subject_token`'s type permits rebind.  The AS MUST validate any presenter proof that the deployment requires, even for an unbound output. | The new presenter, bound as [Binding the Token](#delegated-pop-validation) specifies. |
+| Rebind | A source of a new actor ([Identifying the Actor](#identifying-actor)) establishes the new presenter, and the `subject_token`'s type permits rebind.  The AS MUST validate any presenter proof that the deployment requires, even for an unbound output. | The new presenter, bound as [Binding the Token](#delegated-pop-validation) specifies. |
 {: #presenter-transitions title="Presenter Transitions"}
 
 On bound continuation, the AS MAY issue an unbound token only when local policy permits removing the binding and the grant, request, and output rules permit an unbound token.
