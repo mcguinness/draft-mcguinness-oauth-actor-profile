@@ -1238,7 +1238,7 @@ svg {
                 </ul>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.3">
-                <p id="section-toc.1-1.6.2.3.1"><a href="#section-6.3" class="auto internal xref">6.3</a>.  <a href="#name-the-may_act-path" class="internal xref">The may_act Path</a></p>
+                <p id="section-toc.1-1.6.2.3.1"><a href="#section-6.3" class="auto internal xref">6.3</a>.  <a href="#name-authorized-actor-claim" class="internal xref">Authorized Actor Claim</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.4">
                 <p id="section-toc.1-1.6.2.4.1"><a href="#section-6.4" class="auto internal xref">6.4</a>.  <a href="#name-presenter-transitions" class="internal xref">Presenter Transitions</a></p>
@@ -2233,8 +2233,8 @@ The AS <span class="bcp14">MUST</span> set <code>act.iss</code> the same way for
 </div>
 <div id="may-act">
 <section id="section-6.3">
-        <h3 id="name-the-may_act-path">
-<a href="#section-6.3" class="section-number selfRef">6.3. </a><a href="#name-the-may_act-path" class="section-name selfRef">The may_act Path</a>
+        <h3 id="name-authorized-actor-claim">
+<a href="#section-6.3" class="section-number selfRef">6.3. </a><a href="#name-authorized-actor-claim" class="section-name selfRef">Authorized Actor Claim</a>
         </h3>
 <p id="section-6.3-1">A <code>may_act</code> claim (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-4.4" class="relref">Section 4.4</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>) in a validated <code>subject_token</code> <span class="bcp14">MAY</span> satisfy the delegation check (<span><a href="#delegation-check" class="internal xref">Delegation Check</a> (<a href="#delegation-check" class="auto internal xref">Section 5.3</a>)</span>) for an actor established by other means, without a separately registered grant.  The AS <span class="bcp14">MUST NOT</span> copy <code>may_act</code> into any issued token.  A <code>may_act</code> claim is usable only when both of the following hold:<a href="#section-6.3-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-6.3-2">
@@ -2267,7 +2267,7 @@ The AS <span class="bcp14">MUST</span> set <code>act.iss</code> the same way for
         </h3>
 <p id="section-6.4-1">A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.<a href="#section-6.4-1" class="pilcrow">¶</a></p>
 <p id="section-6.4-2">For a non-delegated exchange, the AS applies <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> and local policy, and the requester <span class="bcp14">MUST</span> prove possession of any top-level binding of the <code>subject_token</code>.  The AS <span class="bcp14">MUST</span> reject a non-delegated exchange with <code>actor_unauthorized</code> if it knows that AS policy, the client's registration, or resource policy requires delegation for the request.  It <span class="bcp14">MUST NOT</span> waive that requirement because the client uses a different grant type.  The AS <span class="bcp14">MAY</span> also reject a non-delegated exchange with <code>actor_unauthorized</code> for other actor-policy reasons.<a href="#section-6.4-2" class="pilcrow">¶</a></p>
-<p id="section-6.4-3">For a delegated exchange, the AS <span class="bcp14">MUST</span> apply exactly one transition from the following table, and <span class="bcp14">MUST</span> reject a request that meets none with <code>invalid_request</code>, except a request that <span><a href="#may-act" class="internal xref">The may_act Path</a> (<a href="#may-act" class="auto internal xref">Section 6.3</a>)</span> rejects with <code>actor_unauthorized</code>.  Continuation is available only for a <code>subject_token</code> whose type allows it (<span><a href="#subject-token-rules" class="internal xref">Subject Tokens</a> (<a href="#subject-token-rules" class="auto internal xref">Section 6.1</a>)</span>) and only when no new actor is established.  A request that establishes exactly the inbound outermost actor's (<code>act.iss</code>, <code>act.sub</code>) is a rebind.<a href="#section-6.4-3" class="pilcrow">¶</a></p>
+<p id="section-6.4-3">For a delegated exchange, the AS <span class="bcp14">MUST</span> apply exactly one transition from the following table, and <span class="bcp14">MUST</span> reject a request that meets none with <code>invalid_request</code>, except a request that <span><a href="#may-act" class="internal xref">Authorized Actor Claim</a> (<a href="#may-act" class="auto internal xref">Section 6.3</a>)</span> rejects with <code>actor_unauthorized</code>.  Continuation is available only for a <code>subject_token</code> whose type allows it (<span><a href="#subject-token-rules" class="internal xref">Subject Tokens</a> (<a href="#subject-token-rules" class="auto internal xref">Section 6.1</a>)</span>) and only when no new actor is established.  A request that establishes exactly the inbound outermost actor's (<code>act.iss</code>, <code>act.sub</code>) is a rebind.<a href="#section-6.4-3" class="pilcrow">¶</a></p>
 <span id="name-presenter-transitions-2"></span><div id="presenter-transitions">
 <table class="center" id="table-7">
           <caption>

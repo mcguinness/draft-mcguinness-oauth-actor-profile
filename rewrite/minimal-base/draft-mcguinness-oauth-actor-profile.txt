@@ -102,7 +102,7 @@ Table of Contents
      6.2.  Actor Tokens
        6.2.1.  JWT Client Assertion
        6.2.2.  JWT Access Token
-     6.3.  The may_act Path
+     6.3.  Authorized Actor Claim
      6.4.  Presenter Transitions
    7.  JWT Assertion Grants
      7.1.  Validating the Assertion
@@ -1181,7 +1181,7 @@ Table of Contents
    client under Identifier Reconciliation (Section 4.3); otherwise, the
    AS MUST reject the request with invalid_request.
 
-6.3.  The may_act Path
+6.3.  Authorized Actor Claim
 
    A may_act claim (Section 4.4 of [RFC8693]) in a validated
    subject_token MAY satisfy the delegation check (Delegation Check
@@ -1245,7 +1245,7 @@ Table of Contents
 
    For a delegated exchange, the AS MUST apply exactly one transition
    from the following table, and MUST reject a request that meets none
-   with invalid_request, except a request that The may_act Path
+   with invalid_request, except a request that Authorized Actor Claim
    (Section 6.3) rejects with actor_unauthorized.  Continuation is
    available only for a subject_token whose type allows it (Subject
    Tokens (Section 6.1)) and only when no new actor is established.  A
