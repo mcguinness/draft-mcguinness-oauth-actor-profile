@@ -538,7 +538,7 @@ For a delegated exchange, the AS MUST apply exactly one transition from the foll
 | Transition | Evidence | Issued token's presenter and binding |
 |---|---|---|
 | Bound continuation | The requester MUST prove possession of the `subject_token`'s top-level binding. | The same presenter; a sender-constrained output keeps that binding. |
-| Bearer continuation | The `subject_token` has no top-level binding, and the authenticated requester matches the outermost (`act.iss`, `act.sub`) under [Identifier Reconciliation](#identifier-reconciliation). | The same presenter, unbound.  If binding is required, the AS MUST reject the request with `invalid_request`. |
+| Bearer continuation | The `subject_token` has no top-level binding, and the authenticated requester matches the outermost (`act.iss`, `act.sub`) under [Identifier Reconciliation](#identifier-reconciliation). | The same presenter, unbound.  If binding is required, or the output's `token_type` is `N_A` and its specification does not explicitly permit an unbound output, the AS MUST reject the request with `invalid_request`. |
 | Rebind | A source of a new actor ([Identifying the Actor](#identifying-actor)) establishes the new presenter, and the `subject_token`'s type permits rebind.  The AS MUST validate any presenter proof that the deployment requires, even for an unbound output. | The new presenter, bound as [Binding the Token](#delegated-pop-validation) specifies.  For a sender-constrained output, the AS MUST verify the new presenter's proof under the output binding mechanism. |
 {: #presenter-transitions title="Presenter Transitions"}
 
