@@ -245,7 +245,7 @@ The claims of a delegated token have these roles:
 | Top-level `cnf` | The current presenter's key or certificate |
 {: title="Roles of Delegation Claims"}
 
-The (`act.iss`, `act.sub`) pair is the actor's canonical identifier.  An outermost actor identifies the subject if its pair equals the token's (`iss`, `sub`), or if [Identifier Reconciliation](#identifier-reconciliation), using any validated tenant context, establishes that the two identify the same entity.  A recipient MUST NOT infer delegation from such a token.  A recipient also MUST NOT infer delegation from `client_id`, `azp`, or other client identity alone.  When `act` is present, an implementation MUST NOT substitute `client_id`, `azp`, or another client-identity signal for it.
+The (`act.iss`, `act.sub`) pair is the actor's canonical identifier.  An outermost actor identifies the subject if its pair equals the token's (`iss`, `sub`) in a namespace in which that pair is unique, or if [Identifier Reconciliation](#identifier-reconciliation), using any validated tenant context, establishes that the two identify the same entity.  A recipient MUST NOT infer delegation from such a token.  A recipient also MUST NOT infer delegation from `client_id`, `azp`, or other client identity alone.  When `act` is present, an implementation MUST NOT substitute `client_id`, `azp`, or another client-identity signal for it.
 
 ## Identifier Reconciliation {#identifier-reconciliation}
 
@@ -371,7 +371,7 @@ The AS MUST carry every inherited actor object and member unchanged, except as [
 
 A new outermost actor object takes its (`act.iss`, `act.sub`) from the source that established the actor ([Actor Tokens](#actor-tokens)).  The AS MUST NOT give it a pair equal to the issued token's (`iss`, `sub`) when the two pairs identify different entities, because recipients would then infer no delegation.  It uses a tenant-specific `act.iss` instead, or rejects the request with `actor_unauthorized`.
 
-The AS cannot produce the required chain when a carried outermost actor would identify the issued token's subject, for example because the AS translates `sub` or issues under a different `iss`.  If adding a new outermost actor would exceed the AS's depth limit, the AS MUST reject the request with `invalid_request` rather than truncate the chain.  When adding a new outermost actor, an AS that also limits total depth MUST reject the request with `invalid_request` unless it establishes that the issued chain's total depth, including every hidden actor, is within its limit.  If the AS cannot produce the required chain for another reason, it MUST reject the request ([Error Responses](#actor-profile-error-responses)).
+If adding a new outermost actor would exceed the AS's depth limit, the AS MUST reject the request with `invalid_request` rather than truncate the chain.  When adding a new outermost actor, an AS that also limits total depth MUST reject the request with `invalid_request` unless it establishes that the issued chain's total depth, including every hidden actor, is within its limit.  The AS MUST reject the request ([Error Responses](#actor-profile-error-responses)) if it cannot produce the required chain for any other reason, including when a carried outermost actor would identify the issued token's subject, for example because the AS translates `sub` or issues under a different `iss`.
 
 ## Binding the Token {#delegated-pop-validation}
 
