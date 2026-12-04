@@ -342,7 +342,10 @@ A token represents delegation only when a distinct actor is authorized to act fo
 
 ## Delegation Check {#delegation-check}
 
-When the request establishes a new actor, the AS MUST confirm under local policy that the actor is authorized to act for the subject.  When the request carries a chain forward, the AS SHOULD evaluate the preserved relationship.  The AS MUST reject the request with `actor_unauthorized` if local policy prohibits the relationship or a required relationship cannot be confirmed.  On the `refresh_token` grant, it uses `invalid_grant` instead when the reason is that a delegation on which the recorded grant depends has been revoked.
+When the request establishes a new actor, the AS MUST confirm under local policy that the actor is authorized to act for the subject.  When the request carries a chain forward, the AS SHOULD evaluate the preserved relationship.  The AS MUST reject the request with `actor_unauthorized` if local policy prohibits the relationship or a required relationship cannot be confirmed.  On the `refresh_token` grant, it uses instead:
+
+*  `invalid_grant` when the recorded delegation can no longer authorize any refresh under that grant, for example because a delegation or policy rule on which the grant depends has been revoked or removed; or
+*  `invalid_scope` or `invalid_target` when the grant remains usable but the requested scope or resource is the reason for the rejection.
 
 An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse to issue a token that relies on it, including on continuation and refresh.  When AS policy requires a revocation check, the AS MUST make it wherever the delegation sits in the chain.  A required check that cannot complete leaves the relationship unconfirmed; a temporary failure is a server error ([Delegation Revocation](#delegation-revocation)).
 
@@ -600,7 +603,7 @@ A DPoP proof that redeems a code bound to its key ({{Section 10 of RFC9449}}) as
 
 An AS that issues a refresh token together with a token carrying `act` MUST record that chain, with any omission marking, as part of the grant.  On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the recorded chain and marking into the refreshed token unchanged, or reject the request.  It MUST NOT omit actors.  Expiry of a token that carried the chain does not affect the request.
 
-Local policy decides whether the AS rechecks that it still trusts the issuer that asserted the recorded outermost actor's pair, and that the chain is within its current depth limit.  A failed recheck makes the refresh token unusable: the AS uses `invalid_grant` on the `refresh_token` grant and `invalid_request` on Token Exchange.  A temporary failure that prevents a recheck is a server error.  The check that a carried outermost actor does not identify the issued token's subject still applies ([Constructing the Issued Chain](#determine-output-chain)).
+Local policy decides whether the AS rechecks that it still trusts the issuer that asserted the recorded outermost actor's pair, and that the chain is within its current depth limit.  A failed recheck makes the refresh token unusable: the AS uses `invalid_grant` on the `refresh_token` grant and `invalid_request` on Token Exchange.  A temporary failure that prevents a recheck is a server error.  The check that a carried outermost actor does not identify the issued token's subject still applies ([Constructing the Issued Chain](#determine-output-chain)), and the AS evaluates the carried relationship as [Delegation Check](#delegation-check) specifies, with the errors that section gives for this grant.
 
 On the `refresh_token` grant, a DPoP proof asks for a DPoP-bound access token ({{Section 5 of RFC9449}}), including a proof that also proves the refresh token's binding.
 
@@ -680,7 +683,7 @@ An AS that rejects a request for a reason that this profile defines MUST use the
 | Token Exchange | `invalid_request` |
 | `jwt-bearer`, `jwt-dpop` | `invalid_grant` |
 | Authorization code | `invalid_request`; `invalid_grant` for an invalid, expired, or revoked code |
-| `refresh_token` | `invalid_request`; `invalid_grant` for an invalid, expired, or revoked refresh token, for one that its recorded chain makes unusable (a failed recheck or a recorded chain that the AS cannot carry), or for a refresh refused because a delegation on which the grant depends has been revoked |
+| `refresh_token` | `invalid_request`; `invalid_grant` for an invalid, expired, or revoked refresh token, for one that its recorded chain makes unusable (a failed recheck or a recorded chain that the AS cannot carry), or for one whose recorded delegation can no longer authorize any refresh ([Delegation Check](#delegation-check)) |
 | Companion-defined | The code that the companion profile gives, otherwise `invalid_request` |
 {: #iv-errors title="Input-Validation Errors by Grant Type"}
 
@@ -695,7 +698,7 @@ An actor-authorization denial uses `actor_unauthorized`, an extension error that
 When several checks fail, the AS returns an error from the first of these groups that applies, whatever order it makes the checks in:
 
 1.  Client-authentication and proof-mechanism errors.
-2.  Input-validation errors, `invalid_grant` for a refresh token that its recorded chain makes unusable, and other `invalid_request` errors.  Within this group, the AS returns the error for an output key that it cannot establish as the outermost actor's only when no other error in the group applies.
+2.  Input-validation errors, `invalid_grant` for a refresh token that its recorded chain or recorded delegation makes unusable, and other `invalid_request` errors.  Within this group, the AS returns the error for an output key that it cannot establish as the outermost actor's only when no other error in the group applies.
 3.  `invalid_target`, `actor_unauthorized`, and `invalid_scope`, among which it can return any that applies.
 
 # Metadata {#metadata-and-discovery}
