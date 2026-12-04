@@ -521,7 +521,7 @@ A `may_act` claim ({{Section 4.4 of RFC8693}}) in a validated `subject_token` MA
 
 The canonical identifier is (`may_act.iss`, `may_act.sub`) when `may_act` carries `iss`, and (`subject_token.iss`, `may_act.sub`) when only the `subject_token` does; without either, the claim has none.  If `may_act.iss` is present but not a valid StringOrURI, the AS MUST NOT use the claim and MUST NOT fall back to the `subject_token`'s `iss`.
 
-With an `actor_token`, a `may_act` claim that is absent or unusable leaves the delegation check to another independent delegation basis.  Without an `actor_token`, the AS decides as follows:
+With an `actor_token`, a `may_act` claim that is absent or unusable leaves the delegation check to another independent delegation basis.  Without an `actor_token` or another source of a new actor ([Identifying the Actor](#identifying-actor)), the AS decides as follows:
 
 1.  When continuation is available ([Presenter Transitions](#token-exchange-presenter-model)), the `subject_token` carries a validated chain, and the request meets the continuation evidence, the AS MUST apply continuation, even when `may_act` names the client.
 2.  Otherwise, local policy decides whether the request requires the authenticated client to become a new actor, for example because that client may obtain tokens for the subject only as a delegate.  If it does, the AS MUST reject the request with `actor_unauthorized` unless the client is a confidential client and the `subject_token` carries a usable `may_act` claim.  If it does not, the AS can still use the `may_act` path when the claim is usable; a request that requires no new actor is not rejected merely because its `subject_token` carries `may_act`.
@@ -533,7 +533,7 @@ A Token Exchange is delegated when it establishes a new actor or carries an inbo
 
 For a non-delegated exchange, the AS applies {{RFC8693}} and local policy, and the requester MUST prove possession of any top-level binding of the `subject_token`.  The AS MUST reject a non-delegated exchange with `actor_unauthorized` if it knows that AS policy, the client's registration, or resource policy requires delegation for the request.  It MUST NOT waive that requirement because the client uses a different grant type.  The AS MAY also reject a non-delegated exchange with `actor_unauthorized` for other actor-policy reasons.
 
-For a delegated exchange, the AS MUST apply exactly one transition from the following table, and MUST reject a request that meets none with `invalid_request`.  Continuation is available only for a `subject_token` whose type allows it ([Subject Tokens](#subject-token-rules)) and only when no new actor is established.  A request that establishes exactly the inbound outermost actor's (`act.iss`, `act.sub`) is a rebind.
+For a delegated exchange, the AS MUST apply exactly one transition from the following table, and MUST reject a request that meets none with `invalid_request`, except a request that [The may_act Path](#may-act) rejects with `actor_unauthorized`.  Continuation is available only for a `subject_token` whose type allows it ([Subject Tokens](#subject-token-rules)) and only when no new actor is established.  A request that establishes exactly the inbound outermost actor's (`act.iss`, `act.sub`) is a rebind.
 
 | Transition | Evidence | Issued token's presenter and binding |
 |---|---|---|
