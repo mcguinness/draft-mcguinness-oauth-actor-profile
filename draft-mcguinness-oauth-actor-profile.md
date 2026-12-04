@@ -409,7 +409,7 @@ The AS then handles the proposed key or certificate as the following table shows
 | Not established, binding not required, for a token whose `token_type` is `N_A` ({{Section 2.2.1 of RFC8693}}) | MUST reject the request with `invalid_request` unless the output's specification permits an unbound output |
 {: #output-binding-rules title="Binding by Proposed Key"}
 
-The first row narrows {{Section 5 of RFC9449}}, which lets an authorization server issue an access token that is not DPoP-bound.  It also narrows {{Sections 9.11.1.2.3 and 9.11.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}, which let the AS choose either token type for an ID-JAG without `cnf`.
+The first row narrows {{Section 5 of RFC9449}}, which lets an authorization server issue an access token that is not DPoP-bound.  It also narrows {{Sections 9.11.1.2.3 and 9.11.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}, which let the AS choose either token type for an ID-JAG without `cnf`, and {{Section 6 of I-D.parecki-oauth-jwt-dpop-grant}}, which lets the AS issue a bearer access token on `jwt-dpop` redemption.
 
 A per-actor confirmation member such as `act.cnf` is extension data with no proof-of-possession semantics under this profile, and an inherited one can differ from the token's top-level `cnf` claim.
 
