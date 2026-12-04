@@ -3227,10 +3227,11 @@ Document History
       dependencies and of this document, made most requirements with no
       observable outcome descriptive, split long sentences and condition
       chains into lists, named each error code at its check with one
-      table of input-validation codes by grant type, left self-issued
-      grant controls to the specification that enables them, and dropped
-      the introspection rule that rejected a token without act when only
-      token context indicated delegation.
+      table of input-validation codes by grant type, retained the
+      independent delegation-basis requirement for self-issued grants
+      and left additional controls to the enabling specification or
+      local policy, and dropped the introspection rule that rejected a
+      token without act when only token context indicated delegation.
 
    *  Rejected an actor that identifies the subject, whether inbound,
       new, or carried into the issued token, at both issuer and resource

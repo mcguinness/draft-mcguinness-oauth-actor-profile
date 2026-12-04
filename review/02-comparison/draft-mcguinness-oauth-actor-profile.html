@@ -19,17 +19,17 @@
 <!-- Generator version information:
   xml2rfc 3.35.0
     Python 3.14.10
-    ConfigArgParse 1.10.1
+    ConfigArgParse 1.10.2
     google-i18n-address 3.1.1
     intervaltree 3.2.1
     Jinja2 3.1.6
-    lxml 6.1.1
+    lxml 6.2.1
     natsort 8.4.0
-    platformdirs 4.14.7
+    platformdirs 4.14.9
     pycountry 24.6.1
-    PyYAML 6.0.3
-    requests 2.33.1
-    wcwidth 0.9.4
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
 -->
 <link href="draft-mcguinness-oauth-actor-profile.xml" rel="alternate" type="application/rfc+xml">
 <link href="#copyright" rel="license">
@@ -3918,7 +3918,7 @@ Cache-Control: no-store
           <p id="appendix-D-3.1.1">Applied the profile's procedures only where Applicability requires it or the issuer's configuration selects it, and required an implemented credential validation profile before an inbound <code>act</code> is processed.<a href="#appendix-D-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.2">
-          <p id="appendix-D-3.2.1">Reduced and simplified the document: removed restatements of dependencies and of this document, made most requirements with no observable outcome descriptive, split long sentences and condition chains into lists, named each error code at its check with one table of input-validation codes by grant type, left self-issued grant controls to the specification that enables them, and dropped the introspection rule that rejected a token without <code>act</code> when only token context indicated delegation.<a href="#appendix-D-3.2.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.2.1">Reduced and simplified the document: removed restatements of dependencies and of this document, made most requirements with no observable outcome descriptive, split long sentences and condition chains into lists, named each error code at its check with one table of input-validation codes by grant type, retained the independent delegation-basis requirement for self-issued grants and left additional controls to the enabling specification or local policy, and dropped the introspection rule that rejected a token without <code>act</code> when only token context indicated delegation.<a href="#appendix-D-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.3">
           <p id="appendix-D-3.3.1">Rejected an actor that identifies the subject, whether inbound, new, or carried into the issued token, at both issuer and resource server, and prohibited deriving an actor pair equal to the token's (<code>iss</code>, <code>sub</code>) for a different entity.<a href="#appendix-D-3.3.1" class="pilcrow">¶</a></p>
