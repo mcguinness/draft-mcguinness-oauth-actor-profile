@@ -1069,7 +1069,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Applied the profile's procedures only where Applicability requires it or the issuer's configuration selects it, and required an implemented credential validation profile before an inbound `act` is processed.
 * Removed the `sub_profile` processing rules and the `entity_profiles_supported` metadata, and reduced `actor_profile_token_exchange` to its three token-type arrays; an actor's `sub_profile` is an ordinary extension member.
 * Rejected an actor that identifies the subject, whether inbound, new, or carried into the issued token, at both issuer and resource server.
-* Made a `client_id`-based actor identifier unique across tenants, which can change an actor's pair from -02.
+* Made a `client_id`-based actor identifier unique across tenants.
 * Bound a delegated token only to a key or certificate established as the outermost actor's, from a closed list of evidence; a requested, established key binds the output outside Token Exchange and on presenter rebind, and a binding that is required, or requested on direct redemption of an unbound assertion grant, but cannot be met is rejected with `invalid_request`.
 * Gave each `subject_token` type its continuation, rebind, and scope-ceiling rules, gave continuation precedence over the `may_act` path, and rejected any Token Exchange that needs two DPoP keys.
 * Gave assertion grants a recognition rule and a `subject_token_type`, applied ID-JAG's redemption rules on Token Exchange, required a client that directly redeems an unbound grant to be its outermost actor or a redeemer that the grant names, and rejected an ID Token that carries `act`.
