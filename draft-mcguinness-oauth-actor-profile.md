@@ -429,7 +429,7 @@ A temporary failure that prevents the evaluation is a server error.
 
 The AS MUST NOT substitute a different subject.  It MUST NOT translate `sub` into another namespace unless local policy establishes that both identifiers refer to the same subject.  The AS vouches for an actor that it derives from an `actor_token`; the issued token alone does not show whether the `subject_token`'s issuer endorsed that actor.
 
-When issuing a token under this profile, an issuer MUST NOT copy an unrecognized top-level claim from an input token.  [Constructing the Issued Chain](#determine-output-chain) governs the preservation of members within inherited actor objects.
+When issuing a token under this profile, an issuer MUST NOT copy an unrecognized top-level claim from an input token unless a specification or local policy that it applies identifies the claim as one that issuers carry unchanged.  A claim carried this way is not asserted by the issuer; its meaning comes from the specification that defines it.  [Constructing the Issued Chain](#determine-output-chain) governs the preservation of members within inherited actor objects.
 
 Client identifiers MUST retain their client-identity meaning, and the AS MUST NOT rewrite `client_id` or `azp` to represent delegation.  A JWT access token's `client_id` identifies the client that requested it ({{Section 4.3 of RFC8693}}); the AS MAY carry other inbound client identifiers where the output's specification or local policy permits.
 
@@ -752,7 +752,7 @@ A companion profile MAY define top-level claims, metadata parameters, and intros
 | Actor-key method | The requests to which it applies, and how the issuer verifies that the key is the actor's |
 {: title="Companion Profile Obligations"}
 
-A companion profile MUST preserve the meanings of `sub`, the (`act.iss`, `act.sub`) pair, the order of the nested chain, and the top-level `cnf` claim.  It MUST NOT treat `act.iss`, nested `act` objects, or `cnf` as independently trusted evidence about prior hops.  A companion profile that defines data aligned to the visible chain MUST specify the alignment, the behavior when coverage is partial, and the behavior when filtering or omission hides part of the chain.  A companion profile that defines a claim describing the chain as a whole MUST specify how recipients process a token or introspection response from which the claim is absent.
+A companion profile MUST preserve the meanings of `sub`, the (`act.iss`, `act.sub`) pair, the order of the nested chain, and the top-level `cnf` claim.  It MUST NOT treat `act.iss`, nested `act` objects, or `cnf` as independently trusted evidence about prior hops.  A companion profile that defines data aligned to the visible chain MUST specify the alignment, the behavior when coverage is partial, and the behavior when filtering or omission hides part of the chain.  A companion profile that defines a top-level claim MUST specify whether an issuer carries it unchanged, recomputes it, or omits it when issuing from an input that carries it, and how recipients process a token or introspection response from which it is absent.
 
 An implementation of this document alone MUST ignore claims, metadata parameters, and introspection response members that it does not recognize, unless another specification or local policy defines them.
 
@@ -1095,7 +1095,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.
 * Required the resource server's (subject, actor) check for every request accepted as delegated.
 * Gave more rejections an error code and a precedence.
-* Widened the companion extension points and barred copying unrecognized claims into issued tokens.
+* Widened the companion extension points, and allowed copying an unrecognized claim into an issued token only under a defined propagation rule.
 
 -02
 
