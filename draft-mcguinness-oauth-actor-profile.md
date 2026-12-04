@@ -143,7 +143,9 @@ Compare actor pairs by their exact issuer and subject values. Identifiers in dif
 
 An actor derived from a client registration has the client's `client_id` as `act.sub` and the registering AS's issuer identifier as `act.iss`. When client identifiers are tenant-local, the AS MUST use the tenant's client namespace as `act.iss`. If it cannot derive a unique pair it MUST reject with `actor_unauthorized`. For an externally issued actor credential with a tenant-local subject, the AS needs a trusted mapping to a pair unique across that issuer's tenants. Absence of that mapping is an invalid input.
 
-An issuer or RS MUST reject a delegated token whose outermost actor pair equals the token's (`iss`, `sub`), or whose current actor and subject are the same entity under a configured mapping. An issuer MUST also apply this test to a newly established actor and to the final output after any subject translation. A translation must preserve the subject's identity. If distinct entities would receive identical pairs, the issuer must use the appropriate distinct client namespace or reject with `actor_unauthorized`. An inherited pair cannot be rewritten to resolve a collision.
+An issuer or RS MUST reject a delegated token whose outermost actor pair equals the token's (`iss`, `sub`), or whose current actor and subject are the same entity under a configured mapping. An issuer MUST also apply this test to a newly established actor and to the final output after any subject translation. If distinct entities would receive identical pairs, the issuer must use the appropriate distinct client namespace or reject with `actor_unauthorized`. An inherited pair cannot be rewritten to resolve a collision.
+
+A recipient that relies on equivalence between a translated subject and an upstream subject MUST establish that equivalence through a trusted mapping, an applicable trust agreement, or independently verifiable evidence.
 
 # Issuing delegated tokens {#delegation-chains}
 
@@ -160,6 +162,8 @@ Nested actors are informational under {{Section 4.1 of RFC8693}}. Recipients can
 ## Determining the output chain {#determine-output-chain}
 
 An independent delegation basis authorizes a particular actor to act for the subject. Examples include a grant, a consent record, a policy for the pair, and a trusted `may_act` as specified below. Authenticating an actor does not by itself supply this authorization.
+
+When the AS adds an actor from an `actor_token`, the issuing AS vouches for that actor. The output alone does not establish that the subject-token issuer identified or authorized the added actor.
 
 The AS MUST use the first applicable row:
 
@@ -178,7 +182,7 @@ The issuer MUST preserve every inherited actor and member unless [Omission and c
 
 Across all grants the issuer MUST preserve the subject's identity and keep the issued authority within the grant. A JWT access token follows {{RFC9068}}. Its `client_id` identifies the requesting OAuth client. A JWT authorization grant follows [JWT assertion grants](#jwt-assertion-grants).
 
-For either output, reject with `invalid_scope` if no scope remains after scope reduction and before actor restrictions. If the actor is categorically unauthorized for the remaining scope, reject with `actor_unauthorized`. If an actor's scope ceiling excludes all requested values, reject with `invalid_scope`. A temporary failure that prevents evaluation is a server error.
+For either output, reject with `invalid_scope` if no scope remains after scope reduction and before actor restrictions. If the actor is categorically unauthorized for the remaining scope, reject with `actor_unauthorized`. If an actor's scope ceiling excludes all requested values, reject with `invalid_scope`. A temporary failure that prevents evaluation is a server error. When the granted scope differs from the requested scope, return the granted `scope` in the token response ({{Section 5.1 of RFC6749}} and {{Section 2.2.1 of RFC8693}}).
 
 ## Omission and completeness {#omit-prior-actors}
 
@@ -212,7 +216,7 @@ The table uses suffixes of `urn:ietf:params:oauth:token-type:` for `subject_toke
 
 An `actor_token` identifies its party in its top-level `sub`. The AS MUST reject an actor token that contains `act`. It MUST validate any proof required by the credential type or its binding, including for bearer output. The chain to propagate comes from the subject token. If policy requires the new actor to match the inbound actor, failure to establish equivalence is an invalid input.
 
-**JWT client assertion.** For `actor_token_type=urn:ietf:params:oauth:token-type:jwt`, the AS MUST identify exactly one supported actor-credential profile. A client assertion names the authenticating client in both `iss` and `sub`. The AS validates the registered client's private-key signature and the assertion under {{RFC7521}} and {{RFC7523}}, and verifies that policy permits its use as an actor credential. The actor pair derives from the client registration. The client can authenticate separately or submit the same assertion for both client authentication and actor identification. The AS MUST NOT reject the second use within that request as replay.
+**JWT client assertion.** For `actor_token_type=urn:ietf:params:oauth:token-type:jwt`, the AS MUST identify exactly one supported actor-credential profile. A client assertion names the authenticating client in both `iss` and `sub`. The AS validates the registered client's private-key signature and the assertion under {{RFC7521}} and {{RFC7523}}, and verifies that policy permits its use as an actor credential. The actor pair derives from the client registration. The client can authenticate separately or submit the same assertion for both client authentication and actor identification. The AS MUST NOT reject the second use of the same assertion within that request as replay. When `client_assertion` and `actor_token` are different JWTs, the AS validates each for its own role.
 {: #jwt-client-assertion-as-actor-token}
 
 **JWT access token.** For `actor_token_type=urn:ietf:params:oauth:token-type:access_token`, validate under {{RFC9068}}. The AS MUST trust the issuer for the actor identity and accept at least one audience for actor credentials. That audience need not be the token endpoint. Use the token's (`iss`, `sub`), subject to the tenant rule in [Comparing identities](#identifier-reconciliation). A bearer actor token is acceptable only if its subject identifies the authenticated client.
@@ -291,7 +295,7 @@ Mandatory binding of a requested, established key narrows the output choice in {
 An RS evaluates a request as delegated when the token carries `act` or the operation requires delegated access. For a request under this profile, the RS MUST perform the following checks, whether it validates a JWT locally or obtains claims by introspection.
 
 1. **Validate the token and presenter.** Validate a JWT access token under {{Section 4 of RFC9068}}, including its intended audience and applicable time limits. For introspection, require an active response from a trusted AS. Validate top-level `cnf` using the indicated method, including {{Section 7 of RFC9449}} or {{Section 3 of RFC8705}} as applicable. Reject an unsupported binding. A DPoP proof accompanying a token without `cnf` does not convert it into a bound token.
-2. **Validate the actor.** Require a conforming `act` chain and trust in the token issuer to assert the outermost actor pair. Reject a current actor that identifies the subject. Apply the visible-depth limit and any completeness or total-depth requirements. Where the operation requires delegated access, absence of `act` is an invalid token. An operation that also accepts ordinary access tokens can process a token without `act` as non-delegated.
+2. **Validate the actor.** Require a conforming `act` chain and trust in the token issuer to assert the outermost actor pair. Reject a current actor that identifies the subject. Where policy requires an identifier such as `client_id` or `azp` to match the actor, use [Comparing identities](#identifier-reconciliation). Apply the visible-depth limit and any completeness or total-depth requirements. Where the operation requires delegated access, absence of `act` is an invalid token. An operation that also accepts ordinary access tokens can process a token without `act` as non-delegated.
 3. **Authorize the request.** The RS MUST establish both that the subject has authority for the operation and that the current actor may exercise that authority for that subject. Scope suffices for the actor check only if the RS trusts the issuer to grant that scope for the subject and actor together. Otherwise the RS needs another basis, such as a registered delegation for the pair.
 
 ## Authorization failures {#actor-authorization}
@@ -312,7 +316,7 @@ An RS MUST NOT disclose actor-specific rejection details beyond the error code o
 
 ## Introspection {#token-introspection}
 
-An active introspection response for a delegated token MUST include `sub`, the issued `act` chain, and effective `scope`. Include `iss` when the AS has a stable issuer identifier, `sub_profile` when present in the authorization context, and top-level `cnf` for a bound token. The RS applies the same authorization and proof checks as for equivalent JWT claims. Where policy requires an identifier such as `client_id` or `azp` to match the actor, use [Comparing identities](#identifier-reconciliation).
+An active introspection response for a delegated token MUST include `sub`, the issued `act` chain, and effective `scope`. Include `iss` when the AS has a stable issuer identifier, `sub_profile` when present in the authorization context, and top-level `cnf` for a bound token. The RS applies the same authorization and proof checks as for equivalent JWT claims.
 
 For privacy, the AS MAY omit inner actors from the response to a particular RS. It MUST retain the current actor. The optional boolean `chain_complete` describes the chain delivered to that RS:
 
@@ -445,7 +449,29 @@ Alice authorizes a reporting service to read invoices. The service authenticates
 }
 ~~~
 
-The invoices API validates the access token and the DPoP proof, checks Alice's access, and checks that `reports` may read invoices for Alice. If the AS also issued the service a refresh token, a successful refresh retains the same parsed `act` value. If a later exchange establishes a different authorized actor, the AS places that actor outside the reporting service's actor object.
+The invoices API validates the access token and the DPoP proof, checks Alice's access, and checks that `reports` may read invoices for Alice. If the AS also issued the service a refresh token, a successful refresh retains the same parsed `act` value.
+
+The invoices API then needs an invoice from the archive API. It authenticates to the archive AS as `invoices-client` and presents the first access token as its subject token. As its actor token, it presents a separate, non-delegated JWT access token issued by `https://services.example` to identify `invoices-api`, and proves possession of that token's DPoP key.
+
+The archive AS validates both inputs and permits the invoices API to exchange tokens addressed to it. It establishes Alice's identity in its namespace through a trusted mapping and confirms that the invoices API may read archived invoices for her. The following claims from the issued JWT access token show the new presenter binding and the inherited chain:
+
+~~~json
+{
+  "iss": "https://archive-as.example",
+  "sub": "alice-417",
+  "aud": "https://archive.example",
+  "client_id": "invoices-client",
+  "scope": "invoices.read",
+  "act": {
+    "iss": "https://services.example",
+    "sub": "invoices-api",
+    "act": { "iss": "https://as.example", "sub": "reports" }
+  },
+  "cnf": { "jkt": "r5ZPjBt36hfR4sv2..." }
+}
+~~~
+
+The archive API validates the token and the invoices API's DPoP proof. It checks that `alice-417` may read the invoice and that the actor (`https://services.example`, `invoices-api`) may do so for her. The reporting service appears in the chain as the prior actor.
 
 # Acknowledgments
 {:numbered="false"}
