@@ -415,7 +415,12 @@ A per-actor confirmation member such as `act.cnf` is extension data with no proo
 
 ## Effective Scope {#effective-scope}
 
-The AS can reduce the token's scope under local policy, including on the basis of the subject and the outermost actor.  The scope MUST NOT exceed any ceiling that the input sets ([Subject Tokens](#subject-token-rules)).  The AS MUST reject the request with `invalid_scope` when no scope remains before actor-based restrictions, or when it completes its evaluation without establishing the ceiling in the output's scope vocabulary.  When only actor-based restrictions leave no scope, the AS MUST reject the request with `actor_unauthorized` if the actor is categorically unauthorized for the scope that remained, and with `invalid_scope` otherwise.  A temporary failure that prevents the evaluation is a server error.
+The issued scope MUST NOT exceed any ceiling that the input sets ([Subject Tokens](#subject-token-rules)).  The AS can reduce it further under local policy, including on the basis of the subject and the outermost actor.  The AS MUST reject the request:
+
+*  with `invalid_scope`, if no scope remains before actor-based restrictions, or if it completes its evaluation without establishing the ceiling in the output's scope vocabulary; or
+*  if only actor-based restrictions leave no scope, with `actor_unauthorized` when the actor is categorically unauthorized for the scope that remained, and with `invalid_scope` otherwise.
+
+A temporary failure that prevents the evaluation is a server error.
 
 ## Token Contents {#common-issuance}
 
@@ -576,12 +581,12 @@ An assertion is pre-chained when its actor object contains a nested `act`, or wh
 
 When the grant profile or local policy requires a DPoP- or mTLS-bound grant, the assertion MUST carry `cnf.jkt` or `cnf.x5t#S256` respectively; otherwise, the AS rejects the request with `invalid_grant`.  When the assertion carries either member, the AS MUST verify the request's proof against it as the issuer set it and MUST NOT substitute a locally registered key or certificate.  The AS MUST reject a request whose required proof is missing or does not match: with `invalid_grant` for a mismatch and with the missing-proof error of [Error Responses](#actor-profile-error-responses) for a missing proof.  For DPoP, the AS validates the proof as {{I-D.parecki-oauth-jwt-dpop-grant}} and {{RFC9449}} specify for the grant type in use.
 
-The AS has accepted an assertion's validated (`iss`, `jti`) pair once it has issued a token for that assertion.  A request that fails does not consume the pair, and concurrent requests cannot both consume a single-use pair.  The AS enforces a grant-level sender constraint when it validates the request's proof against the assertion's top-level `cnf`.  A proof used only for client authentication or to bind the issued token does not count.  The AS MUST reject an assertion whose pair it has already accepted, for as long as the assertion remains acceptable, including any allowed clock skew, with `invalid_grant` in either of these cases:
+An assertion is single-use if either of the following holds:
 
-*  the AS does not enforce a grant-level sender constraint for it; or
-*  it is self-issued and the specification that enables it does not expressly permit repeated redemption.
+*  the AS does not enforce a grant-level sender constraint for it, that is, it does not validate the request's proof against the assertion's top-level `cnf` (a proof used only for client authentication or to bind the issued token does not count); or
+*  it is self-issued, and the specification that enables it does not expressly permit repeated redemption.
 
-Such an assertion is single-use, including an ID-JAG that {{Section 4.4.4 of I-D.ietf-oauth-identity-assertion-authz-grant}} would let a client re-submit.  Reuse of an assertion whose binding the AS enforces requires validating that binding on each redemption and remains subject to the grant profile's single-use rules.
+This includes an ID-JAG that {{Section 4.4.4 of I-D.ietf-oauth-identity-assertion-authz-grant}} would let a client re-submit.  The AS has accepted an assertion's validated (`iss`, `jti`) pair once it has issued a token for that assertion; a request that fails does not consume the pair, and concurrent requests cannot both consume a single-use pair.  While a single-use assertion remains acceptable, including any allowed clock skew, the AS MUST reject it with `invalid_grant` if it has already accepted its pair.  Reuse of any other assertion requires validating its binding on each redemption and remains subject to the grant profile's single-use rules.
 
 # Authorization Code and Refresh Token Grants {#delegated-token-issuance}
 
