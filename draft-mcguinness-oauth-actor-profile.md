@@ -292,7 +292,7 @@ That profile or agreement also defines how introspection responses report the om
 
 This section applies to every token that an AS issues under this profile, whatever the grant type.  [Token Exchange](#token-exchange-processing), [JWT Assertion Grants](#jwt-assertion-grants), and [Authorization Code and Refresh Token Grants](#delegated-token-issuance) define the inputs of each grant.
 
-The AS MUST process a request in the following order:
+The AS MUST perform the following steps:
 
 1.  Validate the inputs and any inbound chain ([Validating an Inbound Chain](#validate-inbound-chain)).
 2.  Identify the actor: either a new actor that the request establishes or a chain that it carries forward ([Identifying the Actor](#identifying-actor)).
@@ -302,7 +302,7 @@ The AS MUST process a request in the following order:
 6.  Determine the token's scope ([Effective Scope](#effective-scope)).
 7.  Issue the token ([Token Contents](#common-issuance)).
 
-The order fixes what each step can rely on.  When several checks fail, [Error Responses](#actor-profile-error-responses) determines which error the AS returns.
+The AS MUST validate an input before relying on its claims, and MUST complete every check before issuing a token.  Otherwise, it can make the checks in any order that produces the same token or error; when several checks fail, [Error Responses](#actor-profile-error-responses) determines which error it returns.
 
 ## Validating an Inbound Chain {#validate-inbound-chain}
 
