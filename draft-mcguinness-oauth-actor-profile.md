@@ -762,7 +762,7 @@ An attacker who can inject or forge `act` claims can impersonate any actor and e
 
 ## Self-Issued Grants {#security-self-issued-grants}
 
-In a self-issued assertion grant, the actor is the grant's issuer and asserts its own delegation.  No upstream AS vouches for the actor or the delegation, so the grant alone would let an attacker assert any (subject, actor) pair.  This profile therefore rejects such grants by default and, when they are enabled, requires an independent delegation basis and single use, unless the enabling specification expressly permits repeated redemption of a sender-constrained grant ([JWT Assertion Grants](#jwt-assertion-grants)).  The enabling specification or policy defines the other controls, such as keys pinned for the self-issuing party.  Deployments confine such grants to a single trust domain.
+In a self-issued JWT assertion grant, the actor is the grant's issuer and asserts its own delegation.  No upstream AS vouches for the actor or the delegation, so the grant alone would let an attacker assert any (subject, actor) pair.  This profile therefore rejects such grants by default.  When they are enabled, it requires an independent delegation basis, and it requires single use unless the enabling specification expressly permits repeated redemption of a sender-constrained grant ([JWT Assertion Grants](#jwt-assertion-grants)).  The enabling specification or policy defines the other controls, such as keys pinned for the self-issuing party.  Deployments confine such grants to a single trust domain.
 
 ## Confused Deputy and Authorization Bypass
 
@@ -819,7 +819,7 @@ IANA is requested to register the following value in the "OAuth Protected Resour
 *  Change Controller: IETF
 *  Reference: [Protected Resource Metadata](#protected-resource-metadata) of this document
 
-## OAuth Error Registry {#iana-error-codes}
+## OAuth Extensions Error Registry {#iana-error-codes}
 
 IANA is requested to register the following value in the "OAuth Extensions Error Registry" ({{Section 11.4 of RFC6749}}):
 
