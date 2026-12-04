@@ -262,12 +262,12 @@ An implementation that also limits total depth MUST reject a chain unless it est
 *  the chain is complete and within its limit; or
 *  from trusted evidence, the total depth, including every hidden actor, is within its limit.
 
-An issuer that carries every actor it receives can still have received an incomplete chain, so neither a chain's shape nor the absence of an omission marking shows that it is complete.  A recipient whose policy requires a complete chain MUST reject a chain unless it establishes completeness from one of these:
+An issuer that carries every actor it receives can still have received an incomplete chain, so neither a chain's shape nor the absence of an omission marking shows that it is complete.  A recognized omission marking or a `chain_complete` value of `false` establishes that the chain as delivered is incomplete.  Otherwise, a recipient MUST NOT treat the chain as complete unless it establishes completeness from one of these:
 
 *  a trusted positive assertion, such as `chain_complete: true` in an introspection response ([Token Introspection](#token-introspection)) or an assertion that an applicable profile or trust agreement defines; or
 *  such a profile or agreement whose guarantee covers the chain as delivered to that recipient, including any introspection filtering.
 
-Such a recipient MUST also reject a chain that an omission marking it recognizes, or a `chain_complete` value of `false`, shows to be incomplete.
+A recipient whose policy requires a complete chain MUST reject a chain unless it establishes completeness as described above.
 
 ## Omitting Prior Actors {#omit-prior-actors}
 
