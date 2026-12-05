@@ -751,7 +751,9 @@ For a revoked delegated token, the response is `"active": false` ({{Section 2.2 
 
 # Token Endpoint Errors {#actor-profile-error-responses}
 
-An AS that rejects a request for a reason that this profile defines MUST use the error codes of this section and construct the response per {{Section 5.2 of RFC6749}}.  A rule that names an error code gives the code for that failure, except that on Token Exchange a rule that this document or a grant profile states with `invalid_grant` for a JWT assertion grant uses `invalid_request`.  An input-validation failure uses the code that the following table gives for the grant type.  Input-validation failures include:
+An AS that rejects a request for a reason that this profile defines MUST use the error codes of this section and construct the response per {{Section 5.2 of RFC6749}}.  A rule that names an error code gives the code for that failure.  The exception is Token Exchange, which uses `invalid_request` wherever this document or a grant profile gives `invalid_grant` for a JWT assertion grant.
+
+An input-validation failure uses the code that the following table gives for the grant type.  Input-validation failures include:
 
 *  an invalid or policy-unacceptable input;
 *  a missing required claim or an invalid actor object;
@@ -771,7 +773,9 @@ An AS that rejects a request for a reason that this profile defines MUST use the
 
 These codes follow {{Section 2.2.2 of RFC8693}}, {{Section 3.1 of RFC7523}}, {{Section 5 of I-D.parecki-oauth-jwt-dpop-grant}}, and {{Section 5.2 of RFC6749}}.
 
-An invalid proof uses its mechanism's code, such as `invalid_dpop_proof`, or `use_dpop_nonce` for a nonce challenge ({{Sections 5 and 8 of RFC9449}}); otherwise, it is an input-validation failure.  When a request requires a DPoP proof and none is present, the AS uses `invalid_dpop_proof`, or `use_dpop_nonce` with a `DPoP-Nonce` header when a nonce is required, on every grant type, including `jwt-dpop` ({{Section 5 of I-D.parecki-oauth-jwt-dpop-grant}}).  The exception is direct redemption of an ID-JAG that carries `cnf.jkt`, which uses `invalid_grant` ({{Section 9.11.1.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}).  Any other missing required proof uses its mechanism's missing-proof code or, if the mechanism defines none, is an input-validation failure.
+An invalid proof uses its mechanism's code, such as `invalid_dpop_proof`, or `use_dpop_nonce` for a nonce challenge ({{Sections 5 and 8 of RFC9449}}); otherwise, it is an input-validation failure.
+
+When a request requires a DPoP proof and none is present, the AS uses `invalid_dpop_proof`, or `use_dpop_nonce` with a `DPoP-Nonce` header when a nonce is required, on every grant type, including `jwt-dpop` ({{Section 5 of I-D.parecki-oauth-jwt-dpop-grant}}).  The exception is direct redemption of an ID-JAG that carries `cnf.jkt`, which uses `invalid_grant` ({{Section 9.11.1.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}).  Any other missing required proof uses its mechanism's missing-proof code or, if the mechanism defines none, is an input-validation failure.
 
 [[ Note to the working group: Section 9.11.1.2.2 of ID-JAG and Section 5 of the JWT-DPoP grant draft require different errors for a missing proof on direct redemption of a DPoP-bound ID-JAG.  This document follows ID-JAG until the two align. ]]
 
@@ -832,7 +836,18 @@ A companion profile MAY define top-level claims, metadata parameters, and intros
 | Actor-key method | The requests to which it applies, and how the issuer verifies that the key is the actor's |
 {: title="Companion Profile Obligations"}
 
-A companion profile MUST preserve the meanings of `sub`, the (`act.iss`, `act.sub`) pair, the order of the nested chain, and the top-level `cnf` claim.  It MUST NOT treat `act.iss`, nested `act` objects, or `cnf` as independently trusted evidence about prior hops.  A companion profile that defines data aligned to the visible chain MUST specify the alignment, the behavior when coverage is partial, and the behavior when filtering or omission hides part of the chain.  A companion profile that defines a top-level claim MUST specify whether an issuer carries it unchanged, recomputes it, or omits it when issuing from an input that carries it, and how recipients process a token or introspection response from which it is absent.
+A companion profile MUST preserve the meanings of `sub`, the (`act.iss`, `act.sub`) pair, the order of the nested chain, and the top-level `cnf` claim.  It MUST NOT treat `act.iss`, nested `act` objects, or `cnf` as independently trusted evidence about prior hops.
+
+A companion profile that defines data aligned to the visible chain MUST specify the following:
+
+*  the alignment;
+*  the behavior when coverage is partial; and
+*  the behavior when filtering or omission hides part of the chain.
+
+A companion profile that defines a top-level claim MUST specify the following:
+
+*  whether an issuer carries the claim unchanged, recomputes it, or omits it when issuing from an input that carries it; and
+*  how recipients process a token or introspection response from which the claim is absent.
 
 An implementation of this document alone MUST ignore claims, metadata parameters, and introspection response members that it does not recognize, unless another specification or local policy defines them.
 
