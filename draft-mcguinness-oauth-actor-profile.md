@@ -716,12 +716,14 @@ Outside its trust domain, the RS MUST NOT reveal actor-specific reasons for a re
 
 ## Actor Authorization {#actor-authorization}
 
+Accepting a request as delegated under this profile requires a conforming outermost actor; an RS that accepts a token whose `act` lacks `iss` does so outside this profile.
+
 For every request that it accepts as delegated under this profile, the RS MUST establish both of the following:
 
 *  the subject has authority for the operation; and
 *  the outermost actor, identified by its (`act.iss`, `act.sub`) pair, may exercise that authority for the subject.
 
-Accepting a request as delegated under this profile requires a conforming outermost actor; an RS that accepts a token whose `act` lacks `iss` does so outside this profile.  If either check fails or cannot be completed, the RS MUST reject the request:
+If either check fails or cannot be completed, the RS MUST reject the request:
 
 *  with the response that [Validating a Delegated Request](#validating-delegated-requests) gives for that failure; or
 *  for a subject failure not listed there, as it would reject a non-delegated request.
@@ -739,9 +741,11 @@ When an RS uses token introspection ({{RFC7662}}) for delegated tokens, the AS M
 *  `cnf`: REQUIRED for a sender-constrained token, as {{Section 6.2 of RFC9449}} and {{Section 3.2 of RFC8705}} specify.
 *  `chain_complete`: OPTIONAL.  `true` asserts that the returned chain is complete, and `false` that actors were omitted or filtered.
 
-The AS MUST return the chain as issued, except that it MAY filter inner actors under local privacy policy.  The AS MUST return `"chain_complete": false` when it filters actors or knows that the chain omits actors ([Omitting Prior Actors](#omit-prior-actors)).  When it knows of an omission, it MUST also return the marking that the permitting profile or agreement defines, so that the RS can tell issuer omission from filtering.  The AS MAY return `"chain_complete": true` only when it has established that the chain was complete when issued and that the response includes every actor in it.  In every other case, it MUST omit the member.
+The AS MUST return the chain as issued, except that it MAY filter inner actors under local privacy policy.
 
-A `chain_complete` value of `false` leaves the subject and the outermost actor available for authorization.  An RS that receives `chain_complete`, with either value, without `act` in an active response MUST reject the token with HTTP 401 and `invalid_token`.  An active response with neither member can still serve a request that has no delegated-access requirement.  An introspecting RS MUST process the response as it would the equivalent JWT ([Validating a Delegated Request](#validating-delegated-requests)), including [Actor Authorization](#actor-authorization).
+The AS MUST return `"chain_complete": false` when it filters actors or knows that the chain omits actors ([Omitting Prior Actors](#omit-prior-actors)).  When it knows of an omission, it MUST also return the marking that the permitting profile or agreement defines, so that the RS can tell issuer omission from filtering.  The AS MAY return `"chain_complete": true` only when it has established that the chain was complete when issued and that the response includes every actor in it.  In every other case, it MUST omit the member.
+
+A `chain_complete` value of `false` leaves the subject and the outermost actor available for authorization.  When an active response carries `chain_complete`, with either value, but not `act`, the RS MUST reject the token with HTTP 401 and `invalid_token`.  An active response with neither member can still serve a request that has no delegated-access requirement.  An introspecting RS MUST process the response as it would the equivalent JWT ([Validating a Delegated Request](#validating-delegated-requests)), including [Actor Authorization](#actor-authorization).
 
 For a revoked delegated token, the response is `"active": false` ({{Section 2.2 of RFC7662}}) and MUST NOT include `act`.
 
