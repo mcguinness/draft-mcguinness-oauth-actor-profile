@@ -626,11 +626,13 @@ A JWT assertion grant is a JWT authorization grant ({{RFC7521}}, {{RFC7523}}), s
 
 ## Validating the Assertion {#jwt-assertion-grants-processing}
 
-The AS validates the assertion per {{Section 3 of RFC7523}}.  The `jti` claim is REQUIRED, although {{RFC7523}} makes it optional.  The grant profile, or, absent one, the AS's agreement with the issuer, defines rules that distinguish a JWT assertion grant from other JWTs ({{Section 3.12 of RFC8725}}), such as the `typ` value `oauth-id-jag+jwt` of an ID-JAG.  The AS MUST recognize a JWT assertion grant by those rules.
+The AS validates the assertion per {{Section 3 of RFC7523}}.  The `jti` claim is REQUIRED, although {{RFC7523}} makes it optional.  The grant profile defines rules that distinguish a JWT assertion grant from other JWTs ({{Section 3.12 of RFC8725}}), such as the `typ` value `oauth-id-jag+jwt` of an ID-JAG.  Absent a grant profile, the AS's agreement with the issuer defines those rules.  The AS MUST recognize a JWT assertion grant by those rules.
 
 ## Delegation in the Assertion {#grant-delegation}
 
-When the assertion carries `act`, the AS validates the chain with the assertion as the carrier token ([Validating an Inbound Chain](#validate-inbound-chain)).  The AS MUST also verify that local policy trusts the assertion's `iss` to assert this delegation, from `sub` to the outermost actor, within the scope of its trust agreement.  If it does not, the AS MUST reject the request with `invalid_grant`.  Whether the AS itself permits that actor to act for that subject is a separate question, decided by the [Delegation Check](#delegation-check), whose denial uses `actor_unauthorized`.  For an ID-JAG, the conditions for which {{Section 4.4.3 of I-D.ietf-oauth-identity-assertion-authz-grant}} gives `access_denied`, an end user or client that the AS does not authorize, keep that code.
+When the assertion carries `act`, the AS validates the chain with the assertion as the carrier token ([Validating an Inbound Chain](#validate-inbound-chain)).  The AS MUST also verify that local policy trusts the assertion's `iss` to assert this delegation, from `sub` to the outermost actor, within the scope of its trust agreement.  If local policy does not, the AS MUST reject the request with `invalid_grant`.
+
+The [Delegation Check](#delegation-check) separately decides whether the AS itself permits the outermost actor to act for the subject; its denial uses `actor_unauthorized`.  For an ID-JAG, the conditions for which {{Section 4.4.3 of I-D.ietf-oauth-identity-assertion-authz-grant}} gives `access_denied` (an end user or client that the AS does not authorize) keep that code.
 
 An assertion is self-issued when its `iss` identifies the same entity as its outermost (`act.iss`, `act.sub`).  Because `act.sub` is scoped by `act.iss`, the AS decides this from trusted issuer and namespace information; `iss` equal to `act.iss`, or string equality of `iss` and `act.sub`, is not enough.  The AS MUST reject a self-issued assertion with `invalid_grant` unless both of the following hold:
 
@@ -644,26 +646,32 @@ Direct redemption carries the assertion's chain forward ([Identifying the Actor]
 *  the authenticated client matches the outermost (`act.iss`, `act.sub`) under [Identifier Reconciliation](#identifier-reconciliation); or
 *  the assertion names that client as an authorized redeemer under its grant profile, as an ID-JAG's `client_id` claim does ({{Section 4.4.1 of I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
-The grant profile's client-binding rules also apply.  Naming a client as a redeemer authorizes it to redeem the grant, not to act as the grant's actor: the client cannot continue as that actor in Token Exchange, and a binding request on direct redemption fails with `invalid_request` unless the AS has independent evidence that the key is the actor's ([Presenter Binding](#delegated-pop-validation)).  When the actor identifier and the client registration identify the same entity, a trusted mapping ([Identifier Reconciliation](#identifier-reconciliation)) makes the client the actor.
+The grant profile's client-binding rules also apply.  Naming a client as a redeemer authorizes it to redeem the grant, not to act as the grant's actor.  The designation alone does not establish that the client may continue as the actor in Token Exchange.  A binding request on direct redemption fails with `invalid_request` unless the AS has independent evidence that the key is the actor's ([Presenter Binding](#delegated-pop-validation)).  When the actor identifier and the client registration identify the same entity, a trusted mapping ([Identifier Reconciliation](#identifier-reconciliation)) makes the client the actor.
 
 An assertion is pre-chained when its actor object contains a nested `act`, or when an omission marking that the AS recognizes shows that prior actors were omitted.  An AS that does not accept pre-chained assertions MUST reject one with `invalid_grant`.
 
 ## Grant Binding and Replay {#grant-binding-replay}
 
-When the grant profile or local policy requires a DPoP- or mTLS-bound grant, the assertion MUST carry `cnf.jkt` or `cnf.x5t#S256`, respectively; otherwise, the AS rejects the request with `invalid_grant`.  When the assertion carries either member, the AS MUST verify the request's proof against it as the issuer set it and MUST NOT substitute a locally registered key or certificate.  The AS MUST reject a request whose required proof is missing or does not match: with `invalid_grant` for a mismatch and with the missing-proof error of [Token Endpoint Errors](#actor-profile-error-responses) for a missing proof.  For DPoP, the AS validates the proof as {{I-D.parecki-oauth-jwt-dpop-grant}} and {{RFC9449}} specify for the grant type in use.  A certificate-bound assertion is redeemed with `jwt-bearer` ({{Section 9.11.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}), so an issuer SHOULD issue one only for an AS that it knows enforces the assertion's certificate binding on every enabled path that accepts the assertion.  Support for mTLS client authentication alone does not show that; a trust agreement or explicit configuration can.
+When the grant profile or local policy requires a DPoP- or mTLS-bound grant, the assertion MUST carry `cnf.jkt` or `cnf.x5t#S256`, respectively; otherwise, the AS rejects the request with `invalid_grant`.
+
+When the assertion carries `cnf.jkt` or `cnf.x5t#S256`, the AS MUST verify the request's proof against that member as the issuer set it and MUST NOT substitute a locally registered key or certificate.  The AS MUST reject a request whose required proof is missing or does not match: with `invalid_grant` for a mismatch and with the missing-proof error of [Token Endpoint Errors](#actor-profile-error-responses) for a missing proof.  For DPoP, the AS validates the proof as {{I-D.parecki-oauth-jwt-dpop-grant}} and {{RFC9449}} specify for the grant type in use.
+
+A certificate-bound assertion is redeemed with `jwt-bearer` ({{Section 9.11.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}).  An issuer SHOULD therefore issue a certificate-bound assertion only for an AS that it knows enforces the assertion's certificate binding on every enabled path that accepts the assertion.  Support for mTLS client authentication alone does not show that; a trust agreement or explicit configuration can.
 
 An assertion is single-use if either of the following holds:
 
 *  the AS does not enforce a grant-level sender constraint for it, that is, it does not validate the request's proof against the assertion's top-level `cnf` (a proof used only for client authentication or to bind the issued token does not count); or
 *  it is self-issued, and the specification that enables it does not expressly permit repeated redemption; local policy that enables self-issued grants does not by itself permit it.
 
-This includes an ID-JAG that {{Section 4.4.4 of I-D.ietf-oauth-identity-assertion-authz-grant}} would let a client re-submit.  The AS has accepted an assertion's validated (`iss`, `jti`) pair once it has issued a token for that assertion; a request that fails does not consume the pair, and concurrent requests cannot both consume a single-use pair.  While a single-use assertion remains acceptable, including any allowed clock skew, the AS MUST reject it with `invalid_grant` if it has already accepted its pair.  Reuse of any other assertion requires validating its binding on each redemption and remains subject to the grant profile's single-use rules.
+Either condition makes an assertion single-use even when it is an ID-JAG that {{Section 4.4.4 of I-D.ietf-oauth-identity-assertion-authz-grant}} would let a client re-submit.
+
+The AS has accepted an assertion's validated (`iss`, `jti`) pair once it has issued a token for that assertion; a request that fails does not consume the pair, and concurrent requests cannot both consume a single-use pair.  While a single-use assertion remains acceptable, including any allowed clock skew, the AS MUST reject it with `invalid_grant` if it has already accepted its pair.  Reuse of any other assertion requires validating its binding on each redemption and remains subject to the grant profile's single-use rules.
 
 # Authorization Code and Refresh Token Grants {#delegated-token-issuance}
 
 ## Authorization Code Grant {#authorization-code-grant}
 
-On the authorization code grant, an independent delegation basis can establish that the OAuth client acts as a distinct actor for the resource owner.  Such a basis can be authorization state, consent, a client registration, or a policy rule.  When a basis establishes that the OAuth client acts as a distinct actor for the resource owner, the issued token represents delegation and carries `act` ([Issuing a Delegated Token](#issuance)), regardless of the requested scope.  The actor's identifier MUST derive from that basis.
+On the authorization code grant, an independent delegation basis can be authorization state, consent, a client registration, or a policy rule.  When such a basis establishes that the OAuth client acts as a distinct actor for the resource owner, the issued token represents delegation and carries `act` ([Issuing a Delegated Token](#issuance)), regardless of the requested scope.  The actor's identifier MUST derive from that basis.
 
 A DPoP proof that redeems a code bound to its key ({{Section 10 of RFC9449}}) asks for a DPoP-bound access token.
 
@@ -671,7 +679,9 @@ A DPoP proof that redeems a code bound to its key ({{Section 10 of RFC9449}}) as
 
 An AS that issues a refresh token together with a token carrying `act` MUST record that chain, with any omission marking, as part of the grant.  On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the recorded chain and marking into the refreshed token unchanged, or reject the request.  It MUST NOT omit actors.  Expiry of a token that carried the chain does not affect the request.
 
-Local policy decides whether the AS rechecks that it still trusts the issuer that asserted the recorded outermost actor's pair, and that the chain is within its current depth limit.  A failed recheck makes the refresh token unusable: the AS uses `invalid_grant` on the `refresh_token` grant and `invalid_request` on Token Exchange.  A temporary failure that prevents a recheck is a server error.  The check that a carried outermost actor does not identify the issued token's subject still applies ([Constructing the Issued Chain](#determine-output-chain)), and the AS evaluates the carried relationship as [Delegation Check](#delegation-check) specifies, with the errors that section gives for this grant.
+Local policy decides whether the AS rechecks that it still trusts the issuer that asserted the recorded outermost actor's pair, and that the chain is within its current depth limit.  A failed recheck makes the refresh token unusable: the AS uses `invalid_grant` on the `refresh_token` grant and `invalid_request` on Token Exchange.  A temporary failure that prevents a recheck is a server error.
+
+The check that a carried outermost actor does not identify the issued token's subject still applies ([Constructing the Issued Chain](#determine-output-chain)).  The AS evaluates the carried relationship as [Delegation Check](#delegation-check) specifies, with the errors that section gives for this grant.
 
 On the `refresh_token` grant, a DPoP proof asks for a DPoP-bound access token ({{Section 5 of RFC9449}}), including a proof that also proves the refresh token's binding.
 
