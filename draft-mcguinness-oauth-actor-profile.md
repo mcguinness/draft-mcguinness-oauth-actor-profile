@@ -232,7 +232,11 @@ act-object = {
 
 Issuers and recipients MUST ignore unrecognized members of an actor object unless another specification or local policy defines them.  Extension members identify or describe the actor ({{Section 4.1 of RFC8693}}), and their names follow the claim-name rules of {{Section 4 of RFC7519}}.  A recipient whose policy depends on an extension member, such as an actor classification, MUST NOT treat that member's absence, or a value that it does not recognize, as satisfying the policy.
 
-An actor object without `iss` conforms to {{RFC8693}} but not to this profile.  Implementations MUST NOT infer semantics for its absent claims.  A recipient MUST reject a token or assertion that carries one when conformance is required for it ([Applicability](#applicability)) or when the recipient is an issuer that has elected to issue a conforming token.  Otherwise, an AS MAY process the object under local rules, but it MUST NOT carry it into a conforming token, including by adding `iss`, and it MUST reject, as an input-validation failure, a request that requires a conforming token.
+An actor object without `iss` conforms to {{RFC8693}} but not to this profile.  Implementations MUST NOT infer semantics for its absent claims.  A recipient MUST reject a token or assertion that carries one when conformance is required for it ([Applicability](#applicability)) or when the recipient is an issuer that has elected to issue a conforming token.  Otherwise, an AS:
+
+*  MAY process the object under local rules;
+*  MUST NOT carry the object into a conforming token, including by adding `iss`; and
+*  MUST reject, as an input-validation failure, a request that requires a conforming token.
 
 ## Actor Identity {#profile-invariants}
 
@@ -247,24 +251,40 @@ The claims of a delegated token have these roles:
 | Top-level `cnf` | The current presenter's key or certificate |
 {: title="Roles of Delegation Claims"}
 
-The (`act.iss`, `act.sub`) pair is the actor's canonical identifier.  An actor identifier SHOULD remain stable across rotation of its presenter key.  An outermost actor identifies the subject if its pair equals the token's (`iss`, `sub`) in a namespace in which that pair is unique, or if [Identifier Reconciliation](#identifier-reconciliation), using any validated tenant context, establishes that the two identify the same entity.  A token whose outermost actor identifies the subject does not represent delegation; [Validating an Inbound Chain](#validate-inbound-chain), [Constructing the Issued Chain](#determine-output-chain), and [Validating a Delegated Request](#validating-delegated-requests) reject it.  A recipient MUST NOT infer delegation from `client_id`, `azp`, or other client identity alone.  When `act` is present, an implementation MUST NOT substitute `client_id`, `azp`, or another client-identity signal for it.
+The (`act.iss`, `act.sub`) pair is the actor's canonical identifier.  An actor identifier SHOULD remain stable across rotation of its presenter key.
+
+An outermost actor identifies the subject in either of these cases:
+
+*  its pair equals the token's (`iss`, `sub`) in a namespace in which that pair is unique; or
+*  [Identifier Reconciliation](#identifier-reconciliation), using any validated tenant context, establishes that the actor and the subject identify the same entity.
+
+A token whose outermost actor identifies the subject does not represent delegation; [Validating an Inbound Chain](#validate-inbound-chain), [Constructing the Issued Chain](#determine-output-chain), and [Validating a Delegated Request](#validating-delegated-requests) reject it.
+
+A recipient MUST NOT infer delegation from `client_id`, `azp`, or other client identity alone.  When `act` is present, an implementation MUST NOT substitute `client_id`, `azp`, or another client-identity signal for it.
 
 ## Identifier Reconciliation {#identifier-reconciliation}
 
-Two identifiers identify the same entity when they are equal and trusted context establishes that the same authority assigned both in one namespace in which they are unique, or when configured mapping rules establish it.  String similarity and shared naming patterns do not.  If neither condition establishes that the identifiers identify the same entity, an implementation MUST treat them as distinct.  It MUST then reject a request or token whose processing requires them to identify the same entity.
+Two identifiers identify the same entity in either of these cases:
+
+*  they are equal, and trusted context establishes that the same authority assigned both in one namespace in which they are unique; or
+*  configured mapping rules establish that they identify the same entity.
+
+String similarity and shared naming patterns satisfy neither condition.  If neither condition establishes that the identifiers identify the same entity, an implementation MUST treat them as distinct.  It MUST then reject a request or token whose processing requires them to identify the same entity.
 
 ## Delegation Chains {#delegation-chains}
 
-Delegation chains MUST use nested `act` objects ({{Section 4.1 of RFC8693}}).  Each `act` object is a hop, and the number of hops is the chain's depth.  A token carries one linear chain; concurrent delegations use separate tokens.  In a complete chain, the innermost object identifies the first actor that the subject authorized.  The inbound chain is the complete `act` structure that an inbound token carries.
+Delegation chains MUST use nested `act` objects ({{Section 4.1 of RFC8693}}).  Each `act` object is a hop, and the number of hops is the chain's depth.  A token carries one linear chain; concurrent delegations use separate tokens.  In a complete chain, the innermost object identifies the first actor that the subject authorized.  The inbound chain is the entire `act` structure that an inbound token carries.
 
-A hop is visible to a recipient when it appears in the chain as received, after any omission ([Omitting Prior Actors](#omit-prior-actors)) or filtering by an introspection server.  Implementations MUST set and enforce a local maximum on the number of visible hops, and recipients MUST reject an inbound token over that maximum as invalid.  The limit does not apply again to a chain that an AS recorded for a refresh token it issued ([Refresh Token Grant](#refresh-token-grant)).  Depth 1 is the interoperable minimum.  On a path configured to extend an inherited chain, an issuer MUST NOT reject an otherwise permitted extension from visible depth 1 to visible depth 2 solely because of that maximum.  On a path configured to accept nested chains, a recipient MUST NOT reject an otherwise valid chain of visible depth 2 solely because of that maximum.  Cross-domain multi-hop implementations SHOULD support depth 4 or greater; local policy can still deny a particular delegation.
+A hop is visible to a recipient when it appears in the chain as received, after any omission ([Omitting Prior Actors](#omit-prior-actors)) or filtering by an introspection server.  Implementations MUST set and enforce a local maximum on the number of visible hops (the depth limit), and recipients MUST reject an inbound token over that maximum as invalid.  The depth limit does not apply again to a chain that an AS recorded for a refresh token it issued ([Refresh Token Grant](#refresh-token-grant)).
+
+Depth 1 is the interoperable minimum.  On a path configured to extend an inherited chain, an issuer MUST NOT reject an otherwise permitted extension from visible depth 1 to visible depth 2 solely because of the depth limit.  On a path configured to accept nested chains, a recipient MUST NOT reject an otherwise valid chain of visible depth 2 solely because of the depth limit.  Cross-domain multi-hop implementations SHOULD support depth 4 or greater; local policy can still deny a particular delegation.
 
 An implementation that also limits total depth MUST reject a chain unless it establishes one of the following:
 
 *  the chain is complete and within its limit; or
 *  from trusted evidence, the total depth, including every hidden actor, is within its limit.
 
-An issuer that carries every actor it receives can still have received an incomplete chain, so neither a chain's shape nor the absence of an omission marking shows that it is complete.  A recognized omission marking or a `chain_complete` value of `false` establishes that the chain as delivered is incomplete.  Otherwise, a recipient MUST NOT treat the chain as complete unless it establishes completeness from one of these:
+Neither a chain's shape nor the absence of an omission marking shows that the chain is complete: an issuer that carries every actor it receives can still have received an incomplete chain.  A recognized omission marking or a `chain_complete` value of `false` establishes that the chain as delivered is incomplete.  Otherwise, a recipient MUST NOT treat the chain as complete unless it establishes completeness from one of these:
 
 *  a trusted positive assertion, such as `chain_complete: true` in an introspection response ([Token Introspection](#token-introspection)) or an assertion that an applicable profile or trust agreement defines; or
 *  such a profile or agreement whose guarantee covers the chain as delivered to that recipient, including any introspection filtering.
