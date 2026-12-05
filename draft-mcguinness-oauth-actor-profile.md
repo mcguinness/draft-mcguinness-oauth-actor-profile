@@ -92,7 +92,7 @@ informative:
 
 --- abstract
 
-This document defines a common representation of delegated actors in OAuth JSON Web Token (JWT) assertion grants and JWT access tokens.  It profiles the `act` claim defined by OAuth 2.0 Token Exchange and requires issuer-scoped actor identifiers.  It specifies how an actor is established and authorized; how the delegation chain propagates through Token Exchange, JWT assertion grants, and refresh; how the actor relates to a sender-constrained presenter; and how resource servers validate delegated requests, so that issuers and resource servers in different trust domains interpret delegated actors consistently.
+This document defines a common representation of delegated actors in OAuth JSON Web Token (JWT) assertion grants and JWT access tokens.  It profiles the `act` claim defined by OAuth 2.0 Token Exchange and requires issuer-scoped actor identifiers.  It specifies how an actor is established and authorized; how the delegation chain propagates through Token Exchange, JWT assertion grants, and refresh; how the actor relates to a sender-constrained presenter; and how resource servers validate delegated requests.  With these rules, issuers and resource servers in different trust domains interpret delegated actors consistently.
 
 --- middle
 
@@ -150,7 +150,7 @@ This profile applies to human, service, workload, and AI agent delegation.  The 
 
 *  **OAuth Token Exchange ({{RFC8693}})** defines the `act` claim and exchange mechanism profiled here.
 *  **Identity Chaining ({{I-D.ietf-oauth-identity-chaining}})** propagates subject identity across domains and can be combined with this profile's actor representation.
-*  **Identity Assertion JWT Authorization Grant (ID-JAG, {{I-D.ietf-oauth-identity-assertion-authz-grant}})** defines the issuance and consumption of JWT authorization grants.  It permits `actor_token` inputs but leaves their processing, and whether the issued grant carries the `act` claim, to future profiles or extensions.  This document is one such profile.
+*  **Identity Assertion JWT Authorization Grant (ID-JAG, {{I-D.ietf-oauth-identity-assertion-authz-grant}})** defines how JWT authorization grants are issued and consumed.  It permits `actor_token` inputs but leaves their processing, and whether the issued grant carries the `act` claim, to future profiles or extensions.  This document is one such profile.
 
 # Conventions and Definitions {#conventions}
 
@@ -191,7 +191,9 @@ Profile conformance is required for a token or assertion in either of these case
 
 For an opaque access token, a documented introspection path that provides equivalent actor information meets that requirement ([Token Introspection](#token-introspection)).  Advertising support for this profile in AS metadata does not by itself require conformance.
 
-An issuer can also elect to issue a conforming token.  It makes that election from its configuration before it validates the request, for example for a grant profile, an endpoint, or a resource.  The shape of an inbound `act` claim, which can also carry `iss` under {{Section 4.1 of RFC8693}}, does not make that election.  When conformance is neither required nor elected, the issuer processes the request under the applicable grant and token specifications, even if an input carries `act`.  In this document, this profile applies to a request when conformance is required for it or the issuer elects it.
+An issuer can also elect to issue a conforming token.  It makes that election from its configuration, for example for a grant profile, an endpoint, or a resource, before it validates the request.  The shape of an inbound `act` claim, which can also carry `iss` under {{Section 4.1 of RFC8693}}, does not make that election.
+
+In this document, this profile applies to a request when conformance is required for it or the issuer elects it.  When conformance is neither required nor elected, the issuer processes the request under the applicable grant and token specifications, even if an input carries `act`.
 
 This document covers the following credentials.  Companion profiles can add others ([Extension Points](#companion-profile-extensibility)).
 
