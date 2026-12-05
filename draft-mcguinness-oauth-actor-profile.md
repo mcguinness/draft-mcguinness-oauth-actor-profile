@@ -474,7 +474,12 @@ A delegated JWT access token is a JWT access token {{RFC9068}} that carries a co
 
 # Token Exchange {#token-exchange-processing}
 
-This section applies to a Token Exchange request ({{RFC8693}}) when this profile applies to it ([Applicability](#applicability)) and it presents a `subject_token` or `actor_token` of a type that this section, or a companion profile that the AS implements, defines.  It does not change the processing of other requests.  The AS processes the request as [Issuing a Delegated Token](#issuance) specifies, with these Token Exchange specifics:
+This section applies to a Token Exchange request ({{RFC8693}}) when both of the following hold:
+
+*  this profile applies to it ([Applicability](#applicability)); and
+*  it presents a `subject_token` or `actor_token` of a type defined in this section or in a companion profile that the AS implements.
+
+This section does not change the processing of other requests.  The AS processes the request as [Issuing a Delegated Token](#issuance) specifies, with these Token Exchange specifics:
 
 *  The AS validates each input under its rules below and establishes the state that the `subject_token` carries ([Subject Tokens](#subject-token-rules)).
 *  A source of a new actor ([Identifying the Actor](#identifying-actor)) establishes a new actor; otherwise, the request carries the `subject_token`'s chain forward.
@@ -497,7 +502,14 @@ The AS MUST establish each item in the "Establishes" column, when present, from 
 
 ### JWT Assertion Grant {#jwt-assertion-grant-as-subject-token}
 
-A JWT assertion grant uses `subject_token_type=urn:ietf:params:oauth:token-type:jwt` or a type that its grant profile defines, such as `urn:ietf:params:oauth:token-type:id-jag`.  The AS validates it as [JWT Assertion Grants](#jwt-assertion-grants) specifies, including its issuer check, with the Token Exchange error codes ([Token Endpoint Errors](#actor-profile-error-responses)).  The grant profile's redemption rules also apply, including on rebind.  For an ID-JAG, the AS applies {{Section 4.4.1 of I-D.ietf-oauth-identity-assertion-authz-grant}}, including its `tenant`, `client_id`, and `resource` rules, and the issued token stays within the resources that the ID-JAG permits.  When the AS declines a requested `resource` that the ID-JAG permits, it uses `invalid_target`.  When the request names no `resource`, the AS can issue for a subset of the ID-JAG's resources.  Any other condition for which {{Section 4.4.3 of I-D.ietf-oauth-identity-assertion-authz-grant}} gives `invalid_grant` or `access_denied` uses `invalid_request` ({{Section 2.2.2 of RFC8693}}).
+A JWT assertion grant uses `subject_token_type=urn:ietf:params:oauth:token-type:jwt` or a type that its grant profile defines, such as `urn:ietf:params:oauth:token-type:id-jag`.  The AS validates it as [JWT Assertion Grants](#jwt-assertion-grants) specifies, including its issuer check, with the Token Exchange error codes ([Token Endpoint Errors](#actor-profile-error-responses)).  The grant profile's redemption rules also apply, including on rebind.
+
+For an ID-JAG, the following also apply:
+
+*  The AS applies {{Section 4.4.1 of I-D.ietf-oauth-identity-assertion-authz-grant}}, including its `tenant`, `client_id`, and `resource` rules, and the issued token stays within the resources that the ID-JAG permits.
+*  When the AS declines a requested `resource` that the ID-JAG permits, it uses `invalid_target`.
+*  When the request names no `resource`, the AS can issue for a subset of the ID-JAG's resources.
+*  Any other condition for which {{Section 4.4.3 of I-D.ietf-oauth-identity-assertion-authz-grant}} gives `invalid_grant` or `access_denied` uses `invalid_request` ({{Section 2.2.2 of RFC8693}}).
 
 ### JWT Access Token {#jwt-access-token-as-subject-token}
 
@@ -505,7 +517,7 @@ A JWT access token uses `subject_token_type=urn:ietf:params:oauth:token-type:acc
 
 ### ID Token {#id-tokens}
 
-An OpenID Connect ID Token {{OpenID.Core}} uses `subject_token_type=urn:ietf:params:oauth:token-type:id_token` and is validated per {{OpenID.Core}}.  The AS MUST reject the request with `invalid_request` unless the client is authenticated and a value of the ID Token's `aud` identifies it under [Identifier Reconciliation](#identifier-reconciliation), as {{Section 4.3.3 of I-D.ietf-oauth-identity-assertion-authz-grant}} requires for an ID-JAG.  The AS MUST reject an ID Token that carries `act` with `invalid_request`.
+An OpenID Connect ID Token {{OpenID.Core}} uses `subject_token_type=urn:ietf:params:oauth:token-type:id_token`.  The AS validates it per {{OpenID.Core}}.  The AS MUST reject the request with `invalid_request` unless the client is authenticated and a value of the ID Token's `aud` identifies it under [Identifier Reconciliation](#identifier-reconciliation), as {{Section 4.3.3 of I-D.ietf-oauth-identity-assertion-authz-grant}} requires for an ID-JAG.  The AS MUST reject an ID Token that carries `act` with `invalid_request`.
 
 ### Refresh Token {#refresh-tokens}
 
@@ -528,9 +540,16 @@ For every `actor_token` type, including one that a companion profile defines:
 4.  The AS MUST validate any proof that the credential's type or its top-level `cnf` requires, whether or not the issued token is sender-constrained.
 5.  When the `subject_token` carries a chain, local policy MAY require the new actor to identify the same entity as the inbound outermost actor.  The AS MUST reject the request with `invalid_request` when such a policy applies and [Identifier Reconciliation](#identifier-reconciliation) cannot establish it.
 
-A pair that the AS derives from a `client_id` MUST identify one actor across every tenant that the AS serves.  The AS sets `act.iss` for such a pair to a stable identifier of its client namespace, instead of its issuer identifier, when its client identifiers are unique only within a tenant (that tenant's client namespace), or when a pair using its issuer identifier could equal the (`iss`, `sub`) of a different entity in a token it issues, as when its client and user registries can contain the same identifier.  It uses that value for the client consistently, not only when a collision occurs, so that one actor has one pair.  An AS that needs such an identifier and has none MUST reject with `actor_unauthorized` a request that requires the client as actor.  A pair that the AS derives from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).  When several actors share one client registration, each actor SHOULD present an actor credential that names it, such as a JWT access token issued to it, so that each has a distinct (`act.iss`, `act.sub`); a JWT client assertion or the `may_act` path names only the shared client.
+A pair that the AS derives from a `client_id` MUST identify one actor across every tenant that the AS serves.  The AS sets `act.iss` for such a pair to a stable identifier of its client namespace, instead of its issuer identifier, in either of these cases:
 
-The same holds for a credential whose issuer scopes `sub` by tenant, such as a JWT access token from a multi-tenant AS.  It establishes a new actor only when validated tenant context identifies the issuer's tenant namespace in which `sub` is unique.  The AS then keeps the credential's `sub` as `act.sub` and sets `act.iss` to a stable identifier of that tenant namespace, such as a tenant-specific issuer identifier that the credential's issuer defines.  Without such context, the AS MUST reject the request with `invalid_request`.
+*  its client identifiers are unique only within a tenant, in which case the client namespace is that tenant's client namespace; or
+*  a pair using its issuer identifier could equal the (`iss`, `sub`) of a different entity in a token it issues, as when its client and user registries can contain the same identifier.
+
+The AS uses that stable client-namespace identifier for the client consistently, not only when a collision occurs, so that one actor has one pair.  An AS that needs a stable client-namespace identifier and has none MUST reject with `actor_unauthorized` a request that requires the client as actor.  A pair that the AS derives from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
+
+When several actors share one client registration, each actor SHOULD present an actor credential that names it, such as a JWT access token issued to it, so that each has a distinct (`act.iss`, `act.sub`).  A JWT client assertion or the `may_act` path names only the shared client.
+
+A credential whose issuer scopes `sub` by tenant, such as a JWT access token from a multi-tenant AS, establishes a new actor only when validated tenant context identifies the issuer's tenant namespace in which `sub` is unique.  The AS then keeps the credential's `sub` as `act.sub` and sets `act.iss` to a stable identifier of that tenant namespace, such as a tenant-specific issuer identifier that the credential's issuer defines.  Without such context, the AS MUST reject the request with `invalid_request`.
 
 A JWT access token uses `actor_token_type=urn:ietf:params:oauth:token-type:access_token`.  A client assertion {{RFC7523}} uses `actor_token_type=urn:ietf:params:oauth:token-type:jwt`, which a companion profile can also use for another credential.  A JWT `actor_token` is a client assertion in either of these cases:
 
@@ -541,13 +560,19 @@ The AS MUST reject the request with `invalid_request` unless exactly one credent
 
 ### JWT Client Assertion {#jwt-client-assertion-as-actor-token}
 
-A JWT client assertion makes the OAuth client itself the actor.  Its `sub` and `iss` are the client's `client_id` ({{Section 3 of RFC7523}}, {{Section 5.2 of RFC7521}}), and the client signs it with its private key.  The AS validates it per {{RFC7523}} and MUST verify that its `iss` is a client registered with the AS, that its `sub` equals that client's `client_id`, and that local policy permits that client's assertion as an actor credential.  If any check fails, or a client assertion that is not also the request's `client_assertion` fails validation, the AS MUST reject the request with `invalid_request`.  If client authentication fails, including when the same assertion is also the `actor_token`, the AS MUST reject the request with `invalid_client` ({{Section 5.2 of RFC6749}}).
+A JWT client assertion makes the OAuth client itself the actor.  Its `sub` and `iss` are the client's `client_id` ({{Section 3 of RFC7523}}, {{Section 5.2 of RFC7521}}), and the client signs it with its private key.  The AS validates it per {{RFC7523}} and MUST verify the following:
+
+*  its `iss` is a client registered with the AS;
+*  its `sub` equals that client's `client_id`; and
+*  local policy permits that client's assertion as an actor credential.
+
+If any check fails, or a client assertion that is not also the request's `client_assertion` fails validation, the AS MUST reject the request with `invalid_request`.  If client authentication fails, including when the same assertion is also the `actor_token`, the AS MUST reject the request with `invalid_client` ({{Section 5.2 of RFC6749}}).
 
 A client can present one assertion as both `client_assertion` and `actor_token`.  The AS MAY then derive the actor from the client authentication it already performed; the checks above still apply, and the AS MUST NOT reject the `actor_token` as a replay of the `client_assertion`.  A client that authenticates another way can present a separate client assertion naming itself.
 
 ### JWT Access Token as Actor Credential {#jwt-access-token-as-actor-token}
 
-A JWT access token without `act` makes a service or workload the actor.  The AS validates it under {{RFC9068}}, and local policy MUST trust its issuer for the actor's identity.  The AS MUST reject the request with `invalid_request` unless a value of its `aud` identifies an audience that the AS accepts for actor credentials, and MUST NOT reject it solely because `aud` omits the token endpoint.  A token without a top-level `cnf` is acceptable only when its `sub` identifies the authenticated client under [Identifier Reconciliation](#identifier-reconciliation); otherwise, the AS MUST reject the request with `invalid_request`.
+A JWT access token without `act` makes a service or workload the actor.  The AS validates it under {{RFC9068}}, and local policy MUST trust its issuer for the actor's identity.  The AS MUST reject the request with `invalid_request` unless a value of the token's `aud` identifies an audience that the AS accepts for actor credentials.  The AS MUST NOT reject the token solely because `aud` omits the AS's token endpoint.  A token without a top-level `cnf` is acceptable only when its `sub` identifies the authenticated client under [Identifier Reconciliation](#identifier-reconciliation); otherwise, the AS MUST reject the request with `invalid_request`.
 
 ## Authorized Actor Claim {#may-act}
 
@@ -556,7 +581,13 @@ A `may_act` claim ({{Section 4.4 of RFC8693}}) in a validated `subject_token` MA
 1.  Local policy trusts the `subject_token`'s issuer to assert `may_act` for the subject.
 2.  The claim's canonical identifier matches the actor under [Identifier Reconciliation](#identifier-reconciliation), using the `subject_token`'s validated tenant context, if any.
 
-The canonical identifier is (`may_act.iss`, `may_act.sub`) when `may_act` carries `iss`, and (`subject_token.iss`, `may_act.sub`) when only the `subject_token` does; without either, the claim has none.  If `may_act.iss` is present but not a valid StringOrURI, the AS MUST NOT use the claim and MUST NOT fall back to the `subject_token`'s `iss`.
+The claim's canonical identifier is:
+
+*  (`may_act.iss`, `may_act.sub`) when `may_act` carries `iss`;
+*  (`subject_token.iss`, `may_act.sub`) when only the `subject_token` carries `iss`; or
+*  none, when neither carries `iss`.
+
+If `may_act.iss` is present but not a valid StringOrURI, the AS MUST NOT use the claim and MUST NOT fall back to the `subject_token`'s `iss`.
 
 With an `actor_token`, a `may_act` claim that is absent or unusable leaves the delegation check to another independent delegation basis.  Without an `actor_token` or another source of a new actor ([Identifying the Actor](#identifying-actor)), the AS decides as follows:
 
