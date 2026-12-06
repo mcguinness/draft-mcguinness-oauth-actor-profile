@@ -1396,8 +1396,8 @@ svg {
       <h2 id="name-introduction">
 <a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
       </h2>
-<p id="section-1-1">Delegated requests can pass through several services and trust domains.  Each recipient needs to distinguish the subject whose authorization is exercised, the actor exercising it, and the OAuth client requesting the token: <code>sub</code> identifies the authorizing principal, <code>act.sub</code> the actor, and <code>client_id</code> the client registration.  This profile makes the actor explicit in the token rather than leaving it to be inferred from client registration, without redefining client identity or subject semantics.<a href="#section-1-1" class="pilcrow">¶</a></p>
-<p id="section-1-2">Alice authorizes an AI travel assistant to book a trip.  The enterprise AS issues an Identity Assertion JWT Authorization Grant (ID-JAG) naming the assistant as actor.  The assistant redeems the ID-JAG at the travel provider for an access token.  The provider's booking tool exchanges that access token for an access token to its inventory service, presenting its own credential.  Each trust domain issues a new token under its own policy, and the outermost actor changes only when a new presenter is established:<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-1">Delegated requests can pass through several services and trust domains.  The <code>sub</code> claim identifies the subject whose authority is exercised.  The outermost (<code>act.iss</code>, <code>act.sub</code>) pair identifies the actor exercising that authority.  The <code>client_id</code> claim identifies the OAuth client.  One client registration can serve several actors.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">Alice authorizes an AI travel assistant to book a trip.  The enterprise AS issues an Identity Assertion JWT Authorization Grant (ID-JAG) naming the assistant as actor, and the assistant redeems it at the travel provider for an access token.  The provider's booking tool exchanges that access token, presenting its own credential, for an access token to its inventory service.  Each issuer applies its own policy, and the outermost actor changes only when a new presenter is established:<a href="#section-1-2" class="pilcrow">¶</a></p>
 <span id="name-tokens-in-the-travel-bookin"></span><div id="illustrative-use-case">
 <table class="center" id="table-1">
         <caption>
@@ -1445,7 +1445,7 @@ svg {
         </tbody>
       </table>
 </div>
-<p id="section-1-4">In the inventory access token, the booking tool is the outermost actor, and the assistant is nested beneath it as the prior actor:<a href="#section-1-4" class="pilcrow">¶</a></p>
+<p id="section-1-4">The inventory access token nests the assistant, as prior actor, beneath the booking tool:<a href="#section-1-4" class="pilcrow">¶</a></p>
 <span id="name-delegation-chain-in-the-inv"></span><div id="travel-act-chain">
 <figure id="figure-1">
         <div class="lang-json sourcecode" id="section-1-5.1">
@@ -1467,14 +1467,14 @@ svg {
 <a href="#name-delegation-chain-in-the-inv" class="selfRef">Delegation Chain in the Inventory Access Token</a>
         </figcaption></figure>
 </div>
-<p id="section-1-6"><span><a href="#appendix-cross-domain" class="internal xref">Cross-Domain Delegation Example</a> (<a href="#appendix-cross-domain" class="auto internal xref">Appendix A</a>)</span> gives the requests and tokens for this flow, and <span><a href="#appendix-service-to-service" class="internal xref">Service-to-Service Delegation Example</a> (<a href="#appendix-service-to-service" class="auto internal xref">Appendix B</a>)</span> gives a shorter flow with a resource server's authorization decision and a refresh.<a href="#section-1-6" class="pilcrow">¶</a></p>
-<p id="section-1-7">OAuth 2.0 Token Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> defines the <code>act</code> claim for the current actor and prior actors, but leaves "the specifics of representing a composite token" to implementations (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-1.1" class="relref">Section 1.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>).  It notes that the <code>iss</code> and <code>sub</code> claims together "might be necessary" to identify an actor (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-4.1" class="relref">Section 4.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>), but it does not require an identifier context.  Its delegation example derives the <code>act</code> claim from the subject of the <code>actor_token</code> (<span>[<a href="#RFC8693" class="cite xref">RFC8693</a>], <a href="https://rfc-editor.org/rfc/rfc8693#appendix-A.2.5" class="relref">Appendix A.2.5</a></span>), but it does not specify actor validation and derivation rules for each token type, how <code>act</code> propagates across JWT assertion grants and JWT access tokens, or how the actor relates to a sender-constrained presenter.  Without a common profile, deployments face four interoperability gaps:<a href="#section-1-7" class="pilcrow">¶</a></p>
+<p id="section-1-6"><span><a href="#appendix-cross-domain" class="internal xref">Cross-Domain Delegation Example</a> (<a href="#appendix-cross-domain" class="auto internal xref">Appendix A</a>)</span> gives the requests for this flow, and <span><a href="#appendix-service-to-service" class="internal xref">Service-to-Service Delegation Example</a> (<a href="#appendix-service-to-service" class="auto internal xref">Appendix B</a>)</span> gives a shorter flow with a resource server decision and a refresh.<a href="#section-1-6" class="pilcrow">¶</a></p>
+<p id="section-1-7">OAuth 2.0 Token Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> defines the <code>act</code> claim for the current actor and prior actors, but leaves "the specifics of representing a composite token" to implementations (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-1.1" class="relref">Section 1.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>).  Without a common profile, deployments face four interoperability gaps:<a href="#section-1-7" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-1-8.1">
-          <p id="section-1-8.1.1"><strong>No issuer-scoped actor identity.</strong> Without an identifier context for <code>act.sub</code>, a recipient cannot tell which namespace an actor identifier belongs to.<a href="#section-1-8.1.1" class="pilcrow">¶</a></p>
+          <p id="section-1-8.1.1"><strong>No required actor namespace.</strong> <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> permits <code>iss</code> and <code>sub</code> together to identify an actor (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-4.1" class="relref">Section 4.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>).  A recipient cannot rely on every issuer to supply the namespace for <code>act.sub</code>.<a href="#section-1-8.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-1-8.2">
-          <p id="section-1-8.2.1"><strong>Inconsistent actor representation across token types.</strong> Actor context has no representation that survives transformation between JWT assertion grants and JWT access tokens, or that ties the outermost actor to the sender-constrained presenter's key.<a href="#section-1-8.2.1" class="pilcrow">¶</a></p>
+          <p id="section-1-8.2.1"><strong>Inconsistent actor representation across token types.</strong> <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> does not specify how each token type yields a validated actor, how <code>act</code> propagates between JWT assertion grants and JWT access tokens, or how the outermost actor relates to the sender-constrained presenter's key.<a href="#section-1-8.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-1-8.3">
           <p id="section-1-8.3.1"><strong>Implicit delegation via client identity.</strong> A client registration alone might not identify the actor, particularly when one registration serves several agents or workloads, when requests pass through intermediaries, or when tokens cross trust domains.<a href="#section-1-8.3.1" class="pilcrow">¶</a></p>
@@ -1507,17 +1507,7 @@ svg {
         <h3 id="name-relationship-to-related-wor">
 <a href="#section-1.1" class="section-number selfRef">1.1. </a><a href="#name-relationship-to-related-wor" class="section-name selfRef">Relationship to Related Work</a>
         </h3>
-<ul class="normal">
-<li class="normal" id="section-1.1-1.1">
-            <p id="section-1.1-1.1.1"><strong>OAuth Token Exchange (<span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>)</strong> defines the <code>act</code> claim and exchange mechanism profiled here.<a href="#section-1.1-1.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-1.1-1.2">
-            <p id="section-1.1-1.2.1"><strong>Identity Chaining (<span>[<a href="#I-D.ietf-oauth-identity-chaining" class="cite xref">I-D.ietf-oauth-identity-chaining</a>]</span>)</strong> propagates subject identity across domains and can be combined with this profile's actor representation.<a href="#section-1.1-1.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-1.1-1.3">
-            <p id="section-1.1-1.3.1"><strong>Identity Assertion JWT Authorization Grant (ID-JAG, <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>)</strong> defines how JWT authorization grants are issued and consumed.  It permits <code>actor_token</code> inputs but leaves their processing, and whether the issued grant carries the <code>act</code> claim, to future profiles or extensions.  This document is one such profile.<a href="#section-1.1-1.3.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
+<p id="section-1.1-1">Identity Chaining <span>[<a href="#I-D.ietf-oauth-identity-chaining" class="cite xref">I-D.ietf-oauth-identity-chaining</a>]</span> propagates subject identity across trust domains and can be combined with this profile's actor representation.  ID-JAG <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> defines how JWT authorization grants are issued and consumed.  It permits <code>actor_token</code> inputs but leaves their processing, and whether the issued grant carries <code>act</code>, to future profiles or extensions; this document is one such profile.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
