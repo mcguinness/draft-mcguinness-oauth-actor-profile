@@ -882,7 +882,7 @@ An RS that evaluates only `sub` when `act` is present lets an actor exploit the 
 
 ## Shared Client Registrations
 
-When several actors share one client registration, a JWT client assertion and the `may_act` path name the shared client, so recipients cannot tell those actors apart.  An actor credential that names each actor, such as a JWT access token issued to each, gives each a distinct (`act.iss`, `act.sub`) pair.
+When several actors share one client registration, a JWT client assertion and the `may_act` path name the shared client, so recipients cannot tell those actors apart.  An actor credential that names each actor, such as a JWT access token issued to each, gives each a distinct (`act.iss`, `act.sub`) pair.  Likewise, when a client that is not the actor redeems an unbound JWT assertion grant as its named redeemer ([Delegation in the Assertion](#grant-delegation)), a bearer token that it receives names the grant's actor as presenter, but that client holds it.
 
 ## Subject Namespace Translation {#subject-namespace-translation}
 
