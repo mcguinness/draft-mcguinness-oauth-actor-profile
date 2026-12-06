@@ -788,6 +788,8 @@ When a request requires a DPoP proof and none is present, the AS uses `invalid_d
 *  the ID-JAG carries `cnf.jkt` ({{Section 9.11.1.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}); or
 *  the ID-JAG carries no `cnf`, and binding is required ({{Sections 9.11.1.2.4 and 9.11.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
+An AS that supports `jwt-dpop` rejects a DPoP-bound JWT assertion grant presented with the `jwt-bearer` grant type with `invalid_grant`, whether or not the request carries a DPoP proof ({{Section 5.2 of I-D.parecki-oauth-jwt-dpop-grant}}).
+
 [[ Note to the working group: Section 9.11.1.2.2 of ID-JAG and Section 5 of the JWT-DPoP grant draft require different errors for a missing proof on direct redemption of a DPoP-bound ID-JAG.  This document follows ID-JAG until the two align. ]]
 
 An actor-authorization denial uses `actor_unauthorized`, an extension error that {{Section 2.2.2 of RFC8693}} permits.  A temporary failure, such as an unavailable token store or revocation service, is a server error (HTTP 5xx), so that the client retries rather than discards its grant.
