@@ -101,7 +101,7 @@ This document defines a common representation of delegated actors in OAuth JSON 
 
 # Introduction
 
-Delegated requests can pass through several services and trust domains.  Each recipient needs to distinguish the subject whose authorization is exercised, the actor exercising it, and the OAuth client requesting the token: `sub` identifies the authorizing principal, `act.sub` the actor, and `client_id` the client registration.  This profile makes the actor explicit in the token rather than leaving it to be inferred from client registration, without redefining client identity or subject semantics.
+Delegated requests can pass through several services and trust domains.  The `sub` claim identifies the subject whose authority is exercised.  The outermost (`act.iss`, `act.sub`) pair identifies the actor exercising that authority.  The `client_id` claim identifies the OAuth client.  One client registration can serve several actors.
 
 Alice authorizes an AI travel assistant to book a trip.  The enterprise AS issues an Identity Assertion JWT Authorization Grant (ID-JAG) naming the assistant as actor, and the assistant redeems it at the travel provider for an access token.  The provider's booking tool exchanges that access token, presenting its own credential, for an access token to its inventory service.  Each issuer applies its own policy, and the outermost actor changes only when a new presenter is established:
 
