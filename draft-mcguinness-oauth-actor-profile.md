@@ -278,7 +278,7 @@ String similarity and shared naming patterns satisfy neither condition.  If neit
 
 Delegation chains MUST use nested `act` objects ({{Section 4.1 of RFC8693}}).  Each `act` object is a hop, and the number of hops is the chain's depth.  A token carries one linear chain; concurrent delegations use separate tokens.  In a complete chain, the innermost object identifies the first actor that the subject authorized.  The inbound chain is the entire `act` structure that an inbound token carries.
 
-A hop is visible to a recipient when it appears in the chain as received, after any omission ([Omitting Prior Actors](#omit-prior-actors)) or filtering by an introspection server.  Implementations MUST set and enforce a local maximum on the number of visible hops (the depth limit), and recipients MUST reject an inbound token over that maximum as invalid.  The depth limit does not apply again to a chain that an AS recorded for a refresh token it issued ([Refresh Token Grant](#refresh-token-grant)).
+A hop is visible to a recipient when it appears in the chain as received, after any omission ([Omitting Prior Actors](#omit-prior-actors)) or filtering by an introspection server.  Implementations MUST set and enforce a local maximum on the number of visible hops (the depth limit), and recipients MUST reject an inbound token over that maximum as invalid.  For a chain that an AS recorded for a refresh token it issued, local policy determines whether the AS rechecks its current depth limit ([Refresh Token Grant](#refresh-token-grant)).
 
 Depth 1 is the interoperable minimum.  On a path configured to extend an inherited chain, an issuer MUST NOT reject an otherwise permitted extension from visible depth 1 to visible depth 2 solely because of the depth limit.  On a path configured to accept nested chains, a recipient MUST NOT reject an otherwise valid chain of visible depth 2 solely because of the depth limit.  Cross-domain multi-hop implementations SHOULD support depth 4 or greater; local policy can still deny a particular delegation.
 
@@ -347,7 +347,7 @@ An AS can establish trust in an issuer to assert an actor pair through:
 *  pre-registration of the pairs or identifier forms that the issuer may assert; or
 *  bilateral or local policy.
 
-The AS validates a chain that it recorded for a refresh token it issued by validating that refresh token.  The checks above and the depth limit do not apply to that chain again; [Authorization Code and Refresh Token Grants](#delegated-token-issuance) gives the rechecks that the AS can make.
+The AS validates a chain that it recorded for a refresh token it issued by validating that refresh token, and does not repeat the checks above for that chain.  Local policy determines whether the AS rechecks issuer trust and its current depth limit; [Refresh Token Grant](#refresh-token-grant) gives those rechecks and their errors.
 
 Inner actor objects are prior-actor context.  They are kept for audit and downstream use.  As {{Section 4.1 of RFC8693}} specifies, they are informational only: no AS or RS uses them in an access-control decision, including scope determination.
 
