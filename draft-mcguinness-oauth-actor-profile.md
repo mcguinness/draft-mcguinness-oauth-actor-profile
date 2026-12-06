@@ -132,10 +132,10 @@ The inventory access token nests the assistant, as prior actor, beneath the book
 
 [Cross-Domain Delegation Example](#appendix-cross-domain) gives the requests for this flow, and [Service-to-Service Delegation Example](#appendix-service-to-service) gives a shorter flow with a resource server decision and a refresh.
 
-OAuth 2.0 Token Exchange {{RFC8693}} defines the `act` claim for the current actor and prior actors, but leaves "the specifics of representing a composite token" to implementations ({{Section 1.1 of RFC8693}}).  It notes that the `iss` and `sub` claims together "might be necessary" to identify an actor ({{Section 4.1 of RFC8693}}), but it does not require an identifier context.  Its delegation example derives the `act` claim from the subject of the `actor_token` ({{RFC8693, Appendix A.2.5}}), but it does not specify actor validation and derivation rules for each token type, how `act` propagates across JWT assertion grants and JWT access tokens, or how the actor relates to a sender-constrained presenter.  Without a common profile, deployments face four interoperability gaps:
+OAuth 2.0 Token Exchange {{RFC8693}} defines the `act` claim for the current actor and prior actors, but leaves "the specifics of representing a composite token" to implementations ({{Section 1.1 of RFC8693}}).  Without a common profile, deployments face four interoperability gaps:
 
-*  **No issuer-scoped actor identity.** Without an identifier context for `act.sub`, a recipient cannot tell which namespace an actor identifier belongs to.
-*  **Inconsistent actor representation across token types.** Actor context has no representation that survives transformation between JWT assertion grants and JWT access tokens, or that ties the outermost actor to the sender-constrained presenter's key.
+*  **No required actor namespace.** {{RFC8693}} permits `iss` and `sub` together to identify an actor ({{Section 4.1 of RFC8693}}).  A recipient cannot rely on every issuer to supply the namespace for `act.sub`.
+*  **Inconsistent actor representation across token types.** {{RFC8693}} does not specify how each token type yields a validated actor, how `act` propagates between JWT assertion grants and JWT access tokens, or how the outermost actor relates to the sender-constrained presenter's key.
 *  **Implicit delegation via client identity.** A client registration alone might not identify the actor, particularly when one registration serves several agents or workloads, when requests pass through intermediaries, or when tokens cross trust domains.
 *  **No discovery for actor-profile support.** Neither AS metadata {{RFC8414}} nor Protected Resource Metadata {{RFC9728}} defines parameters for advertising actor-profile support.
 
