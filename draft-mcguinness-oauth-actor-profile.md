@@ -6,6 +6,8 @@ docname: draft-mcguinness-oauth-actor-profile-latest
 submissiontype: IETF
 number:
 ipr: "trust200902"
+pi:
+  sortrefs: yes
 area: "Security"
 workgroup: "Web Authorization Protocol"
 keyword:
@@ -31,7 +33,6 @@ author:
 normative:
   RFC6749:
   RFC6750:
-  RFC7009:
   RFC7519:
   RFC7521:
   RFC7523:
@@ -78,6 +79,7 @@ normative:
     target: https://www.ietf.org/archive/id/draft-parecki-oauth-jwt-dpop-grant-02.txt
 
 informative:
+  RFC7009:
   RFC8725:
   RFC8792:
   RFC9396:
