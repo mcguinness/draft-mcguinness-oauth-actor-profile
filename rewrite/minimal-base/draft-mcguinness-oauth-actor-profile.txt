@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                         5 December 2026
-Expires: 8 June 2027
+Intended status: Standards Track                         6 December 2026
+Expires: 9 June 2027
 
 
                    OAuth Actor Profile for Delegation
@@ -57,7 +57,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 8 June 2027.
+   This Internet-Draft will expire on 9 June 2027.
 
 Copyright Notice
 
@@ -505,9 +505,9 @@ Table of Contents
    filtering by an introspection server.  Implementations MUST set and
    enforce a local maximum on the number of visible hops (the depth
    limit), and recipients MUST reject an inbound token over that maximum
-   as invalid.  The depth limit does not apply again to a chain that an
-   AS recorded for a refresh token it issued (Refresh Token Grant
-   (Section 8.2)).
+   as invalid.  For a chain that an AS recorded for a refresh token it
+   issued, local policy determines whether the AS rechecks its current
+   depth limit (Refresh Token Grant (Section 8.2)).
 
    Depth 1 is the interoperable minimum.  On a path configured to extend
    an inherited chain, an issuer MUST NOT reject an otherwise permitted
@@ -661,10 +661,10 @@ Table of Contents
    *  bilateral or local policy.
 
    The AS validates a chain that it recorded for a refresh token it
-   issued by validating that refresh token.  The checks above and the
-   depth limit do not apply to that chain again; Authorization Code and
-   Refresh Token Grants (Section 8) gives the rechecks that the AS can
-   make.
+   issued by validating that refresh token, and does not repeat the
+   checks above for that chain.  Local policy determines whether the AS
+   rechecks issuer trust and its current depth limit; Refresh Token
+   Grant (Section 8.2) gives those rechecks and their errors.
 
    Inner actor objects are prior-actor context.  They are kept for audit
    and downstream use.  As Section 4.1 of [RFC8693] specifies, they are
@@ -706,8 +706,8 @@ Table of Contents
    new actor has established that actor.  Outside Token Exchange, a
    client registration MAY serve as an independent delegation basis only
    if it identifies one acting entity and the AS can derive the actor's
-   identifier from the registration alone.  The AS then sets act.iss as
-   rule 3 of Actor Tokens (Section 6.2) specifies.
+   identifier from the registration alone.  The AS then derives the
+   actor's pair as Actor Pair by Source (Table 7) shows.
 
    The following carry the inbound chain forward and establish no new
    actor:
@@ -898,11 +898,12 @@ Table of Contents
    registered for DPoP-bound access tokens sends a DPoP proof with every
    token request (Section 5.2 of [RFC9449]).
 
-   The proposed key is the key or certificate that a request asks the AS
-   to bind; on bound continuation, it is the subject_token's binding.
-   The AS then handles the proposed key or certificate as the following
-   table shows, except on Token Exchange continuation, which Presenter
-   Transitions (Section 6.4) governs:
+   Token Exchange continuation follows Presenter Transitions
+   (Section 6.4).  For any other request, the proposed key is the key or
+   certificate that the request asks the AS to bind.  If the request
+   proposes none and binding is required, it is missing a required proof
+   (Token Endpoint Errors (Section 10)).  Otherwise, the AS handles the
+   proposed key or certificate as the following table shows:
 
    +==============================+===================================+
    | Proposed key or certificate  | AS action                         |
@@ -911,9 +912,9 @@ Table of Contents
    | actor's, and binding is      |                                   |
    | asked for or required        |                                   |
    +------------------------------+-----------------------------------+
-   | Not established, and binding | MUST reject the request with      |
-   | is required                  | invalid_request, even though the  |
-   |                              | grant and any proof are valid     |
+   | Proposed but not             | MUST reject the request with      |
+   | established, and binding is  | invalid_request, even though the  |
+   | required                     | grant and any proof are valid     |
    +------------------------------+-----------------------------------+
    | Not established, binding not | MAY issue a bearer access token   |
    | required, for an access      |                                   |
@@ -948,7 +949,8 @@ Table of Contents
    The issued scope MUST NOT exceed any ceiling that the input sets
    (Subject Tokens (Section 6.1)).  The AS can reduce it further under
    local policy, including on the basis of the subject and the outermost
-   actor.  The AS MUST reject the request:
+   actor.  When scope governs the request, the AS MUST reject the
+   request:
 
    *  with invalid_scope, if no scope remains before actor-based
       restrictions, or if it completes its evaluation without
@@ -959,6 +961,12 @@ Table of Contents
       for the subject at that resource altogether, and with
       invalid_scope when the actor may act there but none of the
       requested scope can be granted.
+
+   Scope governs a request unless the request and its input convey
+   authority only in another form, such as authorization_details
+   ([RFC9396]).  The grant profile or the specification of that form
+   then defines how the AS evaluates and limits that authority, and the
+   Delegation Check (Section 5.3) applies either way.
 
    A temporary failure that prevents the evaluation is a server error.
 
@@ -1113,12 +1121,13 @@ Table of Contents
    subject_token_type=urn:ietf:params:oauth:token-type:access_token.
    The AS validates it under Section 4 of [RFC9068], and nbf, when
    present, under [RFC7519]; it requires the sub and jti claims of
-   Section 2.2 of [RFC9068].  Local policy MUST trust its issuer for the
-   chain that it carries.  The AS MUST reject the request with
-   invalid_request unless a value of the token's aud identifies an
-   audience that local policy permits the requester to use in a subject
-   token from that issuer.  The AS MUST NOT reject the token solely
-   because aud omits the AS's token endpoint.
+   Section 2.2 of [RFC9068].  Validating an Inbound Chain (Section 5.1)
+   gives the issuer-trust check for any chain that it carries.  The AS
+   MUST reject the request with invalid_request unless a value of the
+   token's aud identifies an audience that local policy permits the
+   requester to use in a subject token from that issuer.  The AS MUST
+   NOT reject the token solely because aud omits the AS's token
+   endpoint.
 
 6.1.3.  ID Token
 
@@ -1136,13 +1145,14 @@ Table of Contents
 
    A refresh token uses subject_token_type=urn:ietf:params:oauth:token-
    type:refresh_token.  The AS MUST validate it, and obtain its subject,
-   authorized scope, and any chain recorded for its grant, from its
-   token store or other trusted refresh-token state, not from claims in
-   the token.  An expired, revoked, or otherwise invalid refresh token
-   fails validation, and a valid signature alone is not enough.  The
-   recorded chain is the inbound chain, and the AS MUST carry any
-   omission marking recorded with it into the issued token, except as
-   Omitting Prior Actors (Section 4.5) permits.
+   authorized scope, and any chain recorded for its grant, from trusted
+   refresh-token state, such as its token store or state that it
+   integrity-protected for its own use within the token.  An expired,
+   revoked, or otherwise invalid refresh token fails validation, and a
+   valid signature alone is not enough.  The recorded chain is the
+   inbound chain, and the AS MUST carry any omission marking recorded
+   with it into the issued token, except as Omitting Prior Actors
+   (Section 4.5) permits.
 
    The AS MUST NOT treat a refresh token as a portable cross-domain
    delegation artifact: it MUST NOT accept a refresh token that another
@@ -1161,19 +1171,9 @@ Table of Contents
    2.  The AS MUST reject an actor_token that carries act with
        invalid_request.
 
-   3.  After validating the credential, the AS MUST use its sub as the
-       new outermost act.sub.  It MUST set act.iss to the namespace of
-       that identifier:
-
-       *  for a JWT client assertion, the issuer identifier of the AS at
-          which the client is registered; and
-
-       *  for a JWT access token, the token's iss.
-
-       The AS MUST set act.iss the same way for the client on the
-       may_act path (Authorized Actor Claim (Section 6.3)) and for an
-       actor whose identifier it derives from a client registration
-       (Identifying the Actor (Section 5.2)).
+   3.  After validating the credential, the AS MUST derive the new
+       outermost (act.iss, act.sub) from it as Actor Pair by Source
+       (Table 7) shows.
 
    4.  The AS MUST validate any proof that the credential's type or its
        top-level cnf requires, whether or not the issued token is
@@ -1184,6 +1184,38 @@ Table of Contents
        outermost actor.  The AS MUST reject the request with
        invalid_request when such a policy applies and Identifier
        Reconciliation (Section 4.3) cannot establish it.
+
+   The AS MUST also derive the pair as the following table shows for the
+   client on the may_act path (Authorized Actor Claim (Section 6.3)) and
+   for a client that an independent delegation basis identifies as the
+   actor (Authorization Code Grant (Section 8.1)).
+
+    +==================+===========+==================================+
+    | Source of the    | act.sub   | act.iss                          |
+    | actor            |           |                                  |
+    +==================+===========+==================================+
+    | JWT client       | Its sub,  | The issuer identifier of the AS  |
+    | assertion        | which is  | at which the client is           |
+    |                  | the       | registered, or that AS's client- |
+    |                  | client's  | namespace identifier where the   |
+    |                  | client_id | rules below require one          |
+    +------------------+-----------+----------------------------------+
+    | Client on the    | The       | As for a JWT client assertion    |
+    | may_act path, or | client's  |                                  |
+    | identified as    | client_id |                                  |
+    | the actor by a   |           |                                  |
+    | delegation basis |           |                                  |
+    +------------------+-----------+----------------------------------+
+    | JWT access token | Its sub   | Its iss, or a tenant-namespace   |
+    |                  |           | identifier where its issuer      |
+    |                  |           | scopes sub by tenant (below)     |
+    +------------------+-----------+----------------------------------+
+    | A type that a    | As that   | As that profile specifies        |
+    | companion        | profile   |                                  |
+    | profile defines  | specifies |                                  |
+    +------------------+-----------+----------------------------------+
+
+                       Table 7: Actor Pair by Source
 
    A pair that the AS derives from a client_id MUST identify one actor
    across every tenant that the AS serves.  The AS sets act.iss for such
@@ -1330,7 +1362,7 @@ Table of Contents
        new actor through a usable may_act claim, the requesting client
        MUST be a confidential client that authenticated in the request.
        It becomes the new actor and presenter: act.sub is its client_id,
-       and act.iss follows rule 3 of Actor Tokens (Section 6.2).
+       and act.iss follows Actor Pair by Source (Table 7).
 
 6.4.  Presenter Transitions
 
@@ -1389,7 +1421,7 @@ Table of Contents
    |              | for an unbound output.    |                       |
    +--------------+---------------------------+-----------------------+
 
-                      Table 7: Presenter Transitions
+                      Table 8: Presenter Transitions
 
    On bound continuation, the AS MAY issue an unbound token only when
    local policy permits removing the binding and the grant, request, and
@@ -1447,10 +1479,11 @@ Table of Contents
 
    The Delegation Check (Section 5.3) separately decides whether the AS
    itself permits the outermost actor to act for the subject; its denial
-   uses actor_unauthorized.  For an ID-JAG, the conditions for which
-   Section 4.4.3 of [I-D.ietf-oauth-identity-assertion-authz-grant]
-   gives access_denied (an end user or client that the AS does not
-   authorize) keep that code.
+   uses actor_unauthorized.  On direct redemption of an ID-JAG, the
+   conditions for which Section 4.4.3 of
+   [I-D.ietf-oauth-identity-assertion-authz-grant] gives access_denied
+   (an end user or client that the AS does not authorize) keep that
+   code.
 
    An assertion is self-issued when its iss identifies the same entity
    as its outermost (act.iss, act.sub).  Because act.sub is scoped by
@@ -1558,8 +1591,8 @@ Table of Contents
    rule.  When such a basis establishes that the OAuth client acts as a
    distinct actor for the resource owner, the issued token represents
    delegation and carries act (Issuing a Delegated Token (Section 5)),
-   regardless of the requested scope.  The actor's identifier MUST
-   derive from that basis.
+   regardless of the requested scope.  That client is the actor, and its
+   pair follows Actor Pair by Source (Table 7).
 
    A DPoP proof that redeems a code bound to its key (Section 10 of
    [RFC9449]) asks for a DPoP-bound access token.
@@ -1658,19 +1691,20 @@ Table of Contents
    |                                              | (Section 3.1 of    |
    |                                              | [RFC6750])         |
    +----------------------------------------------+--------------------+
-   | The token has the required scope, and a      | HTTP 403,          |
-   | required identifier reconciliation           | actor_unauthorized |
-   | concludes without establishing that two      |                    |
-   | identifiers identify the same entity         |                    |
+   | Any scope requirement for the operation      | HTTP 403,          |
+   | is satisfied, and a required identifier      | actor_unauthorized |
+   | reconciliation concludes without             |                    |
+   | establishing that two identifiers            |                    |
+   | identify the same entity                     |                    |
    +----------------------------------------------+--------------------+
-   | The token has the required scope and         | HTTP 403,          |
-   | the subject has the operation's              | actor_unauthorized |
-   | authority, and the actor check               |                    |
-   | concludes without establishing that the      |                    |
-   | actor may exercise it for the subject,       |                    |
-   | including when the RS does not accept        |                    |
-   | the token's scope as evidence for that       |                    |
-   | pair                                         |                    |
+   | Any scope requirement for the operation      | HTTP 403,          |
+   | is satisfied, the subject has the            | actor_unauthorized |
+   | operation's authority, and the actor         |                    |
+   | check concludes without establishing         |                    |
+   | that the actor may exercise it for the       |                    |
+   | subject, including when the RS does not      |                    |
+   | accept the token's scope as evidence         |                    |
+   | for that pair                                |                    |
    +----------------------------------------------+--------------------+
    | A temporary failure, such as an              | A server error     |
    | unavailable policy, mapping, or              | (HTTP 5xx), so     |
@@ -1680,7 +1714,7 @@ Table of Contents
    | actor check from reaching a decision         |                    |
    +----------------------------------------------+--------------------+
 
-                  Table 8: Resource Server Error Responses
+                  Table 9: Resource Server Error Responses
 
    Outside its trust domain, the RS MUST NOT reveal actor-specific
    reasons for a rejection beyond the error code, including in
@@ -1725,7 +1759,8 @@ Table of Contents
    *  act: REQUIRED.  The actor object, structured as in the JWT form
       (Actor Object (Section 4.1)).
 
-   *  scope: REQUIRED.  The token's effective scope.
+   *  scope: REQUIRED when the token has a scope.  The token's effective
+      scope.
 
    *  iss: REQUIRED when the AS has a stable issuer identifier.
 
@@ -1810,7 +1845,7 @@ Table of Contents
      |                   | gives, otherwise invalid_request         |
      +-------------------+------------------------------------------+
 
-              Table 9: Input-Validation Errors by Grant Type
+             Table 10: Input-Validation Errors by Grant Type
 
    These codes follow Section 2.2.2 of [RFC8693], Section 3.1 of
    [RFC7523], Section 5 of [I-D.parecki-oauth-jwt-dpop-grant], and
@@ -1823,12 +1858,23 @@ Table of Contents
    When a request requires a DPoP proof and none is present, the AS uses
    invalid_dpop_proof, or use_dpop_nonce with a DPoP-Nonce header when a
    nonce is required, on every grant type, including jwt-dpop (Section 5
-   of [I-D.parecki-oauth-jwt-dpop-grant]).  The exception is direct
-   redemption of an ID-JAG that carries cnf.jkt, which uses
-   invalid_grant (Section 9.11.1.2.2 of
-   [I-D.ietf-oauth-identity-assertion-authz-grant]).  Any other missing
-   required proof uses its mechanism's missing-proof code or, if the
-   mechanism defines none, is an input-validation failure.
+   of [I-D.parecki-oauth-jwt-dpop-grant]).  Any other missing required
+   proof, including one that Presenter Binding (Section 5.5) identifies,
+   is an input-validation failure unless the required mechanism defines
+   a missing-proof code.  On direct redemption of an ID-JAG, a missing
+   proof instead uses invalid_grant in either of these cases:
+
+   *  the ID-JAG carries cnf.jkt (Section 9.11.1.2.2 of
+      [I-D.ietf-oauth-identity-assertion-authz-grant]); or
+
+   *  the ID-JAG carries no cnf, and binding is required (Sections
+      9.11.1.2.4 and 9.11.2.2 of
+      [I-D.ietf-oauth-identity-assertion-authz-grant]).
+
+   An AS that supports jwt-dpop rejects a DPoP-bound JWT assertion grant
+   presented with the jwt-bearer grant type with invalid_grant, whether
+   or not the request carries a DPoP proof (Section 5.2 of
+   [I-D.parecki-oauth-jwt-dpop-grant]).
 
    [[ Note to the working group: Section 9.11.1.2.2 of ID-JAG and
    Section 5 of the JWT-DPoP grant draft require different errors for a
@@ -1852,8 +1898,9 @@ Table of Contents
        the error for an output key that it cannot establish as the
        outermost actor's only when no other error in the group applies.
 
-   3.  invalid_target, actor_unauthorized, and invalid_scope, among
-       which it can return any that applies.
+   3.  invalid_target, actor_unauthorized, invalid_scope, and, on direct
+       redemption of an ID-JAG, access_denied, among which it can return
+       any that applies.
 
 11.  Metadata
 
@@ -1939,46 +1986,46 @@ Table of Contents
    establish a key as the actor's.  For each, it MUST specify the
    following:
 
-    +===============+================================================+
-    | Extension     | The companion profile specifies                |
-    +===============+================================================+
-    | Input type    | How an issuer recognizes it unambiguously      |
-    |               | (Section 3.12 of [RFC8725]), including when    |
-    |               | other types share its token type URI; its      |
-    |               | validation; its issuer check, or that it has   |
-    |               | none; its replay protection, or that it has    |
-    |               | none; whether a proof of its binding also asks |
-    |               | for a bound output; and, for an actor_token,   |
-    |               | how exactly one credential type applies        |
-    +---------------+------------------------------------------------+
-    | subject_token | The input-type items; its row of Subject       |
-    | type          | Tokens (Section 6.1); whether rebind is        |
-    |               | prohibited, requires proof of the input's      |
-    |               | binding, or supersedes it; and, if rebind      |
-    |               | requires proofs of both the input's binding    |
-    |               | and a different output key, how both are       |
-    |               | conveyed and validated, or that the profile    |
-    |               | excludes that case                             |
-    +---------------+------------------------------------------------+
-    | Grant type    | The input-type items; its input-validation     |
-    |               | error; and whether redemption carries the      |
-    |               | chain forward or can establish a new actor     |
-    +---------------+------------------------------------------------+
-    | Output type   | That its issuers follow Issuing a Delegated    |
-    |               | Token (Section 5); where act and the binding   |
-    |               | appear; how recipients identify its issuer and |
-    |               | validate its binding; and whether an unbound   |
-    |               | output is permitted                            |
-    +---------------+------------------------------------------------+
-    | Source of a   | The requests to which it applies; how it       |
-    | new actor     | authenticates the actor, sets (act.iss,        |
-    |               | act.sub), and proves the new presenter         |
-    +---------------+------------------------------------------------+
-    | Actor-key     | The requests to which it applies, and how the  |
-    | method        | issuer verifies that the key is the actor's    |
-    +---------------+------------------------------------------------+
+   +===============+==================================================+
+   | Extension     | The companion profile specifies                  |
+   +===============+==================================================+
+   | Input type    | How an issuer recognizes it unambiguously        |
+   |               | (Section 3.12 of [RFC8725]), including when      |
+   |               | other types share its token type URI; its        |
+   |               | validation; its issuer check, or that it has     |
+   |               | none; its replay protection, or that it has      |
+   |               | none; whether a proof of its binding also asks   |
+   |               | for a bound output; and, for an actor_token, how |
+   |               | exactly one credential type applies and how the  |
+   |               | validated credential yields (act.iss, act.sub)   |
+   +---------------+--------------------------------------------------+
+   | subject_token | The input-type items; its row of Subject Tokens  |
+   | type          | (Section 6.1); whether rebind is prohibited,     |
+   |               | requires proof of the input's binding, or        |
+   |               | supersedes it; and, if rebind requires proofs of |
+   |               | both the input's binding and a different output  |
+   |               | key, how both are conveyed and validated, or     |
+   |               | that the profile excludes that case              |
+   +---------------+--------------------------------------------------+
+   | Grant type    | The input-type items; its input-validation       |
+   |               | error; and whether redemption carries the chain  |
+   |               | forward or can establish a new actor             |
+   +---------------+--------------------------------------------------+
+   | Output type   | That its issuers follow Issuing a Delegated      |
+   |               | Token (Section 5); where act and the binding     |
+   |               | appear; how recipients identify its issuer and   |
+   |               | validate its binding; and whether an unbound     |
+   |               | output is permitted                              |
+   +---------------+--------------------------------------------------+
+   | Source of a   | The requests to which it applies; how it         |
+   | new actor     | authenticates the actor, sets (act.iss,          |
+   |               | act.sub), and proves the new presenter           |
+   +---------------+--------------------------------------------------+
+   | Actor-key     | The requests to which it applies, and how the    |
+   | method        | issuer verifies that the key is the actor's      |
+   +---------------+--------------------------------------------------+
 
-                 Table 10: Companion Profile Obligations
+                 Table 11: Companion Profile Obligations
 
    A companion profile MUST preserve the meanings of sub, the (act.iss,
    act.sub) pair, the order of the nested chain, and the top-level cnf
@@ -2051,7 +2098,11 @@ Table of Contents
    assertion and the may_act path name the shared client, so recipients
    cannot tell those actors apart.  An actor credential that names each
    actor, such as a JWT access token issued to each, gives each a
-   distinct (act.iss, act.sub) pair.
+   distinct (act.iss, act.sub) pair.  Likewise, when a client that is
+   not the actor redeems an unbound JWT assertion grant as its named
+   redeemer (Delegation in the Assertion (Section 7.2)), a bearer token
+   that it receives names the grant's actor as presenter, but that
+   client holds it.
 
 13.5.  Subject Namespace Translation
 
@@ -2181,6 +2232,31 @@ Table of Contents
 
 16.1.  Normative References
 
+   [I-D.ietf-oauth-identity-assertion-authz-grant]
+              Parecki, A., McGuinness, K., and B. Campbell, "Identity
+              Assertion JWT Authorization Grant", Work in Progress,
+              Internet-Draft, draft-ietf-oauth-identity-assertion-authz-
+              grant-06, 31 October 2026,
+              <https://www.ietf.org/archive/id/draft-ietf-oauth-
+              identity-assertion-authz-grant-06.txt>.
+
+   [I-D.parecki-oauth-jwt-dpop-grant]
+              Parecki, A., "OAuth 2.0 JWT Authorization Grant with DPoP
+              Binding", Work in Progress, Internet-Draft, draft-parecki-
+              oauth-jwt-dpop-grant-02, 30 October 2026,
+              <https://www.ietf.org/archive/id/draft-parecki-oauth-jwt-
+              dpop-grant-02.txt>.
+
+   [OpenID.Core]
+              OpenID Foundation, "OpenID Connect Core 1.0", 8 November
+              2014,
+              <https://openid.net/specs/openid-connect-core-1_0.html>.
+
+   [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
+              Requirement Levels", BCP 14, RFC 2119,
+              DOI 10.17487/RFC2119, March 1997,
+              <https://www.rfc-editor.org/info/rfc2119>.
+
    [RFC6749]  Hardt, D., Ed., "The OAuth 2.0 Authorization Framework",
               RFC 6749, DOI 10.17487/RFC6749, October 2012,
               <https://www.rfc-editor.org/info/rfc6749>.
@@ -2189,10 +2265,6 @@ Table of Contents
               Framework: Bearer Token Usage", RFC 6750,
               DOI 10.17487/RFC6750, October 2012,
               <https://www.rfc-editor.org/info/rfc6750>.
-
-   [RFC7009]  Lodderstedt, T., Ed., Dronia, S., and M. Scurtescu, "OAuth
-              2.0 Token Revocation", RFC 7009, DOI 10.17487/RFC7009,
-              August 2013, <https://www.rfc-editor.org/info/rfc7009>.
 
    [RFC7519]  Jones, M., Bradley, J., and N. Sakimura, "JSON Web Token
               (JWT)", RFC 7519, DOI 10.17487/RFC7519, May 2015,
@@ -2208,10 +2280,28 @@ Table of Contents
               Authorization Grants", RFC 7523, DOI 10.17487/RFC7523, May
               2015, <https://www.rfc-editor.org/info/rfc7523>.
 
+   [RFC7662]  Richer, J., Ed., "OAuth 2.0 Token Introspection",
+              RFC 7662, DOI 10.17487/RFC7662, October 2015,
+              <https://www.rfc-editor.org/info/rfc7662>.
+
    [RFC7800]  Jones, M., Bradley, J., and H. Tschofenig, "Proof-of-
               Possession Key Semantics for JSON Web Tokens (JWTs)",
               RFC 7800, DOI 10.17487/RFC7800, April 2016,
               <https://www.rfc-editor.org/info/rfc7800>.
+
+   [RFC8174]  Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC
+              2119 Key Words", BCP 14, RFC 8174, DOI 10.17487/RFC8174,
+              May 2017, <https://www.rfc-editor.org/info/rfc8174>.
+
+   [RFC8414]  Jones, M., Sakimura, N., and J. Bradley, "OAuth 2.0
+              Authorization Server Metadata", RFC 8414,
+              DOI 10.17487/RFC8414, June 2018,
+              <https://www.rfc-editor.org/info/rfc8414>.
+
+   [RFC8693]  Jones, M., Nadalin, A., Campbell, B., Ed., Bradley, J.,
+              and C. Mortimore, "OAuth 2.0 Token Exchange", RFC 8693,
+              DOI 10.17487/RFC8693, January 2020,
+              <https://www.rfc-editor.org/info/rfc8693>.
 
    [RFC8705]  Campbell, B., Bradley, J., Sakimura, N., and T.
               Lodderstedt, "OAuth 2.0 Mutual-TLS Client Authentication
@@ -2219,78 +2309,25 @@ Table of Contents
               DOI 10.17487/RFC8705, February 2020,
               <https://www.rfc-editor.org/info/rfc8705>.
 
-   [RFC7662]  Richer, J., Ed., "OAuth 2.0 Token Introspection",
-              RFC 7662, DOI 10.17487/RFC7662, October 2015,
-              <https://www.rfc-editor.org/info/rfc7662>.
-
-   [RFC8414]  Jones, M., Sakimura, N., and J. Bradley, "OAuth 2.0
-              Authorization Server Metadata", RFC 8414,
-              DOI 10.17487/RFC8414, June 2018,
-              <https://www.rfc-editor.org/info/rfc8414>.
-
-   [RFC9728]  Jones, M.B., Hunt, P., and A. Parecki, "OAuth 2.0
-              Protected Resource Metadata", RFC 9728,
-              DOI 10.17487/RFC9728, April 2025,
-              <https://www.rfc-editor.org/info/rfc9728>.
-
-   [RFC8693]  Jones, M., Nadalin, A., Campbell, B., Ed., Bradley, J.,
-              and C. Mortimore, "OAuth 2.0 Token Exchange", RFC 8693,
-              DOI 10.17487/RFC8693, January 2020,
-              <https://www.rfc-editor.org/info/rfc8693>.
+   [RFC8707]  Campbell, B., Bradley, J., and H. Tschofenig, "Resource
+              Indicators for OAuth 2.0", RFC 8707, DOI 10.17487/RFC8707,
+              February 2020, <https://www.rfc-editor.org/info/rfc8707>.
 
    [RFC9068]  Bertocci, V., "JSON Web Token (JWT) Profile for OAuth 2.0
               Access Tokens", RFC 9068, DOI 10.17487/RFC9068, October
               2021, <https://www.rfc-editor.org/info/rfc9068>.
-
-   [RFC8707]  Campbell, B., Bradley, J., and H. Tschofenig, "Resource
-              Indicators for OAuth 2.0", RFC 8707, DOI 10.17487/RFC8707,
-              February 2020, <https://www.rfc-editor.org/info/rfc8707>.
 
    [RFC9449]  Fett, D., Campbell, B., Bradley, J., Lodderstedt, T.,
               Jones, M., and D. Waite, "OAuth 2.0 Demonstrating Proof of
               Possession (DPoP)", RFC 9449, DOI 10.17487/RFC9449,
               September 2023, <https://www.rfc-editor.org/info/rfc9449>.
 
-   [I-D.ietf-oauth-identity-assertion-authz-grant]
-              Parecki, A., McGuinness, K., and B. Campbell, "Identity
-              Assertion JWT Authorization Grant", Work in Progress,
-              Internet-Draft, draft-ietf-oauth-identity-assertion-authz-
-              grant-06, 31 October 2026,
-              <https://www.ietf.org/archive/id/draft-ietf-oauth-
-              identity-assertion-authz-grant-06.txt>.
-
-   [OpenID.Core]
-              OpenID Foundation, "OpenID Connect Core 1.0", 8 November
-              2014,
-              <https://openid.net/specs/openid-connect-core-1_0.html>.
-
-   [I-D.parecki-oauth-jwt-dpop-grant]
-              Parecki, A., "OAuth 2.0 JWT Authorization Grant with DPoP
-              Binding", Work in Progress, Internet-Draft, draft-parecki-
-              oauth-jwt-dpop-grant-02, 30 October 2026,
-              <https://www.ietf.org/archive/id/draft-parecki-oauth-jwt-
-              dpop-grant-02.txt>.
-
-   [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
-              Requirement Levels", BCP 14, RFC 2119,
-              DOI 10.17487/RFC2119, March 1997,
-              <https://www.rfc-editor.org/info/rfc2119>.
-
-   [RFC8174]  Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC
-              2119 Key Words", BCP 14, RFC 8174, DOI 10.17487/RFC8174,
-              May 2017, <https://www.rfc-editor.org/info/rfc8174>.
+   [RFC9728]  Jones, M.B., Hunt, P., and A. Parecki, "OAuth 2.0
+              Protected Resource Metadata", RFC 9728,
+              DOI 10.17487/RFC9728, April 2025,
+              <https://www.rfc-editor.org/info/rfc9728>.
 
 16.2.  Informative References
-
-   [RFC8725]  Sheffer, Y., Hardt, D., and M. Jones, "JSON Web Token Best
-              Current Practices", BCP 225, RFC 8725,
-              DOI 10.17487/RFC8725, February 2020,
-              <https://www.rfc-editor.org/info/rfc8725>.
-
-   [RFC8792]  Watsen, K., Auerswald, E., Farrel, A., and Q. Wu,
-              "Handling Long Lines in Content of Internet-Drafts and
-              RFCs", RFC 8792, DOI 10.17487/RFC8792, June 2020,
-              <https://www.rfc-editor.org/info/rfc8792>.
 
    [I-D.ietf-oauth-identity-chaining]
               Schwenkschuster, A., Kasselman, P., Burgin, K., Jenkins,
@@ -2303,6 +2340,25 @@ Table of Contents
    [OpenID.Federation]
               OpenID Foundation, "OpenID Federation 1.0", 1 May 2024,
               <https://openid.net/specs/openid-federation-1_0.html>.
+
+   [RFC7009]  Lodderstedt, T., Ed., Dronia, S., and M. Scurtescu, "OAuth
+              2.0 Token Revocation", RFC 7009, DOI 10.17487/RFC7009,
+              August 2013, <https://www.rfc-editor.org/info/rfc7009>.
+
+   [RFC8725]  Sheffer, Y., Hardt, D., and M. Jones, "JSON Web Token Best
+              Current Practices", BCP 225, RFC 8725,
+              DOI 10.17487/RFC8725, February 2020,
+              <https://www.rfc-editor.org/info/rfc8725>.
+
+   [RFC8792]  Watsen, K., Auerswald, E., Farrel, A., and Q. Wu,
+              "Handling Long Lines in Content of Internet-Drafts and
+              RFCs", RFC 8792, DOI 10.17487/RFC8792, June 2020,
+              <https://www.rfc-editor.org/info/rfc8792>.
+
+   [RFC9396]  Lodderstedt, T., Richer, J., and B. Campbell, "OAuth 2.0
+              Rich Authorization Requests", RFC 9396,
+              DOI 10.17487/RFC9396, May 2023,
+              <https://www.rfc-editor.org/info/rfc9396>.
 
 Appendix A.  Cross-Domain Delegation Example
 
@@ -2318,10 +2374,7 @@ Appendix A.  Cross-Domain Delegation Example
    line without URL encoding, and long lines are wrapped as [RFC8792]
    specifies.  AgentJKT and ToolJKT, as in the Introduction's table
    (Table 1), name the assistant's and the booking tool's keys; cnf.jkt
-   carries their thumbprints.  The examples directory of the draft's
-   repository (https://github.com/mcguinness/draft-mcguinness-oauth-
-   actor-profile) has a fuller variant of this flow, a metadata
-   preflight, and a service-to-service example with a human subject.
+   carries their thumbprints.
 
      +==================+============================================+
      | Party            | Identifier                                 |
@@ -2343,7 +2396,7 @@ Appendix A.  Cross-Domain Delegation Example
      | service          |                                            |
      +------------------+--------------------------------------------+
 
-               Table 11: Parties in the Cross-Domain Example
+               Table 12: Parties in the Cross-Domain Example
 
 A.1.  ID-JAG from the Enterprise AS
 
@@ -2516,7 +2569,7 @@ Appendix B.  Service-to-Service Delegation Example
    | Reports API           | https://reports.example.com               |
    +-----------------------+-------------------------------------------+
 
-            Table 12: Parties in the Service-to-Service Example
+            Table 13: Parties in the Service-to-Service Example
 
    The billing job hands its access token for the Reports API to the
    report worker.  The worker exchanges it at the AS, presenting its
