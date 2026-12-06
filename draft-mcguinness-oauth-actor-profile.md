@@ -80,6 +80,7 @@ normative:
 informative:
   RFC8725:
   RFC8792:
+  RFC9396:
   I-D.ietf-oauth-identity-chaining:
   OpenID.Federation:
     title: "OpenID Federation 1.0"
@@ -453,10 +454,12 @@ A per-actor confirmation member such as `act.cnf` is extension data with no proo
 
 ## Effective Scope {#effective-scope}
 
-The issued scope MUST NOT exceed any ceiling that the input sets ([Subject Tokens](#subject-token-rules)).  The AS can reduce it further under local policy, including on the basis of the subject and the outermost actor.  The AS MUST reject the request:
+The issued scope MUST NOT exceed any ceiling that the input sets ([Subject Tokens](#subject-token-rules)).  The AS can reduce it further under local policy, including on the basis of the subject and the outermost actor.  When scope governs the request, the AS MUST reject the request:
 
 *  with `invalid_scope`, if no scope remains before actor-based restrictions, or if it completes its evaluation without establishing the ceiling in the output's scope vocabulary; or
 *  if only actor-based restrictions leave no scope, with `actor_unauthorized` when local policy bars the actor from acting for the subject at that resource altogether, and with `invalid_scope` when the actor may act there but none of the requested scope can be granted.
+
+Scope governs a request unless the request and its input convey authority only in another form, such as `authorization_details` ({{RFC9396}}).  The grant profile or the specification of that form then defines how the AS evaluates and limits that authority, and the [Delegation Check](#delegation-check) applies either way.
 
 A temporary failure that prevents the evaluation is a server error.
 
@@ -707,8 +710,8 @@ The RS MUST respond to each of the following failures as the table specifies, an
 | Invalid token; missing actor information that this profile requires; a conforming outermost actor that identifies the subject; an issuer not trusted for the outermost actor's pair; an unacceptable incomplete chain; a completed check that fails to establish required completeness or total depth; excessive depth; certificate mismatch | HTTP 401, `invalid_token` |
 | DPoP proof validation failure for a `cnf.jkt`-bound token | HTTP 401 per {{Section 7 of RFC9449}} |
 | The token lacks the scope that the operation requires | HTTP 403, `insufficient_scope` ({{Section 3.1 of RFC6750}}) |
-| The token has the required scope, and a required identifier reconciliation concludes without establishing that two identifiers identify the same entity | HTTP 403, `actor_unauthorized` |
-| The token has the required scope and the subject has the operation's authority, and the actor check concludes without establishing that the actor may exercise it for the subject, including when the RS does not accept the token's scope as evidence for that pair | HTTP 403, `actor_unauthorized` |
+| Any scope requirement for the operation is satisfied, and a required identifier reconciliation concludes without establishing that two identifiers identify the same entity | HTTP 403, `actor_unauthorized` |
+| Any scope requirement for the operation is satisfied, the subject has the operation's authority, and the actor check concludes without establishing that the actor may exercise it for the subject, including when the RS does not accept the token's scope as evidence for that pair | HTTP 403, `actor_unauthorized` |
 | A temporary failure, such as an unavailable policy, mapping, or evidence service, that prevents reconciliation, a completeness or total-depth check, or the subject or actor check from reaching a decision | A server error (HTTP 5xx), so that the client can retry |
 {: title="Resource Server Error Responses"}
 
@@ -736,7 +739,7 @@ When an RS uses token introspection ({{RFC7662}}) for delegated tokens, the AS M
 
 *  `sub`: REQUIRED.  The subject.
 *  `act`: REQUIRED.  The actor object, structured as in the JWT form ([Actor Object](#actor-object-structure)).
-*  `scope`: REQUIRED.  The token's effective scope.
+*  `scope`: REQUIRED when the token has a scope.  The token's effective scope.
 *  `iss`: REQUIRED when the AS has a stable issuer identifier.
 *  `cnf`: REQUIRED for a sender-constrained token, as {{Section 6.2 of RFC9449}} and {{Section 3.2 of RFC8705}} specify.
 *  `chain_complete`: OPTIONAL.  `true` asserts that the returned chain is complete, and `false` that actors were omitted or filtered.
