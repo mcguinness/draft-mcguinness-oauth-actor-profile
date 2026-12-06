@@ -361,7 +361,7 @@ A request can establish a new actor, carry an existing chain forward, or do neit
 *  on another grant, an actor that an independent delegation basis identifies ([Authorization Code and Refresh Token Grants](#delegated-token-issuance)); or
 *  a source that a companion profile defines ([Extension Points](#companion-profile-extensibility)).
 
-A grant, consent record, `may_act` claim, or policy rule that authorizes delegation is an independent delegation basis.  A policy rule that serves as a basis can cover a class of acting parties.  In Token Exchange, a basis authorizes an actor only after a source of a new actor has established that actor.  Outside Token Exchange, a client registration MAY serve as an independent delegation basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone.  The AS then sets `act.iss` as rule 3 of [Actor Tokens](#actor-tokens) specifies.
+A grant, consent record, `may_act` claim, or policy rule that authorizes delegation is an independent delegation basis.  A policy rule that serves as a basis can cover a class of acting parties.  In Token Exchange, a basis authorizes an actor only after a source of a new actor has established that actor.  Outside Token Exchange, a client registration MAY serve as an independent delegation basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone.  The AS then derives the actor's pair as [Actor Pair by Source](#actor-pair-sources) shows.
 
 The following carry the inbound chain forward and establish no new actor:
 
@@ -534,14 +534,19 @@ For every `actor_token` type, including one that a companion profile defines:
 
 1.  The credential MUST identify the new actor in its top-level `sub`.
 2.  The AS MUST reject an `actor_token` that carries `act` with `invalid_request`.
-3.  After validating the credential, the AS MUST use its `sub` as the new outermost `act.sub`.  It MUST set `act.iss` to the namespace of that identifier:
-
-    *  for a JWT client assertion, the issuer identifier of the AS at which the client is registered; and
-    *  for a JWT access token, the token's `iss`.
-
-    The AS MUST set `act.iss` the same way for the client on the `may_act` path ([Authorized Actor Claim](#may-act)) and for an actor whose identifier it derives from a client registration ([Identifying the Actor](#identifying-actor)).
+3.  After validating the credential, the AS MUST derive the new outermost (`act.iss`, `act.sub`) from it as [Actor Pair by Source](#actor-pair-sources) shows.
 4.  The AS MUST validate any proof that the credential's type or its top-level `cnf` requires, whether or not the issued token is sender-constrained.
 5.  When the `subject_token` carries a chain, local policy MAY require the new actor to identify the same entity as the inbound outermost actor.  The AS MUST reject the request with `invalid_request` when such a policy applies and [Identifier Reconciliation](#identifier-reconciliation) cannot establish it.
+
+The AS MUST also derive the pair as the following table shows for the client on the `may_act` path ([Authorized Actor Claim](#may-act)) and for a client that an independent delegation basis identifies as the actor ([Authorization Code Grant](#authorization-code-grant)).
+
+| Source of the actor | `act.sub` | `act.iss` |
+|---|---|---|
+| JWT client assertion | Its `sub`, which is the client's `client_id` | The issuer identifier of the AS at which the client is registered, or that AS's client-namespace identifier where the rules below require one |
+| Client on the `may_act` path, or identified as the actor by a delegation basis | The client's `client_id` | As for a JWT client assertion |
+| JWT access token | Its `sub` | Its `iss`, or a tenant-namespace identifier where its issuer scopes `sub` by tenant (below) |
+| A type that a companion profile defines | As that profile specifies | As that profile specifies |
+{: #actor-pair-sources title="Actor Pair by Source"}
 
 A pair that the AS derives from a `client_id` MUST identify one actor across every tenant that the AS serves.  The AS sets `act.iss` for such a pair to a stable identifier of its client namespace, instead of its issuer identifier, in either of these cases:
 
@@ -596,7 +601,7 @@ With an `actor_token`, a `may_act` claim that is absent or unusable leaves the d
 
 1.  When continuation is available ([Presenter Transitions](#token-exchange-presenter-model)), the `subject_token` carries a validated chain, and the request meets the continuation evidence, the AS MUST apply continuation, even when `may_act` names the client.
 2.  Otherwise, local policy decides whether the request requires the authenticated client to become a new actor, for example because that client may obtain tokens for the subject only as a delegate.  If the request requires the authenticated client to become a new actor, the AS MUST reject the request with `actor_unauthorized` unless the client is a confidential client and the `subject_token` carries a usable `may_act` claim.  If the request does not, the AS can still use the `may_act` path when the claim is usable; a request that requires no new actor is not rejected merely because its `subject_token` carries `may_act`.
-3.  On the `may_act` path, where the authenticated client becomes the new actor through a usable `may_act` claim, the requesting client MUST be a confidential client that authenticated in the request.  It becomes the new actor and presenter: `act.sub` is its `client_id`, and `act.iss` follows rule 3 of [Actor Tokens](#actor-tokens).
+3.  On the `may_act` path, where the authenticated client becomes the new actor through a usable `may_act` claim, the requesting client MUST be a confidential client that authenticated in the request.  It becomes the new actor and presenter: `act.sub` is its `client_id`, and `act.iss` follows [Actor Pair by Source](#actor-pair-sources).
 
 ## Presenter Transitions {#token-exchange-presenter-model}
 
@@ -674,7 +679,7 @@ The AS has accepted an assertion's validated (`iss`, `jti`) pair once it has iss
 
 ## Authorization Code Grant {#authorization-code-grant}
 
-On the authorization code grant, an independent delegation basis can be authorization state, consent, a client registration, or a policy rule.  When such a basis establishes that the OAuth client acts as a distinct actor for the resource owner, the issued token represents delegation and carries `act` ([Issuing a Delegated Token](#issuance)), regardless of the requested scope.  The actor's identifier MUST derive from that basis.
+On the authorization code grant, an independent delegation basis can be authorization state, consent, a client registration, or a policy rule.  When such a basis establishes that the OAuth client acts as a distinct actor for the resource owner, the issued token represents delegation and carries `act` ([Issuing a Delegated Token](#issuance)), regardless of the requested scope.  That client is the actor, and its pair follows [Actor Pair by Source](#actor-pair-sources).
 
 A DPoP proof that redeems a code bound to its key ({{Section 10 of RFC9449}}) asks for a DPoP-bound access token.
 
@@ -834,7 +839,7 @@ A companion profile MAY define top-level claims, metadata parameters, and intros
 
 | Extension | The companion profile specifies |
 |---|---|
-| Input type | How an issuer recognizes it unambiguously ({{Section 3.12 of RFC8725}}), including when other types share its token type URI; its validation; its issuer check, or that it has none; its replay protection, or that it has none; whether a proof of its binding also asks for a bound output; and, for an `actor_token`, how exactly one credential type applies |
+| Input type | How an issuer recognizes it unambiguously ({{Section 3.12 of RFC8725}}), including when other types share its token type URI; its validation; its issuer check, or that it has none; its replay protection, or that it has none; whether a proof of its binding also asks for a bound output; and, for an `actor_token`, how exactly one credential type applies and how the validated credential yields (`act.iss`, `act.sub`) |
 | `subject_token` type | The input-type items; its row of [Subject Tokens](#subject-token-rules); whether rebind is prohibited, requires proof of the input's binding, or supersedes it; and, if rebind requires proofs of both the input's binding and a different output key, how both are conveyed and validated, or that the profile excludes that case |
 | Grant type | The input-type items; its input-validation error; and whether redemption carries the chain forward or can establish a new actor |
 | Output type | That its issuers follow [Issuing a Delegated Token](#issuance); where `act` and the binding appear; how recipients identify its issuer and validate its binding; and whether an unbound output is permitted |
