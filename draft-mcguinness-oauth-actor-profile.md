@@ -188,20 +188,14 @@ Examples are illustrative and can omit claims, parameters, or validation steps u
 
 # Applicability {#applicability}
 
-An implementation that uses this profile to represent an actor distinct from the subject MUST apply the applicable requirements of this document.
-
-Profile conformance is required for a token or assertion in either of these cases:
+Conformance to this profile is required for a token or assertion:
 
 *  on a path that the applicable grant profile or local policy designates as requiring it; or
 *  for a delegated token for a resource that requires it, as the resource's `actor_profile_required` metadata or configuration indicates ([Protected Resource Metadata](#protected-resource-metadata)).
 
-For an opaque access token, a documented introspection path that provides equivalent actor information meets that requirement ([Token Introspection](#token-introspection)).  Advertising support for this profile in AS metadata does not by itself require conformance.
+An issuer can also elect the profile from its configuration, for example for a grant profile, an endpoint, or a resource, before it validates the request.  The shape of an inbound `act` claim, which can also carry `iss` under {{Section 4.1 of RFC8693}}, does not make that election.  This profile applies to a request when conformance is required for it or the issuer elects it; otherwise, the issuer processes the request under the applicable grant and token specifications, even if an input carries `act`.
 
-An issuer can also elect to issue a conforming token.  It makes that election from its configuration, for example for a grant profile, an endpoint, or a resource, before it validates the request.  The shape of an inbound `act` claim, which can also carry `iss` under {{Section 4.1 of RFC8693}}, does not make that election.
-
-This profile applies to a request when conformance is required for it or the issuer elects it; otherwise, the issuer processes the request under the applicable grant and token specifications, even if an input carries `act`.
-
-This document covers the following credentials.  Companion profiles can add others ([Extension Points](#companion-profile-extensibility)).
+This document covers the following credentials; companion profiles can add others ([Extension Points](#companion-profile-extensibility)).  An AS need not support every combination, and opaque access tokens as Token Exchange inputs are outside the interoperable scope of this document.
 
 | Role | Credentials |
 |------|-------------|
@@ -209,8 +203,6 @@ This document covers the following credentials.  Companion profiles can add othe
 | Token Exchange `actor_token` | JWT client assertion, JWT access token without `act` |
 | Issued token | JWT assertion grant, JWT access token |
 {: title="Credentials Covered by This Document"}
-
-An AS need not support every combination of input and issued token.  Opaque access tokens as Token Exchange inputs are outside the interoperable scope of this document.
 
 # Actor Representation {#actor-profile}
 
