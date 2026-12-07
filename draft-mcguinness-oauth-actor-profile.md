@@ -101,7 +101,9 @@ This document defines a common representation of delegated actors in OAuth JSON 
 
 # Introduction
 
-Delegated requests can pass through several services and trust domains.  The `sub` claim identifies the subject whose authority is exercised.  The outermost (`act.iss`, `act.sub`) pair identifies the actor exercising that authority.  The `client_id` claim identifies the OAuth client.  One client registration can serve several actors.
+When a service calls an API on behalf of a subject, the API needs to determine whether the subject has authority for the operation and whether the service may exercise that authority for the subject.  A single OAuth client registration can serve several actors, so `client_id` alone cannot answer the second question.
+
+OAuth 2.0 Token Exchange {{RFC8693}} defines the `act` claim for the current actor and permits nested `act` objects for prior actors.  This profile identifies the current actor by the outermost (`act.iss`, `act.sub`) pair.  The top-level `sub` identifies the subject.  When a delegated token is sender-constrained, its top-level `cnf` identifies the current actor's key or certificate.
 
 Alice authorizes an AI travel assistant to book a trip.  The enterprise AS issues an Identity Assertion JWT Authorization Grant (ID-JAG) naming the assistant as actor, and the assistant redeems it at the travel provider for an access token.  The provider's booking tool exchanges that access token, presenting its own credential, for an access token to its inventory service.  Each issuer applies its own policy, and the outermost actor changes only when a new presenter is established:
 
@@ -132,7 +134,7 @@ The inventory access token nests the assistant, as prior actor, beneath the book
 
 [Cross-Domain Delegation Example](#appendix-cross-domain) gives the requests for this flow, and [Service-to-Service Delegation Example](#appendix-service-to-service) gives a shorter flow with a resource server decision and a refresh.
 
-OAuth 2.0 Token Exchange {{RFC8693}} defines the `act` claim for the current actor and prior actors, but leaves "the specifics of representing a composite token" to implementations ({{Section 1.1 of RFC8693}}).  Without a common profile, deployments face four interoperability gaps:
+{{RFC8693}} leaves "the specifics of representing a composite token" to implementations ({{Section 1.1 of RFC8693}}).  Without a common profile, deployments face four interoperability gaps:
 
 *  **No required actor namespace.** {{RFC8693}} permits `iss` and `sub` together to identify an actor ({{Section 4.1 of RFC8693}}).  A recipient cannot rely on every issuer to supply the namespace for `act.sub`.
 *  **Inconsistent actor representation across token types.** {{RFC8693}} does not specify how each token type yields a validated actor, how `act` propagates between JWT assertion grants and JWT access tokens, or how the outermost actor relates to the sender-constrained presenter's key.
