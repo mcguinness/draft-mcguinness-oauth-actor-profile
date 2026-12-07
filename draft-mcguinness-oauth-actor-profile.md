@@ -1163,6 +1163,21 @@ Cache-Control: no-store
 }
 ~~~
 
+## Workers That Share a Client Registration {#example-shared-client}
+
+In a variation of this flow, two report workers run under one client registration, `report-service`, and each authenticates as that client.  A client assertion would name only the shared client, so each worker instead presents as `actor_token` a JWT access token that `https://idp.example.com` issued to it, addressed to the AS and bound to the worker's own key ([JWT Access Token as Actor Credential](#jwt-access-token-as-actor-token)).  Each worker sends a DPoP proof for that key, and the AS binds the issued token to it ([Presenter Binding](#delegated-pop-validation)).  The Reports API's policy lets only worker A act for the billing job:
+
+| Issued token | Worker A | Worker B |
+|---|---|---|
+| `client_id` | `report-service` | `report-service` |
+| `act.iss` | `https://idp.example.com` | `https://idp.example.com` |
+| `act.sub` | `worker-a` | `worker-b` |
+| `cnf.jkt` | WorkerAJKT | WorkerBJKT |
+| Reports API | Accepts | HTTP 403, `actor_unauthorized` |
+{: title="Workers Sharing a Client Registration"}
+
+Had each worker presented the shared client's assertion as `actor_token`, both tokens would carry the same (`act.iss`, `act.sub`), and the Reports API could not tell the workers apart ([Actor Tokens](#actor-tokens)).
+
 # Acknowledgments
 {:numbered="false"}
 
