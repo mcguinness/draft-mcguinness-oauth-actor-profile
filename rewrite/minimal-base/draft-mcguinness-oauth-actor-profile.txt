@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                         6 December 2026
-Expires: 9 June 2027
+Intended status: Standards Track                         7 December 2026
+Expires: 10 June 2027
 
 
                    OAuth Actor Profile for Delegation
@@ -57,7 +57,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 9 June 2027.
+   This Internet-Draft will expire on 10 June 2027.
 
 Copyright Notice
 
@@ -277,7 +277,7 @@ Table of Contents
    Actor:  A party that acts for the subject.  A delegated token
       identifies the current actor in its top-level act object and any
       prior actors in the act objects nested within it.  The current
-      actor makes the request and is called the outermost actor.
+      actor is called the outermost actor.
 
    Subject:  The principal whose authorization is exercised, identified
       by the token's sub claim.
@@ -400,17 +400,9 @@ Table of Contents
    An actor object without iss conforms to [RFC8693] but not to this
    profile.  Implementations MUST NOT infer semantics for its absent
    claims.  A recipient MUST reject a token or assertion that carries
-   one when conformance is required for it (Section 3) or when the
-   recipient is an issuer that has elected to issue a conforming token.
-   Otherwise, an AS:
-
-   *  MAY process the object under local rules;
-
-   *  MUST NOT carry the object into a conforming token, including by
-      adding iss; and
-
-   *  MUST reject, as an input-validation failure, a request that
-      requires a conforming token.
+   one when conformance is required for it (Section 3), or when the
+   recipient is an issuer that elects or is required to issue a
+   conforming token.
 
 4.2.  Actor Identity
 
@@ -566,9 +558,10 @@ Table of Contents
    That profile or agreement also defines how introspection responses
    report the omission and how recipients process an incomplete chain.
    An issuer that carries forward, extends, or refreshes a chain that it
-   knows to be incomplete MUST reject the request unless omission is
-   permitted.  Token Exchange with a refresh token as subject_token
-   follows this section like any other Token Exchange.
+   knows to be incomplete MUST reject the request unless both conditions
+   above hold for the existing omission.  Token Exchange with a refresh
+   token as subject_token follows this section like any other Token
+   Exchange.
 
    [[ Open question for the working group: should a profile or trust
    agreement be able to let an issuer omit actors without a marking that
@@ -678,9 +671,9 @@ Table of Contents
       actor_token (Actor Tokens (Section 6.2)), or the authenticated
       client on the may_act path (Authorized Actor Claim (Section 6.3));
 
-   *  on another grant, an actor that an independent delegation basis
-      identifies (Authorization Code and Refresh Token Grants
-      (Section 8)); or
+   *  on the authorization code grant, an actor that an independent
+      delegation basis identifies (Authorization Code Grant
+      (Section 8.1)); or
 
    *  a source that a companion profile defines (Extension Points
       (Section 12)).
@@ -712,7 +705,10 @@ Table of Contents
    establishes a new actor nor carries a chain, the AS MUST NOT include
    act.  The AS MUST NOT treat a request as delegated, or make the OAuth
    client the actor, solely because sub differs from client_id or
-   because no actor credential is present.
+   because no actor credential is present.  When the AS knows that
+   policy requires delegation for a client and operation, it MUST
+   enforce that requirement across all grant types to which the policy
+   applies.
 
 5.3.  Delegation Check
 
@@ -888,36 +884,44 @@ Table of Contents
    (Section 6.4).  For any other request, the proposed key is the key or
    certificate that the request asks the AS to bind.  If the request
    proposes none and binding is required, it is missing a required proof
-   (Token Endpoint Errors (Section 10)).  Otherwise, the AS handles the
-   proposed key or certificate as the following table shows:
+   (Token Endpoint Errors (Section 10)).  Otherwise, including on a
+   presenter rebind, the AS handles the request as the following table
+   shows:
 
-   +==============================+===================================+
-   | Proposed key or certificate  | AS action                         |
-   +==============================+===================================+
-   | Established as the outermost | MUST bind the token to it         |
-   | actor's, and binding is      |                                   |
-   | asked for or required        |                                   |
-   +------------------------------+-----------------------------------+
-   | Proposed but not             | MUST reject the request with      |
-   | established, and binding is  | invalid_request, even though the  |
-   | required                     | grant and any proof are valid     |
-   +------------------------------+-----------------------------------+
-   | Not established, binding not | MAY issue a bearer access token   |
-   | required, for an access      |                                   |
-   | token                        |                                   |
-   +------------------------------+-----------------------------------+
-   | Not established, binding not | MUST reject the request with      |
-   | required, for a token whose  | invalid_request unless the        |
-   | token_type is N_A            | output's specification explicitly |
-   | (Section 2.2.1 of [RFC8693]) | permits an unbound output         |
-   +------------------------------+-----------------------------------+
+     +===================================+===========================+
+     | Proposed key or certificate       | AS action                 |
+     +===================================+===========================+
+     | Established as the outermost      | MUST bind the token to it |
+     | actor's, and binding is asked for |                           |
+     | or required                       |                           |
+     +-----------------------------------+---------------------------+
+     | Proposed but not established, and | MUST reject the request   |
+     | binding is required               | with invalid_request,     |
+     |                                   | even though the grant and |
+     |                                   | any proof are valid       |
+     +-----------------------------------+---------------------------+
+     | None proposed or not established, | MAY issue a bearer access |
+     | binding not required, for an      | token                     |
+     | access token                      |                           |
+     +-----------------------------------+---------------------------+
+     | None proposed or not established, | MUST reject the request   |
+     | binding not required, for a token | with invalid_request      |
+     | whose token_type is N_A           | unless the output's       |
+     | (Section 2.2.1 of [RFC8693])      | specification explicitly  |
+     |                                   | permits an unbound output |
+     +-----------------------------------+---------------------------+
 
-                     Table 5: Binding by Proposed Key
+                      Table 5: Binding by Proposed Key
 
    The first row narrows the following:
 
    *  Section 5 of [RFC9449], which lets an AS issue an access token
       that is not DPoP-bound;
+
+   *  Section 9.11.1.2.1 of
+      [I-D.ietf-oauth-identity-assertion-authz-grant], which lets the AS
+      issue an access token that is not DPoP-bound for an ID-JAG whose
+      cnf the proof matches;
 
    *  Sections 9.11.1.2.3 and 9.11.2.2 of
       [I-D.ietf-oauth-identity-assertion-authz-grant], which let the AS
@@ -1021,8 +1025,8 @@ Table of Contents
    *  The AS selects one presenter transition (Presenter Transitions
       (Section 6.4)).
 
-   *  The issued token's scope MUST NOT exceed the subject_token's scope
-      ceiling.
+   *  The subject_token sets the scope ceiling (Effective Scope
+      (Section 5.6)).
 
    One request cannot carry DPoP proofs for two different keys
    (Section 4.3 of [RFC9449]).  A request might need them, for example
@@ -1285,15 +1289,15 @@ Table of Contents
 6.2.2.  JWT Access Token as Actor Credential
 
    A JWT access token without act makes a service or workload the actor.
-   The AS validates it under [RFC9068], and local policy MUST trust its
-   issuer for the actor's identity.  The AS MUST reject the request with
-   invalid_request unless a value of the token's aud identifies an
-   audience that the AS accepts for actor credentials.  The AS MUST NOT
-   reject the token solely because aud omits the AS's token endpoint.  A
-   token without a top-level cnf is acceptable only when its sub
-   identifies the authenticated client under Identifier Reconciliation
-   (Section 4.3); otherwise, the AS MUST reject the request with
-   invalid_request.
+   The AS validates it under [RFC9068] and MUST reject the request with
+   invalid_request unless local policy trusts its issuer for the actor's
+   identity.  The AS MUST reject the request with invalid_request unless
+   a value of the token's aud identifies an audience that the AS accepts
+   for actor credentials.  The AS MUST NOT reject the token solely
+   because aud omits the AS's token endpoint.  A token without a top-
+   level cnf is acceptable only when its sub identifies the
+   authenticated client under Identifier Reconciliation (Section 4.3);
+   otherwise, the AS MUST reject the request with invalid_request.
 
 6.3.  Authorized Actor Claim
 
@@ -1356,12 +1360,11 @@ Table of Contents
    carries an inbound chain.
 
    For a non-delegated exchange, the AS applies [RFC8693] and local
-   policy, and the requester MUST prove possession of any top-level
-   binding of the subject_token.  The AS MUST reject a non-delegated
-   exchange with actor_unauthorized if it knows that AS policy, the
-   client's registration, or resource policy requires delegation for the
-   request.  It MUST NOT waive that requirement because the client uses
-   a different grant type.  The AS MAY also reject a non-delegated
+   policy, and MUST verify the requester's proof of possession of any
+   top-level binding of the subject_token.  The AS MUST reject a non-
+   delegated exchange with actor_unauthorized if it knows that AS
+   policy, the client's registration, or resource policy requires
+   delegation for the request.  The AS MAY also reject a non-delegated
    exchange with actor_unauthorized for other actor-policy reasons.
 
    For a delegated exchange, the AS MUST apply exactly one transition
@@ -1370,17 +1373,21 @@ Table of Contents
    (Section 6.3) rejects with actor_unauthorized.  Continuation is
    available only for a subject_token whose type allows it (Subject
    Tokens (Section 6.1)) and only when no new actor is established.  A
-   request that establishes exactly the inbound outermost actor's
-   (act.iss, act.sub) is a rebind.
+   request that establishes a new actor is a rebind when the
+   subject_token's type permits rebind, including when the new actor has
+   exactly the inbound outermost actor's (act.iss, act.sub), which keeps
+   the inbound chain unchanged (Constructing the Issued Chain
+   (Section 5.4)).
 
    +==============+===========================+=======================+
    | Transition   | Evidence                  | Issued token's        |
    |              |                           | presenter and binding |
    +==============+===========================+=======================+
-   | Bound        | The requester MUST prove  | The same presenter; a |
-   | continuation | possession of the         | sender-constrained    |
-   |              | subject_token's top-level | output keeps that     |
-   |              | binding.                  | binding.              |
+   | Bound        | The AS MUST verify the    | The same presenter; a |
+   | continuation | requester's proof of      | sender-constrained    |
+   |              | possession of the         | output keeps that     |
+   |              | subject_token's top-level | binding.              |
+   |              | binding.                  |                       |
    +--------------+---------------------------+-----------------------+
    | Bearer       | The subject_token has no  | The same presenter,   |
    | continuation | top-level binding, and    | unbound.  If binding  |
@@ -1437,12 +1444,12 @@ Table of Contents
    [RFC7523]), such as an ID-JAG
    [I-D.ietf-oauth-identity-assertion-authz-grant].  When this profile
    applies (Section 3), this section applies to a JWT assertion grant
-   that carries act and that an AS redeems directly, and to one that an
-   AS receives as a Token Exchange subject_token.  Direct redemption
-   uses the jwt-bearer grant type ([RFC7523]) or, for a DPoP-bound
-   grant, the jwt-dpop grant type ([I-D.parecki-oauth-jwt-dpop-grant]).
-   Actor claims in client authentication assertions are outside the
-   scope of this document.
+   that carries act and that an AS redeems directly, and to any JWT
+   assertion grant that an AS receives as a Token Exchange
+   subject_token.  Direct redemption uses the jwt-bearer grant type
+   ([RFC7523]) or, for a DPoP-bound grant, the jwt-dpop grant type
+   ([I-D.parecki-oauth-jwt-dpop-grant]).  Actor claims in client
+   authentication assertions are outside the scope of this document.
 
 7.1.  Validating the Assertion
 
@@ -1505,12 +1512,13 @@ Table of Contents
    The grant profile's client-binding rules also apply.  Naming a client
    as a redeemer authorizes it to redeem the grant, not to act as the
    grant's actor.  The designation alone does not establish that the
-   client may continue as the actor in Token Exchange.  A binding
-   request on direct redemption fails with invalid_request unless the AS
-   has independent evidence that the key is the actor's (Presenter
-   Binding (Section 5.5)).  When the actor identifier and the client
-   registration identify the same entity, a trusted mapping (Identifier
-   Reconciliation (Section 4.3)) makes the client the actor.
+   client may continue as the actor in Token Exchange.  For an assertion
+   without a top-level cnf, a binding request on direct redemption fails
+   with invalid_request unless the AS has independent evidence that the
+   key is the actor's (Presenter Binding (Section 5.5)).  When the actor
+   identifier and the client registration identify the same entity, a
+   trusted mapping (Identifier Reconciliation (Section 4.3)) makes the
+   client the actor.
 
    An assertion is pre-chained when its actor object contains a nested
    act, or when an omission marking that the AS recognizes shows that
@@ -1532,7 +1540,9 @@ Table of Contents
    error of Token Endpoint Errors (Section 10) for a missing proof.  For
    DPoP, the AS validates the proof as
    [I-D.parecki-oauth-jwt-dpop-grant] and [RFC9449] specify for the
-   grant type in use.
+   grant type in use.  On direct jwt-dpop redemption, a DPoP proof that
+   the AS validates against the assertion's cnf.jkt also asks for an
+   access token bound to that key (Presenter Binding (Section 5.5)).
 
    A certificate-bound assertion is redeemed with jwt-bearer
    (Section 9.11.2.2 of
@@ -1736,9 +1746,7 @@ Table of Contents
 9.3.  Token Introspection
 
    When an RS uses token introspection ([RFC7662]) for delegated tokens,
-   the AS MUST return the actor information that the RS needs to process
-   the token as it would the equivalent JWT.  For an active delegated
-   token, the response contains:
+   the response for an active delegated token contains:
 
    *  sub: REQUIRED.  The subject.
 
