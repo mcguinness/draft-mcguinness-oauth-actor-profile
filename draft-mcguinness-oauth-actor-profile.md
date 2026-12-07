@@ -303,7 +303,7 @@ An issuer that omits actors:
 *  MUST NOT omit the outermost actor object or the `act` claim; and
 *  MUST mark the omission in the issued token as the permitting profile or trust agreement defines.
 
-That profile or agreement also defines how introspection responses report the omission and how recipients process an incomplete chain.  An issuer that carries forward, extends, or refreshes a chain that it knows to be incomplete MUST reject the request unless both conditions above hold for the existing omission.  Token Exchange with a refresh token as `subject_token` follows this section like any other Token Exchange.
+That profile or agreement also defines how introspection responses report the omission and how recipients process an incomplete chain.  If an issuer knows that a chain is incomplete and either condition above fails for the existing omission, the issuer MUST reject a request to carry forward, extend, or refresh that chain.  The grant type determines the error ([Input-Validation Errors by Grant Type](#iv-errors)).  Token Exchange with a refresh token as `subject_token` follows this section like any other Token Exchange.
 
 [[ Open question for the working group: should a profile or trust agreement be able to let an issuer omit actors without a marking that recipients can detect?  As defined here, an issuer marks any omission, and an introspection response that omits or filters actors returns `chain_complete: false`. ]]
 
