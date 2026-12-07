@@ -370,7 +370,7 @@ The following carry the inbound chain forward and establish no new actor:
 *  the `refresh_token` grant; and
 *  a grant type whose companion profile says so.
 
-A token represents delegation only when a distinct actor is authorized to act for the subject.  When a request neither establishes a new actor nor carries a chain, the AS MUST NOT include `act`.  The AS MUST NOT treat a request as delegated, or make the OAuth client the actor, solely because `sub` differs from `client_id` or because no actor credential is present.
+A token represents delegation only when a distinct actor is authorized to act for the subject.  When a request neither establishes a new actor nor carries a chain, the AS MUST NOT include `act`.  The AS MUST NOT treat a request as delegated, or make the OAuth client the actor, solely because `sub` differs from `client_id` or because no actor credential is present.  When the AS knows that policy requires delegation for a client and operation, it MUST enforce that requirement across all grant types to which the policy applies.
 
 ## Delegation Check {#delegation-check}
 
@@ -608,7 +608,7 @@ With an `actor_token`, a `may_act` claim that is absent or unusable leaves the d
 
 A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.
 
-For a non-delegated exchange, the AS applies {{RFC8693}} and local policy, and the requester MUST prove possession of any top-level binding of the `subject_token`.  The AS MUST reject a non-delegated exchange with `actor_unauthorized` if it knows that AS policy, the client's registration, or resource policy requires delegation for the request.  It MUST NOT waive that requirement because the client uses a different grant type.  The AS MAY also reject a non-delegated exchange with `actor_unauthorized` for other actor-policy reasons.
+For a non-delegated exchange, the AS applies {{RFC8693}} and local policy, and the requester MUST prove possession of any top-level binding of the `subject_token`.  The AS MUST reject a non-delegated exchange with `actor_unauthorized` if it knows that AS policy, the client's registration, or resource policy requires delegation for the request.  The AS MAY also reject a non-delegated exchange with `actor_unauthorized` for other actor-policy reasons.
 
 For a delegated exchange, the AS MUST apply exactly one transition from the following table, and MUST reject a request that meets none with `invalid_request`, except a request that [Authorized Actor Claim](#may-act) rejects with `actor_unauthorized`.  Continuation is available only for a `subject_token` whose type allows it ([Subject Tokens](#subject-token-rules)) and only when no new actor is established.  A request that establishes exactly the inbound outermost actor's (`act.iss`, `act.sub`) is a rebind.
 
