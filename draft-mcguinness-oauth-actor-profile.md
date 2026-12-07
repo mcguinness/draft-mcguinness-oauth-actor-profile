@@ -638,7 +638,7 @@ An assertion is pre-chained when its actor object contains a nested `act`, or wh
 
 When the grant profile or local policy requires a DPoP- or mTLS-bound grant, the assertion MUST carry `cnf.jkt` or `cnf.x5t#S256`, respectively; otherwise, the AS rejects the request with `invalid_grant`.
 
-When the assertion carries `cnf.jkt` or `cnf.x5t#S256`, the AS MUST verify the request's proof against that member as the issuer set it and MUST NOT substitute a locally registered key or certificate.  The AS MUST reject a request whose required proof is missing or does not match: with `invalid_grant` for a mismatch and with the missing-proof error of [Token Endpoint Errors](#actor-profile-error-responses) for a missing proof.  For DPoP, the AS validates the proof as {{I-D.parecki-oauth-jwt-dpop-grant}} and {{RFC9449}} specify for the grant type in use.  If the assertion carries a top-level `cnf` and the AS supports none of its confirmation methods, the AS MUST reject the assertion as an input-validation failure.
+When an assertion carries a top-level `cnf`, the AS MUST verify proof of possession using a confirmation method applicable to the grant type in use.  If no such method applies, the AS MUST reject the assertion as an input-validation failure.  When the assertion carries `cnf.jkt` or `cnf.x5t#S256`, the AS MUST verify the request's proof against that member as the issuer set it and MUST NOT substitute a locally registered key or certificate.  The AS MUST reject a request whose required proof is missing or does not match: with `invalid_grant` for a mismatch and with the missing-proof error of [Token Endpoint Errors](#actor-profile-error-responses) for a missing proof.  For DPoP, the AS validates the proof as {{I-D.parecki-oauth-jwt-dpop-grant}} and {{RFC9449}} specify for the grant type in use.
 
 On direct `jwt-dpop` redemption, a DPoP proof that the AS validates against the assertion's `cnf.jkt` also asks for an access token bound to that key ([Presenter Binding](#delegated-pop-validation)).  For an assertion without a top-level `cnf`, a binding request on direct redemption fails with `invalid_request` unless the AS has independent evidence that the key is the actor's ([Presenter Binding](#delegated-pop-validation)).
 
@@ -1175,7 +1175,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Rejected an actor that identifies the subject, and made client-based actor identifiers stable and unique across tenants.
 * Bound tokens only to a key established as the actor's, including on refresh from retained grant state, and required binding when it is requested and established.
 * Gave each subject token type its continuation, rebind, and scope-ceiling rules, with continuation before `may_act`.
-* Added a redeemer check for unbound assertion grants and a rejection of unsupported confirmation methods, and separated issuer authority from local actor policy.
+* Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, and separated issuer authority from local actor policy.
 * Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.
 * Required the resource server's (subject, actor) check for every request accepted as delegated.
 * Gave more rejections an error code and a precedence.
