@@ -2306,7 +2306,7 @@ act-object = {
           <h4 id="name-jwt-access-token-as-actor-c">
 <a href="#section-6.2.2" class="section-number selfRef">6.2.2. </a><a href="#name-jwt-access-token-as-actor-c" class="section-name selfRef">JWT Access Token as Actor Credential</a>
           </h4>
-<p id="section-6.2.2-1">The AS validates a JWT access token without <code>act</code> under <span>[<a href="#RFC9068" class="cite xref">RFC9068</a>]</span>, using the actor-token audience check below in place of the RS audience check (<span><a href="#token-exchange-processing" class="internal xref">Token Exchange</a> (<a href="#token-exchange-processing" class="auto internal xref">Section 6</a>)</span>).  It <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> when:<a href="#section-6.2.2-1" class="pilcrow">¶</a></p>
+<p id="section-6.2.2-1">The AS validates a JWT access token without <code>act</code> under <span>[<a href="#RFC9068" class="cite xref">RFC9068</a>]</span>, using the actor-token audience check below in place of the RS audience check (<span><a href="#token-exchange-processing" class="internal xref">Token Exchange</a> (<a href="#token-exchange-processing" class="auto internal xref">Section 6</a>)</span>).  The AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> when:<a href="#section-6.2.2-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-6.2.2-2.1">
               <p id="section-6.2.2-2.1.1">local policy does not trust its issuer for the actor's identity;<a href="#section-6.2.2-2.1.1" class="pilcrow">¶</a></p>

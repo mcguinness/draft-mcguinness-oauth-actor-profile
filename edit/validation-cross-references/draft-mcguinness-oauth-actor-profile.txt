@@ -1253,7 +1253,7 @@ Table of Contents
 
    The AS validates a JWT access token without act under [RFC9068],
    using the actor-token audience check below in place of the RS
-   audience check (Token Exchange (Section 6)).  It MUST reject the
+   audience check (Token Exchange (Section 6)).  The AS MUST reject the
    request with invalid_request when:
 
    *  local policy does not trust its issuer for the actor's identity;
