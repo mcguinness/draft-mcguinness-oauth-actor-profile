@@ -167,7 +167,7 @@ Subject:
 : The principal whose authorization is exercised, identified by the token's `sub` claim.
 
 Presenter:
-: The party that a token identifies as its current holder: for a delegated token, the outermost actor.  The party requesting a Token Exchange can differ from the presenter of its `subject_token`.
+: The party designated to present a token: for a delegated token, the outermost actor.  A sender constraint lets a recipient verify that the party presenting the token holds the presenter's key; a bearer token does not show who presents it.  The party requesting a Token Exchange can differ from the presenter of its `subject_token`.
 
 Continuation:
 : A delegated Token Exchange that establishes no new actor, so that the issued token keeps the `subject_token`'s presenter ([Presenter Transitions](#token-exchange-presenter-model)).
@@ -357,7 +357,23 @@ Only the following establish a new actor:
 *  on the authorization code grant, an actor that an independent delegation basis identifies ([Authorization Code Grant](#authorization-code-grant)); or
 *  a source that a companion profile defines ([Extension Points](#companion-profile-extensibility)).
 
-A grant, consent record, `may_act` claim, or policy rule that authorizes delegation is an independent delegation basis.  A policy rule that serves as a basis can cover a class of acting parties.  In Token Exchange, a basis authorizes an actor only after a source of a new actor has established that actor.  Outside Token Exchange, a client registration MAY serve as an independent delegation basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone.  The AS then derives the actor's pair as [Actor Pair by Source](#actor-pair-sources) shows.
+A grant, consent record, `may_act` claim, or policy rule that authorizes delegation is an independent delegation basis; a policy rule can cover a class of acting parties.  In Token Exchange, a basis authorizes an actor only after a source of a new actor has established that actor.  Outside Token Exchange, a client registration MAY serve as a basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone.
+
+The AS MUST derive the (`act.iss`, `act.sub`) of a new actor as the following table shows.
+
+| Source of the actor | `act.sub` | `act.iss` |
+|---|---|---|
+| The client, through a JWT client assertion, the `may_act` path, or a delegation basis | The client's `client_id` | The registering AS's issuer identifier, unless the client-namespace rules below require a different identifier |
+| JWT access token | Its `sub` | Its `iss`, or a tenant-namespace identifier where its issuer scopes `sub` by tenant ([Actor Tokens](#actor-tokens)) |
+| A source that a companion profile defines | As that profile specifies | As that profile specifies |
+{: #actor-pair-sources title="Actor Pair by Source"}
+
+A pair that the AS derives from a `client_id` MUST identify one actor across every tenant that the AS serves.  The AS uses a stable identifier of its client namespace as `act.iss`, for that client always and not only on a collision, when:
+
+*  its client identifiers are unique only within a tenant, in which case the namespace is that tenant's; or
+*  a pair using its issuer identifier could equal the (`iss`, `sub`) of a different entity in a token it issues.
+
+An AS that needs such an identifier and has none MUST reject with `actor_unauthorized` a request that requires the client as actor.  A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
 
 The following carry the inbound chain forward and establish no new actor:
 
@@ -366,16 +382,18 @@ The following carry the inbound chain forward and establish no new actor:
 *  the `refresh_token` grant; and
 *  a grant type whose companion profile says so.
 
+When a permitted rebind establishes the same (`act.iss`, `act.sub`) as the inbound outermost actor, the AS applies the [rebind proof checks](#token-exchange-presenter-model) and [carries the inbound chain unchanged](#determine-output-chain).
+
 A token represents delegation only when a distinct actor is authorized to act for the subject.  When a request neither establishes a new actor nor carries a chain, the AS MUST NOT include `act`.  The AS MUST NOT treat a request as delegated, or make the OAuth client the actor, solely because `sub` differs from `client_id` or because no actor credential is present.  When the AS knows that policy requires delegation for a client and operation, it MUST enforce that requirement across all grant types to which the policy applies.  The AS rejects a request that fails that requirement, including an otherwise valid JWT assertion grant without `act`, with `actor_unauthorized`; on the `refresh_token` grant, it uses the codes that [Delegation Check](#delegation-check) gives for the `refresh_token` grant.
 
 ## Delegation Check {#delegation-check}
 
-When the request establishes a new actor, the AS MUST confirm under local policy that the actor is authorized to act for the subject.  When the request carries a chain forward, the AS SHOULD evaluate the preserved relationship.  The AS MUST reject the request with `actor_unauthorized` if local policy prohibits the relationship or a required relationship cannot be confirmed.  On the `refresh_token` grant, for that rejection and for a delegation requirement that the request fails ([Identifying the Actor](#identifying-actor)), it uses instead:
+When the request establishes a new actor, the AS MUST confirm under local policy that the actor is authorized to act for the subject.  When the request carries a chain forward, the AS SHOULD evaluate the preserved relationship.  The AS MUST reject the request if local policy prohibits the relationship or a required check does not establish it.  A temporary failure that prevents a required check from completing is a server error ([Token Endpoint Errors](#actor-profile-error-responses)); otherwise, the AS rejects the request with `actor_unauthorized`.  On the `refresh_token` grant, for that rejection and for a delegation requirement that the request fails ([Identifying the Actor](#identifying-actor)), it uses instead:
 
 *  `invalid_grant` when no refresh under that grant can succeed for that reason, for example because a delegation or policy rule on which the grant depends has been revoked or removed, or because a delegation requirement covers every resource and scope that the grant authorizes; or
 *  `invalid_scope` or `invalid_target` when the grant remains usable but the requested scope or resource is the reason for the rejection.
 
-An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse to issue a token that relies on it, including on continuation and refresh.  When AS policy requires a revocation check, the AS MUST make it wherever the delegation sits in the chain.  A required check that cannot complete leaves the relationship unconfirmed; a temporary failure is a server error ([Token Endpoint Errors](#actor-profile-error-responses)).
+An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse to issue a token that relies on it, including on continuation and refresh.  When AS policy requires a revocation check, the AS MUST make it wherever the delegation sits in the chain.
 
 A new actor identifies the subject in either of these cases:
 
@@ -400,7 +418,7 @@ A new actor that matches the inbound outermost actor only through a local mappin
 
 The AS MUST carry every inherited actor object and member unchanged, except as [Omitting Prior Actors](#omit-prior-actors) permits.  A chain, object, or member is unchanged when its parsed JSON value equals the original's, including every nested actor object and extension member; member order and whitespace can differ.
 
-A new outermost actor object takes its (`act.iss`, `act.sub`) from the source that established the actor ([Actor Tokens](#actor-tokens)).  The AS MUST NOT give it a pair equal to the issued token's (`iss`, `sub`) when the two pairs identify different entities.  When the source supplies no namespace that distinguishes the actor, the AS rejects the request with `actor_unauthorized`.
+A new outermost actor object takes its (`act.iss`, `act.sub`) from the source that established the actor ([Actor Pair by Source](#actor-pair-sources)).  The AS MUST NOT give it a pair equal to the issued token's (`iss`, `sub`) when the two pairs identify different entities.  When the source supplies no namespace that distinguishes the actor, the AS rejects the request with `actor_unauthorized`.
 
 If adding a new outermost actor would exceed the AS's depth limit, the AS MUST reject the request with `invalid_request` rather than truncate the chain.  When adding a new outermost actor, an AS that also limits total depth MUST reject the request with `invalid_request` unless it establishes that the issued chain's total depth, including every hidden actor, is within its limit.  The AS MUST reject the request ([Token Endpoint Errors](#actor-profile-error-responses)) if it cannot produce the required chain for any other reason, including when a carried outermost actor would identify the issued token's subject.  This can happen, for example, when the AS translates `sub` or issues under a different `iss`.
 
@@ -429,7 +447,7 @@ A request asks for a sender-constrained token in any of these ways:
 
 A DPoP proof whose key matches only an input's binding asks for binding only where the rules for that grant or input type say so, as they do on code redemption ([Authorization Code Grant](#authorization-code-grant)), direct `jwt-dpop` redemption ([Grant Binding and Replay](#grant-binding-replay)), and refresh ([Refresh Token Grant](#refresh-token-grant)); [Presenter Transitions](#token-exchange-presenter-model) gives the rule for Token Exchange rebind.
 
-Binding is required when the grant, a grant profile, or local policy requires it.  A grant profile that binds to a valid proof's key, as {{Section 9.11.1.1 of I-D.ietf-oauth-identity-assertion-authz-grant}} does for an ID-JAG, requires it.  On direct redemption of a JWT assertion grant without a top-level `cnf`, a request that asks for binding in any of the ways above also requires it.  Otherwise, registration for certificate-bound access tokens asks for binding but does not by itself require it ({{Section 3.4 of RFC8705}}).  A client registered for DPoP-bound access tokens sends a DPoP proof with every token request ({{Section 5.2 of RFC9449}}).
+Binding is required when the grant, a grant profile, or local policy requires it.  For ID-JAG issuance, a valid DPoP proof requires a bound ID-JAG ({{Section 9.11.1.1 of I-D.ietf-oauth-identity-assertion-authz-grant}}); the ID-JAG profile also permits certificate binding ({{Section 9.11.2.1 of I-D.ietf-oauth-identity-assertion-authz-grant}}).  On direct redemption of a JWT assertion grant without a top-level `cnf`, a request that asks for binding in any of the ways above also requires it.  Otherwise, registration for certificate-bound access tokens asks for binding but does not by itself require it ({{Section 3.4 of RFC8705}}).  When `dpop_bound_access_tokens` is `true`, the AS requires a valid DPoP proof on every token request ({{Sections 5 and 5.2 of RFC9449}}).  This registration alone does not require a DPoP-bound access token.
 
 Token Exchange continuation follows [Presenter Transitions](#token-exchange-presenter-model).  For any other request, the proposed key is the key or certificate that the request asks the AS to bind.  If the request proposes none and binding is required, it is missing a required proof ([Token Endpoint Errors](#actor-profile-error-responses)).  Otherwise, including on a presenter rebind, the AS handles the request as the following table shows:
 
@@ -438,7 +456,7 @@ Token Exchange continuation follows [Presenter Transitions](#token-exchange-pres
 | Established as the outermost actor's, and binding is asked for or required | MUST bind the token to it |
 | Proposed but not established, and binding is required | MUST reject the request with `invalid_request`, even though the grant and any proof are valid |
 | None proposed or not established, binding not required, for an access token | MAY issue a bearer access token |
-| None proposed or not established, binding not required, for a token whose `token_type` is `N_A` ({{Section 2.2.1 of RFC8693}}) | MUST reject the request with `invalid_request` unless the output's specification explicitly permits an unbound output |
+| None proposed or not established, binding not required, for a token whose `token_type` is `N_A` ({{Section 2.2.1 of RFC8693}}) | MUST reject the request with `invalid_request` unless the output's specification explicitly permits an unbound output, as {{Sections 9.11.1.1 and 9.11.2.1 of I-D.ietf-oauth-identity-assertion-authz-grant}} do for an ID-JAG when neither DPoP nor mTLS binding applies |
 {: #output-binding-rules title="Binding by Proposed Key"}
 
 The first row narrows {{Section 5 of RFC9449}}, {{Section 9.11.1.2.1 of I-D.ietf-oauth-identity-assertion-authz-grant}}, {{Sections 9.11.1.2.3 and 9.11.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}, and {{Section 6 of I-D.parecki-oauth-jwt-dpop-grant}}, which let the AS issue a bearer access token in cases that the row covers.  For example, on direct `jwt-dpop` redemption, the AS binds the access token to the verified key.
@@ -523,24 +541,8 @@ For every `actor_token` type, including one that a companion profile defines:
 4.  The AS MUST validate any proof that the credential's type or its top-level `cnf` requires, whether or not the issued token is sender-constrained.
 5.  When the `subject_token` carries a chain, local policy MAY require the new actor to identify the same entity as the inbound outermost actor.  The AS MUST reject the request with `invalid_request` when such a policy applies and [Identifier Reconciliation](#identifier-reconciliation) cannot establish it.
 
-The AS MUST also derive the pair as the following table shows for the client on the `may_act` path ([Authorized Actor Claim](#may-act)) and for a client that an independent delegation basis identifies as the actor ([Authorization Code Grant](#authorization-code-grant)).
 
-| Source of the actor | `act.sub` | `act.iss` |
-|---|---|---|
-| JWT client assertion | Its `sub`, which is the client's `client_id` | The issuer identifier of the AS at which the client is registered, or that AS's client-namespace identifier where the rules below require one |
-| Client on the `may_act` path, or identified as the actor by a delegation basis | The client's `client_id` | As for a JWT client assertion |
-| JWT access token | Its `sub` | Its `iss`, or a tenant-namespace identifier where its issuer scopes `sub` by tenant (below) |
-| A type that a companion profile defines | As that profile specifies | As that profile specifies |
-{: #actor-pair-sources title="Actor Pair by Source"}
-
-A pair that the AS derives from a `client_id` MUST identify one actor across every tenant that the AS serves.  The AS sets `act.iss` for such a pair to a stable identifier of its client namespace in either of these cases:
-
-*  its client identifiers are unique only within a tenant, in which case the client namespace is that tenant's client namespace; or
-*  a pair using its issuer identifier could equal the (`iss`, `sub`) of a different entity in a token it issues, as when its client and user registries can contain the same identifier.
-
-The AS uses that client-namespace identifier for the client consistently, not only when a collision occurs.  An AS that needs a stable client-namespace identifier and has none MUST reject with `actor_unauthorized` a request that requires the client as actor.  A pair that the AS derives from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
-
-When several actors share one client registration, each actor SHOULD present an actor credential that names it, such as a JWT access token issued to it, so that each has a distinct (`act.iss`, `act.sub`).  A JWT client assertion or the `may_act` path names only the shared client.
+When several actors share one client registration, each actor SHOULD present an actor credential that names it, such as a JWT access token issued to it and bound to its key, so that each has a distinct (`act.iss`, `act.sub`).  A JWT client assertion or the `may_act` path names only the shared client.
 
 A credential whose issuer scopes `sub` by tenant establishes a new actor only when validated tenant context identifies the issuer's tenant namespace in which `sub` is unique.  The AS then keeps the credential's `sub` as `act.sub` and sets `act.iss` to a stable identifier of that tenant namespace, such as a tenant-specific issuer identifier that the credential's issuer defines.  Without such context, the AS MUST reject the request with `invalid_request`.
 
