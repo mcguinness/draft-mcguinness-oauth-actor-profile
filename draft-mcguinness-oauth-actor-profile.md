@@ -309,7 +309,7 @@ That profile or agreement also defines how introspection responses report the om
 
 # Issuing a Delegated Token {#issuance}
 
-This section applies to every token that an AS issues under this profile, whatever the grant type.  [Token Exchange](#token-exchange-processing), [JWT Assertion Grants](#jwt-assertion-grants), and [Authorization Code and Refresh Token Grants](#delegated-token-issuance) define the inputs of each grant.
+This section applies to every token that an AS issues under this profile, whatever the grant type.
 
 The AS MUST perform the following steps:
 
@@ -334,23 +334,19 @@ Before reading any actor claim, the AS MUST validate the carrier token under the
 *  The outermost actor identifies the subject ([Actor Identity](#profile-invariants)).
 *  The chain exceeds the AS's depth limit ([Delegation Chains](#delegation-chains)).
 
-An AS can establish trust in an issuer to assert an actor pair through:
-
-*  federation metadata or trust-framework configuration for the `act.iss` context, such as {{OpenID.Federation}};
-*  pre-registration of the pairs or identifier forms that the issuer may assert; or
-*  bilateral or local policy.
+Trust in an issuer to assert actor pairs can come from federation metadata or trust-framework configuration for the `act.iss` context, such as {{OpenID.Federation}}, from pre-registered pairs or identifier forms, or from bilateral or local policy.
 
 The AS validates a chain that it recorded for a refresh token it issued by validating that refresh token, and does not repeat the checks above for that chain.  Local policy determines whether the AS rechecks issuer trust and its current depth limit; [Refresh Token Grant](#refresh-token-grant) gives those rechecks and their errors.
 
-Inner actor objects are prior-actor context.  They are kept for audit and downstream use.  As {{Section 4.1 of RFC8693}} specifies, they are informational only: no AS or RS uses them in an access-control decision, including scope determination.
+Inner actor objects are prior-actor context.  As {{Section 4.1 of RFC8693}} specifies, they are informational only: no AS or RS uses them in an access-control decision, including scope determination.
 
-The carrier token's signature is the only endorsement of inner actor objects.  The AS MAY rely on the validated carrier token, and on its trust in that token's issuer, instead of validating each prior hop.  The AS MUST NOT treat prior-actor context as independently authenticated.
+The AS MAY rely on the validated carrier token, and on its trust in that token's issuer, instead of validating each prior hop.  The AS MUST NOT treat prior-actor context as independently authenticated.
 
 Structural rules, such as the actor object requirements, the depth limit, and any local limit on repeated identifiers, still apply to every actor object.  A revocation check for a prior delegation uses the AS's own issuance records or independently verifiable evidence, not nested `act` objects.
 
 ## Identifying the Actor {#identifying-actor}
 
-A request can establish a new actor, carry an existing chain forward, or do neither.  Only the following establish a new actor:
+Only the following establish a new actor:
 
 *  in Token Exchange, a validated actor credential presented as `actor_token` ([Actor Tokens](#actor-tokens)), or the authenticated client on the `may_act` path ([Authorized Actor Claim](#may-act));
 *  on the authorization code grant, an actor that an independent delegation basis identifies ([Authorization Code Grant](#authorization-code-grant)); or
@@ -376,12 +372,7 @@ When the request establishes a new actor, the AS MUST confirm under local policy
 
 An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse to issue a token that relies on it, including on continuation and refresh.  When AS policy requires a revocation check, the AS MUST make it wherever the delegation sits in the chain.  A required check that cannot complete leaves the relationship unconfirmed; a temporary failure is a server error ([Delegation Revocation](#delegation-revocation)).
 
-A new actor is not distinct from the subject in either of these cases:
-
-*  its (`act.iss`, `act.sub`) equals the (`iss`, `sub`) of the input that establishes the subject, in a namespace in which that pair is unique; or
-*  [Identifier Reconciliation](#identifier-reconciliation), using any validated tenant context, establishes that the actor and the subject identify the same entity.
-
-The AS MUST reject a request whose new actor is not distinct from the subject as an input-validation failure, rather than issue a token with or without `act`.
+The AS MUST reject as an input-validation failure, rather than issue a token with or without `act`, a request whose new actor identifies the subject as [Actor Identity](#profile-invariants) defines, comparing the new actor's (`act.iss`, `act.sub`) with the (`iss`, `sub`) of the input that establishes the subject.
 
 ## Constructing the Issued Chain {#determine-output-chain}
 
@@ -399,13 +390,13 @@ A new actor that matches the inbound outermost actor only through a local mappin
 
 The AS MUST carry every inherited actor object and member unchanged, except as [Omitting Prior Actors](#omit-prior-actors) permits.  A chain, object, or member is unchanged when its parsed JSON value equals the original's, including every nested actor object and extension member; member order and whitespace can differ.
 
-A new outermost actor object takes its (`act.iss`, `act.sub`) from the source that established the actor ([Actor Tokens](#actor-tokens)).  The AS MUST NOT give it a pair equal to the issued token's (`iss`, `sub`) when the two pairs identify different entities, because recipients would then infer no delegation.  [Actor Tokens](#actor-tokens) describes how an AS avoids this for an actor derived from a `client_id`.  When the source supplies no namespace that distinguishes the actor, the AS rejects the request with `actor_unauthorized`.
+A new outermost actor object takes its (`act.iss`, `act.sub`) from the source that established the actor ([Actor Tokens](#actor-tokens)).  The AS MUST NOT give it a pair equal to the issued token's (`iss`, `sub`) when the two pairs identify different entities.  When the source supplies no namespace that distinguishes the actor, the AS rejects the request with `actor_unauthorized`.
 
 If adding a new outermost actor would exceed the AS's depth limit, the AS MUST reject the request with `invalid_request` rather than truncate the chain.  When adding a new outermost actor, an AS that also limits total depth MUST reject the request with `invalid_request` unless it establishes that the issued chain's total depth, including every hidden actor, is within its limit.  The AS MUST reject the request ([Token Endpoint Errors](#actor-profile-error-responses)) if it cannot produce the required chain for any other reason, including when a carried outermost actor would identify the issued token's subject.  This can happen, for example, when the AS translates `sub` or issues under a different `iss`.
 
 ## Presenter Binding {#delegated-pop-validation}
 
-{{RFC9449}} and {{RFC8705}} define how proof of possession is presented and validated; this section decides which key a delegated token is bound to and when.  A DPoP proof sent to the token endpoint does not need an `ath` claim, even when the request presents an access token as `subject_token` ({{Section 4.2 of RFC9449}}).
+A DPoP proof sent to the token endpoint does not need an `ath` claim, even when the request presents an access token as `subject_token` ({{Section 4.2 of RFC9449}}).
 
 In a delegated token, the top-level `cnf` claim ({{RFC7800}}) identifies the outermost actor's key or certificate.  With DPoP or mTLS, `cnf.jkt` or `cnf.x5t#S256`, respectively, MUST identify it.  A recipient MUST NOT treat a token that carries a top-level `cnf` claim as a bearer token solely because the recipient does not support the confirmation method.
 
@@ -458,7 +449,7 @@ A temporary failure that prevents the evaluation is a server error.
 
 The AS MUST NOT substitute a different subject.  It MUST NOT translate `sub` into another namespace unless local policy establishes that both identifiers refer to the same subject.  The AS vouches for an actor that it derives from an `actor_token`; the issued token alone does not show whether the `subject_token`'s issuer endorsed that actor.
 
-When issuing a token under this profile, an issuer MUST NOT copy an unrecognized top-level claim from an input token unless a specification or local policy that it applies identifies the claim as one that issuers carry unchanged.  The issuer's signature covers a claim carried this way, but carrying it shows only that the claim was in an input token: it shows neither who originated the value nor that the issuer verified what the claim states.  A recipient that needs either relies on the specification that defines the claim, such as evidence that the claim itself carries.  [Constructing the Issued Chain](#determine-output-chain) governs how members within inherited actor objects are preserved.
+When issuing a token under this profile, an issuer MUST NOT copy an unrecognized top-level claim from an input token unless a specification or local policy that it applies identifies the claim as one that issuers carry unchanged.  For a claim carried this way, the issuer's signature shows only that the claim was in an input token, not who originated its value or that the issuer verified it; a recipient that needs either relies on the specification that defines the claim.
 
 Client identifiers MUST retain their client-identity meaning, and the AS MUST NOT rewrite `client_id` or `azp` to represent delegation.  A JWT access token's `client_id` identifies the client that requested it ({{Section 4.3 of RFC8693}}); the AS MAY carry other inbound client identifiers where the output's specification or local policy permits.
 
