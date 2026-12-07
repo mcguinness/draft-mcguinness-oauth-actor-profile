@@ -1,5 +1,7 @@
 # Service-to-Service Delegation Example
 
+> This example follows `draft-mcguinness-oauth-actor-profile-02`, which included Transaction Tokens, workload identity credentials, and `sub_profile`.  These are outside the current base profile.  For the current base flow, see the Service-to-Service Delegation Example appendix of the [editor's copy](https://mcguinness.github.io/draft-mcguinness-oauth-actor-profile/#go.draft-mcguinness-oauth-actor-profile.html).
+
 This example shows this profile in a same-domain service-to-service delegation flow that involves no AI agent.  A payroll batch processor acts on behalf of a human payroll administrator to call the Payroll API; the Payroll API then exchanges the inbound access token for an internal Transaction Token used to write an audit record.
 
 ## Scenario

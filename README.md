@@ -24,7 +24,7 @@ Each companion is independently adoptable, and the layers are matched to their t
 
 ## OAuth Actor Profile for Delegation
 
-The base profile.  Normalizes how delegation is represented in tokens across OAuth grant types (Token Exchange, JWT assertion grants, actor tokens, Transaction Tokens): a conforming `act` chain with issuer-namespaced actor identifier pairs, actor classification via `sub_profile`, delegation-authorization processing rules for authorization servers and Transaction Token Services, resource-server validation and error semantics, and introspection behavior.  Published and self-contained; everything else in this repository builds on it.
+The base profile.  Defines how a delegated token identifies its subject and its current actor, and how that identity carries across Token Exchange, JWT assertion grants such as ID-JAG, the authorization code grant, and refresh: a conforming `act` chain with issuer-namespaced actor identifier pairs, how an authorization server establishes the actor from a credential, presenter binding to the actor's key, resource-server validation and error semantics, introspection behavior, and metadata.  Transaction Tokens, the Transaction Token Service, workload identity credentials, and actor classification are outside the base.  For an end-to-end base flow, start with the Cross-Domain Delegation Example appendix of the editor's copy, which ends in a JWT access token.  Published and self-contained; everything else in this repository builds on it.
 
 * [Editor's Copy](https://mcguinness.github.io/draft-mcguinness-oauth-actor-profile/#go.draft-mcguinness-oauth-actor-profile.html)
 * [Datatracker Page](https://datatracker.ietf.org/doc/draft-mcguinness-oauth-actor-profile)
