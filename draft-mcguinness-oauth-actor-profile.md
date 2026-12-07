@@ -688,22 +688,12 @@ When it evaluates a token as delegated, the RS MUST:
 
 1.  Validate the token under {{Section 4 of RFC9068}}, and `nbf`, when present, under {{RFC7519}}.  Validate a `cnf.jkt` binding under {{Section 7 of RFC9449}} and a `cnf.x5t#S256` binding under {{Section 3 of RFC8705}}.  Verify that the issuer is trusted for the claims that the token carries.  For a conforming outermost actor, that includes its (`act.iss`, `act.sub`) pair ([Validating an Inbound Chain](#validate-inbound-chain)); for an actor object processed under local rules, local policy decides that trust.
 2.  Reject a token without `act` or with more visible hops than the RS's depth limit, and apply the completeness and total-depth rules of [Delegation Chains](#delegation-chains) that the RS's policy requires.  Where conformance is required ([Applicability](#applicability)), apply [Actor Object](#actor-object-structure) to every visible actor object; otherwise, the RS MAY process a nonconforming `act` under local rules without inferring semantics for absent claims.
-3.  Reject the token if a conforming outermost actor identifies the subject ([Actor Identity](#profile-invariants)).  When local policy expects `client_id` or `azp` to identify the actor, [Identifier Reconciliation](#identifier-reconciliation) applies.
-4.  For a conforming outermost actor, establish that the subject has authority for the operation and that the outermost actor, identified by its (`act.iss`, `act.sub`) pair, may exercise that authority for the subject ([Actor Authorization](#actor-authorization)).
+3.  Reject the token if a conforming outermost actor identifies the subject ([Actor Identity](#profile-invariants)).
+4.  For a conforming outermost actor, establish that the subject has authority for the operation and that the outermost actor, identified by its (`act.iss`, `act.sub`) pair, may exercise that authority for the subject ([Actor Authorization](#actor-authorization)).  When local policy expects `client_id` or `azp` to identify the actor, the actor check includes [Identifier Reconciliation](#identifier-reconciliation).
 
 The RS MUST treat a token without a top-level `cnf` claim as a bearer token even if the request carries a DPoP proof.  A token whose `cnf` carries only confirmation methods that the RS does not support fails validation.
 
-The RS MUST respond to each of the following failures as the table specifies, and MUST NOT use `insufficient_scope` for an actor-policy denial.
-
-| Failure | Response |
-|---------|----------|
-| Invalid token; missing actor information that this profile requires; a conforming outermost actor that identifies the subject; an issuer not trusted for the outermost actor's pair; an unacceptable incomplete chain; a completed check that fails to establish required completeness or total depth; excessive depth; certificate mismatch | HTTP 401, `invalid_token` |
-| DPoP proof validation failure for a `cnf.jkt`-bound token | HTTP 401 per {{Section 7 of RFC9449}} |
-| The token lacks the scope that the operation requires | HTTP 403, `insufficient_scope` ({{Section 3.1 of RFC6750}}) |
-| Any scope requirement for the operation is satisfied, and a required identifier reconciliation concludes without establishing that two identifiers identify the same entity | HTTP 403, `actor_unauthorized` |
-| Any scope requirement for the operation is satisfied, the subject has the operation's authority, and the actor check concludes without establishing that the actor may exercise it for the subject, including when the RS does not accept the token's scope as evidence that the actor may exercise the subject's authority | HTTP 403, `actor_unauthorized` |
-| A temporary failure, such as an unavailable policy, mapping, or evidence service, that prevents reconciliation, a completeness or total-depth check, or the subject or actor check from reaching a decision | A server error (HTTP 5xx), so that the client can retry |
-{: title="Resource Server Error Responses"}
+The RS MUST reject a token that fails step 1, 2, or 3 with HTTP 401 and `invalid_token` ({{Section 3.1 of RFC6750}}), except that a DPoP proof failure follows {{Section 7 of RFC9449}}.  When the token meets the operation's scope requirements, if any, and the subject has the operation's authority, but the actor check of step 4 concludes without establishing that the actor may exercise that authority, the RS MUST respond with HTTP 403 and `actor_unauthorized`, not `insufficient_scope`.  A temporary failure that prevents a check from reaching a decision is a server error (HTTP 5xx), so that the client can retry.
 
 Outside its trust domain, the RS MUST NOT reveal actor-specific reasons for a rejection beyond the error code, including in `error_description`.
 
@@ -711,10 +701,7 @@ Outside its trust domain, the RS MUST NOT reveal actor-specific reasons for a re
 
 Accepting a request as delegated under this profile requires a conforming outermost actor; an RS that accepts a token whose `act` lacks `iss` does so outside this profile.
 
-Step 4 of [Validating a Delegated Request](#validating-delegated-requests) checks that the subject has authority for the operation and that the outermost actor may exercise that authority for the subject.  If either check fails or cannot be completed, the RS MUST reject the request:
-
-*  with the response that [Validating a Delegated Request](#validating-delegated-requests) gives for that failure; or
-*  for a subject failure not listed there, as it would reject a non-delegated request.
+Step 4 of [Validating a Delegated Request](#validating-delegated-requests) checks that the subject has authority for the operation and that the outermost actor may exercise that authority for the subject.  If either check fails or cannot be completed, the RS MUST reject the request with the response that [Validating a Delegated Request](#validating-delegated-requests) gives, or, for a subject failure, as it would reject a non-delegated request.
 
 The RS can base the actor check on a delegation registered for the outermost actor's (`act.iss`, `act.sub`) pair, or on the token's `scope` when it trusts the issuer to grant that scope for the subject and actor together.
 
