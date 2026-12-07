@@ -830,7 +830,11 @@ Table of Contents
       the client's key through dpop_jkt or a DPoP proof on a pushed
       authorization request (Section 10 of [RFC9449], including
       Section 10.1 of [RFC9449]), and a redemption proof for that key;
-      or
+
+   *  on the refresh_token grant, trusted grant state that identifies it
+      as the key or certificate that the AS established for the recorded
+      outermost actor (Refresh Token Grant (Section 8.2)), together with
+      fresh proof of possession of it in the refresh request; or
 
    *  a method that a companion profile defines.
 
@@ -1531,10 +1535,14 @@ Table of Contents
 
    An AS that issues a refresh token together with a token carrying act
    MUST record that chain, with any omission marking, as part of the
-   grant.  On the refresh_token grant (Section 6 of [RFC6749]), the AS
-   MUST carry the recorded chain and marking into the refreshed token
-   unchanged, or reject the request.  It MUST NOT omit actors.  Expiry
-   of a token that carried the chain does not affect the request.
+   grant.  When the accompanying delegated access token is sender-
+   constrained, the AS MUST retain enough trusted grant state to
+   recognize the key or certificate it established for the recorded
+   outermost actor.  On the refresh_token grant (Section 6 of
+   [RFC6749]), the AS MUST carry the recorded chain and marking into the
+   refreshed token unchanged, or reject the request.  It MUST NOT omit
+   actors.  Expiry of a token that carried the chain does not affect the
+   request.
 
    Local policy decides whether the AS rechecks that it still trusts the
    issuer that asserted the recorded outermost actor's pair, and that
@@ -2046,6 +2054,13 @@ Table of Contents
    (JWT Access Token (Section 6.1.2)) limits this to requesters that
    local policy permits to exchange such tokens, but does not show that
    the prior presenter agreed to the handoff.
+
+   On the refresh_token grant, retained grant state lets the AS keep a
+   refreshed token bound to the recorded outermost actor's key when the
+   requester proves possession of that key (Refresh Token Grant
+   (Section 8.2)); it does not by itself prevent a bearer access token
+   when binding is not required and the request carries no matching
+   proof (Binding by Proposed Key (Table 6)).
 
 13.7.  Delegation Revocation
 
@@ -2609,8 +2624,9 @@ Document History
    *  Rejected an actor that identifies the subject, and made client-
       based actor identifiers stable and unique across tenants.
 
-   *  Bound tokens only to a key established as the actor's, and
-      required binding when it is requested and established.
+   *  Bound tokens only to a key established as the actor's, including
+      on refresh from retained grant state, and required binding when it
+      is requested and established.
 
    *  Gave each subject token type its continuation, rebind, and scope-
       ceiling rules, with continuation before may_act.
