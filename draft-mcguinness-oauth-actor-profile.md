@@ -134,7 +134,6 @@ The inventory access token nests the assistant, as prior actor, beneath the book
 
 The inventory service checks that Alice may check inventory and that the booking tool may do so for her.  The nested `act` records the assistant's earlier role.
 
-[Cross-Domain Delegation Example](#appendix-cross-domain) gives the requests for this flow, and [Service-to-Service Delegation Example](#appendix-service-to-service) gives a shorter flow with a resource server decision and a refresh.
 
 {{RFC8693}} leaves "the specifics of representing a composite token" to implementations ({{Section 1.1 of RFC8693}}).  Without a common profile, deployments face four interoperability gaps:
 
@@ -152,6 +151,8 @@ This document profiles `act` to close those gaps.  It defines:
 *  Extension points for companion profiles that provide additional delegation evidence.
 
 This profile applies to human, service, workload, and AI agent delegation.  The requirements of the underlying specifications, including {{RFC8693}}, {{RFC9068}}, and {{RFC9449}}, continue to apply unless this document states otherwise.
+
+[Cross-Domain Delegation Example](#appendix-cross-domain) gives the requests for this flow, and [Service-to-Service Delegation Example](#appendix-service-to-service) gives a shorter flow with a resource server decision and a refresh.
 
 ## Relationship to Related Work
 
