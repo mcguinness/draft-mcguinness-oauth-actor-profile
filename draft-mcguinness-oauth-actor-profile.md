@@ -737,7 +737,7 @@ The RS can base the actor check on a delegation registered for the pair, or on t
 
 ## Token Introspection {#token-introspection}
 
-When an RS uses token introspection ({{RFC7662}}) for delegated tokens, the AS MUST return the actor information that the RS needs to process the token as it would the equivalent JWT.  For an active delegated token, the response contains:
+When an RS uses token introspection ({{RFC7662}}) for delegated tokens, the response for an active delegated token contains:
 
 *  `sub`: REQUIRED.  The subject.
 *  `act`: REQUIRED.  The actor object, structured as in the JWT form ([Actor Object](#actor-object-structure)).
