@@ -659,7 +659,7 @@ A DPoP proof that redeems a code bound to its key ({{Section 10 of RFC9449}}) as
 
 ## Refresh Token Grant {#refresh-token-grant}
 
-An AS that issues a refresh token together with a token carrying `act` MUST record that chain, with any omission marking, as part of the grant.  On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the recorded chain and marking into the refreshed token unchanged, or reject the request.  It MUST NOT omit actors.  Expiry of a token that carried the chain does not affect the request.
+An AS that issues a refresh token together with a token carrying `act` MUST record that chain, with any omission marking, as part of the grant.  When the accompanying delegated access token is sender-constrained, the AS MUST retain enough trusted grant state to recognize the key or certificate it established for the recorded outermost actor.  On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the recorded chain and marking into the refreshed token unchanged, or reject the request.  It MUST NOT omit actors.  Expiry of a token that carried the chain does not affect the request.
 
 Local policy decides whether the AS rechecks that it still trusts the issuer that asserted the recorded outermost actor's pair, and that the chain is within its current depth limit.  A failed recheck makes the refresh token unusable: the AS uses `invalid_grant` on the `refresh_token` grant and `invalid_request` on Token Exchange.  A temporary failure that prevents a recheck is a server error.
 
