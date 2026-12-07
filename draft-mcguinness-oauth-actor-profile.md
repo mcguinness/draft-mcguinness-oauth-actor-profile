@@ -447,6 +447,7 @@ Token Exchange continuation follows [Presenter Transitions](#token-exchange-pres
 The first row narrows the following:
 
 *  {{Section 5 of RFC9449}}, which lets an AS issue an access token that is not DPoP-bound;
+*  {{Section 9.11.1.2.1 of I-D.ietf-oauth-identity-assertion-authz-grant}}, which lets the AS issue an access token that is not DPoP-bound for an ID-JAG whose `cnf` the proof matches;
 *  {{Sections 9.11.1.2.3 and 9.11.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}, which let the AS choose either token type for an ID-JAG without `cnf`; and
 *  {{Section 6 of I-D.parecki-oauth-jwt-dpop-grant}}, which lets the AS issue a bearer access token on `jwt-dpop` redemption.
 
@@ -654,7 +655,7 @@ Direct redemption carries the assertion's chain forward ([Identifying the Actor]
 *  the authenticated client matches the outermost (`act.iss`, `act.sub`) under [Identifier Reconciliation](#identifier-reconciliation); or
 *  the assertion names that client as an authorized redeemer under its grant profile, as an ID-JAG's `client_id` claim does ({{Section 4.4.1 of I-D.ietf-oauth-identity-assertion-authz-grant}}).
 
-The grant profile's client-binding rules also apply.  Naming a client as a redeemer authorizes it to redeem the grant, not to act as the grant's actor.  The designation alone does not establish that the client may continue as the actor in Token Exchange.  A binding request on direct redemption fails with `invalid_request` unless the AS has independent evidence that the key is the actor's ([Presenter Binding](#delegated-pop-validation)).  When the actor identifier and the client registration identify the same entity, a trusted mapping ([Identifier Reconciliation](#identifier-reconciliation)) makes the client the actor.
+The grant profile's client-binding rules also apply.  Naming a client as a redeemer authorizes it to redeem the grant, not to act as the grant's actor.  The designation alone does not establish that the client may continue as the actor in Token Exchange.  For an assertion without a top-level `cnf`, a binding request on direct redemption fails with `invalid_request` unless the AS has independent evidence that the key is the actor's ([Presenter Binding](#delegated-pop-validation)).  When the actor identifier and the client registration identify the same entity, a trusted mapping ([Identifier Reconciliation](#identifier-reconciliation)) makes the client the actor.
 
 An assertion is pre-chained when its actor object contains a nested `act`, or when an omission marking that the AS recognizes shows that prior actors were omitted.  An AS that does not accept pre-chained assertions MUST reject one with `invalid_grant`.
 
@@ -662,7 +663,7 @@ An assertion is pre-chained when its actor object contains a nested `act`, or wh
 
 When the grant profile or local policy requires a DPoP- or mTLS-bound grant, the assertion MUST carry `cnf.jkt` or `cnf.x5t#S256`, respectively; otherwise, the AS rejects the request with `invalid_grant`.
 
-When the assertion carries `cnf.jkt` or `cnf.x5t#S256`, the AS MUST verify the request's proof against that member as the issuer set it and MUST NOT substitute a locally registered key or certificate.  The AS MUST reject a request whose required proof is missing or does not match: with `invalid_grant` for a mismatch and with the missing-proof error of [Token Endpoint Errors](#actor-profile-error-responses) for a missing proof.  For DPoP, the AS validates the proof as {{I-D.parecki-oauth-jwt-dpop-grant}} and {{RFC9449}} specify for the grant type in use.
+When the assertion carries `cnf.jkt` or `cnf.x5t#S256`, the AS MUST verify the request's proof against that member as the issuer set it and MUST NOT substitute a locally registered key or certificate.  The AS MUST reject a request whose required proof is missing or does not match: with `invalid_grant` for a mismatch and with the missing-proof error of [Token Endpoint Errors](#actor-profile-error-responses) for a missing proof.  For DPoP, the AS validates the proof as {{I-D.parecki-oauth-jwt-dpop-grant}} and {{RFC9449}} specify for the grant type in use.  On direct `jwt-dpop` redemption, a DPoP proof that the AS validates against the assertion's `cnf.jkt` also asks for an access token bound to that key ([Presenter Binding](#delegated-pop-validation)).
 
 A certificate-bound assertion is redeemed with `jwt-bearer` ({{Section 9.11.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}).  An issuer SHOULD therefore issue a certificate-bound assertion only for an AS that it knows enforces the assertion's certificate binding on every enabled path that accepts the assertion.  Support for mTLS client authentication alone does not show that; a trust agreement or explicit configuration can.
 
