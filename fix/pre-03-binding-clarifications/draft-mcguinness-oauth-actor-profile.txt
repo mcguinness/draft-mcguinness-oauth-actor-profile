@@ -779,12 +779,14 @@ Table of Contents
    When the request establishes a new actor, the AS MUST confirm under
    local policy that the actor is authorized to act for the subject.
    When the request carries a chain forward, the AS SHOULD evaluate the
-   preserved relationship.  The AS MUST reject the request with
-   actor_unauthorized if local policy prohibits the relationship or a
-   completed check fails to confirm a required relationship.  On the
-   refresh_token grant, for that rejection and for a delegation
-   requirement that the request fails (Identifying the Actor
-   (Section 5.2)), it uses instead:
+   preserved relationship.  The AS MUST reject the request if local
+   policy prohibits the relationship or a required check does not
+   establish it.  A temporary failure that prevents a required check
+   from completing is a server error (Token Endpoint Errors
+   (Section 10)); otherwise, the AS rejects the request with
+   actor_unauthorized.  On the refresh_token grant, for that rejection
+   and for a delegation requirement that the request fails (Identifying
+   the Actor (Section 5.2)), it uses instead:
 
    *  invalid_grant when no refresh under that grant can succeed for
       that reason, for example because a delegation or policy rule on
@@ -799,8 +801,6 @@ Table of Contents
    SHOULD refuse to issue a token that relies on it, including on
    continuation and refresh.  When AS policy requires a revocation
    check, the AS MUST make it wherever the delegation sits in the chain.
-   A temporary failure that prevents a required check from completing is
-   a server error (Token Endpoint Errors (Section 10)).
 
    A new actor identifies the subject in either of these cases:
 
@@ -935,17 +935,19 @@ Table of Contents
    Transitions (Section 6.4) gives the rule for Token Exchange rebind.
 
    Binding is required when the grant, a grant profile, or local policy
-   requires it.  A grant profile that binds to a valid proof's key, as
-   Section 9.11.1.1 of [I-D.ietf-oauth-identity-assertion-authz-grant]
-   does for an ID-JAG, requires binding when the request carries a valid
-   proof.  On direct redemption of a JWT assertion grant without a top-
-   level cnf, a request that asks for binding in any of the ways above
-   also requires it.  Otherwise, registration for certificate-bound
-   access tokens asks for binding but does not by itself require it
-   (Section 3.4 of [RFC8705]).  When dpop_bound_access_tokens is true,
-   the AS requires a valid DPoP proof on every token request (Sections 5
-   and 5.2 of [RFC9449]).  This registration alone does not require a
-   DPoP-bound access token.
+   requires it.  For ID-JAG issuance, a valid DPoP proof requires a
+   bound ID-JAG (Section 9.11.1.1 of
+   [I-D.ietf-oauth-identity-assertion-authz-grant]); the ID-JAG profile
+   also permits certificate binding (Section 9.11.2.1 of
+   [I-D.ietf-oauth-identity-assertion-authz-grant]).  On direct
+   redemption of a JWT assertion grant without a top-level cnf, a
+   request that asks for binding in any of the ways above also requires
+   it.  Otherwise, registration for certificate-bound access tokens asks
+   for binding but does not by itself require it (Section 3.4 of
+   [RFC8705]).  When dpop_bound_access_tokens is true, the AS requires a
+   valid DPoP proof on every token request (Sections 5 and 5.2 of
+   [RFC9449]).  This registration alone does not require a DPoP-bound
+   access token.
 
    Token Exchange continuation follows Presenter Transitions
    (Section 6.4).  For any other request, the proposed key is the key or
@@ -984,11 +986,11 @@ Table of Contents
     +---------------+-------------------------------------------------+
     | None proposed | MUST reject the request with invalid_request    |
     | or not        | unless the output's specification explicitly    |
-    | established,  | permits an unbound output, as Section 9.11.1.1  |
-    | binding not   | of                                              |
+    | established,  | permits an unbound output, as Sections 9.11.1.1 |
+    | binding not   | and 9.11.2.1 of                                 |
     | required, for | [I-D.ietf-oauth-identity-assertion-authz-grant] |
-    | a token whose | does for an ID-JAG requested without a proof    |
-    | token_type is |                                                 |
+    | a token whose | do for an ID-JAG when neither DPoP nor mTLS     |
+    | token_type is | binding applies                                 |
     | N_A (Section  |                                                 |
     | 2.2.1 of      |                                                 |
     | [RFC8693])    |                                                 |
