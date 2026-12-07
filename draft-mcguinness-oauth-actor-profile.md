@@ -103,7 +103,7 @@ This document defines a common representation of delegated actors in OAuth JSON 
 
 When a service calls an API on behalf of a subject, the API needs to determine whether the subject has authority for the operation and whether the service may exercise that authority for the subject.  A single OAuth client registration can serve several actors, so `client_id` alone cannot answer the second question.
 
-OAuth 2.0 Token Exchange {{RFC8693}} defines the `act` claim for the current actor and permits nested `act` objects for prior actors.  This profile identifies the current actor by the outermost (`act.iss`, `act.sub`) pair.  The top-level `sub` identifies the subject.  When a delegated token is sender-constrained, its top-level `cnf` identifies the current actor's key or certificate.
+OAuth 2.0 Token Exchange {{RFC8693}} defines the `act` claim for the current actor and permits nested `act` objects for prior actors.  {{RFC8693}} permits an actor object to omit `iss`.  This profile requires both `act.iss` and `act.sub` so that recipients can identify the actor in its namespace.  The top-level `sub` identifies the subject.  When a delegated token is sender-constrained, its top-level `cnf` identifies the current actor's key or certificate.
 
 Alice authorizes a travel assistant to book a trip.  Her enterprise authorization server issues an Identity Assertion JWT Authorization Grant (ID-JAG) naming the assistant as actor.  The assistant redeems the grant for an access token and calls the travel provider's booking tool.  To check inventory, the booking tool presents its own credential and exchanges that access token for one addressed to the inventory service.  Alice remains the subject throughout.  The booking tool becomes the current actor on the final exchange.
 
@@ -135,7 +135,7 @@ The inventory access token nests the assistant, as prior actor, beneath the book
 The inventory service checks that Alice may check inventory and that the booking tool may do so for her.  The nested `act` records the assistant's earlier role.
 
 
-{{RFC8693}} defines how to represent current and prior actors.  It leaves open how an issuer establishes an actor from a credential, preserves that identity across token types, and binds the resulting token to the presenter.  Deployments also need a way to advertise support for those rules.
+{{RFC8693}} leaves open how an issuer establishes an actor from a credential, preserves that identity across token types, and binds the resulting token to the presenter.  Deployments also need a way to advertise support for those rules.
 
 This document defines:
 
