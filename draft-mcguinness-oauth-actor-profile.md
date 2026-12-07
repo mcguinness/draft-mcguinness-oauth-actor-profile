@@ -257,7 +257,7 @@ The (`act.iss`, `act.sub`) pair is the actor's canonical identifier.  An actor i
 
 An outermost actor identifies the subject in either of these cases:
 
-*  its pair equals the token's (`iss`, `sub`) in a namespace in which that pair is unique; or
+*  its pair exactly equals the token's (`iss`, `sub`); or
 *  [Identifier Reconciliation](#identifier-reconciliation), using any validated tenant context, establishes that the actor and the subject identify the same entity.
 
 A token whose outermost actor identifies the subject does not represent delegation; [Validating an Inbound Chain](#validate-inbound-chain), [Constructing the Issued Chain](#determine-output-chain), and [Validating a Delegated Request](#validating-delegated-requests) reject it.
