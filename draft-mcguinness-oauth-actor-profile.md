@@ -567,7 +567,13 @@ A client can present one assertion as both `client_assertion` and `actor_token`.
 
 ### JWT Access Token as Actor Credential {#jwt-access-token-as-actor-token}
 
-A JWT access token without `act` makes a service or workload the actor.  The AS validates it under {{RFC9068}} and MUST reject the request with `invalid_request` unless local policy trusts its issuer for the actor's identity.  The AS MUST reject the request with `invalid_request` unless a value of the token's `aud` identifies an audience that the AS accepts for actor credentials.  The AS MUST NOT reject the token solely because `aud` omits the AS's token endpoint.  A token without a top-level `cnf` is acceptable only when its `sub` identifies the authenticated client under [Identifier Reconciliation](#identifier-reconciliation); otherwise, the AS MUST reject the request with `invalid_request`.
+The AS validates a JWT access token without `act` under {{RFC9068}} and MUST reject the request with `invalid_request` when:
+
+*  local policy does not trust its issuer for the actor's identity;
+*  no value of its `aud` identifies an audience that the AS accepts for actor credentials; or
+*  it has no top-level `cnf`, and its `sub` does not identify the authenticated client under [Identifier Reconciliation](#identifier-reconciliation).
+
+The AS MUST NOT reject the token solely because `aud` omits the AS's token endpoint.
 
 ## Authorized Actor Claim {#may-act}
 
