@@ -1172,7 +1172,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Rewrote the processing as one issuance procedure for every grant, with each grant section defining only its inputs.
 * Applied the profile only where it is required or elected, and only to inputs that have a validation profile.
 * Rejected an actor that identifies the subject, and made client-based actor identifiers stable and unique across tenants.
-* Bound tokens only to a key established as the actor's, and required binding when it is requested and established.
+* Bound tokens only to a key established as the actor's, including on refresh from retained grant state, and required binding when it is requested and established.
 * Gave each subject token type its continuation, rebind, and scope-ceiling rules, with continuation before `may_act`.
 * Added a redeemer check for unbound assertion grants and separated issuer authority from local actor policy.
 * Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.
