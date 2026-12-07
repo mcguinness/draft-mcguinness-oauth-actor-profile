@@ -274,7 +274,7 @@ Delegation chains MUST use nested `act` objects ({{Section 4.1 of RFC8693}}).  E
 
 A hop is visible to a recipient when it appears in the chain as received, after any omission ([Omitting Prior Actors](#omit-prior-actors)) or filtering by an introspection server.  A recognized omission marking or a `chain_complete` value of `false` shows that the chain as delivered is incomplete.  A recipient establishes that a chain is complete only from a trusted positive assertion, such as `chain_complete: true` in an introspection response ([Token Introspection](#token-introspection)) or an assertion that an applicable profile or trust agreement defines, or from such a profile or agreement whose guarantee covers the chain as delivered to that recipient, including any introspection filtering.  It MUST NOT otherwise treat a chain as complete; neither a chain's shape nor the absence of an omission marking shows completeness, because an issuer that carries every actor it receives can still have received an incomplete chain.
 
-Implementations MUST set and enforce a local maximum on the number of visible hops (the depth limit), and can also limit total depth or require a complete chain.  A recipient MUST reject as invalid an inbound chain that fails any of these policies that it applies:
+Implementations MUST set and enforce a local maximum on the number of visible hops (the depth limit), and can also limit total depth or require a complete chain.  An implementation MUST reject a chain that fails an applicable policy in the following table.
 
 | Policy | The chain passes only when | A chain known to be incomplete |
 |---|---|---|
@@ -283,7 +283,7 @@ Implementations MUST set and enforce a local maximum on the number of visible ho
 | Complete chain | It is established as complete. | Fails. |
 {: #chain-policies title="Depth and Completeness Policies"}
 
-For a chain that an AS recorded for a refresh token it issued, local policy determines whether the AS rechecks its current depth limit ([Refresh Token Grant](#refresh-token-grant)).
+For a chain that an AS recorded for a refresh token it issued, local policy determines whether the AS rechecks the chain's visible hops against its current depth limit ([Refresh Token Grant](#refresh-token-grant)); this exception does not extend to the other policies in the table.
 
 Depth 1 is the interoperable minimum.  On a path configured to extend an inherited chain, an issuer MUST NOT reject an otherwise permitted extension from visible depth 1 to visible depth 2 solely because of the depth limit.  On a path configured to accept nested chains, a recipient MUST NOT reject an otherwise valid chain of visible depth 2 solely because of the depth limit.  Cross-domain multi-hop implementations SHOULD support depth 4 or greater; local policy can still deny a particular delegation.
 
