@@ -269,20 +269,22 @@ String similarity and shared naming patterns satisfy neither condition.  If neit
 
 Delegation chains MUST use nested `act` objects ({{Section 4.1 of RFC8693}}).  Each `act` object is a hop, and the number of hops is the chain's depth.  A token carries one linear chain; concurrent delegations use separate tokens.  In a complete chain, the innermost object identifies the first actor that the subject authorized.  The inbound chain is the entire `act` structure that an inbound token carries.
 
-A hop is visible to a recipient when it appears in the chain as received, after any omission ([Omitting Prior Actors](#omit-prior-actors)) or filtering by an introspection server.  A recognized omission marking or a `chain_complete` value of `false` establishes that the chain as delivered is incomplete, even when a profile or trust agreement generally promises complete chains.  A recipient establishes that a chain is complete only from a trusted positive assertion, such as `chain_complete: true` in an introspection response ([Token Introspection](#token-introspection)) or an assertion that an applicable profile or trust agreement defines, or from such a profile or agreement whose guarantee covers the chain as delivered to that recipient, including any introspection filtering.  It MUST NOT otherwise treat a chain as complete; neither a chain's shape nor the absence of an omission marking shows completeness, because an issuer that carries every actor it receives can still have received an incomplete chain.
+A hop is visible to a recipient when it appears in the chain as received, after any omission ([Omitting Prior Actors](#omit-prior-actors)) or filtering by an introspection server.  A recognized omission marking or a `chain_complete` value of `false` shows that the chain as delivered is incomplete, even when a profile or trust agreement generally promises complete chains.  A chain is established as complete only by:
 
-Implementations MUST set and enforce a local maximum on the number of visible hops (the depth limit), and can also limit total depth or require a complete chain.  An implementation MUST reject a chain that fails an applicable policy in the following table.
+*  a trusted positive assertion, such as `chain_complete: true` in an introspection response ([Token Introspection](#token-introspection)) or an assertion that an applicable profile or trust agreement defines; or
+*  a profile or trust agreement whose guarantee covers the chain as delivered to the recipient, including any introspection filtering.
 
-| Policy | The chain passes only when | A chain known to be incomplete |
-|---|---|---|
-| Depth limit | Its visible hops are within the limit. | Passes or fails on its visible hops. |
-| Total-depth limit | It is established as complete and is within the limit, or trusted evidence shows that its total depth, including every hidden actor, is within the limit. | Passes only with that evidence. |
-| Complete chain | It is established as complete. | Fails. |
-{: #chain-policies title="Depth and Completeness Policies"}
+A recipient MUST NOT otherwise treat a chain as complete: an issuer that carries every actor it receives can still have received an incomplete chain, so neither a chain's shape nor the absence of an omission marking shows completeness.
 
-For a chain that an AS recorded for a refresh token it issued, local policy determines whether the AS rechecks the chain's visible hops against its current depth limit ([Refresh Token Grant](#refresh-token-grant)); this exception does not extend to the other policies in the table.
+Implementations MUST set and enforce a local maximum on the number of visible hops (the depth limit), and can also require a complete chain or limit total depth.  A chain passes:
 
-Depth 1 is the interoperable minimum.  On a path configured to extend an inherited chain, an issuer MUST NOT reject an otherwise permitted extension from visible depth 1 to visible depth 2 solely because of the depth limit.  On a path configured to accept nested chains, a recipient MUST NOT reject an otherwise valid chain of visible depth 2 solely because of the depth limit.  Cross-domain multi-hop implementations SHOULD support depth 4 or greater; local policy can still deny a particular delegation.
+*  the depth limit when its visible hops are within it, even when the chain is known to be incomplete;
+*  a complete-chain requirement only when it is established as complete; and
+*  a total-depth limit only when it is established as complete and within the limit, or when trusted evidence shows that its total depth, including every hidden actor, is within the limit.
+
+An implementation MUST reject a chain that fails any of these policies that it applies.  On the `refresh_token` grant, local policy determines whether the AS rechecks a recorded chain's visible hops against its current depth limit ([Refresh Token Grant](#refresh-token-grant)); the other policies still apply.
+
+Depth 1 is the interoperable minimum.  On a path configured to extend an inherited chain, an issuer MUST NOT reject an otherwise permitted extension from visible depth 1 to visible depth 2 solely because of the depth limit; on a path configured to accept nested chains, a recipient MUST NOT reject an otherwise valid chain of visible depth 2 for that reason alone.  Cross-domain multi-hop implementations SHOULD support depth 4 or greater; local policy can still deny a particular delegation.
 
 ## Omitting Prior Actors {#omit-prior-actors}
 
