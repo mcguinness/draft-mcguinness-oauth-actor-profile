@@ -695,12 +695,12 @@ Outside its trust domain, the RS MUST NOT reveal actor-specific reasons for a re
 
 Accepting a request as delegated under this profile requires a conforming outermost actor; an RS that accepts a token whose `act` lacks `iss` does so outside this profile.
 
-If the subject or actor check ([Validating a Delegated Request](#validating-delegated-requests)) fails or cannot be completed, the RS MUST reject the request:
+Step 4 of [Validating a Delegated Request](#validating-delegated-requests) checks that the subject has authority for the operation and that the outermost actor may exercise that authority for the subject.  If either check fails or cannot be completed, the RS MUST reject the request:
 
 *  with the response that [Validating a Delegated Request](#validating-delegated-requests) gives for that failure; or
 *  for a subject failure not listed there, as it would reject a non-delegated request.
 
-The RS can base the actor check on a delegation registered for the pair, or on the token's `scope` when it trusts the issuer to grant that scope for the subject and actor together.
+The RS can base the actor check on a delegation registered for the outermost actor's (`act.iss`, `act.sub`) pair, or on the token's `scope` when it trusts the issuer to grant that scope for the subject and actor together.
 
 ## Token Introspection {#token-introspection}
 
