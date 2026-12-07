@@ -805,8 +805,9 @@ A companion profile MAY define top-level claims, metadata parameters, and intros
 
 | Extension | The companion profile specifies |
 |---|---|
-| Input type | How an issuer recognizes it unambiguously ({{Section 3.12 of RFC8725}}), including when other types share its token type URI; its validation; its issuer check, or that it has none; its replay protection, or that it has none; whether a proof of its binding also asks for a bound output; and, for an `actor_token`, how exactly one credential type applies and how the validated credential yields (`act.iss`, `act.sub`) |
+| Input type | How an issuer recognizes it unambiguously ({{Section 3.12 of RFC8725}}), including when other types share its token type URI; its validation; its issuer check, or that it has none; its replay protection, or that it has none; and whether a proof of its binding also asks for a bound output |
 | `subject_token` type | The input-type items; its row of [Subject Tokens](#subject-token-rules); whether rebind is prohibited, requires proof of the input's binding, or supersedes it; and, if rebind requires proofs of both the input's binding and a different output key, how both are conveyed and validated, or that the profile excludes that case |
+| `actor_token` type | The input-type items; how exactly one credential type applies; and how the validated credential yields (`act.iss`, `act.sub`) |
 | Grant type | The input-type items; its input-validation error; and whether redemption carries the chain forward or can establish a new actor |
 | Output type | That its issuers follow [Issuing a Delegated Token](#issuance); where `act` and the binding appear; how recipients identify its issuer and validate its binding; and whether an unbound output is permitted |
 | Source of a new actor | The requests to which it applies; how it authenticates the actor, sets (`act.iss`, `act.sub`), and proves the new presenter |
@@ -836,9 +837,7 @@ An attacker who can inject or forge `act` claims can impersonate any actor and e
 
 ## Self-Issued Grants {#security-self-issued-grants}
 
-In a self-issued JWT assertion grant, the actor is the grant's issuer and asserts its own delegation.  No upstream AS vouches for the actor or the delegation, so the grant alone would let an attacker assert any (subject, actor) pair.  This profile therefore rejects such grants by default.
-
-When self-issued grants are enabled, this profile requires an independent delegation basis, and it requires single use unless the enabling specification expressly permits repeated redemption of a sender-constrained grant ([JWT Assertion Grants](#jwt-assertion-grants)).  The enabling specification or policy defines the other controls, such as keys pinned for the self-issuing party.  The AS accepts such grants only within its own trust domain ([JWT Assertion Grants](#jwt-assertion-grants)).
+In a self-issued JWT assertion grant, the actor is the grant's issuer and asserts its own delegation.  No upstream AS vouches for the actor or the delegation, so the grant alone would let an attacker assert any (subject, actor) pair.  This profile therefore rejects such grants unless they are enabled, and then requires an independent delegation basis, acceptance only within the AS's own trust domain ([Delegation in the Assertion](#grant-delegation)), and single use as [Grant Binding and Replay](#grant-binding-replay) specifies.  The enabling specification or policy defines the other controls, such as keys pinned for the self-issuing party.
 
 ## Confused Deputy and Authorization Bypass
 
@@ -846,7 +845,7 @@ An RS that evaluates only `sub` when `act` is present lets an actor exploit the 
 
 ## Shared Client Registrations
 
-When several actors share one client registration, a JWT client assertion and the `may_act` path name the shared client, so recipients cannot tell those actors apart.  An actor credential that names each actor, such as a JWT access token issued to each, gives each a distinct (`act.iss`, `act.sub`) pair.  Likewise, when a client that is not the actor redeems an unbound JWT assertion grant as its named redeemer ([Delegation in the Assertion](#grant-delegation)), a bearer token that it receives names the grant's actor as presenter, but that client holds it.
+When actors that share one client registration do not each present an actor credential that names them ([Actor Tokens](#actor-tokens)), recipients cannot tell those actors apart.  Likewise, when a client that is not the actor redeems an unbound JWT assertion grant as its named redeemer ([Delegation in the Assertion](#grant-delegation)), a bearer token that it receives names the grant's actor as presenter, but that client holds it.
 
 ## Subject Namespace Translation {#subject-namespace-translation}
 
@@ -862,7 +861,7 @@ Revoking a token ({{RFC7009}}) does not revoke the delegation behind it or the t
 
 # Privacy Considerations {#privacy}
 
-A delegation chain can reveal user behavior, enterprise topology, software suppliers, and internal tool composition.  An issuer controls that disclosure through the audiences it issues delegated tokens to and the extension members it puts in actor objects that it creates.  Issuers SHOULD include in an actor object they create only the optional information that the token's recipients need.  Inherited actor objects are copied unchanged unless omission is permitted ([Omitting Prior Actors](#omit-prior-actors)), and introspection can filter inner actors for a particular recipient ([Token Introspection](#token-introspection)).
+A delegation chain can reveal user behavior, enterprise topology, software suppliers, and internal tool composition.  An issuer controls that disclosure through the audiences of its delegated tokens and the extension members of actor objects that it creates.  Issuers SHOULD include in an actor object they create only the optional information that the token's recipients need.  Inherited actor objects are copied unchanged unless omission is permitted ([Omitting Prior Actors](#omit-prior-actors)), and introspection can filter inner actors for a particular recipient ([Token Introspection](#token-introspection)).
 
 Pairwise subject identifiers reduce correlation across relying parties.  An identifier that is never reassigned prevents a later entity from inheriting an earlier entity's identity.
 
