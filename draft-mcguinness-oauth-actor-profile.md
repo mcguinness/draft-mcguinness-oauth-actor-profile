@@ -115,7 +115,7 @@ Alice authorizes a travel assistant to book a trip.  Her enterprise authorizatio
 | Inventory access token | Alice | Booking tool | Assistant | ToolJKT |
 {: #illustrative-use-case title="Tokens in the Travel-Booking Flow"}
 
-The inventory access token nests the assistant, as prior actor, beneath the booking tool:
+The following excerpt shows the subject and actor claims in the inventory access token.
 
 ~~~json
 {
