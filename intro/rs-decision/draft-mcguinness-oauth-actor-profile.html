@@ -1397,8 +1397,8 @@ svg {
 <a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
       </h2>
 <p id="section-1-1">When a service calls an API on behalf of a subject, the API needs to determine whether the subject has authority for the operation and whether the service may exercise that authority for the subject.  A single OAuth client registration can serve several actors, so <code>client_id</code> alone cannot answer the second question.<a href="#section-1-1" class="pilcrow">¶</a></p>
-<p id="section-1-2">OAuth 2.0 Token Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> defines the <code>act</code> claim for the current actor and permits nested <code>act</code> objects for prior actors.  This profile identifies the current actor by the outermost (<code>act.iss</code>, <code>act.sub</code>) pair.  The top-level <code>sub</code> identifies the subject.  When a delegated token is sender-constrained, its top-level <code>cnf</code> identifies the current actor's key or certificate.<a href="#section-1-2" class="pilcrow">¶</a></p>
-<p id="section-1-3">Alice authorizes a travel assistant to book a trip.  Her enterprise authorization server issues an Identity Assertion JWT Authorization Grant (ID-JAG) naming the assistant as actor.  The assistant redeems the grant for an access token and calls the travel provider's booking tool.  To check inventory, the booking tool presents its own credential and exchanges that access token for one addressed to the inventory service.  Alice remains the subject throughout.  The booking tool becomes the current actor on the final exchange.<a href="#section-1-3" class="pilcrow">¶</a></p>
+<p id="section-1-2">OAuth 2.0 Token Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> defines the <code>act</code> claim for the current actor and permits nested <code>act</code> objects for prior actors.  <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> permits an actor object to omit <code>iss</code>.  This profile requires both <code>act.iss</code> and <code>act.sub</code> so that recipients can identify the actor in its namespace.  The top-level <code>sub</code> identifies the subject.  When a delegated token is sender-constrained, its top-level <code>cnf</code> identifies the current actor's key or certificate.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-3">Alice authorizes a travel assistant to book a trip.  Her enterprise authorization server issues an Identity Assertion JWT Authorization Grant (ID-JAG) naming the assistant as actor.  The assistant redeems the grant at the travel provider's authorization server and uses the access token to call the booking tool.  To check inventory, the booking tool presents its own credential and exchanges that access token for one addressed to the inventory service.  Alice remains the subject throughout.  The booking tool becomes the current actor on the final exchange.<a href="#section-1-3" class="pilcrow">¶</a></p>
 <span id="name-tokens-in-the-travel-bookin"></span><div id="illustrative-use-case">
 <table class="center" id="table-1">
         <caption>
@@ -1446,7 +1446,7 @@ svg {
         </tbody>
       </table>
 </div>
-<p id="section-1-5">The inventory access token nests the assistant, as prior actor, beneath the booking tool:<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-5">The following excerpt shows the subject and actor claims in the inventory access token.<a href="#section-1-5" class="pilcrow">¶</a></p>
 <span id="name-delegation-chain-in-the-inv"></span><div id="travel-act-chain">
 <figure id="figure-1">
         <div class="lang-json sourcecode" id="section-1-6.1">
@@ -1469,7 +1469,7 @@ svg {
         </figcaption></figure>
 </div>
 <p id="section-1-7">The inventory service checks that Alice may check inventory and that the booking tool may do so for her.  The nested <code>act</code> records the assistant's earlier role.<a href="#section-1-7" class="pilcrow">¶</a></p>
-<p id="section-1-8"><span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> defines how to represent current and prior actors.  It leaves open how an issuer establishes an actor from a credential, preserves that identity across token types, and binds the resulting token to the presenter.  Deployments also need a way to advertise support for those rules.<a href="#section-1-8" class="pilcrow">¶</a></p>
+<p id="section-1-8"><span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> leaves open how an issuer establishes an actor from a credential, preserves that identity across token types, and binds the resulting token to the presenter.  Deployments also need a way to advertise support for those rules.<a href="#section-1-8" class="pilcrow">¶</a></p>
 <p id="section-1-9">This document defines:<a href="#section-1-9" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-1-10.1">
