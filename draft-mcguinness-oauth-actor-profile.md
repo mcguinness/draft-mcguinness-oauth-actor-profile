@@ -162,7 +162,7 @@ This document uses the OAuth terminology defined in {{RFC6749}} and {{RFC8693}}.
 This document uses the following terms:
 
 Actor:
-: A party that acts for the subject.  A delegated token identifies the current actor in its top-level `act` object and any prior actors in the `act` objects nested within it.  The current actor makes the request and is called the outermost actor.
+: A party that acts for the subject.  A delegated token identifies the current actor in its top-level `act` object and any prior actors in the `act` objects nested within it.  The current actor is called the outermost actor.
 
 Subject:
 : The principal whose authorization is exercised, identified by the token's `sub` claim.
