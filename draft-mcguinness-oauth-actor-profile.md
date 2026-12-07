@@ -369,7 +369,7 @@ When the request establishes a new actor, the AS MUST confirm under local policy
 *  `invalid_grant` when the recorded delegation can no longer authorize any refresh under that grant, for example because a delegation or policy rule on which the grant depends has been revoked or removed; or
 *  `invalid_scope` or `invalid_target` when the grant remains usable but the requested scope or resource is the reason for the rejection.
 
-An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse to issue a token that relies on it, including on continuation and refresh.  When AS policy requires a revocation check, the AS MUST make it wherever the delegation sits in the chain.  A required check that cannot complete leaves the relationship unconfirmed; a temporary failure is a server error ([Delegation Revocation](#delegation-revocation)).
+An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse to issue a token that relies on it, including on continuation and refresh.  When AS policy requires a revocation check, the AS MUST make it wherever the delegation sits in the chain.  A required check that cannot complete leaves the relationship unconfirmed; a temporary failure is a server error ([Token Endpoint Errors](#actor-profile-error-responses)).
 
 A new actor identifies the subject in either of these cases:
 
@@ -495,7 +495,7 @@ For an ID-JAG, the following also apply:
 
 ### JWT Access Token {#jwt-access-token-as-subject-token}
 
-A JWT access token uses `subject_token_type=urn:ietf:params:oauth:token-type:access_token`.  The AS validates it under {{Section 4 of RFC9068}}, and `nbf`, when present, under {{RFC7519}}; it requires the `sub` and `jti` claims of {{Section 2.2 of RFC9068}}.  [Validating an Inbound Chain](#validate-inbound-chain) gives the issuer-trust check for any chain that it carries.  The AS MUST reject the request with `invalid_request` unless a value of the token's `aud` identifies an audience that local policy permits the requester to use in a subject token from that issuer.  The AS MUST NOT reject the token solely because `aud` omits the AS's token endpoint.
+A JWT access token uses `subject_token_type=urn:ietf:params:oauth:token-type:access_token`.  The AS validates it under {{Section 4 of RFC9068}}, using the subject-token audience check below in place of the RS audience check ([Token Exchange](#token-exchange-processing)).  It validates `nbf`, when present, under {{RFC7519}} and requires the `sub` and `jti` claims of {{Section 2.2 of RFC9068}}.  [Validating an Inbound Chain](#validate-inbound-chain) gives the issuer-trust check for any chain that it carries.  The AS MUST reject the request with `invalid_request` unless a value of the token's `aud` identifies an audience that local policy permits the requester to use in a subject token from that issuer.  The AS MUST NOT reject the token solely because `aud` omits the AS's token endpoint.
 
 ### ID Token {#id-tokens}
 
@@ -559,7 +559,7 @@ A client can present one assertion as both `client_assertion` and `actor_token`.
 
 ### JWT Access Token as Actor Credential {#jwt-access-token-as-actor-token}
 
-The AS validates a JWT access token without `act` under {{RFC9068}} and MUST reject the request with `invalid_request` when:
+The AS validates a JWT access token without `act` under {{RFC9068}}, using the actor-token audience check below in place of the RS audience check ([Token Exchange](#token-exchange-processing)).  The AS MUST reject the request with `invalid_request` when:
 
 *  local policy does not trust its issuer for the actor's identity;
 *  no value of its `aud` identifies an audience that the AS accepts for actor credentials; or
