@@ -577,7 +577,7 @@ A client can present one assertion as both `client_assertion` and `actor_token`.
 
 ### JWT Access Token as Actor Credential {#jwt-access-token-as-actor-token}
 
-A JWT access token without `act` makes a service or workload the actor.  The AS validates it under {{RFC9068}}, and local policy MUST trust its issuer for the actor's identity.  The AS MUST reject the request with `invalid_request` unless a value of the token's `aud` identifies an audience that the AS accepts for actor credentials.  The AS MUST NOT reject the token solely because `aud` omits the AS's token endpoint.  A token without a top-level `cnf` is acceptable only when its `sub` identifies the authenticated client under [Identifier Reconciliation](#identifier-reconciliation); otherwise, the AS MUST reject the request with `invalid_request`.
+A JWT access token without `act` makes a service or workload the actor.  The AS validates it under {{RFC9068}} and MUST reject the request with `invalid_request` unless local policy trusts its issuer for the actor's identity.  The AS MUST reject the request with `invalid_request` unless a value of the token's `aud` identifies an audience that the AS accepts for actor credentials.  The AS MUST NOT reject the token solely because `aud` omits the AS's token endpoint.  A token without a top-level `cnf` is acceptable only when its `sub` identifies the authenticated client under [Identifier Reconciliation](#identifier-reconciliation); otherwise, the AS MUST reject the request with `invalid_request`.
 
 ## Authorized Actor Claim {#may-act}
 
@@ -604,13 +604,13 @@ With an `actor_token`, a `may_act` claim that is absent or unusable leaves the d
 
 A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.
 
-For a non-delegated exchange, the AS applies {{RFC8693}} and local policy, and the requester MUST prove possession of any top-level binding of the `subject_token`.  The AS MUST reject a non-delegated exchange with `actor_unauthorized` if it knows that AS policy, the client's registration, or resource policy requires delegation for the request.  The AS MAY also reject a non-delegated exchange with `actor_unauthorized` for other actor-policy reasons.
+For a non-delegated exchange, the AS applies {{RFC8693}} and local policy, and MUST verify the requester's proof of possession of any top-level binding of the `subject_token`.  The AS MUST reject a non-delegated exchange with `actor_unauthorized` if it knows that AS policy, the client's registration, or resource policy requires delegation for the request.  The AS MAY also reject a non-delegated exchange with `actor_unauthorized` for other actor-policy reasons.
 
 For a delegated exchange, the AS MUST apply exactly one transition from the following table, and MUST reject a request that meets none with `invalid_request`, except a request that [Authorized Actor Claim](#may-act) rejects with `actor_unauthorized`.  Continuation is available only for a `subject_token` whose type allows it ([Subject Tokens](#subject-token-rules)) and only when no new actor is established.  A request that establishes a new actor is a rebind when the `subject_token`'s type permits rebind, including when the new actor has exactly the inbound outermost actor's (`act.iss`, `act.sub`), which keeps the inbound chain unchanged ([Constructing the Issued Chain](#determine-output-chain)).
 
 | Transition | Evidence | Issued token's presenter and binding |
 |---|---|---|
-| Bound continuation | The requester MUST prove possession of the `subject_token`'s top-level binding. | The same presenter; a sender-constrained output keeps that binding. |
+| Bound continuation | The AS MUST verify the requester's proof of possession of the `subject_token`'s top-level binding. | The same presenter; a sender-constrained output keeps that binding. |
 | Bearer continuation | The `subject_token` has no top-level binding, and the authenticated requester matches the outermost (`act.iss`, `act.sub`) under [Identifier Reconciliation](#identifier-reconciliation). | The same presenter, unbound.  If binding is required, or the output's `token_type` is `N_A` and its specification does not explicitly permit an unbound output, the AS MUST reject the request with `invalid_request`. |
 | Rebind | A source of a new actor ([Identifying the Actor](#identifying-actor)) establishes the new presenter, and the `subject_token`'s type permits rebind.  The AS MUST validate any presenter proof that the deployment requires, even for an unbound output. | The new presenter, bound as [Presenter Binding](#delegated-pop-validation) specifies.  For a sender-constrained output, the AS MUST verify the new presenter's proof under the output binding mechanism. |
 {: #presenter-transitions title="Presenter Transitions"}
