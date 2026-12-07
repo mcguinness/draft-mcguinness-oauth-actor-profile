@@ -272,21 +272,20 @@ String similarity and shared naming patterns satisfy neither condition.  If neit
 
 Delegation chains MUST use nested `act` objects ({{Section 4.1 of RFC8693}}).  Each `act` object is a hop, and the number of hops is the chain's depth.  A token carries one linear chain; concurrent delegations use separate tokens.  In a complete chain, the innermost object identifies the first actor that the subject authorized.  The inbound chain is the entire `act` structure that an inbound token carries.
 
-A hop is visible to a recipient when it appears in the chain as received, after any omission ([Omitting Prior Actors](#omit-prior-actors)) or filtering by an introspection server.  Implementations MUST set and enforce a local maximum on the number of visible hops (the depth limit), and recipients MUST reject an inbound token over that maximum as invalid.  For a chain that an AS recorded for a refresh token it issued, local policy determines whether the AS rechecks its current depth limit ([Refresh Token Grant](#refresh-token-grant)).
+A hop is visible to a recipient when it appears in the chain as received, after any omission ([Omitting Prior Actors](#omit-prior-actors)) or filtering by an introspection server.  A recognized omission marking or a `chain_complete` value of `false` shows that the chain as delivered is incomplete.  A recipient establishes that a chain is complete only from a trusted positive assertion, such as `chain_complete: true` in an introspection response ([Token Introspection](#token-introspection)) or an assertion that an applicable profile or trust agreement defines, or from such a profile or agreement whose guarantee covers the chain as delivered to that recipient, including any introspection filtering.  It MUST NOT otherwise treat a chain as complete; neither a chain's shape nor the absence of an omission marking shows completeness.
+
+Implementations MUST set and enforce a local maximum on the number of visible hops (the depth limit), and can also limit total depth or require a complete chain.  A recipient MUST reject as invalid an inbound chain that fails any of these policies that it applies:
+
+| Policy | The chain passes only when | A chain known to be incomplete |
+|---|---|---|
+| Depth limit | Its visible hops are within the limit. | Passes or fails on its visible hops. |
+| Total-depth limit | It is established as complete and is within the limit, or trusted evidence shows that its total depth, including every hidden actor, is within the limit. | Passes only with that evidence. |
+| Complete chain | It is established as complete. | Fails. |
+{: #chain-policies title="Depth and Completeness Policies"}
+
+For a chain that an AS recorded for a refresh token it issued, local policy determines whether the AS rechecks its current depth limit ([Refresh Token Grant](#refresh-token-grant)).
 
 Depth 1 is the interoperable minimum.  On a path configured to extend an inherited chain, an issuer MUST NOT reject an otherwise permitted extension from visible depth 1 to visible depth 2 solely because of the depth limit.  On a path configured to accept nested chains, a recipient MUST NOT reject an otherwise valid chain of visible depth 2 solely because of the depth limit.  Cross-domain multi-hop implementations SHOULD support depth 4 or greater; local policy can still deny a particular delegation.
-
-An implementation that also limits total depth MUST reject a chain unless it establishes one of the following:
-
-*  the chain is complete and within its limit; or
-*  from trusted evidence, the total depth, including every hidden actor, is within its limit.
-
-Neither a chain's shape nor the absence of an omission marking shows that the chain is complete: an issuer that carries every actor it receives can still have received an incomplete chain.  A recognized omission marking or a `chain_complete` value of `false` establishes that the chain as delivered is incomplete.  Otherwise, a recipient MUST NOT treat the chain as complete unless it establishes completeness from one of these:
-
-*  a trusted positive assertion, such as `chain_complete: true` in an introspection response ([Token Introspection](#token-introspection)) or an assertion that an applicable profile or trust agreement defines; or
-*  such a profile or agreement whose guarantee covers the chain as delivered to that recipient, including any introspection filtering.
-
-A recipient whose policy requires a complete chain MUST reject a chain unless it establishes completeness as described above.
 
 ## Omitting Prior Actors {#omit-prior-actors}
 
