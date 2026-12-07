@@ -457,7 +457,7 @@ Token Exchange continuation follows [Presenter Transitions](#token-exchange-pres
 | Established as the outermost actor's, and binding is asked for or required | MUST bind the token to it |
 | Proposed but not established, and binding is required | MUST reject the request with `invalid_request`, even though the grant and any proof are valid |
 | None proposed or not established, binding not required, for an access token | MAY issue a bearer access token |
-| None proposed or not established, binding not required, for a token whose `token_type` is `N_A` ({{Section 2.2.1 of RFC8693}}) | MUST reject the request with `invalid_request` unless the output's specification explicitly permits an unbound output |
+| None proposed or not established, binding not required, for a token whose `token_type` is `N_A` ({{Section 2.2.1 of RFC8693}}) | MUST reject the request with `invalid_request` unless the output's specification explicitly permits an unbound output, as {{Section 9.11.1.1 of I-D.ietf-oauth-identity-assertion-authz-grant}} does for an ID-JAG requested without a proof |
 {: #output-binding-rules title="Binding by Proposed Key"}
 
 The first row narrows {{Section 5 of RFC9449}}, {{Section 9.11.1.2.1 of I-D.ietf-oauth-identity-assertion-authz-grant}}, {{Sections 9.11.1.2.3 and 9.11.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}, and {{Section 6 of I-D.parecki-oauth-jwt-dpop-grant}}, which let the AS issue a bearer access token in cases that the row covers.  For example, on direct `jwt-dpop` redemption, the AS binds the access token to the verified key.
