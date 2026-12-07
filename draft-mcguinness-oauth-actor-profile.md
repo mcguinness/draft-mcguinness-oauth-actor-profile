@@ -488,7 +488,7 @@ This section does not change the processing of other requests.  The AS processes
 *  The AS validates each input under its rules below and establishes the state that the `subject_token` carries ([Subject Tokens](#subject-token-rules)).
 *  A source of a new actor ([Identifying the Actor](#identifying-actor)) establishes a new actor; otherwise, the request carries the `subject_token`'s chain forward.
 *  The AS selects one presenter transition ([Presenter Transitions](#token-exchange-presenter-model)).
-*  The issued token's scope MUST NOT exceed the `subject_token`'s scope ceiling.
+*  The `subject_token` sets the scope ceiling ([Effective Scope](#effective-scope)).
 
 One request cannot carry DPoP proofs for two different keys ({{Section 4.3 of RFC9449}}).  A request might need them, for example to prove an input's binding and to bind the output to another key.  The AS MUST reject such a request with `invalid_request` unless a companion profile that it implements defines how to convey and validate both.
 
