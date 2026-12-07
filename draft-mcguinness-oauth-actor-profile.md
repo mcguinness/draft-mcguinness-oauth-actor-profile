@@ -169,6 +169,12 @@ Subject:
 Presenter:
 : The party that a token identifies as its current holder: for a delegated token, the outermost actor.  The party requesting a Token Exchange can differ from the presenter of its `subject_token`.
 
+Continuation:
+: A delegated Token Exchange that establishes no new actor, so that the issued token keeps the `subject_token`'s presenter ([Presenter Transitions](#token-exchange-presenter-model)).
+
+Rebind:
+: A Token Exchange in which a new actor that the request establishes becomes the issued token's presenter, even when that actor has the inbound outermost actor's (`act.iss`, `act.sub`) ([Presenter Transitions](#token-exchange-presenter-model)).
+
 Delegated-Access Requirement:
 : A resource policy that permits a request on a path or for an operation only when the RS establishes that a distinct actor is authorized to act for the subject.
 
