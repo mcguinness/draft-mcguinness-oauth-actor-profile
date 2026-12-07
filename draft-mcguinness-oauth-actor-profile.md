@@ -690,7 +690,7 @@ The RS MUST respond to each of the following failures as the table specifies, an
 | DPoP proof validation failure for a `cnf.jkt`-bound token | HTTP 401 per {{Section 7 of RFC9449}} |
 | The token lacks the scope that the operation requires | HTTP 403, `insufficient_scope` ({{Section 3.1 of RFC6750}}) |
 | Any scope requirement for the operation is satisfied, and a required identifier reconciliation concludes without establishing that two identifiers identify the same entity | HTTP 403, `actor_unauthorized` |
-| Any scope requirement for the operation is satisfied, the subject has the operation's authority, and the actor check concludes without establishing that the actor may exercise it for the subject, including when the RS does not accept the token's scope as evidence for that pair | HTTP 403, `actor_unauthorized` |
+| Any scope requirement for the operation is satisfied, the subject has the operation's authority, and the actor check concludes without establishing that the actor may exercise it for the subject, including when the RS does not accept the token's scope as evidence that the actor may exercise the subject's authority | HTTP 403, `actor_unauthorized` |
 | A temporary failure, such as an unavailable policy, mapping, or evidence service, that prevents reconciliation, a completeness or total-depth check, or the subject or actor check from reaching a decision | A server error (HTTP 5xx), so that the client can retry |
 {: title="Resource Server Error Responses"}
 
