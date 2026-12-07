@@ -165,11 +165,12 @@ Table of Contents
    certificate.
 
    Alice authorizes a travel assistant to book a trip.  The assistant
-   exchanges Alice's ID Token at her enterprise authorization server for
-   an Identity Assertion JWT Authorization Grant (ID-JAG) naming the
-   assistant as actor.  The assistant redeems the grant at the travel
-   provider's authorization server and uses the access token to call the
-   booking tool.  To check inventory, the booking tool presents its own
+   presents Alice's ID Token and its own client assertion to her
+   enterprise authorization server.  The server issues an Identity
+   Assertion JWT Authorization Grant (ID-JAG) naming the assistant as
+   actor.  The assistant redeems the grant at the travel provider's
+   authorization server and uses the access token to call the booking
+   tool.  To check inventory, the booking tool presents its own
    credential and exchanges that access token for one addressed to the
    inventory service.  Alice remains the subject throughout.  The
    booking tool becomes the current actor on the final exchange.
