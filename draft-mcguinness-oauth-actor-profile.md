@@ -540,7 +540,7 @@ A pair that the AS derives from a `client_id` MUST identify one actor across eve
 
 The AS uses that client-namespace identifier for the client consistently, not only when a collision occurs.  An AS that needs a stable client-namespace identifier and has none MUST reject with `actor_unauthorized` a request that requires the client as actor.  A pair that the AS derives from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
 
-When several actors share one client registration, each actor SHOULD present an actor credential that names it, such as a JWT access token issued to it, so that each has a distinct (`act.iss`, `act.sub`).  A JWT client assertion or the `may_act` path names only the shared client.
+When several actors share one client registration, each actor SHOULD present an actor credential that names it, such as a JWT access token issued to it and bound to its key, so that each has a distinct (`act.iss`, `act.sub`).  A JWT client assertion or the `may_act` path names only the shared client.
 
 A credential whose issuer scopes `sub` by tenant establishes a new actor only when validated tenant context identifies the issuer's tenant namespace in which `sub` is unique.  The AS then keeps the credential's `sub` as `act.sub` and sets `act.iss` to a stable identifier of that tenant namespace, such as a tenant-specific issuer identifier that the credential's issuer defines.  Without such context, the AS MUST reject the request with `invalid_request`.
 
