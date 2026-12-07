@@ -420,14 +420,18 @@ If adding a new outermost actor would exceed the AS's depth limit, the AS MUST r
 
 In a delegated token, the top-level `cnf` claim ({{RFC7800}}) identifies the outermost actor's key or certificate.  With DPoP or mTLS, `cnf.jkt` or `cnf.x5t#S256`, respectively, MUST identify it.  A recipient MUST NOT treat a token that carries a top-level `cnf` claim as a bearer token solely because the recipient does not support the confirmation method.
 
-A proof of possession shows that the requester holds a key, not whose key it is.  The AS MUST NOT bind a delegated token to a key or certificate that it has not established as the outermost actor's.  It establishes the key or certificate as the actor's only from one of the following:
+A proof of possession shows that the requester holds a key, not whose key it is.  The AS MUST NOT bind a delegated token to a key or certificate that it has not established as the outermost actor's.  Token Exchange continuation follows [Presenter Transitions](#token-exchange-presenter-model).  For any other request, including a presenter rebind, the proposed key is the key or certificate that the request asks the AS to bind, and after validating any required proof, the AS handles the request as the following table shows:
 
-*  a validated input or grant that already binds it to that actor, including a refresh token bound to a key or certificate that the AS established as that actor's when it issued the refresh token;
-*  a confirmation key or certificate in the actor's validated credential;
-*  authentication of a client that is that actor under [Identifier Reconciliation](#identifier-reconciliation), for a key or certificate that the client proves possession of in the same request;
-*  on the authorization code grant, trusted authorization state that identifies the client as the actor, together with a code bound to the client's key through `dpop_jkt` or a DPoP proof on a pushed authorization request ({{Section 10 of RFC9449}}, including {{Section 10.1 of RFC9449}}), and a redemption proof for that key;
-*  on the `refresh_token` grant, trusted grant state that identifies it as the key or certificate that the AS established for the recorded outermost actor ([Refresh Token Grant](#refresh-token-grant)), together with fresh proof of possession of it in the refresh request; or
-*  a method that a companion profile defines.
+| Proposed key or certificate | Binding required | Binding not required |
+|---|---|---|
+| Proposed and established as the outermost actor's | MUST bind the token to it | MUST bind the token to it |
+| Proposed but not established | MUST reject the request with `invalid_request` | Unbound output (below) |
+| None proposed | Missing required proof ([Token Endpoint Errors](#actor-profile-error-responses)) | Unbound output (below) |
+{: #output-binding-rules title="Binding by Proposed Key"}
+
+Where the table gives an unbound output, the AS MAY issue a bearer access token; for a token whose `token_type` is `N_A` ({{Section 2.2.1 of RFC8693}}), it MUST reject the request with `invalid_request` unless the output's specification explicitly permits an unbound output, as ID-JAG does when neither DPoP nor mTLS binding applies ([Token Contents](#common-issuance)).
+
+The first row narrows {{Section 5 of RFC9449}}, {{Section 9.11.1.2.1 of I-D.ietf-oauth-identity-assertion-authz-grant}}, {{Sections 9.11.1.2.3 and 9.11.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}, and {{Section 6 of I-D.parecki-oauth-jwt-dpop-grant}}, which let the AS issue a bearer access token in cases that the row covers.
 
 A request asks for a sender-constrained token in any of these ways:
 
@@ -439,17 +443,14 @@ A DPoP proof whose key matches only an input's binding asks for binding only whe
 
 Binding is required when the grant, a grant profile, or local policy requires it.  ID-JAG issuance with a valid DPoP proof is one case ([Token Contents](#common-issuance)).  Except on direct redemption of a JWT assertion grant without a top-level `cnf` ([Grant Binding and Replay](#grant-binding-replay)), registration for certificate-bound access tokens asks for binding but does not by itself require it ({{Section 3.4 of RFC8705}}).  When `dpop_bound_access_tokens` is `true`, the AS requires a valid DPoP proof on every token request ({{Sections 5 and 5.2 of RFC9449}}).  This registration alone does not require a DPoP-bound access token.
 
-Token Exchange continuation follows [Presenter Transitions](#token-exchange-presenter-model).  For any other request, the proposed key is the key or certificate that the request asks the AS to bind.  If the request proposes none and binding is required, it is missing a required proof ([Token Endpoint Errors](#actor-profile-error-responses)).  Otherwise, including on a presenter rebind, the AS handles the request as the following table shows:
+The AS establishes a key or certificate as the outermost actor's only from one of the following:
 
-| Proposed key or certificate | AS action |
-|---|---|
-| Established as the outermost actor's, and binding is asked for or required | MUST bind the token to it |
-| Proposed but not established, and binding is required | MUST reject the request with `invalid_request`, even though the grant and any proof are valid |
-| None proposed or not established, binding not required, for an access token | MAY issue a bearer access token |
-| None proposed or not established, binding not required, for a token whose `token_type` is `N_A` ({{Section 2.2.1 of RFC8693}}) | MUST reject the request with `invalid_request` unless the output's specification explicitly permits an unbound output, as ID-JAG does when neither DPoP nor mTLS binding applies ([Token Contents](#common-issuance)) |
-{: #output-binding-rules title="Binding by Proposed Key"}
-
-The first row narrows {{Section 5 of RFC9449}}, {{Section 9.11.1.2.1 of I-D.ietf-oauth-identity-assertion-authz-grant}}, {{Sections 9.11.1.2.3 and 9.11.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}, and {{Section 6 of I-D.parecki-oauth-jwt-dpop-grant}}, which let the AS issue a bearer access token in cases that the row covers.  For example, on direct `jwt-dpop` redemption, the AS binds the access token to the verified key.
+*  a validated input or grant that already binds it to that actor, including a refresh token bound to a key or certificate that the AS established as that actor's when it issued the refresh token;
+*  a confirmation key or certificate in the actor's validated credential;
+*  authentication of a client that is that actor under [Identifier Reconciliation](#identifier-reconciliation), for a key or certificate that the client proves possession of in the same request;
+*  on the authorization code grant, trusted authorization state that identifies the client as the actor, together with a code bound to the client's key through `dpop_jkt` or a DPoP proof on a pushed authorization request ({{Section 10 of RFC9449}}, including {{Section 10.1 of RFC9449}}), and a redemption proof for that key;
+*  on the `refresh_token` grant, trusted grant state that identifies it as the key or certificate that the AS established for the recorded outermost actor ([Refresh Token Grant](#refresh-token-grant)), together with fresh proof of possession of it in the refresh request; or
+*  a method that a companion profile defines.
 
 ## Effective Scope {#effective-scope}
 
