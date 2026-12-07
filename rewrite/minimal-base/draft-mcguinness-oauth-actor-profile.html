@@ -1521,7 +1521,7 @@ svg {
 "<span class="bcp14">MAY</span>", and "<span class="bcp14">OPTIONAL</span>" in this document are to be interpreted as
 described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span> when, and only when, they
 appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶</a></p>
-<p id="section-2-2">This document uses the OAuth terminology defined in <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> and <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>.  AS and RS denote authorization server and resource server, respectively.<a href="#section-2-2" class="pilcrow">¶</a></p>
+<p id="section-2-2">This document uses the OAuth terminology defined in <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> and <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>.  AS and RS denote authorization server and resource server.<a href="#section-2-2" class="pilcrow">¶</a></p>
 <p id="section-2-3">This document uses the following terms:<a href="#section-2-3" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-2-4">
         <dt id="section-2-4.1">Actor:</dt>
@@ -1541,7 +1541,7 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
         <dd class="break"></dd>
 <dt id="section-2-4.7">Delegated-Access Requirement:</dt>
         <dd style="margin-left: 1.5em" id="section-2-4.8">
-          <p id="section-2-4.8.1">A resource policy that permits a request on a particular path or for a particular operation only when the RS establishes that a distinct actor is authorized to act for the subject.<a href="#section-2-4.8.1" class="pilcrow">¶</a></p>
+          <p id="section-2-4.8.1">A resource policy that permits a request on a path or for an operation only when the RS establishes that a distinct actor is authorized to act for the subject.<a href="#section-2-4.8.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 <dt id="section-2-4.9">Grant Profile:</dt>
@@ -1551,7 +1551,7 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
         <dd class="break"></dd>
 <dt id="section-2-4.11">Omission Marking:</dt>
         <dd style="margin-left: 1.5em" id="section-2-4.12">
-          <p id="section-2-4.12.1">An indication that an issuer omitted inner actor objects (<span><a href="#omit-prior-actors" class="internal xref">Omitting Prior Actors</a> (<a href="#omit-prior-actors" class="auto internal xref">Section 4.5</a>)</span>).  The profile or trust agreement that permits the omission defines the indication.<a href="#section-2-4.12.1" class="pilcrow">¶</a></p>
+          <p id="section-2-4.12.1">An indication that an issuer omitted inner actor objects (<span><a href="#omit-prior-actors" class="internal xref">Omitting Prior Actors</a> (<a href="#omit-prior-actors" class="auto internal xref">Section 4.5</a>)</span>).<a href="#section-2-4.12.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
@@ -1575,7 +1575,7 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
       </ul>
 <p id="section-3-4">For an opaque access token, a documented introspection path that provides equivalent actor information meets that requirement (<span><a href="#token-introspection" class="internal xref">Token Introspection</a> (<a href="#token-introspection" class="auto internal xref">Section 9.3</a>)</span>).  Advertising support for this profile in AS metadata does not by itself require conformance.<a href="#section-3-4" class="pilcrow">¶</a></p>
 <p id="section-3-5">An issuer can also elect to issue a conforming token.  It makes that election from its configuration, for example for a grant profile, an endpoint, or a resource, before it validates the request.  The shape of an inbound <code>act</code> claim, which can also carry <code>iss</code> under <span><a href="https://rfc-editor.org/rfc/rfc8693#section-4.1" class="relref">Section 4.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>, does not make that election.<a href="#section-3-5" class="pilcrow">¶</a></p>
-<p id="section-3-6">In this document, this profile applies to a request when conformance is required for it or the issuer elects it.  When conformance is neither required nor elected, the issuer processes the request under the applicable grant and token specifications, even if an input carries <code>act</code>.<a href="#section-3-6" class="pilcrow">¶</a></p>
+<p id="section-3-6">This profile applies to a request when conformance is required for it or the issuer elects it; otherwise, the issuer processes the request under the applicable grant and token specifications, even if an input carries <code>act</code>.<a href="#section-3-6" class="pilcrow">¶</a></p>
 <p id="section-3-7">This document covers the following credentials.  Companion profiles can add others (<span><a href="#companion-profile-extensibility" class="internal xref">Extension Points</a> (<a href="#companion-profile-extensibility" class="auto internal xref">Section 12</a>)</span>).<a href="#section-3-7" class="pilcrow">¶</a></p>
 <span id="name-credentials-covered-by-this"></span><table class="center" id="table-2">
         <caption>
@@ -1650,7 +1650,7 @@ act-object = {
 </dd>
         <dd class="break"></dd>
 </dl>
-<p id="section-4.1-4">Issuers and recipients <span class="bcp14">MUST</span> ignore unrecognized members of an actor object unless another specification or local policy defines them.  Extension members identify or describe the actor (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-4.1" class="relref">Section 4.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>), and their names follow the claim-name rules of <span><a href="https://rfc-editor.org/rfc/rfc7519#section-4" class="relref">Section 4</a> of [<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>.  A recipient whose policy depends on an extension member, such as an actor classification, <span class="bcp14">MUST NOT</span> treat that member's absence, or a value that it does not recognize, as satisfying the policy.<a href="#section-4.1-4" class="pilcrow">¶</a></p>
+<p id="section-4.1-4">Issuers and recipients <span class="bcp14">MUST</span> ignore unrecognized members of an actor object unless another specification or local policy defines them.  Extension members identify or describe the actor (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-4.1" class="relref">Section 4.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>), and their names follow the claim-name rules of <span><a href="https://rfc-editor.org/rfc/rfc7519#section-4" class="relref">Section 4</a> of [<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>.  A recipient whose policy depends on an extension member <span class="bcp14">MUST NOT</span> treat that member's absence, or a value that it does not recognize, as satisfying the policy.<a href="#section-4.1-4" class="pilcrow">¶</a></p>
 <p id="section-4.1-5">An actor object without <code>iss</code> conforms to <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> but not to this profile.  Implementations <span class="bcp14">MUST NOT</span> infer semantics for its absent claims.  A recipient <span class="bcp14">MUST</span> reject a token or assertion that carries one when conformance is required for it (<a href="#applicability" class="auto internal xref">Section 3</a>), or when the recipient is an issuer that elects or is required to issue a conforming token.<a href="#section-4.1-5" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -1675,7 +1675,7 @@ act-object = {
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Top-level <code>sub</code>
 </td>
-              <td class="text-left" rowspan="1" colspan="1">The subject, whose authorization is exercised</td>
+              <td class="text-left" rowspan="1" colspan="1">The subject</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Outermost (<code>act.iss</code>, <code>act.sub</code>)</td>
@@ -1726,7 +1726,7 @@ act-object = {
             <p id="section-4.3-2.2.1">configured mapping rules establish that they identify the same entity.<a href="#section-4.3-2.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-4.3-3">String similarity and shared naming patterns satisfy neither condition.  If neither condition establishes that the identifiers identify the same entity, an implementation <span class="bcp14">MUST</span> treat them as distinct.  It <span class="bcp14">MUST</span> then reject a request or token whose processing requires them to identify the same entity.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
+<p id="section-4.3-3">String similarity and shared naming patterns satisfy neither condition.  If neither condition holds, an implementation <span class="bcp14">MUST</span> treat the identifiers as distinct and <span class="bcp14">MUST</span> reject a request or token whose processing requires them to identify the same entity.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="delegation-chains">
@@ -1735,27 +1735,42 @@ act-object = {
 <a href="#section-4.4" class="section-number selfRef">4.4. </a><a href="#name-delegation-chains" class="section-name selfRef">Delegation Chains</a>
         </h3>
 <p id="section-4.4-1">Delegation chains <span class="bcp14">MUST</span> use nested <code>act</code> objects (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-4.1" class="relref">Section 4.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>).  Each <code>act</code> object is a hop, and the number of hops is the chain's depth.  A token carries one linear chain; concurrent delegations use separate tokens.  In a complete chain, the innermost object identifies the first actor that the subject authorized.  The inbound chain is the entire <code>act</code> structure that an inbound token carries.<a href="#section-4.4-1" class="pilcrow">¶</a></p>
-<p id="section-4.4-2">A hop is visible to a recipient when it appears in the chain as received, after any omission (<span><a href="#omit-prior-actors" class="internal xref">Omitting Prior Actors</a> (<a href="#omit-prior-actors" class="auto internal xref">Section 4.5</a>)</span>) or filtering by an introspection server.  Implementations <span class="bcp14">MUST</span> set and enforce a local maximum on the number of visible hops (the depth limit), and recipients <span class="bcp14">MUST</span> reject an inbound token over that maximum as invalid.  For a chain that an AS recorded for a refresh token it issued, local policy determines whether the AS rechecks its current depth limit (<span><a href="#refresh-token-grant" class="internal xref">Refresh Token Grant</a> (<a href="#refresh-token-grant" class="auto internal xref">Section 8.2</a>)</span>).<a href="#section-4.4-2" class="pilcrow">¶</a></p>
-<p id="section-4.4-3">Depth 1 is the interoperable minimum.  On a path configured to extend an inherited chain, an issuer <span class="bcp14">MUST NOT</span> reject an otherwise permitted extension from visible depth 1 to visible depth 2 solely because of the depth limit.  On a path configured to accept nested chains, a recipient <span class="bcp14">MUST NOT</span> reject an otherwise valid chain of visible depth 2 solely because of the depth limit.  Cross-domain multi-hop implementations <span class="bcp14">SHOULD</span> support depth 4 or greater; local policy can still deny a particular delegation.<a href="#section-4.4-3" class="pilcrow">¶</a></p>
-<p id="section-4.4-4">An implementation that also limits total depth <span class="bcp14">MUST</span> reject a chain unless it establishes one of the following:<a href="#section-4.4-4" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-4.4-5.1">
-            <p id="section-4.4-5.1.1">the chain is complete and within its limit; or<a href="#section-4.4-5.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-4.4-5.2">
-            <p id="section-4.4-5.2.1">from trusted evidence, the total depth, including every hidden actor, is within its limit.<a href="#section-4.4-5.2.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
-<p id="section-4.4-6">Neither a chain's shape nor the absence of an omission marking shows that the chain is complete: an issuer that carries every actor it receives can still have received an incomplete chain.  A recognized omission marking or a <code>chain_complete</code> value of <code>false</code> establishes that the chain as delivered is incomplete.  Otherwise, a recipient <span class="bcp14">MUST NOT</span> treat the chain as complete unless it establishes completeness from one of these:<a href="#section-4.4-6" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-4.4-7.1">
-            <p id="section-4.4-7.1.1">a trusted positive assertion, such as <code>chain_complete: true</code> in an introspection response (<span><a href="#token-introspection" class="internal xref">Token Introspection</a> (<a href="#token-introspection" class="auto internal xref">Section 9.3</a>)</span>) or an assertion that an applicable profile or trust agreement defines; or<a href="#section-4.4-7.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-4.4-7.2">
-            <p id="section-4.4-7.2.1">such a profile or agreement whose guarantee covers the chain as delivered to that recipient, including any introspection filtering.<a href="#section-4.4-7.2.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
-<p id="section-4.4-8">A recipient whose policy requires a complete chain <span class="bcp14">MUST</span> reject a chain unless it establishes completeness as described above.<a href="#section-4.4-8" class="pilcrow">¶</a></p>
+<p id="section-4.4-2">A hop is visible to a recipient when it appears in the chain as received, after any omission (<span><a href="#omit-prior-actors" class="internal xref">Omitting Prior Actors</a> (<a href="#omit-prior-actors" class="auto internal xref">Section 4.5</a>)</span>) or filtering by an introspection server.  A recognized omission marking or a <code>chain_complete</code> value of <code>false</code> establishes that the chain as delivered is incomplete, even when a profile or trust agreement generally promises complete chains.  A recipient establishes that a chain is complete only from a trusted positive assertion, such as <code>chain_complete: true</code> in an introspection response (<span><a href="#token-introspection" class="internal xref">Token Introspection</a> (<a href="#token-introspection" class="auto internal xref">Section 9.3</a>)</span>) or an assertion that an applicable profile or trust agreement defines, or from such a profile or agreement whose guarantee covers the chain as delivered to that recipient, including any introspection filtering.  It <span class="bcp14">MUST NOT</span> otherwise treat a chain as complete; neither a chain's shape nor the absence of an omission marking shows completeness, because an issuer that carries every actor it receives can still have received an incomplete chain.<a href="#section-4.4-2" class="pilcrow">¶</a></p>
+<p id="section-4.4-3">Implementations <span class="bcp14">MUST</span> set and enforce a local maximum on the number of visible hops (the depth limit), and can also limit total depth or require a complete chain.  An implementation <span class="bcp14">MUST</span> reject a chain that fails an applicable policy in the following table.<a href="#section-4.4-3" class="pilcrow">¶</a></p>
+<span id="name-depth-and-completeness-poli"></span><div id="chain-policies">
+<table class="center" id="table-4">
+          <caption>
+<a href="#table-4" class="selfRef">Table 4</a>:
+<a href="#name-depth-and-completeness-poli" class="selfRef">Depth and Completeness Policies</a>
+          </caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Policy</th>
+              <th class="text-left" rowspan="1" colspan="1">The chain passes only when</th>
+              <th class="text-left" rowspan="1" colspan="1">A chain known to be incomplete</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Depth limit</td>
+              <td class="text-left" rowspan="1" colspan="1">Its visible hops are within the limit.</td>
+              <td class="text-left" rowspan="1" colspan="1">Passes or fails on its visible hops.</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Total-depth limit</td>
+              <td class="text-left" rowspan="1" colspan="1">It is established as complete and is within the limit, or trusted evidence shows that its total depth, including every hidden actor, is within the limit.</td>
+              <td class="text-left" rowspan="1" colspan="1">Passes only with that evidence.</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Complete chain</td>
+              <td class="text-left" rowspan="1" colspan="1">It is established as complete.</td>
+              <td class="text-left" rowspan="1" colspan="1">Fails.</td>
+            </tr>
+          </tbody>
+        </table>
+</div>
+<p id="section-4.4-5">For a chain that an AS recorded for a refresh token it issued, local policy determines whether the AS rechecks the chain's visible hops against its current depth limit (<span><a href="#refresh-token-grant" class="internal xref">Refresh Token Grant</a> (<a href="#refresh-token-grant" class="auto internal xref">Section 8.2</a>)</span>); this exception does not extend to the other policies in the table.<a href="#section-4.4-5" class="pilcrow">¶</a></p>
+<p id="section-4.4-6">Depth 1 is the interoperable minimum.  On a path configured to extend an inherited chain, an issuer <span class="bcp14">MUST NOT</span> reject an otherwise permitted extension from visible depth 1 to visible depth 2 solely because of the depth limit.  On a path configured to accept nested chains, a recipient <span class="bcp14">MUST NOT</span> reject an otherwise valid chain of visible depth 2 solely because of the depth limit.  Cross-domain multi-hop implementations <span class="bcp14">SHOULD</span> support depth 4 or greater; local policy can still deny a particular delegation.<a href="#section-4.4-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="omit-prior-actors">
@@ -1799,7 +1814,7 @@ act-object = {
       <h2 id="name-issuing-a-delegated-token">
 <a href="#section-5" class="section-number selfRef">5. </a><a href="#name-issuing-a-delegated-token" class="section-name selfRef">Issuing a Delegated Token</a>
       </h2>
-<p id="section-5-1">This section applies to every token that an AS issues under this profile, whatever the grant type.  <span><a href="#token-exchange-processing" class="internal xref">Token Exchange</a> (<a href="#token-exchange-processing" class="auto internal xref">Section 6</a>)</span>, <span><a href="#jwt-assertion-grants" class="internal xref">JWT Assertion Grants</a> (<a href="#jwt-assertion-grants" class="auto internal xref">Section 7</a>)</span>, and <span><a href="#delegated-token-issuance" class="internal xref">Authorization Code and Refresh Token Grants</a> (<a href="#delegated-token-issuance" class="auto internal xref">Section 8</a>)</span> define the inputs of each grant.<a href="#section-5-1" class="pilcrow">¶</a></p>
+<p id="section-5-1">This section applies to every token that an AS issues under this profile, whatever the grant type.<a href="#section-5-1" class="pilcrow">¶</a></p>
 <p id="section-5-2">The AS <span class="bcp14">MUST</span> perform the following steps:<a href="#section-5-2" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-5-3">
 <li id="section-5-3.1">
@@ -1846,22 +1861,11 @@ act-object = {
             <p id="section-5.1-3.4.1">The chain exceeds the AS's depth limit (<span><a href="#delegation-chains" class="internal xref">Delegation Chains</a> (<a href="#delegation-chains" class="auto internal xref">Section 4.4</a>)</span>).<a href="#section-5.1-3.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.1-4">An AS can establish trust in an issuer to assert an actor pair through:<a href="#section-5.1-4" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-5.1-5.1">
-            <p id="section-5.1-5.1.1">federation metadata or trust-framework configuration for the <code>act.iss</code> context, such as <span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span>;<a href="#section-5.1-5.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-5.1-5.2">
-            <p id="section-5.1-5.2.1">pre-registration of the pairs or identifier forms that the issuer may assert; or<a href="#section-5.1-5.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-5.1-5.3">
-            <p id="section-5.1-5.3.1">bilateral or local policy.<a href="#section-5.1-5.3.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
-<p id="section-5.1-6">The AS validates a chain that it recorded for a refresh token it issued by validating that refresh token, and does not repeat the checks above for that chain.  Local policy determines whether the AS rechecks issuer trust and its current depth limit; <span><a href="#refresh-token-grant" class="internal xref">Refresh Token Grant</a> (<a href="#refresh-token-grant" class="auto internal xref">Section 8.2</a>)</span> gives those rechecks and their errors.<a href="#section-5.1-6" class="pilcrow">¶</a></p>
-<p id="section-5.1-7">Inner actor objects are prior-actor context.  They are kept for audit and downstream use.  As <span><a href="https://rfc-editor.org/rfc/rfc8693#section-4.1" class="relref">Section 4.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> specifies, they are informational only: no AS or RS uses them in an access-control decision, including scope determination.<a href="#section-5.1-7" class="pilcrow">¶</a></p>
-<p id="section-5.1-8">The carrier token's signature is the only endorsement of inner actor objects.  The AS <span class="bcp14">MAY</span> rely on the validated carrier token, and on its trust in that token's issuer, instead of validating each prior hop.  The AS <span class="bcp14">MUST NOT</span> treat prior-actor context as independently authenticated.<a href="#section-5.1-8" class="pilcrow">¶</a></p>
-<p id="section-5.1-9">Structural rules, such as the actor object requirements, the depth limit, and any local limit on repeated identifiers, still apply to every actor object.  A revocation check for a prior delegation uses the AS's own issuance records or independently verifiable evidence, not nested <code>act</code> objects.<a href="#section-5.1-9" class="pilcrow">¶</a></p>
+<p id="section-5.1-4">Trust in an issuer to assert actor pairs can come from federation metadata or trust-framework configuration for the <code>act.iss</code> context, such as <span>[<a href="#OpenID.Federation" class="cite xref">OpenID.Federation</a>]</span>, from pre-registered pairs or identifier forms, or from bilateral or local policy.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
+<p id="section-5.1-5">The AS validates a chain that it recorded for a refresh token it issued by validating that refresh token, and does not repeat the checks above for that chain.  Local policy determines whether the AS rechecks issuer trust and its current depth limit; <span><a href="#refresh-token-grant" class="internal xref">Refresh Token Grant</a> (<a href="#refresh-token-grant" class="auto internal xref">Section 8.2</a>)</span> gives those rechecks and their errors.<a href="#section-5.1-5" class="pilcrow">¶</a></p>
+<p id="section-5.1-6">Inner actor objects are prior-actor context.  They are kept for audit and downstream use.  As <span><a href="https://rfc-editor.org/rfc/rfc8693#section-4.1" class="relref">Section 4.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> specifies, they are informational only: no AS or RS uses them in an access-control decision, including scope determination.<a href="#section-5.1-6" class="pilcrow">¶</a></p>
+<p id="section-5.1-7">The carrier token's signature is the only endorsement of inner actor objects.  The AS <span class="bcp14">MAY</span> rely on the validated carrier token, and on its trust in that token's issuer, instead of validating each prior hop.  The AS <span class="bcp14">MUST NOT</span> treat prior-actor context as independently authenticated.<a href="#section-5.1-7" class="pilcrow">¶</a></p>
+<p id="section-5.1-8">Structural rules, such as the actor object requirements, the depth limit, and any local limit on repeated identifiers, still apply to every actor object.  A revocation check for a prior delegation uses the AS's own issuance records or independently verifiable evidence, not nested <code>act</code> objects.<a href="#section-5.1-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="identifying-actor">
@@ -1869,7 +1873,7 @@ act-object = {
         <h3 id="name-identifying-the-actor">
 <a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-identifying-the-actor" class="section-name selfRef">Identifying the Actor</a>
         </h3>
-<p id="section-5.2-1">A request can establish a new actor, carry an existing chain forward, or do neither.  Only the following establish a new actor:<a href="#section-5.2-1" class="pilcrow">¶</a></p>
+<p id="section-5.2-1">Only the following establish a new actor:<a href="#section-5.2-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.2-2.1">
             <p id="section-5.2-2.1.1">in Token Exchange, a validated actor credential presented as <code>actor_token</code> (<span><a href="#actor-tokens" class="internal xref">Actor Tokens</a> (<a href="#actor-tokens" class="auto internal xref">Section 6.2</a>)</span>), or the authenticated client on the <code>may_act</code> path (<span><a href="#may-act" class="internal xref">Authorized Actor Claim</a> (<a href="#may-act" class="auto internal xref">Section 6.3</a>)</span>);<a href="#section-5.2-2.1.1" class="pilcrow">¶</a></p>
@@ -1881,7 +1885,7 @@ act-object = {
             <p id="section-5.2-2.3.1">a source that a companion profile defines (<span><a href="#companion-profile-extensibility" class="internal xref">Extension Points</a> (<a href="#companion-profile-extensibility" class="auto internal xref">Section 12</a>)</span>).<a href="#section-5.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.2-3">A grant, consent record, <code>may_act</code> claim, or policy rule that authorizes delegation is an independent delegation basis.  A policy rule that serves as a basis can cover a class of acting parties.  In Token Exchange, a basis authorizes an actor only after a source of a new actor has established that actor.  Outside Token Exchange, a client registration <span class="bcp14">MAY</span> serve as an independent delegation basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone.  The AS then derives the actor's pair as <span><a href="#actor-pair-sources" class="internal xref">Actor Pair by Source</a> (<a href="#actor-pair-sources" class="auto internal xref">Table 7</a>)</span> shows.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
+<p id="section-5.2-3">A grant, consent record, <code>may_act</code> claim, or policy rule that authorizes delegation is an independent delegation basis.  A policy rule that serves as a basis can cover a class of acting parties.  In Token Exchange, a basis authorizes an actor only after a source of a new actor has established that actor.  Outside Token Exchange, a client registration <span class="bcp14">MAY</span> serve as an independent delegation basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone.  The AS then derives the actor's pair as <span><a href="#actor-pair-sources" class="internal xref">Actor Pair by Source</a> (<a href="#actor-pair-sources" class="auto internal xref">Table 8</a>)</span> shows.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
 <p id="section-5.2-4">The following carry the inbound chain forward and establish no new actor:<a href="#section-5.2-4" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.2-5.1">
@@ -1915,7 +1919,7 @@ act-object = {
 </li>
         </ul>
 <p id="section-5.3-3">An AS with authoritative knowledge that a delegation has been revoked <span class="bcp14">SHOULD</span> refuse to issue a token that relies on it, including on continuation and refresh.  When AS policy requires a revocation check, the AS <span class="bcp14">MUST</span> make it wherever the delegation sits in the chain.  A required check that cannot complete leaves the relationship unconfirmed; a temporary failure is a server error (<span><a href="#delegation-revocation" class="internal xref">Delegation Revocation</a> (<a href="#delegation-revocation" class="auto internal xref">Section 13.7</a>)</span>).<a href="#section-5.3-3" class="pilcrow">¶</a></p>
-<p id="section-5.3-4">A new actor is not distinct from the subject in either of these cases:<a href="#section-5.3-4" class="pilcrow">¶</a></p>
+<p id="section-5.3-4">A new actor identifies the subject in either of these cases:<a href="#section-5.3-4" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.3-5.1">
             <p id="section-5.3-5.1.1">its (<code>act.iss</code>, <code>act.sub</code>) equals the (<code>iss</code>, <code>sub</code>) of the input that establishes the subject, in a namespace in which that pair is unique; or<a href="#section-5.3-5.1.1" class="pilcrow">¶</a></p>
@@ -1924,7 +1928,7 @@ act-object = {
             <p id="section-5.3-5.2.1"><span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>, using any validated tenant context, establishes that the actor and the subject identify the same entity.<a href="#section-5.3-5.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.3-6">The AS <span class="bcp14">MUST</span> reject a request whose new actor is not distinct from the subject as an input-validation failure, rather than issue a token with or without <code>act</code>.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
+<p id="section-5.3-6">When a new actor identifies the subject, the AS <span class="bcp14">MUST</span> reject the request as an input-validation failure rather than issue a token with or without <code>act</code>.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="determine-output-chain">
@@ -1934,9 +1938,9 @@ act-object = {
         </h3>
 <p id="section-5.4-1">The AS <span class="bcp14">MUST</span> construct the issued <code>act</code> claim from the first row that matches the request:<a href="#section-5.4-1" class="pilcrow">¶</a></p>
 <span id="name-issued-act-claim-by-request"></span><div id="output-chain-rules">
-<table class="center" id="table-4">
+<table class="center" id="table-5">
           <caption>
-<a href="#table-4" class="selfRef">Table 4</a>:
+<a href="#table-5" class="selfRef">Table 5</a>:
 <a href="#name-issued-act-claim-by-request" class="selfRef">Issued act Claim by Request</a>
           </caption>
 <thead>
@@ -1967,7 +1971,7 @@ act-object = {
 </div>
 <p id="section-5.4-3">A new actor that matches the inbound outermost actor only through a local mapping falls under the second row.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
 <p id="section-5.4-4">The AS <span class="bcp14">MUST</span> carry every inherited actor object and member unchanged, except as <span><a href="#omit-prior-actors" class="internal xref">Omitting Prior Actors</a> (<a href="#omit-prior-actors" class="auto internal xref">Section 4.5</a>)</span> permits.  A chain, object, or member is unchanged when its parsed JSON value equals the original's, including every nested actor object and extension member; member order and whitespace can differ.<a href="#section-5.4-4" class="pilcrow">¶</a></p>
-<p id="section-5.4-5">A new outermost actor object takes its (<code>act.iss</code>, <code>act.sub</code>) from the source that established the actor (<span><a href="#actor-tokens" class="internal xref">Actor Tokens</a> (<a href="#actor-tokens" class="auto internal xref">Section 6.2</a>)</span>).  The AS <span class="bcp14">MUST NOT</span> give it a pair equal to the issued token's (<code>iss</code>, <code>sub</code>) when the two pairs identify different entities, because recipients would then infer no delegation.  <span><a href="#actor-tokens" class="internal xref">Actor Tokens</a> (<a href="#actor-tokens" class="auto internal xref">Section 6.2</a>)</span> describes how an AS avoids this for an actor derived from a <code>client_id</code>.  When the source supplies no namespace that distinguishes the actor, the AS rejects the request with <code>actor_unauthorized</code>.<a href="#section-5.4-5" class="pilcrow">¶</a></p>
+<p id="section-5.4-5">A new outermost actor object takes its (<code>act.iss</code>, <code>act.sub</code>) from the source that established the actor (<span><a href="#actor-tokens" class="internal xref">Actor Tokens</a> (<a href="#actor-tokens" class="auto internal xref">Section 6.2</a>)</span>).  The AS <span class="bcp14">MUST NOT</span> give it a pair equal to the issued token's (<code>iss</code>, <code>sub</code>) when the two pairs identify different entities.  When the source supplies no namespace that distinguishes the actor, the AS rejects the request with <code>actor_unauthorized</code>.<a href="#section-5.4-5" class="pilcrow">¶</a></p>
 <p id="section-5.4-6">If adding a new outermost actor would exceed the AS's depth limit, the AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> rather than truncate the chain.  When adding a new outermost actor, an AS that also limits total depth <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> unless it establishes that the issued chain's total depth, including every hidden actor, is within its limit.  The AS <span class="bcp14">MUST</span> reject the request (<span><a href="#actor-profile-error-responses" class="internal xref">Token Endpoint Errors</a> (<a href="#actor-profile-error-responses" class="auto internal xref">Section 10</a>)</span>) if it cannot produce the required chain for any other reason, including when a carried outermost actor would identify the issued token's subject.  This can happen, for example, when the AS translates <code>sub</code> or issues under a different <code>iss</code>.<a href="#section-5.4-6" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -1976,7 +1980,7 @@ act-object = {
         <h3 id="name-presenter-binding">
 <a href="#section-5.5" class="section-number selfRef">5.5. </a><a href="#name-presenter-binding" class="section-name selfRef">Presenter Binding</a>
         </h3>
-<p id="section-5.5-1"><span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> and <span>[<a href="#RFC8705" class="cite xref">RFC8705</a>]</span> define how proof of possession is presented and validated.  This profile adds rules for which key a delegated token is bound to and when the AS binds it.  A DPoP proof sent to the token endpoint does not need an <code>ath</code> claim, even when the request presents an access token as <code>subject_token</code>: <span><a href="https://rfc-editor.org/rfc/rfc9449#section-4.2" class="relref">Section 4.2</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> requires <code>ath</code> only in protected resource access.<a href="#section-5.5-1" class="pilcrow">¶</a></p>
+<p id="section-5.5-1">A DPoP proof sent to the token endpoint does not need an <code>ath</code> claim, even when the request presents an access token as <code>subject_token</code> (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-4.2" class="relref">Section 4.2</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#section-5.5-1" class="pilcrow">¶</a></p>
 <p id="section-5.5-2">In a delegated token, the top-level <code>cnf</code> claim (<span>[<a href="#RFC7800" class="cite xref">RFC7800</a>]</span>) identifies the outermost actor's key or certificate.  With DPoP or mTLS, <code>cnf.jkt</code> or <code>cnf.x5t#S256</code>, respectively, <span class="bcp14">MUST</span> identify it.  A recipient <span class="bcp14">MUST NOT</span> treat a token that carries a top-level <code>cnf</code> claim as a bearer token solely because the recipient does not support the confirmation method.<a href="#section-5.5-2" class="pilcrow">¶</a></p>
 <p id="section-5.5-3">A proof of possession shows that the requester holds a key, not whose key it is.  The AS <span class="bcp14">MUST NOT</span> bind a delegated token to a key or certificate that it has not established as the outermost actor's.  It establishes the key or certificate as the actor's only from one of the following:<a href="#section-5.5-3" class="pilcrow">¶</a></p>
 <ul class="normal">
@@ -2009,13 +2013,13 @@ act-object = {
             <p id="section-5.5-7.3.1">no proof selects an output binding, and the client is registered for certificate-bound access tokens (<span>[<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>).<a href="#section-5.5-7.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.5-8">A DPoP proof whose key matches only an input's binding asks for binding only where the rules for that grant say so.  On a Token Exchange presenter rebind, such a proof does not ask for binding, but a proof whose key the AS establishes as the new actor's does, even when it also proves the input's binding.<a href="#section-5.5-8" class="pilcrow">¶</a></p>
+<p id="section-5.5-8">A DPoP proof whose key matches only an input's binding asks for binding only where the rules for that grant or input type say so, as they do on code redemption (<span><a href="#authorization-code-grant" class="internal xref">Authorization Code Grant</a> (<a href="#authorization-code-grant" class="auto internal xref">Section 8.1</a>)</span>), direct <code>jwt-dpop</code> redemption (<span><a href="#grant-binding-replay" class="internal xref">Grant Binding and Replay</a> (<a href="#grant-binding-replay" class="auto internal xref">Section 7.3</a>)</span>), and refresh (<span><a href="#refresh-token-grant" class="internal xref">Refresh Token Grant</a> (<a href="#refresh-token-grant" class="auto internal xref">Section 8.2</a>)</span>); <span><a href="#token-exchange-presenter-model" class="internal xref">Presenter Transitions</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 6.4</a>)</span> gives the rule for Token Exchange rebind.<a href="#section-5.5-8" class="pilcrow">¶</a></p>
 <p id="section-5.5-9">Binding is required when the grant, a grant profile, or local policy requires it.  A grant profile that binds to a valid proof's key, as <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-9.11.1.1" class="relref">Section 9.11.1.1</a> of [<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> does for an ID-JAG, requires it.  On direct redemption of a JWT assertion grant without a top-level <code>cnf</code>, a request that asks for binding in any of the ways above also requires it.  Otherwise, registration for certificate-bound access tokens asks for binding but does not by itself require it (<span><a href="https://rfc-editor.org/rfc/rfc8705#section-3.4" class="relref">Section 3.4</a> of [<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>).  A client registered for DPoP-bound access tokens sends a DPoP proof with every token request (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#section-5.5-9" class="pilcrow">¶</a></p>
 <p id="section-5.5-10">Token Exchange continuation follows <span><a href="#token-exchange-presenter-model" class="internal xref">Presenter Transitions</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 6.4</a>)</span>.  For any other request, the proposed key is the key or certificate that the request asks the AS to bind.  If the request proposes none and binding is required, it is missing a required proof (<span><a href="#actor-profile-error-responses" class="internal xref">Token Endpoint Errors</a> (<a href="#actor-profile-error-responses" class="auto internal xref">Section 10</a>)</span>).  Otherwise, including on a presenter rebind, the AS handles the request as the following table shows:<a href="#section-5.5-10" class="pilcrow">¶</a></p>
 <span id="name-binding-by-proposed-key"></span><div id="output-binding-rules">
-<table class="center" id="table-5">
+<table class="center" id="table-6">
           <caption>
-<a href="#table-5" class="selfRef">Table 5</a>:
+<a href="#table-6" class="selfRef">Table 6</a>:
 <a href="#name-binding-by-proposed-key" class="selfRef">Binding by Proposed Key</a>
           </caption>
 <thead>
@@ -2048,22 +2052,8 @@ act-object = {
           </tbody>
         </table>
 </div>
-<p id="section-5.5-12">The first row narrows the following:<a href="#section-5.5-12" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-5.5-13.1">
-            <p id="section-5.5-13.1.1"><span><a href="https://rfc-editor.org/rfc/rfc9449#section-5" class="relref">Section 5</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>, which lets an AS issue an access token that is not DPoP-bound;<a href="#section-5.5-13.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-5.5-13.2">
-            <p id="section-5.5-13.2.1"><span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-9.11.1.2.1" class="relref">Section 9.11.1.2.1</a> of [<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>, which lets the AS issue an access token that is not DPoP-bound for an ID-JAG whose <code>cnf</code> the proof matches;<a href="#section-5.5-13.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-5.5-13.3">
-            <p id="section-5.5-13.3.1">Sections <a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-9.11.1.2.3" class="relref">9.11.1.2.3</a> and <a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-9.11.2.2" class="relref">9.11.2.2</a> of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>, which let the AS choose either token type for an ID-JAG without <code>cnf</code>; and<a href="#section-5.5-13.3.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-5.5-13.4">
-            <p id="section-5.5-13.4.1"><span><a href="https://datatracker.ietf.org/doc/html/draft-parecki-oauth-jwt-dpop-grant-02#section-6" class="relref">Section 6</a> of [<a href="#I-D.parecki-oauth-jwt-dpop-grant" class="cite xref">I-D.parecki-oauth-jwt-dpop-grant</a>]</span>, which lets the AS issue a bearer access token on <code>jwt-dpop</code> redemption.<a href="#section-5.5-13.4.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
-<p id="section-5.5-14">A per-actor confirmation member such as <code>act.cnf</code> is extension data with no proof-of-possession semantics under this profile, and an inherited one can differ from the token's top-level <code>cnf</code> claim.<a href="#section-5.5-14" class="pilcrow">¶</a></p>
+<p id="section-5.5-12">The first row narrows <span><a href="https://rfc-editor.org/rfc/rfc9449#section-5" class="relref">Section 5</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>, <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-9.11.1.2.1" class="relref">Section 9.11.1.2.1</a> of [<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>, Sections <a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-9.11.1.2.3" class="relref">9.11.1.2.3</a> and <a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-9.11.2.2" class="relref">9.11.2.2</a> of <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>, and <span><a href="https://datatracker.ietf.org/doc/html/draft-parecki-oauth-jwt-dpop-grant-02#section-6" class="relref">Section 6</a> of [<a href="#I-D.parecki-oauth-jwt-dpop-grant" class="cite xref">I-D.parecki-oauth-jwt-dpop-grant</a>]</span>, which let the AS issue a bearer access token in cases that the row covers.  For example, on direct <code>jwt-dpop</code> redemption, the AS binds the access token to the verified key.<a href="#section-5.5-12" class="pilcrow">¶</a></p>
+<p id="section-5.5-13">A per-actor confirmation member such as <code>act.cnf</code> is extension data with no proof-of-possession semantics under this profile, and an inherited one can differ from the token's top-level <code>cnf</code> claim.<a href="#section-5.5-13" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="effective-scope">
@@ -2090,7 +2080,7 @@ act-object = {
 <a href="#section-5.7" class="section-number selfRef">5.7. </a><a href="#name-token-contents" class="section-name selfRef">Token Contents</a>
         </h3>
 <p id="section-5.7-1">The AS <span class="bcp14">MUST NOT</span> substitute a different subject.  It <span class="bcp14">MUST NOT</span> translate <code>sub</code> into another namespace unless local policy establishes that both identifiers refer to the same subject.  The AS vouches for an actor that it derives from an <code>actor_token</code>; the issued token alone does not show whether the <code>subject_token</code>'s issuer endorsed that actor.<a href="#section-5.7-1" class="pilcrow">¶</a></p>
-<p id="section-5.7-2">When issuing a token under this profile, an issuer <span class="bcp14">MUST NOT</span> copy an unrecognized top-level claim from an input token unless a specification or local policy that it applies identifies the claim as one that issuers carry unchanged.  The issuer's signature covers a claim carried this way, but carrying it shows only that the claim was in an input token: it shows neither who originated the value nor that the issuer verified what the claim states.  A recipient that needs either relies on the specification that defines the claim, such as evidence that the claim itself carries.  <span><a href="#determine-output-chain" class="internal xref">Constructing the Issued Chain</a> (<a href="#determine-output-chain" class="auto internal xref">Section 5.4</a>)</span> governs how members within inherited actor objects are preserved.<a href="#section-5.7-2" class="pilcrow">¶</a></p>
+<p id="section-5.7-2">When issuing a token under this profile, an issuer <span class="bcp14">MUST NOT</span> copy an unrecognized top-level claim from an input token unless a specification or local policy that it applies identifies the claim as one that issuers carry unchanged.  For a claim carried this way, the issuer's signature shows only that the claim was in an input token, not who originated its value or that the issuer verified it; a recipient that needs either relies on the specification that defines the claim.<a href="#section-5.7-2" class="pilcrow">¶</a></p>
 <p id="section-5.7-3">Client identifiers <span class="bcp14">MUST</span> retain their client-identity meaning, and the AS <span class="bcp14">MUST NOT</span> rewrite <code>client_id</code> or <code>azp</code> to represent delegation.  A JWT access token's <code>client_id</code> identifies the client that requested it (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-4.3" class="relref">Section 4.3</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>); the AS <span class="bcp14">MAY</span> carry other inbound client identifiers where the output's specification or local policy permits.<a href="#section-5.7-3" class="pilcrow">¶</a></p>
 <p id="section-5.7-4">On Token Exchange, the AS <span class="bcp14">MUST</span> issue the token for every requested <code>audience</code> and <code>resource</code> or reject the request with <code>invalid_target</code>, unless the output's specification permits a subset, as <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.3.3" class="relref">Section 4.3.3</a> of [<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> does for ID-JAG resources.  This narrows <span><a href="https://rfc-editor.org/rfc/rfc8693#section-2.2.2" class="relref">Section 2.2.2</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>, which only recommends <code>invalid_target</code>.  Other grants follow <span><a href="https://rfc-editor.org/rfc/rfc8707#section-2.2" class="relref">Section 2.2</a> of [<a href="#RFC8707" class="cite xref">RFC8707</a>]</span>.<a href="#section-5.7-4" class="pilcrow">¶</a></p>
 <p id="section-5.7-5">A delegated JWT access token is a JWT access token <span>[<a href="#RFC9068" class="cite xref">RFC9068</a>]</span> that carries a conforming <code>act</code> claim.  A JWT assertion grant that the AS issues <span class="bcp14">MUST</span> be a JWT authorization grant <span>[<a href="#RFC7523" class="cite xref">RFC7523</a>]</span> that carries a <code>jti</code> and, when the grant is sender-constrained, a top-level <code>cnf.jkt</code> (<span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>) or <code>cnf.x5t#S256</code> (<span>[<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>).<a href="#section-5.7-5" class="pilcrow">¶</a></p>
@@ -2103,39 +2093,16 @@ act-object = {
       <h2 id="name-token-exchange">
 <a href="#section-6" class="section-number selfRef">6. </a><a href="#name-token-exchange" class="section-name selfRef">Token Exchange</a>
       </h2>
-<p id="section-6-1">This section applies to a Token Exchange request (<span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>) when both of the following hold:<a href="#section-6-1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-6-2.1">
-          <p id="section-6-2.1.1">this profile applies to it (<a href="#applicability" class="auto internal xref">Section 3</a>); and<a href="#section-6-2.1.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-6-2.2">
-          <p id="section-6-2.2.1">it presents a <code>subject_token</code> or <code>actor_token</code> of a type defined in this section or in a companion profile that the AS implements.<a href="#section-6-2.2.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="section-6-3">This section does not change the processing of other requests.  The AS processes the request as <span><a href="#issuance" class="internal xref">Issuing a Delegated Token</a> (<a href="#issuance" class="auto internal xref">Section 5</a>)</span> specifies, with these Token Exchange specifics:<a href="#section-6-3" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-6-4.1">
-          <p id="section-6-4.1.1">The AS validates each input under its rules below and establishes the state that the <code>subject_token</code> carries (<span><a href="#subject-token-rules" class="internal xref">Subject Tokens</a> (<a href="#subject-token-rules" class="auto internal xref">Section 6.1</a>)</span>).<a href="#section-6-4.1.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-6-4.2">
-          <p id="section-6-4.2.1">A source of a new actor (<span><a href="#identifying-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-actor" class="auto internal xref">Section 5.2</a>)</span>) establishes a new actor; otherwise, the request carries the <code>subject_token</code>'s chain forward.<a href="#section-6-4.2.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-6-4.3">
-          <p id="section-6-4.3.1">The AS selects one presenter transition (<span><a href="#token-exchange-presenter-model" class="internal xref">Presenter Transitions</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 6.4</a>)</span>).<a href="#section-6-4.3.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-6-4.4">
-          <p id="section-6-4.4.1">The <code>subject_token</code> sets the scope ceiling (<span><a href="#effective-scope" class="internal xref">Effective Scope</a> (<a href="#effective-scope" class="auto internal xref">Section 5.6</a>)</span>).<a href="#section-6-4.4.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="section-6-5">One request cannot carry DPoP proofs for two different keys (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-4.3" class="relref">Section 4.3</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).  A request might need them, for example to prove an input's binding and to bind the output to another key.  The AS <span class="bcp14">MUST</span> reject such a request with <code>invalid_request</code> unless a companion profile that it implements defines how to convey and validate both.<a href="#section-6-5" class="pilcrow">¶</a></p>
+<p id="section-6-1">This section applies to a Token Exchange request (<span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>) when this profile applies (<a href="#applicability" class="auto internal xref">Section 3</a>) and the request presents a <code>subject_token</code> or <code>actor_token</code> of a type that this section, or a companion profile that the AS implements, defines.  The AS processes such a request as <span><a href="#issuance" class="internal xref">Issuing a Delegated Token</a> (<a href="#issuance" class="auto internal xref">Section 5</a>)</span> specifies, and the <code>subject_token</code> sets the scope ceiling (<span><a href="#effective-scope" class="internal xref">Effective Scope</a> (<a href="#effective-scope" class="auto internal xref">Section 5.6</a>)</span>).  This section does not change the processing of other requests.<a href="#section-6-1" class="pilcrow">¶</a></p>
+<p id="section-6-2">If a request requires DPoP proofs for two different keys, the AS <span class="bcp14">MUST</span> reject it with <code>invalid_request</code> unless a companion profile that it implements defines how to convey and validate both.<a href="#section-6-2" class="pilcrow">¶</a></p>
 <div id="subject-token-rules">
 <section id="section-6.1">
         <h3 id="name-subject-tokens">
 <a href="#section-6.1" class="section-number selfRef">6.1. </a><a href="#name-subject-tokens" class="section-name selfRef">Subject Tokens</a>
         </h3>
-<span id="name-subject-token-rules-by-type"></span><table class="center" id="table-6">
+<span id="name-subject-token-rules-by-type"></span><table class="center" id="table-7">
           <caption>
-<a href="#table-6" class="selfRef">Table 6</a>:
+<a href="#table-7" class="selfRef">Table 7</a>:
 <a href="#name-subject-token-rules-by-type" class="selfRef">Subject Token Rules by Type</a>
           </caption>
 <thead>
@@ -2221,7 +2188,7 @@ act-object = {
           <h4 id="name-id-token">
 <a href="#section-6.1.3" class="section-number selfRef">6.1.3. </a><a href="#name-id-token" class="section-name selfRef">ID Token</a>
           </h4>
-<p id="section-6.1.3-1">An OpenID Connect ID Token <span>[<a href="#OpenID.Core" class="cite xref">OpenID.Core</a>]</span> uses <code>subject_token_type=urn:ietf:params:oauth:token-type:id_token</code>.  The AS validates it per <span>[<a href="#OpenID.Core" class="cite xref">OpenID.Core</a>]</span>.  The AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> unless the client is authenticated and a value of the ID Token's <code>aud</code> identifies it under <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>, as <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.3.3" class="relref">Section 4.3.3</a> of [<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> requires for an ID-JAG.  The AS <span class="bcp14">MUST</span> reject an ID Token that carries <code>act</code> with <code>invalid_request</code>.<a href="#section-6.1.3-1" class="pilcrow">¶</a></p>
+<p id="section-6.1.3-1">An ID Token uses <code>subject_token_type=urn:ietf:params:oauth:token-type:id_token</code>, and the AS validates it per <span>[<a href="#OpenID.Core" class="cite xref">OpenID.Core</a>]</span>.  The AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> unless the client is authenticated and a value of the ID Token's <code>aud</code> identifies it under <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>.  The AS <span class="bcp14">MUST</span> reject an ID Token that carries <code>act</code> with <code>invalid_request</code>.<a href="#section-6.1.3-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="refresh-tokens">
@@ -2249,7 +2216,7 @@ act-object = {
             <p id="section-6.2-2.2.1">The AS <span class="bcp14">MUST</span> reject an <code>actor_token</code> that carries <code>act</code> with <code>invalid_request</code>.<a href="#section-6.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-6.2-2.3">
-            <p id="section-6.2-2.3.1">After validating the credential, the AS <span class="bcp14">MUST</span> derive the new outermost (<code>act.iss</code>, <code>act.sub</code>) from it as <span><a href="#actor-pair-sources" class="internal xref">Actor Pair by Source</a> (<a href="#actor-pair-sources" class="auto internal xref">Table 7</a>)</span> shows.<a href="#section-6.2-2.3.1" class="pilcrow">¶</a></p>
+            <p id="section-6.2-2.3.1">After validating the credential, the AS <span class="bcp14">MUST</span> derive the new outermost (<code>act.iss</code>, <code>act.sub</code>) from it as <span><a href="#actor-pair-sources" class="internal xref">Actor Pair by Source</a> (<a href="#actor-pair-sources" class="auto internal xref">Table 8</a>)</span> shows.<a href="#section-6.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-6.2-2.4">
             <p id="section-6.2-2.4.1">The AS <span class="bcp14">MUST</span> validate any proof that the credential's type or its top-level <code>cnf</code> requires, whether or not the issued token is sender-constrained.<a href="#section-6.2-2.4.1" class="pilcrow">¶</a></p>
@@ -2260,9 +2227,9 @@ act-object = {
         </ol>
 <p id="section-6.2-3">The AS <span class="bcp14">MUST</span> also derive the pair as the following table shows for the client on the <code>may_act</code> path (<span><a href="#may-act" class="internal xref">Authorized Actor Claim</a> (<a href="#may-act" class="auto internal xref">Section 6.3</a>)</span>) and for a client that an independent delegation basis identifies as the actor (<span><a href="#authorization-code-grant" class="internal xref">Authorization Code Grant</a> (<a href="#authorization-code-grant" class="auto internal xref">Section 8.1</a>)</span>).<a href="#section-6.2-3" class="pilcrow">¶</a></p>
 <span id="name-actor-pair-by-source"></span><div id="actor-pair-sources">
-<table class="center" id="table-7">
+<table class="center" id="table-8">
           <caption>
-<a href="#table-7" class="selfRef">Table 7</a>:
+<a href="#table-8" class="selfRef">Table 8</a>:
 <a href="#name-actor-pair-by-source" class="selfRef">Actor Pair by Source</a>
           </caption>
 <thead>
@@ -2299,7 +2266,7 @@ act-object = {
           </tbody>
         </table>
 </div>
-<p id="section-6.2-5">A pair that the AS derives from a <code>client_id</code> <span class="bcp14">MUST</span> identify one actor across every tenant that the AS serves.  The AS sets <code>act.iss</code> for such a pair to a stable identifier of its client namespace, instead of its issuer identifier, in either of these cases:<a href="#section-6.2-5" class="pilcrow">¶</a></p>
+<p id="section-6.2-5">A pair that the AS derives from a <code>client_id</code> <span class="bcp14">MUST</span> identify one actor across every tenant that the AS serves.  The AS sets <code>act.iss</code> for such a pair to a stable identifier of its client namespace in either of these cases:<a href="#section-6.2-5" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-6.2-6.1">
             <p id="section-6.2-6.1.1">its client identifiers are unique only within a tenant, in which case the client namespace is that tenant's client namespace; or<a href="#section-6.2-6.1.1" class="pilcrow">¶</a></p>
@@ -2308,9 +2275,9 @@ act-object = {
             <p id="section-6.2-6.2.1">a pair using its issuer identifier could equal the (<code>iss</code>, <code>sub</code>) of a different entity in a token it issues, as when its client and user registries can contain the same identifier.<a href="#section-6.2-6.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-6.2-7">The AS uses that stable client-namespace identifier for the client consistently, not only when a collision occurs, so that one actor has one pair.  An AS that needs a stable client-namespace identifier and has none <span class="bcp14">MUST</span> reject with <code>actor_unauthorized</code> a request that requires the client as actor.  A pair that the AS derives from a client's <code>client_id</code> identifies that client under <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>.<a href="#section-6.2-7" class="pilcrow">¶</a></p>
+<p id="section-6.2-7">The AS uses that client-namespace identifier for the client consistently, not only when a collision occurs.  An AS that needs a stable client-namespace identifier and has none <span class="bcp14">MUST</span> reject with <code>actor_unauthorized</code> a request that requires the client as actor.  A pair that the AS derives from a client's <code>client_id</code> identifies that client under <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>.<a href="#section-6.2-7" class="pilcrow">¶</a></p>
 <p id="section-6.2-8">When several actors share one client registration, each actor <span class="bcp14">SHOULD</span> present an actor credential that names it, such as a JWT access token issued to it, so that each has a distinct (<code>act.iss</code>, <code>act.sub</code>).  A JWT client assertion or the <code>may_act</code> path names only the shared client.<a href="#section-6.2-8" class="pilcrow">¶</a></p>
-<p id="section-6.2-9">A credential whose issuer scopes <code>sub</code> by tenant, such as a JWT access token from a multi-tenant AS, establishes a new actor only when validated tenant context identifies the issuer's tenant namespace in which <code>sub</code> is unique.  The AS then keeps the credential's <code>sub</code> as <code>act.sub</code> and sets <code>act.iss</code> to a stable identifier of that tenant namespace, such as a tenant-specific issuer identifier that the credential's issuer defines.  Without such context, the AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code>.<a href="#section-6.2-9" class="pilcrow">¶</a></p>
+<p id="section-6.2-9">A credential whose issuer scopes <code>sub</code> by tenant establishes a new actor only when validated tenant context identifies the issuer's tenant namespace in which <code>sub</code> is unique.  The AS then keeps the credential's <code>sub</code> as <code>act.sub</code> and sets <code>act.iss</code> to a stable identifier of that tenant namespace, such as a tenant-specific issuer identifier that the credential's issuer defines.  Without such context, the AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code>.<a href="#section-6.2-9" class="pilcrow">¶</a></p>
 <p id="section-6.2-10">A JWT access token uses <code>actor_token_type=urn:ietf:params:oauth:token-type:access_token</code>.  A client assertion <span>[<a href="#RFC7523" class="cite xref">RFC7523</a>]</span> uses <code>actor_token_type=urn:ietf:params:oauth:token-type:jwt</code>, which a companion profile can also use for another credential.  A JWT <code>actor_token</code> is a client assertion in either of these cases:<a href="#section-6.2-10" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-6.2-11.1">
@@ -2326,7 +2293,7 @@ act-object = {
           <h4 id="name-jwt-client-assertion">
 <a href="#section-6.2.1" class="section-number selfRef">6.2.1. </a><a href="#name-jwt-client-assertion" class="section-name selfRef">JWT Client Assertion</a>
           </h4>
-<p id="section-6.2.1-1">A JWT client assertion makes the OAuth client itself the actor.  Its <code>sub</code> and <code>iss</code> are the client's <code>client_id</code> (<span><a href="https://rfc-editor.org/rfc/rfc7523#section-3" class="relref">Section 3</a> of [<a href="#RFC7523" class="cite xref">RFC7523</a>]</span>, <span><a href="https://rfc-editor.org/rfc/rfc7521#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC7521" class="cite xref">RFC7521</a>]</span>), and the client signs it with its private key.  The AS validates it per <span>[<a href="#RFC7523" class="cite xref">RFC7523</a>]</span> and <span class="bcp14">MUST</span> verify the following:<a href="#section-6.2.1-1" class="pilcrow">¶</a></p>
+<p id="section-6.2.1-1">A JWT client assertion, which the client signs with its private key, makes the OAuth client itself the actor.  The AS validates it per <span>[<a href="#RFC7523" class="cite xref">RFC7523</a>]</span> and <span class="bcp14">MUST</span> verify the following:<a href="#section-6.2.1-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-6.2.1-2.1">
               <p id="section-6.2.1-2.1.1">its <code>iss</code> is a client registered with the AS;<a href="#section-6.2.1-2.1.1" class="pilcrow">¶</a></p>
@@ -2347,7 +2314,19 @@ act-object = {
           <h4 id="name-jwt-access-token-as-actor-c">
 <a href="#section-6.2.2" class="section-number selfRef">6.2.2. </a><a href="#name-jwt-access-token-as-actor-c" class="section-name selfRef">JWT Access Token as Actor Credential</a>
           </h4>
-<p id="section-6.2.2-1">A JWT access token without <code>act</code> makes a service or workload the actor.  The AS validates it under <span>[<a href="#RFC9068" class="cite xref">RFC9068</a>]</span> and <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> unless local policy trusts its issuer for the actor's identity.  The AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> unless a value of the token's <code>aud</code> identifies an audience that the AS accepts for actor credentials.  The AS <span class="bcp14">MUST NOT</span> reject the token solely because <code>aud</code> omits the AS's token endpoint.  A token without a top-level <code>cnf</code> is acceptable only when its <code>sub</code> identifies the authenticated client under <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>; otherwise, the AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code>.<a href="#section-6.2.2-1" class="pilcrow">¶</a></p>
+<p id="section-6.2.2-1">The AS validates a JWT access token without <code>act</code> under <span>[<a href="#RFC9068" class="cite xref">RFC9068</a>]</span> and <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> when:<a href="#section-6.2.2-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-6.2.2-2.1">
+              <p id="section-6.2.2-2.1.1">local policy does not trust its issuer for the actor's identity;<a href="#section-6.2.2-2.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-6.2.2-2.2">
+              <p id="section-6.2.2-2.2.1">no value of its <code>aud</code> identifies an audience that the AS accepts for actor credentials; or<a href="#section-6.2.2-2.2.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-6.2.2-2.3">
+              <p id="section-6.2.2-2.3.1">it has no top-level <code>cnf</code>, and its <code>sub</code> does not identify the authenticated client under <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>.<a href="#section-6.2.2-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          </ul>
+<p id="section-6.2.2-3">The AS <span class="bcp14">MUST NOT</span> reject the token solely because <code>aud</code> omits the AS's token endpoint.<a href="#section-6.2.2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2357,38 +2336,18 @@ act-object = {
         <h3 id="name-authorized-actor-claim">
 <a href="#section-6.3" class="section-number selfRef">6.3. </a><a href="#name-authorized-actor-claim" class="section-name selfRef">Authorized Actor Claim</a>
         </h3>
-<p id="section-6.3-1">A <code>may_act</code> claim (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-4.4" class="relref">Section 4.4</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>) in a validated <code>subject_token</code> <span class="bcp14">MAY</span> satisfy the delegation check (<span><a href="#delegation-check" class="internal xref">Delegation Check</a> (<a href="#delegation-check" class="auto internal xref">Section 5.3</a>)</span>) for an actor established by other means, without a separately registered grant.  The AS <span class="bcp14">MUST NOT</span> copy <code>may_act</code> into any issued token.  A <code>may_act</code> claim is usable only when both of the following hold:<a href="#section-6.3-1" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-6.3-2">
-<li id="section-6.3-2.1">
-            <p id="section-6.3-2.1.1">Local policy trusts the <code>subject_token</code>'s issuer to assert <code>may_act</code> for the subject.<a href="#section-6.3-2.1.1" class="pilcrow">¶</a></p>
+<p id="section-6.3-1">A <code>may_act</code> claim (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-4.4" class="relref">Section 4.4</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>) in a validated <code>subject_token</code> <span class="bcp14">MAY</span> satisfy the <span><a href="#delegation-check" class="internal xref">Delegation Check</a> (<a href="#delegation-check" class="auto internal xref">Section 5.3</a>)</span> for an actor established by other means.  The AS <span class="bcp14">MUST NOT</span> copy <code>may_act</code> into any issued token.  The claim is usable only when local policy trusts the <code>subject_token</code>'s issuer to assert <code>may_act</code> for the subject and the claim's canonical identifier matches the actor under <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>, using the <code>subject_token</code>'s validated tenant context, if any.  That identifier is (<code>may_act.iss</code>, <code>may_act.sub</code>), or (<code>subject_token.iss</code>, <code>may_act.sub</code>) when only the <code>subject_token</code> carries <code>iss</code>; without either <code>iss</code>, there is none.  If <code>may_act.iss</code> is present but not a valid StringOrURI, the AS <span class="bcp14">MUST NOT</span> use the claim and <span class="bcp14">MUST NOT</span> fall back to the <code>subject_token</code>'s <code>iss</code>.<a href="#section-6.3-1" class="pilcrow">¶</a></p>
+<p id="section-6.3-2">On the <code>may_act</code> path, the authenticated client becomes the new actor and presenter (<span><a href="#actor-pair-sources" class="internal xref">Actor Pair by Source</a> (<a href="#actor-pair-sources" class="auto internal xref">Table 8</a>)</span>).  The AS <span class="bcp14">MUST NOT</span> use that path unless the client is a confidential client and the <code>subject_token</code> carries a usable <code>may_act</code> claim.<a href="#section-6.3-2" class="pilcrow">¶</a></p>
+<p id="section-6.3-3">With an <code>actor_token</code>, an absent or unusable <code>may_act</code> claim leaves the delegation check to another independent delegation basis.  Without an <code>actor_token</code> or another source of a new actor (<span><a href="#identifying-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-actor" class="auto internal xref">Section 5.2</a>)</span>), the AS decides in this order:<a href="#section-6.3-3" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-6.3-4">
+<li id="section-6.3-4.1">
+            <p id="section-6.3-4.1.1">When continuation is available (<span><a href="#token-exchange-presenter-model" class="internal xref">Presenter Transitions</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 6.4</a>)</span>), the <code>subject_token</code> carries a validated chain, and the request meets the continuation evidence, the AS <span class="bcp14">MUST</span> apply continuation, even when <code>may_act</code> names the client.<a href="#section-6.3-4.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li id="section-6.3-2.2">
-            <p id="section-6.3-2.2.1">The claim's canonical identifier matches the actor under <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>, using the <code>subject_token</code>'s validated tenant context, if any.<a href="#section-6.3-2.2.1" class="pilcrow">¶</a></p>
+          <li id="section-6.3-4.2">
+            <p id="section-6.3-4.2.1">Otherwise, when local policy requires the authenticated client to become a new actor, the AS <span class="bcp14">MUST</span> reject the request with <code>actor_unauthorized</code> unless it can use the <code>may_act</code> path.<a href="#section-6.3-4.2.1" class="pilcrow">¶</a></p>
 </li>
-        </ol>
-<p id="section-6.3-3">The claim's canonical identifier is:<a href="#section-6.3-3" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-6.3-4.1">
-            <p id="section-6.3-4.1.1">(<code>may_act.iss</code>, <code>may_act.sub</code>) when <code>may_act</code> carries <code>iss</code>;<a href="#section-6.3-4.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-6.3-4.2">
-            <p id="section-6.3-4.2.1">(<code>subject_token.iss</code>, <code>may_act.sub</code>) when only the <code>subject_token</code> carries <code>iss</code>; or<a href="#section-6.3-4.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-6.3-4.3">
-            <p id="section-6.3-4.3.1">none, when neither carries <code>iss</code>.<a href="#section-6.3-4.3.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
-<p id="section-6.3-5">If <code>may_act.iss</code> is present but not a valid StringOrURI, the AS <span class="bcp14">MUST NOT</span> use the claim and <span class="bcp14">MUST NOT</span> fall back to the <code>subject_token</code>'s <code>iss</code>.<a href="#section-6.3-5" class="pilcrow">¶</a></p>
-<p id="section-6.3-6">With an <code>actor_token</code>, a <code>may_act</code> claim that is absent or unusable leaves the delegation check to another independent delegation basis.  Without an <code>actor_token</code> or another source of a new actor (<span><a href="#identifying-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-actor" class="auto internal xref">Section 5.2</a>)</span>), the AS decides as follows:<a href="#section-6.3-6" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-6.3-7">
-<li id="section-6.3-7.1">
-            <p id="section-6.3-7.1.1">When continuation is available (<span><a href="#token-exchange-presenter-model" class="internal xref">Presenter Transitions</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 6.4</a>)</span>), the <code>subject_token</code> carries a validated chain, and the request meets the continuation evidence, the AS <span class="bcp14">MUST</span> apply continuation, even when <code>may_act</code> names the client.<a href="#section-6.3-7.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-6.3-7.2">
-            <p id="section-6.3-7.2.1">Otherwise, local policy decides whether the request requires the authenticated client to become a new actor, for example because that client may obtain tokens for the subject only as a delegate.  If the request requires the authenticated client to become a new actor, the AS <span class="bcp14">MUST</span> reject the request with <code>actor_unauthorized</code> unless the client is a confidential client and the <code>subject_token</code> carries a usable <code>may_act</code> claim.  If the request does not, the AS can still use the <code>may_act</code> path when the claim is usable; a request that requires no new actor is not rejected merely because its <code>subject_token</code> carries <code>may_act</code>.<a href="#section-6.3-7.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-6.3-7.3">
-            <p id="section-6.3-7.3.1">On the <code>may_act</code> path, where the authenticated client becomes the new actor through a usable <code>may_act</code> claim, the requesting client <span class="bcp14">MUST</span> be a confidential client that authenticated in the request.  It becomes the new actor and presenter: <code>act.sub</code> is its <code>client_id</code>, and <code>act.iss</code> follows <span><a href="#actor-pair-sources" class="internal xref">Actor Pair by Source</a> (<a href="#actor-pair-sources" class="auto internal xref">Table 7</a>)</span>.<a href="#section-6.3-7.3.1" class="pilcrow">¶</a></p>
+          <li id="section-6.3-4.3">
+            <p id="section-6.3-4.3.1">Otherwise, the AS can use the <code>may_act</code> path, and does not reject the request merely because its <code>subject_token</code> carries <code>may_act</code>.<a href="#section-6.3-4.3.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
 </section>
@@ -2402,9 +2361,9 @@ act-object = {
 <p id="section-6.4-2">For a non-delegated exchange, the AS applies <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> and local policy, and <span class="bcp14">MUST</span> verify the requester's proof of possession of any top-level binding of the <code>subject_token</code>.  The AS <span class="bcp14">MUST</span> reject a non-delegated exchange with <code>actor_unauthorized</code> if it knows that AS policy, the client's registration, or resource policy requires delegation for the request.  The AS <span class="bcp14">MAY</span> also reject a non-delegated exchange with <code>actor_unauthorized</code> for other actor-policy reasons.<a href="#section-6.4-2" class="pilcrow">¶</a></p>
 <p id="section-6.4-3">For a delegated exchange, the AS <span class="bcp14">MUST</span> apply exactly one transition from the following table, and <span class="bcp14">MUST</span> reject a request that meets none with <code>invalid_request</code>, except a request that <span><a href="#may-act" class="internal xref">Authorized Actor Claim</a> (<a href="#may-act" class="auto internal xref">Section 6.3</a>)</span> rejects with <code>actor_unauthorized</code>.  Continuation is available only for a <code>subject_token</code> whose type allows it (<span><a href="#subject-token-rules" class="internal xref">Subject Tokens</a> (<a href="#subject-token-rules" class="auto internal xref">Section 6.1</a>)</span>) and only when no new actor is established.  A request that establishes a new actor is a rebind when the <code>subject_token</code>'s type permits rebind, including when the new actor has exactly the inbound outermost actor's (<code>act.iss</code>, <code>act.sub</code>), which keeps the inbound chain unchanged (<span><a href="#determine-output-chain" class="internal xref">Constructing the Issued Chain</a> (<a href="#determine-output-chain" class="auto internal xref">Section 5.4</a>)</span>).<a href="#section-6.4-3" class="pilcrow">¶</a></p>
 <span id="name-presenter-transitions-2"></span><div id="presenter-transitions">
-<table class="center" id="table-8">
+<table class="center" id="table-9">
           <caption>
-<a href="#table-8" class="selfRef">Table 8</a>:
+<a href="#table-9" class="selfRef">Table 9</a>:
 <a href="#name-presenter-transitions-2" class="selfRef">Presenter Transitions</a>
           </caption>
 <thead>
@@ -2434,7 +2393,7 @@ act-object = {
         </table>
 </div>
 <p id="section-6.4-5">On bound continuation, the AS <span class="bcp14">MAY</span> issue an unbound token only when local policy permits removing the binding and the grant, request, and output rules permit an unbound token.<a href="#section-6.4-5" class="pilcrow">¶</a></p>
-<p id="section-6.4-6">On rebind, if the <code>subject_token</code>'s type lets rebind supersede its binding, that binding needs no proof from the prior presenter; a companion profile states this for the types it defines.  The requester still meets the type's conditions for using the token, such as a refresh token's sender constraint.  A bearer input, an ID Token, or a refresh token can yield a bound token on rebind.<a href="#section-6.4-6" class="pilcrow">¶</a></p>
+<p id="section-6.4-6">On rebind, a DPoP proof whose key matches only the <code>subject_token</code>'s binding does not ask for binding, but a proof whose key the AS establishes as the new actor's does, even when it also proves that binding (<span><a href="#delegated-pop-validation" class="internal xref">Presenter Binding</a> (<a href="#delegated-pop-validation" class="auto internal xref">Section 5.5</a>)</span>).  If the <code>subject_token</code>'s type lets rebind supersede its binding, that binding needs no proof from the prior presenter; a companion profile states this for the types it defines.  The requester still meets the type's conditions for using the token, such as a refresh token's sender constraint.  A bearer input, an ID Token, or a refresh token can yield a bound token on rebind.<a href="#section-6.4-6" class="pilcrow">¶</a></p>
 <p id="section-6.4-7">When a check on the actor, its proof, or the delegation fails, the AS <span class="bcp14">MUST NOT</span> issue a non-delegated token instead if the request does any of the following:<a href="#section-6.4-7" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-6.4-8.1">
@@ -2462,7 +2421,7 @@ act-object = {
         <h3 id="name-validating-the-assertion">
 <a href="#section-7.1" class="section-number selfRef">7.1. </a><a href="#name-validating-the-assertion" class="section-name selfRef">Validating the Assertion</a>
         </h3>
-<p id="section-7.1-1">The AS validates the assertion per <span><a href="https://rfc-editor.org/rfc/rfc7523#section-3" class="relref">Section 3</a> of [<a href="#RFC7523" class="cite xref">RFC7523</a>]</span>.  The <code>jti</code> claim is <span class="bcp14">REQUIRED</span>, although <span>[<a href="#RFC7523" class="cite xref">RFC7523</a>]</span> makes it optional.  The grant profile defines rules that distinguish a JWT assertion grant from other JWTs (<span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.12" class="relref">Section 3.12</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>), such as the <code>typ</code> value <code>oauth-id-jag+jwt</code> of an ID-JAG.  Absent a grant profile, the AS's agreement with the issuer defines those rules.  The AS <span class="bcp14">MUST</span> recognize a JWT assertion grant by those rules.<a href="#section-7.1-1" class="pilcrow">¶</a></p>
+<p id="section-7.1-1">The AS validates the assertion per <span><a href="https://rfc-editor.org/rfc/rfc7523#section-3" class="relref">Section 3</a> of [<a href="#RFC7523" class="cite xref">RFC7523</a>]</span>.  The <code>jti</code> claim is <span class="bcp14">REQUIRED</span>, although <span>[<a href="#RFC7523" class="cite xref">RFC7523</a>]</span> makes it optional.  The grant profile, or absent one the AS's agreement with the issuer, defines rules that distinguish a JWT assertion grant from other JWTs (<span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.12" class="relref">Section 3.12</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>), such as an ID-JAG's <code>typ</code> value <code>oauth-id-jag+jwt</code>.  The AS <span class="bcp14">MUST</span> recognize a JWT assertion grant by those rules.<a href="#section-7.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="grant-delegation">
@@ -2472,7 +2431,7 @@ act-object = {
         </h3>
 <p id="section-7.2-1">When the assertion carries <code>act</code>, the AS validates the chain with the assertion as the carrier token (<span><a href="#validate-inbound-chain" class="internal xref">Validating an Inbound Chain</a> (<a href="#validate-inbound-chain" class="auto internal xref">Section 5.1</a>)</span>).  The AS <span class="bcp14">MUST</span> also verify that local policy trusts the assertion's <code>iss</code> to assert this delegation, from <code>sub</code> to the outermost actor, within the scope of its trust agreement.  If local policy does not, the AS <span class="bcp14">MUST</span> reject the request with <code>invalid_grant</code>.<a href="#section-7.2-1" class="pilcrow">¶</a></p>
 <p id="section-7.2-2">The <span><a href="#delegation-check" class="internal xref">Delegation Check</a> (<a href="#delegation-check" class="auto internal xref">Section 5.3</a>)</span> separately decides whether the AS itself permits the outermost actor to act for the subject; its denial uses <code>actor_unauthorized</code>.  On direct redemption of an ID-JAG, the conditions for which <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.4.3" class="relref">Section 4.4.3</a> of [<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> gives <code>access_denied</code> (an end user or client that the AS does not authorize) keep that code.<a href="#section-7.2-2" class="pilcrow">¶</a></p>
-<p id="section-7.2-3">An assertion is self-issued when its <code>iss</code> identifies the same entity as its outermost (<code>act.iss</code>, <code>act.sub</code>).  Because <code>act.sub</code> is scoped by <code>act.iss</code>, the AS decides this from trusted issuer and namespace information; <code>iss</code> equal to <code>act.iss</code>, or string equality of <code>iss</code> and <code>act.sub</code>, is not enough.  The AS <span class="bcp14">MUST</span> reject a self-issued assertion with <code>invalid_grant</code> unless both of the following hold:<a href="#section-7.2-3" class="pilcrow">¶</a></p>
+<p id="section-7.2-3">An assertion is self-issued when its <code>iss</code> identifies the same entity as its outermost (<code>act.iss</code>, <code>act.sub</code>).  The AS decides this from trusted issuer and namespace information; <code>iss</code> equal to <code>act.iss</code>, or string equality of <code>iss</code> and <code>act.sub</code>, is not enough.  The AS <span class="bcp14">MUST</span> reject a self-issued assertion with <code>invalid_grant</code> unless both of the following hold:<a href="#section-7.2-3" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-7.2-4.1">
             <p id="section-7.2-4.1.1">another specification or local policy enables self-issued grants; and<a href="#section-7.2-4.1.1" class="pilcrow">¶</a></p>
@@ -2491,7 +2450,7 @@ act-object = {
             <p id="section-7.2-7.2.1">the assertion names that client as an authorized redeemer under its grant profile, as an ID-JAG's <code>client_id</code> claim does (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.4.1" class="relref">Section 4.4.1</a> of [<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).<a href="#section-7.2-7.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-7.2-8">The grant profile's client-binding rules also apply.  Naming a client as a redeemer authorizes it to redeem the grant, not to act as the grant's actor.  The designation alone does not establish that the client may continue as the actor in Token Exchange.  For an assertion without a top-level <code>cnf</code>, a binding request on direct redemption fails with <code>invalid_request</code> unless the AS has independent evidence that the key is the actor's (<span><a href="#delegated-pop-validation" class="internal xref">Presenter Binding</a> (<a href="#delegated-pop-validation" class="auto internal xref">Section 5.5</a>)</span>).  When the actor identifier and the client registration identify the same entity, a trusted mapping (<span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>) makes the client the actor.<a href="#section-7.2-8" class="pilcrow">¶</a></p>
+<p id="section-7.2-8">The grant profile's client-binding rules also apply.  Naming a client as a redeemer authorizes it to redeem the grant, not to act as the grant's actor or to continue as the actor in Token Exchange.  When the actor identifier and the client registration identify the same entity, a trusted mapping (<span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>) makes the client the actor.<a href="#section-7.2-8" class="pilcrow">¶</a></p>
 <p id="section-7.2-9">An assertion is pre-chained when its actor object contains a nested <code>act</code>, or when an omission marking that the AS recognizes shows that prior actors were omitted.  An AS that does not accept pre-chained assertions <span class="bcp14">MUST</span> reject one with <code>invalid_grant</code>.<a href="#section-7.2-9" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -2501,19 +2460,19 @@ act-object = {
 <a href="#section-7.3" class="section-number selfRef">7.3. </a><a href="#name-grant-binding-and-replay" class="section-name selfRef">Grant Binding and Replay</a>
         </h3>
 <p id="section-7.3-1">When the grant profile or local policy requires a DPoP- or mTLS-bound grant, the assertion <span class="bcp14">MUST</span> carry <code>cnf.jkt</code> or <code>cnf.x5t#S256</code>, respectively; otherwise, the AS rejects the request with <code>invalid_grant</code>.<a href="#section-7.3-1" class="pilcrow">¶</a></p>
-<p id="section-7.3-2">When the assertion carries <code>cnf.jkt</code> or <code>cnf.x5t#S256</code>, the AS <span class="bcp14">MUST</span> verify the request's proof against that member as the issuer set it and <span class="bcp14">MUST NOT</span> substitute a locally registered key or certificate.  The AS <span class="bcp14">MUST</span> reject a request whose required proof is missing or does not match: with <code>invalid_grant</code> for a mismatch and with the missing-proof error of <span><a href="#actor-profile-error-responses" class="internal xref">Token Endpoint Errors</a> (<a href="#actor-profile-error-responses" class="auto internal xref">Section 10</a>)</span> for a missing proof.  For DPoP, the AS validates the proof as <span>[<a href="#I-D.parecki-oauth-jwt-dpop-grant" class="cite xref">I-D.parecki-oauth-jwt-dpop-grant</a>]</span> and <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> specify for the grant type in use.  On direct <code>jwt-dpop</code> redemption, a DPoP proof that the AS validates against the assertion's <code>cnf.jkt</code> also asks for an access token bound to that key (<span><a href="#delegated-pop-validation" class="internal xref">Presenter Binding</a> (<a href="#delegated-pop-validation" class="auto internal xref">Section 5.5</a>)</span>).<a href="#section-7.3-2" class="pilcrow">¶</a></p>
-<p id="section-7.3-3">A certificate-bound assertion is redeemed with <code>jwt-bearer</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-9.11.2.2" class="relref">Section 9.11.2.2</a> of [<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).  An issuer <span class="bcp14">SHOULD</span> therefore issue a certificate-bound assertion only for an AS that it knows enforces the assertion's certificate binding on every enabled path that accepts the assertion.  Support for mTLS client authentication alone does not show that; a trust agreement or explicit configuration can.<a href="#section-7.3-3" class="pilcrow">¶</a></p>
-<p id="section-7.3-4">An assertion is single-use if either of the following holds:<a href="#section-7.3-4" class="pilcrow">¶</a></p>
+<p id="section-7.3-2">When the assertion carries <code>cnf.jkt</code> or <code>cnf.x5t#S256</code>, the AS <span class="bcp14">MUST</span> verify the request's proof against that member as the issuer set it and <span class="bcp14">MUST NOT</span> substitute a locally registered key or certificate.  The AS <span class="bcp14">MUST</span> reject a request whose required proof is missing or does not match: with <code>invalid_grant</code> for a mismatch and with the missing-proof error of <span><a href="#actor-profile-error-responses" class="internal xref">Token Endpoint Errors</a> (<a href="#actor-profile-error-responses" class="auto internal xref">Section 10</a>)</span> for a missing proof.  For DPoP, the AS validates the proof as <span>[<a href="#I-D.parecki-oauth-jwt-dpop-grant" class="cite xref">I-D.parecki-oauth-jwt-dpop-grant</a>]</span> and <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> specify for the grant type in use.<a href="#section-7.3-2" class="pilcrow">¶</a></p>
+<p id="section-7.3-3">On direct <code>jwt-dpop</code> redemption, a DPoP proof that the AS validates against the assertion's <code>cnf.jkt</code> also asks for an access token bound to that key (<span><a href="#delegated-pop-validation" class="internal xref">Presenter Binding</a> (<a href="#delegated-pop-validation" class="auto internal xref">Section 5.5</a>)</span>).  For an assertion without a top-level <code>cnf</code>, a binding request on direct redemption fails with <code>invalid_request</code> unless the AS has independent evidence that the key is the actor's (<span><a href="#delegated-pop-validation" class="internal xref">Presenter Binding</a> (<a href="#delegated-pop-validation" class="auto internal xref">Section 5.5</a>)</span>).<a href="#section-7.3-3" class="pilcrow">¶</a></p>
+<p id="section-7.3-4">A certificate-bound assertion is redeemed with <code>jwt-bearer</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-9.11.2.2" class="relref">Section 9.11.2.2</a> of [<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>).  An issuer <span class="bcp14">SHOULD</span> therefore issue a certificate-bound assertion only for an AS that it knows enforces the assertion's certificate binding on every enabled path that accepts the assertion.  Support for mTLS client authentication alone does not show that; a trust agreement or explicit configuration can.<a href="#section-7.3-4" class="pilcrow">¶</a></p>
+<p id="section-7.3-5">An assertion is single-use, even when it is an ID-JAG that <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.4.4" class="relref">Section 4.4.4</a> of [<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> would let a client re-submit, if either of the following holds:<a href="#section-7.3-5" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-7.3-5.1">
-            <p id="section-7.3-5.1.1">the AS does not enforce a grant-level sender constraint for it, that is, it does not validate the request's proof against the assertion's top-level <code>cnf</code> (a proof used only for client authentication or to bind the issued token does not count); or<a href="#section-7.3-5.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-7.3-6.1">
+            <p id="section-7.3-6.1.1">the AS does not validate the request's proof against the assertion's top-level <code>cnf</code> (a proof used only for client authentication or to bind the issued token does not count); or<a href="#section-7.3-6.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-7.3-5.2">
-            <p id="section-7.3-5.2.1">it is self-issued, and the specification that enables it does not expressly permit repeated redemption; local policy that enables self-issued grants does not by itself permit it.<a href="#section-7.3-5.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-7.3-6.2">
+            <p id="section-7.3-6.2.1">it is self-issued, and the specification that enables it does not expressly permit repeated redemption; local policy that enables self-issued grants does not by itself permit it.<a href="#section-7.3-6.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-7.3-6">Either condition makes an assertion single-use even when it is an ID-JAG that <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.4.4" class="relref">Section 4.4.4</a> of [<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> would let a client re-submit.<a href="#section-7.3-6" class="pilcrow">¶</a></p>
-<p id="section-7.3-7">The AS has accepted an assertion's validated (<code>iss</code>, <code>jti</code>) pair once it has issued a token for that assertion; a request that fails does not consume the pair, and concurrent requests cannot both consume a single-use pair.  While a single-use assertion remains acceptable, including any allowed clock skew, the AS <span class="bcp14">MUST</span> reject it with <code>invalid_grant</code> if it has already accepted its pair.  Reuse of any other assertion requires validating its binding on each redemption and remains subject to the grant profile's single-use rules.<a href="#section-7.3-7" class="pilcrow">¶</a></p>
+<p id="section-7.3-7">The AS consumes an assertion's validated (<code>iss</code>, <code>jti</code>) pair when it issues a token for that assertion; a request that fails does not consume the pair, and concurrent requests cannot both consume a single-use pair.  While a single-use assertion remains acceptable, including any allowed clock skew, the AS <span class="bcp14">MUST</span> reject it with <code>invalid_grant</code> if it has already consumed its pair.  Any other assertion remains subject to the grant profile's single-use rules.<a href="#section-7.3-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2528,7 +2487,7 @@ act-object = {
         <h3 id="name-authorization-code-grant">
 <a href="#section-8.1" class="section-number selfRef">8.1. </a><a href="#name-authorization-code-grant" class="section-name selfRef">Authorization Code Grant</a>
         </h3>
-<p id="section-8.1-1">On the authorization code grant, an independent delegation basis can be authorization state, consent, a client registration, or a policy rule.  When such a basis establishes that the OAuth client acts as a distinct actor for the resource owner, the issued token represents delegation and carries <code>act</code> (<span><a href="#issuance" class="internal xref">Issuing a Delegated Token</a> (<a href="#issuance" class="auto internal xref">Section 5</a>)</span>), regardless of the requested scope.  That client is the actor, and its pair follows <span><a href="#actor-pair-sources" class="internal xref">Actor Pair by Source</a> (<a href="#actor-pair-sources" class="auto internal xref">Table 7</a>)</span>.<a href="#section-8.1-1" class="pilcrow">¶</a></p>
+<p id="section-8.1-1">On the authorization code grant, an independent delegation basis can be authorization state, consent, a client registration, or a policy rule.  When such a basis establishes that the OAuth client acts as a distinct actor for the resource owner, the issued token represents delegation and carries <code>act</code> (<span><a href="#issuance" class="internal xref">Issuing a Delegated Token</a> (<a href="#issuance" class="auto internal xref">Section 5</a>)</span>), regardless of the requested scope.  That client is the actor, and its pair follows <span><a href="#actor-pair-sources" class="internal xref">Actor Pair by Source</a> (<a href="#actor-pair-sources" class="auto internal xref">Table 8</a>)</span>.<a href="#section-8.1-1" class="pilcrow">¶</a></p>
 <p id="section-8.1-2">A DPoP proof that redeems a code bound to its key (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-10" class="relref">Section 10</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>) asks for a DPoP-bound access token.<a href="#section-8.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -2539,7 +2498,7 @@ act-object = {
         </h3>
 <p id="section-8.2-1">An AS that issues a refresh token together with a token carrying <code>act</code> <span class="bcp14">MUST</span> record that chain, with any omission marking, as part of the grant.  On the <code>refresh_token</code> grant (<span><a href="https://rfc-editor.org/rfc/rfc6749#section-6" class="relref">Section 6</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>), the AS <span class="bcp14">MUST</span> carry the recorded chain and marking into the refreshed token unchanged, or reject the request.  It <span class="bcp14">MUST NOT</span> omit actors.  Expiry of a token that carried the chain does not affect the request.<a href="#section-8.2-1" class="pilcrow">¶</a></p>
 <p id="section-8.2-2">Local policy decides whether the AS rechecks that it still trusts the issuer that asserted the recorded outermost actor's pair, and that the chain is within its current depth limit.  A failed recheck makes the refresh token unusable: the AS uses <code>invalid_grant</code> on the <code>refresh_token</code> grant and <code>invalid_request</code> on Token Exchange.  A temporary failure that prevents a recheck is a server error.<a href="#section-8.2-2" class="pilcrow">¶</a></p>
-<p id="section-8.2-3">The check that a carried outermost actor does not identify the issued token's subject still applies (<span><a href="#determine-output-chain" class="internal xref">Constructing the Issued Chain</a> (<a href="#determine-output-chain" class="auto internal xref">Section 5.4</a>)</span>).  The AS evaluates the carried relationship as <span><a href="#delegation-check" class="internal xref">Delegation Check</a> (<a href="#delegation-check" class="auto internal xref">Section 5.3</a>)</span> specifies, with the errors that section gives for this grant.<a href="#section-8.2-3" class="pilcrow">¶</a></p>
+<p id="section-8.2-3">The check that a carried outermost actor does not identify the issued token's subject (<span><a href="#determine-output-chain" class="internal xref">Constructing the Issued Chain</a> (<a href="#determine-output-chain" class="auto internal xref">Section 5.4</a>)</span>) still applies, as does the <span><a href="#delegation-check" class="internal xref">Delegation Check</a> (<a href="#delegation-check" class="auto internal xref">Section 5.3</a>)</span> with the errors that it gives for this grant.<a href="#section-8.2-3" class="pilcrow">¶</a></p>
 <p id="section-8.2-4">On the <code>refresh_token</code> grant, a DPoP proof asks for a DPoP-bound access token (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-5" class="relref">Section 5</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>), including a proof that also proves the refresh token's binding.<a href="#section-8.2-4" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -2559,7 +2518,7 @@ act-object = {
 <p id="section-9.1-2">When it evaluates a token as delegated, the RS <span class="bcp14">MUST</span>:<a href="#section-9.1-2" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-9.1-3">
 <li id="section-9.1-3.1">
-            <p id="section-9.1-3.1.1">Validate the token under <span><a href="https://rfc-editor.org/rfc/rfc9068#section-4" class="relref">Section 4</a> of [<a href="#RFC9068" class="cite xref">RFC9068</a>]</span>, and <code>nbf</code>, when present, under <span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>.  Validate a <code>cnf.jkt</code> binding under <span><a href="https://rfc-editor.org/rfc/rfc9449#section-7" class="relref">Section 7</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> and a <code>cnf.x5t#S256</code> binding under <span><a href="https://rfc-editor.org/rfc/rfc8705#section-3" class="relref">Section 3</a> of [<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>.  Verify that the issuer is trusted for the claims that the token carries.  For a conforming outermost actor, that includes its (<code>act.iss</code>, <code>act.sub</code>) pair, as <span><a href="#validate-inbound-chain" class="internal xref">Validating an Inbound Chain</a> (<a href="#validate-inbound-chain" class="auto internal xref">Section 5.1</a>)</span> requires of an AS; for an actor object processed under local rules, local policy decides that trust.<a href="#section-9.1-3.1.1" class="pilcrow">¶</a></p>
+            <p id="section-9.1-3.1.1">Validate the token under <span><a href="https://rfc-editor.org/rfc/rfc9068#section-4" class="relref">Section 4</a> of [<a href="#RFC9068" class="cite xref">RFC9068</a>]</span>, and <code>nbf</code>, when present, under <span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>.  Validate a <code>cnf.jkt</code> binding under <span><a href="https://rfc-editor.org/rfc/rfc9449#section-7" class="relref">Section 7</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> and a <code>cnf.x5t#S256</code> binding under <span><a href="https://rfc-editor.org/rfc/rfc8705#section-3" class="relref">Section 3</a> of [<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>.  Verify that the issuer is trusted for the claims that the token carries.  For a conforming outermost actor, that includes its (<code>act.iss</code>, <code>act.sub</code>) pair (<span><a href="#validate-inbound-chain" class="internal xref">Validating an Inbound Chain</a> (<a href="#validate-inbound-chain" class="auto internal xref">Section 5.1</a>)</span>); for an actor object processed under local rules, local policy decides that trust.<a href="#section-9.1-3.1.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-9.1-3.2">
             <p id="section-9.1-3.2.1">Reject a token without <code>act</code> or with more visible hops than the RS's depth limit, and apply the completeness and total-depth rules of <span><a href="#delegation-chains" class="internal xref">Delegation Chains</a> (<a href="#delegation-chains" class="auto internal xref">Section 4.4</a>)</span> that the RS's policy requires.  Where conformance is required (<a href="#applicability" class="auto internal xref">Section 3</a>), apply <span><a href="#actor-object-structure" class="internal xref">Actor Object</a> (<a href="#actor-object-structure" class="auto internal xref">Section 4.1</a>)</span> to every visible actor object; otherwise, the RS <span class="bcp14">MAY</span> process a nonconforming <code>act</code> under local rules without inferring semantics for absent claims.<a href="#section-9.1-3.2.1" class="pilcrow">¶</a></p>
@@ -2568,14 +2527,14 @@ act-object = {
             <p id="section-9.1-3.3.1">Reject the token if a conforming outermost actor identifies the subject (<span><a href="#profile-invariants" class="internal xref">Actor Identity</a> (<a href="#profile-invariants" class="auto internal xref">Section 4.2</a>)</span>).  When local policy expects <code>client_id</code> or <code>azp</code> to identify the actor, <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span> applies.<a href="#section-9.1-3.3.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-9.1-3.4">
-            <p id="section-9.1-3.4.1">For a conforming outermost actor, apply <span><a href="#actor-authorization" class="internal xref">Actor Authorization</a> (<a href="#actor-authorization" class="auto internal xref">Section 9.2</a>)</span>.<a href="#section-9.1-3.4.1" class="pilcrow">¶</a></p>
+            <p id="section-9.1-3.4.1">For a conforming outermost actor, establish that the subject has authority for the operation and that the outermost actor, identified by its (<code>act.iss</code>, <code>act.sub</code>) pair, may exercise that authority for the subject (<span><a href="#actor-authorization" class="internal xref">Actor Authorization</a> (<a href="#actor-authorization" class="auto internal xref">Section 9.2</a>)</span>).<a href="#section-9.1-3.4.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
 <p id="section-9.1-4">The RS <span class="bcp14">MUST</span> treat a token without a top-level <code>cnf</code> claim as a bearer token even if the request carries a DPoP proof.  A token whose <code>cnf</code> carries only confirmation methods that the RS does not support fails validation.<a href="#section-9.1-4" class="pilcrow">¶</a></p>
 <p id="section-9.1-5">The RS <span class="bcp14">MUST</span> respond to each of the following failures as the table specifies, and <span class="bcp14">MUST NOT</span> use <code>insufficient_scope</code> for an actor-policy denial.<a href="#section-9.1-5" class="pilcrow">¶</a></p>
-<span id="name-resource-server-error-respo"></span><table class="center" id="table-9">
+<span id="name-resource-server-error-respo"></span><table class="center" id="table-10">
           <caption>
-<a href="#table-9" class="selfRef">Table 9</a>:
+<a href="#table-10" class="selfRef">Table 10</a>:
 <a href="#name-resource-server-error-respo" class="selfRef">Resource Server Error Responses</a>
           </caption>
 <thead>
@@ -2605,7 +2564,7 @@ act-object = {
 </td>
             </tr>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">Any scope requirement for the operation is satisfied, the subject has the operation's authority, and the actor check concludes without establishing that the actor may exercise it for the subject, including when the RS does not accept the token's scope as evidence for that pair</td>
+              <td class="text-left" rowspan="1" colspan="1">Any scope requirement for the operation is satisfied, the subject has the operation's authority, and the actor check concludes without establishing that the actor may exercise it for the subject, including when the RS does not accept the token's scope as evidence that the actor may exercise the subject's authority</td>
               <td class="text-left" rowspan="1" colspan="1">HTTP 403, <code>actor_unauthorized</code>
 </td>
             </tr>
@@ -2624,25 +2583,16 @@ act-object = {
 <a href="#section-9.2" class="section-number selfRef">9.2. </a><a href="#name-actor-authorization" class="section-name selfRef">Actor Authorization</a>
         </h3>
 <p id="section-9.2-1">Accepting a request as delegated under this profile requires a conforming outermost actor; an RS that accepts a token whose <code>act</code> lacks <code>iss</code> does so outside this profile.<a href="#section-9.2-1" class="pilcrow">¶</a></p>
-<p id="section-9.2-2">For every request that it accepts as delegated under this profile, the RS <span class="bcp14">MUST</span> establish both of the following:<a href="#section-9.2-2" class="pilcrow">¶</a></p>
+<p id="section-9.2-2">Step 4 of <span><a href="#validating-delegated-requests" class="internal xref">Validating a Delegated Request</a> (<a href="#validating-delegated-requests" class="auto internal xref">Section 9.1</a>)</span> checks that the subject has authority for the operation and that the outermost actor may exercise that authority for the subject.  If either check fails or cannot be completed, the RS <span class="bcp14">MUST</span> reject the request:<a href="#section-9.2-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-9.2-3.1">
-            <p id="section-9.2-3.1.1">the subject has authority for the operation; and<a href="#section-9.2-3.1.1" class="pilcrow">¶</a></p>
+            <p id="section-9.2-3.1.1">with the response that <span><a href="#validating-delegated-requests" class="internal xref">Validating a Delegated Request</a> (<a href="#validating-delegated-requests" class="auto internal xref">Section 9.1</a>)</span> gives for that failure; or<a href="#section-9.2-3.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-9.2-3.2">
-            <p id="section-9.2-3.2.1">the outermost actor, identified by its (<code>act.iss</code>, <code>act.sub</code>) pair, may exercise that authority for the subject.<a href="#section-9.2-3.2.1" class="pilcrow">¶</a></p>
+            <p id="section-9.2-3.2.1">for a subject failure not listed there, as it would reject a non-delegated request.<a href="#section-9.2-3.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-9.2-4">If either check fails or cannot be completed, the RS <span class="bcp14">MUST</span> reject the request:<a href="#section-9.2-4" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-9.2-5.1">
-            <p id="section-9.2-5.1.1">with the response that <span><a href="#validating-delegated-requests" class="internal xref">Validating a Delegated Request</a> (<a href="#validating-delegated-requests" class="auto internal xref">Section 9.1</a>)</span> gives for that failure; or<a href="#section-9.2-5.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-9.2-5.2">
-            <p id="section-9.2-5.2.1">for a subject failure not listed there, as it would reject a non-delegated request.<a href="#section-9.2-5.2.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
-<p id="section-9.2-6">The RS can base the actor check on a delegation registered for the pair, or on the token's <code>scope</code> when it trusts the issuer to grant that scope for the subject and actor together.<a href="#section-9.2-6" class="pilcrow">¶</a></p>
+<p id="section-9.2-4">The RS can base the actor check on a delegation registered for the outermost actor's (<code>act.iss</code>, <code>act.sub</code>) pair, or on the token's <code>scope</code> when it trusts the issuer to grant that scope for the subject and actor together.<a href="#section-9.2-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="token-introspection">
@@ -2672,8 +2622,8 @@ act-object = {
 </li>
         </ul>
 <p id="section-9.3-3">The AS <span class="bcp14">MUST</span> return the chain as issued, except that it <span class="bcp14">MAY</span> filter inner actors under local privacy policy.<a href="#section-9.3-3" class="pilcrow">¶</a></p>
-<p id="section-9.3-4">The AS <span class="bcp14">MUST</span> return <code>"chain_complete": false</code> when it filters actors or knows that the chain omits actors (<span><a href="#omit-prior-actors" class="internal xref">Omitting Prior Actors</a> (<a href="#omit-prior-actors" class="auto internal xref">Section 4.5</a>)</span>).  When it knows of an omission, it <span class="bcp14">MUST</span> also return the marking that the permitting profile or agreement defines, so that the RS can tell issuer omission from filtering.  The AS <span class="bcp14">MAY</span> return <code>"chain_complete": true</code> only when it has established that the chain was complete when issued and that the response includes every actor in it.  In every other case, it <span class="bcp14">MUST</span> omit the member.<a href="#section-9.3-4" class="pilcrow">¶</a></p>
-<p id="section-9.3-5">A <code>chain_complete</code> value of <code>false</code> leaves the subject and the outermost actor available for authorization.  When an active response carries <code>chain_complete</code>, with either value, but not <code>act</code>, the RS <span class="bcp14">MUST</span> reject the token with HTTP 401 and <code>invalid_token</code>.  An active response with neither member can still serve a request that has no delegated-access requirement.  An introspecting RS <span class="bcp14">MUST</span> process the response as it would the equivalent JWT (<span><a href="#validating-delegated-requests" class="internal xref">Validating a Delegated Request</a> (<a href="#validating-delegated-requests" class="auto internal xref">Section 9.1</a>)</span>), including <span><a href="#actor-authorization" class="internal xref">Actor Authorization</a> (<a href="#actor-authorization" class="auto internal xref">Section 9.2</a>)</span>.<a href="#section-9.3-5" class="pilcrow">¶</a></p>
+<p id="section-9.3-4">The AS <span class="bcp14">MUST</span> return <code>"chain_complete": false</code> when it filters actors or knows that the chain omits actors (<span><a href="#omit-prior-actors" class="internal xref">Omitting Prior Actors</a> (<a href="#omit-prior-actors" class="auto internal xref">Section 4.5</a>)</span>).  When it knows of an omission, the AS <span class="bcp14">MUST</span> also return the marking that the permitting profile or agreement defines.  The AS <span class="bcp14">MAY</span> return <code>"chain_complete": true</code> only when it has established that the chain was complete when issued and that the response includes every actor in it.  In every other case, it <span class="bcp14">MUST</span> omit the member.<a href="#section-9.3-4" class="pilcrow">¶</a></p>
+<p id="section-9.3-5">A <code>chain_complete</code> value of <code>false</code> leaves the subject and the outermost actor available for authorization.  When an active response carries <code>chain_complete</code>, with either value, but not <code>act</code>, the RS <span class="bcp14">MUST</span> reject the token with HTTP 401 and <code>invalid_token</code>.  An introspecting RS <span class="bcp14">MUST</span> process the response as it would the equivalent JWT (<span><a href="#validating-delegated-requests" class="internal xref">Validating a Delegated Request</a> (<a href="#validating-delegated-requests" class="auto internal xref">Section 9.1</a>)</span>), including <span><a href="#actor-authorization" class="internal xref">Actor Authorization</a> (<a href="#actor-authorization" class="auto internal xref">Section 9.2</a>)</span>.<a href="#section-9.3-5" class="pilcrow">¶</a></p>
 <p id="section-9.3-6">For a revoked delegated token, the response is <code>"active": false</code> (<span><a href="https://rfc-editor.org/rfc/rfc7662#section-2.2" class="relref">Section 2.2</a> of [<a href="#RFC7662" class="cite xref">RFC7662</a>]</span>) and <span class="bcp14">MUST NOT</span> include <code>act</code>.<a href="#section-9.3-6" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -2707,9 +2657,9 @@ act-object = {
 </li>
       </ul>
 <span id="name-input-validation-errors-by-"></span><div id="iv-errors">
-<table class="center" id="table-10">
+<table class="center" id="table-11">
         <caption>
-<a href="#table-10" class="selfRef">Table 10</a>:
+<a href="#table-11" class="selfRef">Table 11</a>:
 <a href="#name-input-validation-errors-by-" class="selfRef">Input-Validation Errors by Grant Type</a>
         </caption>
 <thead>
@@ -2795,7 +2745,7 @@ act-object = {
           <dt id="section-11.1-1.1">
 <code>authorization_grant_profiles_supported</code>:</dt>
           <dd style="margin-left: 1.5em" id="section-11.1-1.2">
-            <p id="section-11.1-1.2.1"><span class="bcp14">OPTIONAL</span>.  The AS metadata (<span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>) array that <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> defines.  An AS that processes JWT assertion grants carrying <code>act</code> under this profile <span class="bcp14">SHOULD</span> include <code>urn:ietf:params:oauth:grant-profile:actor-profile</code>.  The value advertises the processing of <span><a href="#jwt-assertion-grants" class="internal xref">JWT Assertion Grants</a> (<a href="#jwt-assertion-grants" class="auto internal xref">Section 7</a>)</span> on the paths where the AS applies this profile, not the grant types it accepts.  An AS that advertises it <span class="bcp14">MUST</span> list in <code>grant_types_supported</code> each grant type it accepts for direct redemption of such grants: <code>urn:ietf:params:oauth:grant-type:jwt-bearer</code>, <code>urn:ietf:params:oauth:grant-type:jwt-dpop</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-parecki-oauth-jwt-dpop-grant-02#section-5.2" class="relref">Section 5.2</a> of [<a href="#I-D.parecki-oauth-jwt-dpop-grant" class="cite xref">I-D.parecki-oauth-jwt-dpop-grant</a>]</span>), or both.<a href="#section-11.1-1.2.1" class="pilcrow">¶</a></p>
+            <p id="section-11.1-1.2.1"><span class="bcp14">OPTIONAL</span>.  The AS metadata (<span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>) array that <span>[<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> defines.  An AS that processes JWT assertion grants carrying <code>act</code> under this profile <span class="bcp14">SHOULD</span> include <code>urn:ietf:params:oauth:grant-profile:actor-profile</code>.  The value advertises the processing of <span><a href="#jwt-assertion-grants" class="internal xref">JWT Assertion Grants</a> (<a href="#jwt-assertion-grants" class="auto internal xref">Section 7</a>)</span> on the paths where the AS applies this profile, not the grant types that the AS accepts.  An AS that advertises it <span class="bcp14">MUST</span> list in <code>grant_types_supported</code> each grant type it accepts for direct redemption of such grants: <code>urn:ietf:params:oauth:grant-type:jwt-bearer</code>, <code>urn:ietf:params:oauth:grant-type:jwt-dpop</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-parecki-oauth-jwt-dpop-grant-02#section-5.2" class="relref">Section 5.2</a> of [<a href="#I-D.parecki-oauth-jwt-dpop-grant" class="cite xref">I-D.parecki-oauth-jwt-dpop-grant</a>]</span>), or both.<a href="#section-11.1-1.2.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-11.1-1.3">
@@ -2828,7 +2778,7 @@ act-object = {
           <dt id="section-11.2-1.1">
 <code>actor_profile_required</code>:</dt>
           <dd style="margin-left: 1.5em" id="section-11.2-1.2">
-            <p id="section-11.2-1.2.1"><span class="bcp14">OPTIONAL</span>.  A Protected Resource Metadata (<span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</span>) boolean indicating that delegated access to the resource requires actor information conforming to this profile.  A value of <code>false</code>, or an absent parameter, makes no such claim.  The value applies to the whole resource; an RS whose requirement depends on the path <span class="bcp14">MAY</span> advertise <code>true</code> as a conservative signal.  An RS that expects delegated requests to carry conforming actor information <span class="bcp14">SHOULD</span> advertise <code>true</code>.<a href="#section-11.2-1.2.1" class="pilcrow">¶</a></p>
+            <p id="section-11.2-1.2.1"><span class="bcp14">OPTIONAL</span>.  A Protected Resource Metadata (<span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</span>) boolean indicating that delegated access to the resource requires actor information conforming to this profile.  A value of <code>false</code>, or an absent parameter, makes no such claim.  The value applies to the whole resource; an RS whose requirement depends on the path <span class="bcp14">MAY</span> advertise <code>true</code>.  An RS that expects delegated requests to carry conforming actor information <span class="bcp14">SHOULD</span> advertise <code>true</code>.<a href="#section-11.2-1.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
@@ -2854,9 +2804,9 @@ act-object = {
 <a href="#section-12" class="section-number selfRef">12. </a><a href="#name-extension-points" class="section-name selfRef">Extension Points</a>
       </h2>
 <p id="section-12-1">A companion profile <span class="bcp14">MAY</span> define top-level claims, metadata parameters, and introspection response members that apply only to tokens that conform to this profile or to introspection responses for delegated opaque access tokens.  It <span class="bcp14">MAY</span> also define input and output token types, grant types, sources of a new actor, and methods that establish a key as the actor's.  For each, it <span class="bcp14">MUST</span> specify the following:<a href="#section-12-1" class="pilcrow">¶</a></p>
-<span id="name-companion-profile-obligatio"></span><table class="center" id="table-11">
+<span id="name-companion-profile-obligatio"></span><table class="center" id="table-12">
         <caption>
-<a href="#table-11" class="selfRef">Table 11</a>:
+<a href="#table-12" class="selfRef">Table 12</a>:
 <a href="#name-companion-profile-obligatio" class="selfRef">Companion Profile Obligations</a>
         </caption>
 <thead>
@@ -2868,12 +2818,17 @@ act-object = {
         <tbody>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Input type</td>
-            <td class="text-left" rowspan="1" colspan="1">How an issuer recognizes it unambiguously (<span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.12" class="relref">Section 3.12</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>), including when other types share its token type URI; its validation; its issuer check, or that it has none; its replay protection, or that it has none; whether a proof of its binding also asks for a bound output; and, for an <code>actor_token</code>, how exactly one credential type applies and how the validated credential yields (<code>act.iss</code>, <code>act.sub</code>)</td>
+            <td class="text-left" rowspan="1" colspan="1">How an issuer recognizes it unambiguously (<span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.12" class="relref">Section 3.12</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>), including when other types share its token type URI; its validation; its issuer check, or that it has none; its replay protection, or that it has none; and whether a proof of its binding also asks for a bound output</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">
               <code>subject_token</code> type</td>
             <td class="text-left" rowspan="1" colspan="1">The input-type items; its row of <span><a href="#subject-token-rules" class="internal xref">Subject Tokens</a> (<a href="#subject-token-rules" class="auto internal xref">Section 6.1</a>)</span>; whether rebind is prohibited, requires proof of the input's binding, or supersedes it; and, if rebind requires proofs of both the input's binding and a different output key, how both are conveyed and validated, or that the profile excludes that case</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>actor_token</code> type</td>
+            <td class="text-left" rowspan="1" colspan="1">The input-type items; how exactly one credential type applies; and how the validated credential yields (<code>act.iss</code>, <code>act.sub</code>)</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Grant type</td>
@@ -2936,8 +2891,7 @@ act-object = {
         <h3 id="name-self-issued-grants">
 <a href="#section-13.2" class="section-number selfRef">13.2. </a><a href="#name-self-issued-grants" class="section-name selfRef">Self-Issued Grants</a>
         </h3>
-<p id="section-13.2-1">In a self-issued JWT assertion grant, the actor is the grant's issuer and asserts its own delegation.  No upstream AS vouches for the actor or the delegation, so the grant alone would let an attacker assert any (subject, actor) pair.  This profile therefore rejects such grants by default.<a href="#section-13.2-1" class="pilcrow">¶</a></p>
-<p id="section-13.2-2">When self-issued grants are enabled, this profile requires an independent delegation basis, and it requires single use unless the enabling specification expressly permits repeated redemption of a sender-constrained grant (<span><a href="#jwt-assertion-grants" class="internal xref">JWT Assertion Grants</a> (<a href="#jwt-assertion-grants" class="auto internal xref">Section 7</a>)</span>).  The enabling specification or policy defines the other controls, such as keys pinned for the self-issuing party.  The AS accepts such grants only within its own trust domain (<span><a href="#jwt-assertion-grants" class="internal xref">JWT Assertion Grants</a> (<a href="#jwt-assertion-grants" class="auto internal xref">Section 7</a>)</span>).<a href="#section-13.2-2" class="pilcrow">¶</a></p>
+<p id="section-13.2-1">In a self-issued JWT assertion grant, the actor is the grant's issuer and asserts its own delegation.  No upstream AS vouches for the actor or the delegation, so the grant alone would let an attacker assert any (subject, actor) pair.  This profile therefore rejects such grants unless they are enabled, and then requires an independent delegation basis, acceptance only within the AS's own trust domain (<span><a href="#grant-delegation" class="internal xref">Delegation in the Assertion</a> (<a href="#grant-delegation" class="auto internal xref">Section 7.2</a>)</span>), and single use as <span><a href="#grant-binding-replay" class="internal xref">Grant Binding and Replay</a> (<a href="#grant-binding-replay" class="auto internal xref">Section 7.3</a>)</span> specifies.  The enabling specification or policy defines the other controls, such as keys pinned for the self-issuing party.<a href="#section-13.2-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="confused-deputy-and-authorization-bypass">
@@ -2953,7 +2907,7 @@ act-object = {
         <h3 id="name-shared-client-registrations">
 <a href="#section-13.4" class="section-number selfRef">13.4. </a><a href="#name-shared-client-registrations" class="section-name selfRef">Shared Client Registrations</a>
         </h3>
-<p id="section-13.4-1">When several actors share one client registration, a JWT client assertion and the <code>may_act</code> path name the shared client, so recipients cannot tell those actors apart.  An actor credential that names each actor, such as a JWT access token issued to each, gives each a distinct (<code>act.iss</code>, <code>act.sub</code>) pair.  Likewise, when a client that is not the actor redeems an unbound JWT assertion grant as its named redeemer (<span><a href="#grant-delegation" class="internal xref">Delegation in the Assertion</a> (<a href="#grant-delegation" class="auto internal xref">Section 7.2</a>)</span>), a bearer token that it receives names the grant's actor as presenter, but that client holds it.<a href="#section-13.4-1" class="pilcrow">¶</a></p>
+<p id="section-13.4-1">When actors that share one client registration do not each present an actor credential that names them (<span><a href="#actor-tokens" class="internal xref">Actor Tokens</a> (<a href="#actor-tokens" class="auto internal xref">Section 6.2</a>)</span>), recipients cannot tell those actors apart.  Likewise, when a client that is not the actor redeems an unbound JWT assertion grant as its named redeemer (<span><a href="#grant-delegation" class="internal xref">Delegation in the Assertion</a> (<a href="#grant-delegation" class="auto internal xref">Section 7.2</a>)</span>), a bearer token that it receives names the grant's actor as presenter, but that client holds it.<a href="#section-13.4-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="subject-namespace-translation">
@@ -2987,7 +2941,7 @@ act-object = {
       <h2 id="name-privacy-considerations">
 <a href="#section-14" class="section-number selfRef">14. </a><a href="#name-privacy-considerations" class="section-name selfRef">Privacy Considerations</a>
       </h2>
-<p id="section-14-1">A delegation chain can reveal user behavior, enterprise topology, software suppliers, and internal tool composition.  An issuer controls that disclosure through the audiences it issues delegated tokens to and the extension members it puts in actor objects that it creates.  Issuers <span class="bcp14">SHOULD</span> include in an actor object they create only the optional information that the token's recipients need.  Inherited actor objects are copied unchanged unless omission is permitted (<span><a href="#omit-prior-actors" class="internal xref">Omitting Prior Actors</a> (<a href="#omit-prior-actors" class="auto internal xref">Section 4.5</a>)</span>), and introspection can filter inner actors for a particular recipient (<span><a href="#token-introspection" class="internal xref">Token Introspection</a> (<a href="#token-introspection" class="auto internal xref">Section 9.3</a>)</span>).<a href="#section-14-1" class="pilcrow">¶</a></p>
+<p id="section-14-1">A delegation chain can reveal user behavior, enterprise topology, software suppliers, and internal tool composition.  An issuer controls that disclosure through the audiences of its delegated tokens and the extension members of actor objects that it creates.  Issuers <span class="bcp14">SHOULD</span> include in an actor object they create only the optional information that the token's recipients need.  Inherited actor objects are copied unchanged unless omission is permitted (<span><a href="#omit-prior-actors" class="internal xref">Omitting Prior Actors</a> (<a href="#omit-prior-actors" class="auto internal xref">Section 4.5</a>)</span>), and introspection can filter inner actors for a particular recipient (<span><a href="#token-introspection" class="internal xref">Token Introspection</a> (<a href="#token-introspection" class="auto internal xref">Section 9.3</a>)</span>).<a href="#section-14-1" class="pilcrow">¶</a></p>
 <p id="section-14-2">Pairwise subject identifiers reduce correlation across relying parties.  An identifier that is never reassigned prevents a later entity from inheriting an earlier entity's identity.<a href="#section-14-2" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -3243,9 +3197,9 @@ act-object = {
       </h2>
 <p id="appendix-A-1">Alice authorizes a travel assistant to book a trip.  The enterprise AS issues an ID-JAG naming the assistant as actor.  The assistant redeems it at the travel provider for an access token.  When the booking tool exchanges that token for an access token to the inventory service, the travel provider AS authenticates the tool, authorizes it to act for Alice, and adds it as the outermost actor.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
 <p id="appendix-A-2">The examples show only the members relevant to this profile and omit others, such as <code>exp</code> and <code>iat</code>.  Request parameters are shown one per line without URL encoding, and long lines are wrapped as <span>[<a href="#RFC8792" class="cite xref">RFC8792</a>]</span> specifies.  AgentJKT and ToolJKT, as in <span><a href="#illustrative-use-case" class="internal xref">the Introduction's table</a> (<a href="#illustrative-use-case" class="auto internal xref">Table 1</a>)</span>, name the assistant's and the booking tool's keys; <code>cnf.jkt</code> carries their thumbprints.<a href="#appendix-A-2" class="pilcrow">¶</a></p>
-<span id="name-parties-in-the-cross-domain"></span><table class="center" id="table-12">
+<span id="name-parties-in-the-cross-domain"></span><table class="center" id="table-13">
         <caption>
-<a href="#table-12" class="selfRef">Table 12</a>:
+<a href="#table-13" class="selfRef">Table 13</a>:
 <a href="#name-parties-in-the-cross-domain" class="selfRef">Parties in the Cross-Domain Example</a>
         </caption>
 <thead>
@@ -3448,9 +3402,9 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 <a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-service-to-service-delegati" class="section-name selfRef">Service-to-Service Delegation Example</a>
       </h2>
 <p id="appendix-B-1">A billing job runs as a workload, and a report worker acts for it.  Both the subject and the actor are workloads, and the resource authorizes them as a pair.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
-<span id="name-parties-in-the-service-to-s"></span><table class="center" id="table-13">
+<span id="name-parties-in-the-service-to-s"></span><table class="center" id="table-14">
         <caption>
-<a href="#table-13" class="selfRef">Table 13</a>:
+<a href="#table-14" class="selfRef">Table 14</a>:
 <a href="#name-parties-in-the-service-to-s" class="selfRef">Parties in the Service-to-Service Example</a>
         </caption>
 <thead>
@@ -3523,7 +3477,7 @@ grant_type=refresh_token
   client-assertion-type:jwt-bearer
 </pre><a href="#appendix-B-8" class="pilcrow">¶</a>
 </div>
-<p id="appendix-B-9">Client authentication establishes that the requester is the recorded outermost actor, and the DPoP proof shows that it holds WorkerJKT, so the AS binds the refreshed token to that key (<span><a href="#output-binding-rules" class="internal xref">Binding by Proposed Key</a> (<a href="#output-binding-rules" class="auto internal xref">Table 5</a>)</span>).  The AS carries the recorded chain into the refreshed token; only token-specific claims, such as <code>jti</code>, change:<a href="#appendix-B-9" class="pilcrow">¶</a></p>
+<p id="appendix-B-9">Client authentication establishes that the requester is the recorded outermost actor, and the DPoP proof shows that it holds WorkerJKT, so the AS binds the refreshed token to that key (<span><a href="#output-binding-rules" class="internal xref">Binding by Proposed Key</a> (<a href="#output-binding-rules" class="auto internal xref">Table 6</a>)</span>).  The AS carries the recorded chain into the refreshed token; only token-specific claims, such as <code>jti</code>, change:<a href="#appendix-B-9" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="appendix-B-10">
 <pre>
 {
