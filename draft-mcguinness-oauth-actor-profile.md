@@ -419,7 +419,7 @@ A proof of possession shows that the requester holds a key, not whose key it is.
 *  on the `refresh_token` grant, trusted grant state that identifies it as the key or certificate that the AS established for the recorded outermost actor ([Refresh Token Grant](#refresh-token-grant)), together with fresh proof of possession of it in the refresh request; or
 *  a method that a companion profile defines.
 
-A DPoP proof first presented when a code is redeemed, even with PKCE, shows possession of a key, not that the key is the actor's.  This requirement to establish the actor's key concerns the delegated token's `cnf`, not a refresh token's binding to the client that holds it ({{Section 5 of RFC9449}}).
+A DPoP proof first presented when a code is redeemed, even with PKCE, shows possession of a key but does not by itself show that the key is the actor's.  This requirement to establish the actor's key concerns the delegated token's `cnf`, not a refresh token's binding to the client that holds it ({{Section 5 of RFC9449}}).
 
 A request asks for a sender-constrained token in any of these ways:
 
