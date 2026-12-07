@@ -149,20 +149,29 @@ Table of Contents
 
 1.  Introduction
 
-   Delegated requests can pass through several services and trust
-   domains.  The sub claim identifies the subject whose authority is
-   exercised.  The outermost (act.iss, act.sub) pair identifies the
-   actor exercising that authority.  The client_id claim identifies the
-   OAuth client.  One client registration can serve several actors.
+   When a service calls an API on behalf of a subject, the API needs to
+   determine whether the subject has authority for the operation and
+   whether the service may exercise that authority for the subject.  A
+   single OAuth client registration can serve several actors, so
+   client_id alone cannot answer the second question.
 
-   Alice authorizes an AI travel assistant to book a trip.  The
-   enterprise AS issues an Identity Assertion JWT Authorization Grant
-   (ID-JAG) naming the assistant as actor, and the assistant redeems it
-   at the travel provider for an access token.  The provider's booking
-   tool exchanges that access token, presenting its own credential, for
-   an access token to its inventory service.  Each issuer applies its
-   own policy, and the outermost actor changes only when a new presenter
-   is established:
+   OAuth 2.0 Token Exchange [RFC8693] defines the act claim for the
+   current actor and permits nested act objects for prior actors.
+   [RFC8693] permits an actor object to omit iss.  This profile requires
+   both act.iss and act.sub so that recipients can identify the actor in
+   its namespace.  The top-level sub identifies the subject.  When a
+   delegated token is sender-constrained, its top-level cnf identifies
+   the current actor's key or certificate.
+
+   Alice authorizes a travel assistant to book a trip.  Her enterprise
+   authorization server issues an Identity Assertion JWT Authorization
+   Grant (ID-JAG) naming the assistant as actor.  The assistant redeems
+   the grant at the travel provider's authorization server and uses the
+   access token to call the booking tool.  To check inventory, the
+   booking tool presents its own credential and exchanges that access
+   token for one addressed to the inventory service.  Alice remains the
+   subject throughout.  The booking tool becomes the current actor on
+   the final exchange.
 
    +==============+=========+=================+===========+===========+
    | Token        | Subject | Outermost actor | Prior     | Presenter |
@@ -180,8 +189,8 @@ Table of Contents
 
                 Table 1: Tokens in the Travel-Booking Flow
 
-   The inventory access token nests the assistant, as prior actor,
-   beneath the booking tool:
+   The following excerpt shows the subject and actor claims in the
+   inventory access token.
 
    {
      "sub": "https://idp.enterprise.example/users/alice",
@@ -197,37 +206,16 @@ Table of Contents
 
           Figure 1: Delegation Chain in the Inventory Access Token
 
-   Cross-Domain Delegation Example (Appendix A) gives the requests for
-   this flow, and Service-to-Service Delegation Example (Appendix B)
-   gives a shorter flow with a resource server decision and a refresh.
+   The inventory service checks that Alice may check inventory and that
+   the booking tool may do so for her.  The nested act records the
+   assistant's earlier role.
 
-   OAuth 2.0 Token Exchange [RFC8693] defines the act claim for the
-   current actor and prior actors, but leaves "the specifics of
-   representing a composite token" to implementations (Section 1.1 of
-   [RFC8693]).  Without a common profile, deployments face four
-   interoperability gaps:
+   [RFC8693] leaves open how an issuer establishes an actor from a
+   credential, preserves that identity across token types, and binds the
+   resulting token to the presenter.  Deployments also need a way to
+   advertise support for those rules.
 
-   *  *No required actor namespace.* [RFC8693] permits iss and sub
-      together to identify an actor (Section 4.1 of [RFC8693]).  A
-      recipient cannot rely on every issuer to supply the namespace for
-      act.sub.
-
-   *  *Inconsistent actor representation across token types.* [RFC8693]
-      does not specify how each token type yields a validated actor, how
-      act propagates between JWT assertion grants and JWT access tokens,
-      or how the outermost actor relates to the sender-constrained
-      presenter's key.
-
-   *  *Implicit delegation via client identity.* A client registration
-      alone might not identify the actor, particularly when one
-      registration serves several agents or workloads, when requests
-      pass through intermediaries, or when tokens cross trust domains.
-
-   *  *No discovery for actor-profile support.* Neither AS metadata
-      [RFC8414] nor Protected Resource Metadata [RFC9728] defines
-      parameters for advertising actor-profile support.
-
-   This document profiles act to close those gaps.  It defines:
+   This document defines:
 
    *  Issuer-scoped actor identifiers.
 
@@ -248,6 +236,10 @@ Table of Contents
    delegation.  The requirements of the underlying specifications,
    including [RFC8693], [RFC9068], and [RFC9449], continue to apply
    unless this document states otherwise.
+
+   Cross-Domain Delegation Example (Appendix A) gives the requests for
+   this flow, and Service-to-Service Delegation Example (Appendix B)
+   gives a shorter flow with a resource server decision and a refresh.
 
 1.1.  Relationship to Related Work
 

@@ -1396,8 +1396,9 @@ svg {
       <h2 id="name-introduction">
 <a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
       </h2>
-<p id="section-1-1">Delegated requests can pass through several services and trust domains.  The <code>sub</code> claim identifies the subject whose authority is exercised.  The outermost (<code>act.iss</code>, <code>act.sub</code>) pair identifies the actor exercising that authority.  The <code>client_id</code> claim identifies the OAuth client.  One client registration can serve several actors.<a href="#section-1-1" class="pilcrow">¶</a></p>
-<p id="section-1-2">Alice authorizes an AI travel assistant to book a trip.  The enterprise AS issues an Identity Assertion JWT Authorization Grant (ID-JAG) naming the assistant as actor, and the assistant redeems it at the travel provider for an access token.  The provider's booking tool exchanges that access token, presenting its own credential, for an access token to its inventory service.  Each issuer applies its own policy, and the outermost actor changes only when a new presenter is established:<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-1">When a service calls an API on behalf of a subject, the API needs to determine whether the subject has authority for the operation and whether the service may exercise that authority for the subject.  A single OAuth client registration can serve several actors, so <code>client_id</code> alone cannot answer the second question.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">OAuth 2.0 Token Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> defines the <code>act</code> claim for the current actor and permits nested <code>act</code> objects for prior actors.  <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> permits an actor object to omit <code>iss</code>.  This profile requires both <code>act.iss</code> and <code>act.sub</code> so that recipients can identify the actor in its namespace.  The top-level <code>sub</code> identifies the subject.  When a delegated token is sender-constrained, its top-level <code>cnf</code> identifies the current actor's key or certificate.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-3">Alice authorizes a travel assistant to book a trip.  Her enterprise authorization server issues an Identity Assertion JWT Authorization Grant (ID-JAG) naming the assistant as actor.  The assistant redeems the grant at the travel provider's authorization server and uses the access token to call the booking tool.  To check inventory, the booking tool presents its own credential and exchanges that access token for one addressed to the inventory service.  Alice remains the subject throughout.  The booking tool becomes the current actor on the final exchange.<a href="#section-1-3" class="pilcrow">¶</a></p>
 <span id="name-tokens-in-the-travel-bookin"></span><div id="illustrative-use-case">
 <table class="center" id="table-1">
         <caption>
@@ -1445,10 +1446,10 @@ svg {
         </tbody>
       </table>
 </div>
-<p id="section-1-4">The inventory access token nests the assistant, as prior actor, beneath the booking tool:<a href="#section-1-4" class="pilcrow">¶</a></p>
+<p id="section-1-5">The following excerpt shows the subject and actor claims in the inventory access token.<a href="#section-1-5" class="pilcrow">¶</a></p>
 <span id="name-delegation-chain-in-the-inv"></span><div id="travel-act-chain">
 <figure id="figure-1">
-        <div class="lang-json sourcecode" id="section-1-5.1">
+        <div class="lang-json sourcecode" id="section-1-6.1">
 <pre>
 {
   "sub": "https://idp.enterprise.example/users/alice",
@@ -1467,23 +1468,9 @@ svg {
 <a href="#name-delegation-chain-in-the-inv" class="selfRef">Delegation Chain in the Inventory Access Token</a>
         </figcaption></figure>
 </div>
-<p id="section-1-6"><span><a href="#appendix-cross-domain" class="internal xref">Cross-Domain Delegation Example</a> (<a href="#appendix-cross-domain" class="auto internal xref">Appendix A</a>)</span> gives the requests for this flow, and <span><a href="#appendix-service-to-service" class="internal xref">Service-to-Service Delegation Example</a> (<a href="#appendix-service-to-service" class="auto internal xref">Appendix B</a>)</span> gives a shorter flow with a resource server decision and a refresh.<a href="#section-1-6" class="pilcrow">¶</a></p>
-<p id="section-1-7">OAuth 2.0 Token Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> defines the <code>act</code> claim for the current actor and prior actors, but leaves "the specifics of representing a composite token" to implementations (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-1.1" class="relref">Section 1.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>).  Without a common profile, deployments face four interoperability gaps:<a href="#section-1-7" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-1-8.1">
-          <p id="section-1-8.1.1"><strong>No required actor namespace.</strong> <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> permits <code>iss</code> and <code>sub</code> together to identify an actor (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-4.1" class="relref">Section 4.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>).  A recipient cannot rely on every issuer to supply the namespace for <code>act.sub</code>.<a href="#section-1-8.1.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-1-8.2">
-          <p id="section-1-8.2.1"><strong>Inconsistent actor representation across token types.</strong> <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> does not specify how each token type yields a validated actor, how <code>act</code> propagates between JWT assertion grants and JWT access tokens, or how the outermost actor relates to the sender-constrained presenter's key.<a href="#section-1-8.2.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-1-8.3">
-          <p id="section-1-8.3.1"><strong>Implicit delegation via client identity.</strong> A client registration alone might not identify the actor, particularly when one registration serves several agents or workloads, when requests pass through intermediaries, or when tokens cross trust domains.<a href="#section-1-8.3.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-1-8.4">
-          <p id="section-1-8.4.1"><strong>No discovery for actor-profile support.</strong> Neither AS metadata <span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span> nor Protected Resource Metadata <span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</span> defines parameters for advertising actor-profile support.<a href="#section-1-8.4.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="section-1-9">This document profiles <code>act</code> to close those gaps.  It defines:<a href="#section-1-9" class="pilcrow">¶</a></p>
+<p id="section-1-7">The inventory service checks that Alice may check inventory and that the booking tool may do so for her.  The nested <code>act</code> records the assistant's earlier role.<a href="#section-1-7" class="pilcrow">¶</a></p>
+<p id="section-1-8"><span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> leaves open how an issuer establishes an actor from a credential, preserves that identity across token types, and binds the resulting token to the presenter.  Deployments also need a way to advertise support for those rules.<a href="#section-1-8" class="pilcrow">¶</a></p>
+<p id="section-1-9">This document defines:<a href="#section-1-9" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-1-10.1">
           <p id="section-1-10.1.1">Issuer-scoped actor identifiers.<a href="#section-1-10.1.1" class="pilcrow">¶</a></p>
@@ -1502,6 +1489,7 @@ svg {
 </li>
       </ul>
 <p id="section-1-11">This profile applies to human, service, workload, and AI agent delegation.  The requirements of the underlying specifications, including <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>, <span>[<a href="#RFC9068" class="cite xref">RFC9068</a>]</span>, and <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>, continue to apply unless this document states otherwise.<a href="#section-1-11" class="pilcrow">¶</a></p>
+<p id="section-1-12"><span><a href="#appendix-cross-domain" class="internal xref">Cross-Domain Delegation Example</a> (<a href="#appendix-cross-domain" class="auto internal xref">Appendix A</a>)</span> gives the requests for this flow, and <span><a href="#appendix-service-to-service" class="internal xref">Service-to-Service Delegation Example</a> (<a href="#appendix-service-to-service" class="auto internal xref">Appendix B</a>)</span> gives a shorter flow with a resource server decision and a refresh.<a href="#section-1-12" class="pilcrow">¶</a></p>
 <div id="relationship-to-related-work">
 <section id="section-1.1">
         <h3 id="name-relationship-to-related-wor">
