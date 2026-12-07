@@ -495,7 +495,7 @@ For an ID-JAG, the following also apply:
 
 ### JWT Access Token {#jwt-access-token-as-subject-token}
 
-A JWT access token uses `subject_token_type=urn:ietf:params:oauth:token-type:access_token`.  The AS validates it under {{Section 4 of RFC9068}}, and `nbf`, when present, under {{RFC7519}}; it requires the `sub` and `jti` claims of {{Section 2.2 of RFC9068}}.  [Validating an Inbound Chain](#validate-inbound-chain) gives the issuer-trust check for any chain that it carries.  The AS MUST reject the request with `invalid_request` unless a value of the token's `aud` identifies an audience that local policy permits the requester to use in a subject token from that issuer.  The AS MUST NOT reject the token solely because `aud` omits the AS's token endpoint.
+A JWT access token uses `subject_token_type=urn:ietf:params:oauth:token-type:access_token`.  The AS validates it under {{Section 4 of RFC9068}}, using the subject-token audience check below in place of the RS audience check ([Token Exchange](#token-exchange-processing)).  It validates `nbf`, when present, under {{RFC7519}} and requires the `sub` and `jti` claims of {{Section 2.2 of RFC9068}}.  [Validating an Inbound Chain](#validate-inbound-chain) gives the issuer-trust check for any chain that it carries.  The AS MUST reject the request with `invalid_request` unless a value of the token's `aud` identifies an audience that local policy permits the requester to use in a subject token from that issuer.  The AS MUST NOT reject the token solely because `aud` omits the AS's token endpoint.
 
 ### ID Token {#id-tokens}
 
@@ -559,7 +559,7 @@ A client can present one assertion as both `client_assertion` and `actor_token`.
 
 ### JWT Access Token as Actor Credential {#jwt-access-token-as-actor-token}
 
-The AS validates a JWT access token without `act` under {{RFC9068}} and MUST reject the request with `invalid_request` when:
+The AS validates a JWT access token without `act` under {{RFC9068}}, using the actor-token audience check below in place of the RS audience check ([Token Exchange](#token-exchange-processing)).  It MUST reject the request with `invalid_request` when:
 
 *  local policy does not trust its issuer for the actor's identity;
 *  no value of its `aud` identifies an audience that the AS accepts for actor credentials; or
