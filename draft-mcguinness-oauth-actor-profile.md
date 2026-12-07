@@ -466,6 +466,8 @@ A delegated JWT access token is a JWT access token {{RFC9068}} that carries a co
 
 This section applies to a Token Exchange request ({{RFC8693}}) when this profile applies ([Applicability](#applicability)).  The AS processes such a request as [Issuing a Delegated Token](#issuance) specifies, and the `subject_token` sets the scope ceiling ([Effective Scope](#effective-scope)).  The AS MUST reject such a request with `invalid_request` if it presents a `subject_token` or `actor_token` of a type that the AS does not support under this section or a companion profile that it implements.  Other Token Exchange requests follow {{RFC8693}} and local policy.
 
+When validating a JWT access token as an exchange input, the AS applies the audience check specified for that input role ([JWT Access Token](#jwt-access-token-as-subject-token), [JWT Access Token as Actor Credential](#jwt-access-token-as-actor-token)) in place of the RS audience check in {{Section 4 of RFC9068}}.
+
 If a request requires DPoP proofs for two different keys, the AS MUST reject it with `invalid_request` unless a companion profile that it implements defines how to convey and validate both.
 
 ## Subject Tokens {#subject-token-rules}
