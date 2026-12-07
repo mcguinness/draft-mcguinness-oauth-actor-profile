@@ -553,10 +553,11 @@ The AS MUST reject the request with `invalid_request` unless exactly one credent
 
 ### JWT Client Assertion {#jwt-client-assertion-as-actor-token}
 
-A JWT client assertion, which the client signs with its private key, makes the OAuth client itself the actor.  The AS validates it per {{RFC7523}} and MUST verify the following:
+A JWT client assertion makes the OAuth client itself the actor.  The AS validates it per {{RFC7523}} and MUST verify the following:
 
 *  its `iss` is a client registered with the AS;
-*  its `sub` equals that client's `client_id`; and
+*  its `sub` equals that client's `client_id`;
+*  it is signed with the client's private key, and the signature verifies with a public key registered for that client; and
 *  local policy permits that client's assertion as an actor credential.
 
 If any check fails, or a client assertion that is not also the request's `client_assertion` fails validation, the AS MUST reject the request with `invalid_request`.  If client authentication fails, including when the same assertion is also the `actor_token`, the AS MUST reject the request with `invalid_client` ({{Section 5.2 of RFC6749}}).
