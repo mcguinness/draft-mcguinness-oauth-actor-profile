@@ -357,24 +357,23 @@ Only the following establish a new actor:
 *  on the authorization code grant, an actor that an independent delegation basis identifies ([Authorization Code Grant](#authorization-code-grant)); or
 *  a source that a companion profile defines ([Extension Points](#companion-profile-extensibility)).
 
-A grant, consent record, `may_act` claim, or policy rule that authorizes delegation is an independent delegation basis.  A policy rule that serves as a basis can cover a class of acting parties.  In Token Exchange, a basis authorizes an actor only after a source of a new actor has established that actor.  Outside Token Exchange, a client registration MAY serve as an independent delegation basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone.
+A grant, consent record, `may_act` claim, or policy rule that authorizes delegation is an independent delegation basis; a policy rule can cover a class of acting parties.  In Token Exchange, a basis authorizes an actor only after a source of a new actor has established that actor.  Outside Token Exchange, a client registration MAY serve as a basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone.
 
 The AS MUST derive the (`act.iss`, `act.sub`) of a new actor as the following table shows.
 
 | Source of the actor | `act.sub` | `act.iss` |
 |---|---|---|
-| JWT client assertion | Its `sub`, which is the client's `client_id` | The issuer identifier of the AS at which the client is registered, or that AS's client-namespace identifier where the rules below require one |
-| Client on the `may_act` path, or identified as the actor by a delegation basis | The client's `client_id` | As for a JWT client assertion |
+| The client, through a JWT client assertion, the `may_act` path, or a delegation basis | The client's `client_id` | The registering AS's issuer identifier, unless the client-namespace rules below require a different identifier |
 | JWT access token | Its `sub` | Its `iss`, or a tenant-namespace identifier where its issuer scopes `sub` by tenant ([Actor Tokens](#actor-tokens)) |
-| A source of a new actor that a companion profile defines | As that profile specifies | As that profile specifies |
+| A source that a companion profile defines | As that profile specifies | As that profile specifies |
 {: #actor-pair-sources title="Actor Pair by Source"}
 
-A pair that the AS derives from a `client_id` MUST identify one actor across every tenant that the AS serves.  The AS sets `act.iss` for such a pair to a stable identifier of its client namespace in either of these cases:
+A pair that the AS derives from a `client_id` MUST identify one actor across every tenant that the AS serves.  The AS uses a stable identifier of its client namespace as `act.iss`, for that client always and not only on a collision, when:
 
-*  its client identifiers are unique only within a tenant, in which case the client namespace is that tenant's client namespace; or
-*  a pair using its issuer identifier could equal the (`iss`, `sub`) of a different entity in a token it issues, as when its client and user registries can contain the same identifier.
+*  its client identifiers are unique only within a tenant, in which case the namespace is that tenant's; or
+*  a pair using its issuer identifier could equal the (`iss`, `sub`) of a different entity in a token it issues.
 
-The AS uses that client-namespace identifier for the client consistently, not only when a collision occurs.  An AS that needs a stable client-namespace identifier and has none MUST reject with `actor_unauthorized` a request that requires the client as actor.  A pair that the AS derives from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
+An AS that needs such an identifier and has none MUST reject with `actor_unauthorized` a request that requires the client as actor.  A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
 
 The following carry the inbound chain forward and establish no new actor:
 
