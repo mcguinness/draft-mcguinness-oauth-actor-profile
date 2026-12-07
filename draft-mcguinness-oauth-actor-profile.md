@@ -105,7 +105,7 @@ When a service calls an API on behalf of a subject, the API needs to determine w
 
 OAuth 2.0 Token Exchange {{RFC8693}} defines the `act` claim for the current actor and permits nested `act` objects for prior actors.  This profile identifies the current actor by the outermost (`act.iss`, `act.sub`) pair.  The top-level `sub` identifies the subject.  When a delegated token is sender-constrained, its top-level `cnf` identifies the current actor's key or certificate.
 
-Alice authorizes an AI travel assistant to book a trip.  The enterprise AS issues an Identity Assertion JWT Authorization Grant (ID-JAG) naming the assistant as actor, and the assistant redeems it at the travel provider for an access token.  The provider's booking tool exchanges that access token, presenting its own credential, for an access token to its inventory service.  Each issuer applies its own policy, and the outermost actor changes only when a new presenter is established:
+Alice authorizes a travel assistant to book a trip.  Her enterprise authorization server issues an Identity Assertion JWT Authorization Grant (ID-JAG) naming the assistant as actor.  The assistant redeems the grant for an access token and calls the travel provider's booking tool.  To check inventory, the booking tool presents its own credential and exchanges that access token for one addressed to the inventory service.  Alice remains the subject throughout.  The booking tool becomes the current actor on the final exchange.
 
 | Token | Subject | Outermost actor | Prior actor | Presenter key |
 |-------|---------|-----------------|-------------|---------------|
@@ -131,6 +131,8 @@ The inventory access token nests the assistant, as prior actor, beneath the book
 }
 ~~~
 {: #travel-act-chain title="Delegation Chain in the Inventory Access Token"}
+
+The inventory service checks that Alice may check inventory and that the booking tool may do so for her.  The nested `act` records the assistant's earlier role.
 
 [Cross-Domain Delegation Example](#appendix-cross-domain) gives the requests for this flow, and [Service-to-Service Delegation Example](#appendix-service-to-service) gives a shorter flow with a resource server decision and a refresh.
 
