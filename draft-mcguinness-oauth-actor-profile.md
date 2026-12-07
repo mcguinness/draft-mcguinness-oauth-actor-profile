@@ -394,7 +394,7 @@ When the request establishes a new actor, the AS MUST confirm under local policy
 *  `invalid_grant` when no refresh under that grant can succeed for that reason, for example because a delegation or policy rule on which the grant depends has been revoked or removed, or because a delegation requirement covers every resource and scope that the grant authorizes; or
 *  `invalid_scope` or `invalid_target` when the grant remains usable but the requested scope or resource is the reason for the rejection.
 
-An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse to issue a token that relies on it, including on continuation and refresh.  When AS policy requires a revocation check, the AS MUST make it wherever the delegation sits in the chain.  A required check that cannot complete leaves the relationship unconfirmed; a temporary failure is a server error ([Token Endpoint Errors](#actor-profile-error-responses)).
+An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse to issue a token that relies on it, including on continuation and refresh.  When AS policy requires a revocation check, the AS MUST make it wherever the delegation sits in the chain.  A required check that concludes without confirming the relationship leaves it unconfirmed; one that cannot conclude because of a temporary failure is a server error ([Token Endpoint Errors](#actor-profile-error-responses)).
 
 A new actor identifies the subject in either of these cases:
 
