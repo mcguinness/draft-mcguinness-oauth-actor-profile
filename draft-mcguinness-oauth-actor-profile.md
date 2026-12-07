@@ -105,7 +105,7 @@ When a service calls an API on behalf of a subject, the API needs to determine w
 
 OAuth 2.0 Token Exchange {{RFC8693}} defines the `act` claim for the current actor and permits nested `act` objects for prior actors.  {{RFC8693}} permits an actor object to omit `iss`.  This profile requires both `act.iss` and `act.sub` so that recipients can identify the actor in its namespace.  The top-level `sub` identifies the subject.  When a delegated token is sender-constrained, its top-level `cnf` identifies the current actor's key or certificate.
 
-Alice authorizes a travel assistant to book a trip.  Her enterprise authorization server issues an Identity Assertion JWT Authorization Grant (ID-JAG) naming the assistant as actor.  The assistant redeems the grant for an access token and calls the travel provider's booking tool.  To check inventory, the booking tool presents its own credential and exchanges that access token for one addressed to the inventory service.  Alice remains the subject throughout.  The booking tool becomes the current actor on the final exchange.
+Alice authorizes a travel assistant to book a trip.  Her enterprise authorization server issues an Identity Assertion JWT Authorization Grant (ID-JAG) naming the assistant as actor.  The assistant redeems the grant at the travel provider's authorization server and uses the access token to call the booking tool.  To check inventory, the booking tool presents its own credential and exchanges that access token for one addressed to the inventory service.  Alice remains the subject throughout.  The booking tool becomes the current actor on the final exchange.
 
 | Token | Subject | Outermost actor | Prior actor | Presenter key |
 |-------|---------|-----------------|-------------|---------------|
