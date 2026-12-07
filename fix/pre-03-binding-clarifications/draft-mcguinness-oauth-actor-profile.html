@@ -1888,7 +1888,7 @@ act-object = {
             <p id="section-5.2-2.3.1">a source that a companion profile defines (<span><a href="#companion-profile-extensibility" class="internal xref">Extension Points</a> (<a href="#companion-profile-extensibility" class="auto internal xref">Section 12</a>)</span>).<a href="#section-5.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.2-3">A grant, consent record, <code>may_act</code> claim, or policy rule that authorizes delegation is an independent delegation basis.  A policy rule that serves as a basis can cover a class of acting parties.  In Token Exchange, a basis authorizes an actor only after a source of a new actor has established that actor.  Outside Token Exchange, a client registration <span class="bcp14">MAY</span> serve as an independent delegation basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
+<p id="section-5.2-3">A grant, consent record, <code>may_act</code> claim, or policy rule that authorizes delegation is an independent delegation basis; a policy rule can cover a class of acting parties.  In Token Exchange, a basis authorizes an actor only after a source of a new actor has established that actor.  Outside Token Exchange, a client registration <span class="bcp14">MAY</span> serve as a basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
 <p id="section-5.2-4">The AS <span class="bcp14">MUST</span> derive the (<code>act.iss</code>, <code>act.sub</code>) of a new actor as the following table shows.<a href="#section-5.2-4" class="pilcrow">¶</a></p>
 <span id="name-actor-pair-by-source"></span><div id="actor-pair-sources">
 <table class="center" id="table-5">
@@ -1905,16 +1905,10 @@ act-object = {
           </thead>
           <tbody>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">JWT client assertion</td>
-              <td class="text-left" rowspan="1" colspan="1">Its <code>sub</code>, which is the client's <code>client_id</code>
-</td>
-              <td class="text-left" rowspan="1" colspan="1">The issuer identifier of the AS at which the client is registered, or that AS's client-namespace identifier where the rules below require one</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">Client on the <code>may_act</code> path, or identified as the actor by a delegation basis</td>
+              <td class="text-left" rowspan="1" colspan="1">The client, through a JWT client assertion, the <code>may_act</code> path, or a delegation basis</td>
               <td class="text-left" rowspan="1" colspan="1">The client's <code>client_id</code>
 </td>
-              <td class="text-left" rowspan="1" colspan="1">As for a JWT client assertion</td>
+              <td class="text-left" rowspan="1" colspan="1">The registering AS's issuer identifier, unless the client-namespace rules below require a different identifier</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">JWT access token</td>
@@ -1923,23 +1917,23 @@ act-object = {
               <td class="text-left" rowspan="1" colspan="1">Its <code>iss</code>, or a tenant-namespace identifier where its issuer scopes <code>sub</code> by tenant (<span><a href="#actor-tokens" class="internal xref">Actor Tokens</a> (<a href="#actor-tokens" class="auto internal xref">Section 6.2</a>)</span>)</td>
             </tr>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">A source of a new actor that a companion profile defines</td>
+              <td class="text-left" rowspan="1" colspan="1">A source that a companion profile defines</td>
               <td class="text-left" rowspan="1" colspan="1">As that profile specifies</td>
               <td class="text-left" rowspan="1" colspan="1">As that profile specifies</td>
             </tr>
           </tbody>
         </table>
 </div>
-<p id="section-5.2-6">A pair that the AS derives from a <code>client_id</code> <span class="bcp14">MUST</span> identify one actor across every tenant that the AS serves.  The AS sets <code>act.iss</code> for such a pair to a stable identifier of its client namespace in either of these cases:<a href="#section-5.2-6" class="pilcrow">¶</a></p>
+<p id="section-5.2-6">A pair that the AS derives from a <code>client_id</code> <span class="bcp14">MUST</span> identify one actor across every tenant that the AS serves.  The AS uses a stable identifier of its client namespace as <code>act.iss</code>, for that client always and not only on a collision, when:<a href="#section-5.2-6" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.2-7.1">
-            <p id="section-5.2-7.1.1">its client identifiers are unique only within a tenant, in which case the client namespace is that tenant's client namespace; or<a href="#section-5.2-7.1.1" class="pilcrow">¶</a></p>
+            <p id="section-5.2-7.1.1">its client identifiers are unique only within a tenant, in which case the namespace is that tenant's; or<a href="#section-5.2-7.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.2-7.2">
-            <p id="section-5.2-7.2.1">a pair using its issuer identifier could equal the (<code>iss</code>, <code>sub</code>) of a different entity in a token it issues, as when its client and user registries can contain the same identifier.<a href="#section-5.2-7.2.1" class="pilcrow">¶</a></p>
+            <p id="section-5.2-7.2.1">a pair using its issuer identifier could equal the (<code>iss</code>, <code>sub</code>) of a different entity in a token it issues.<a href="#section-5.2-7.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.2-8">The AS uses that client-namespace identifier for the client consistently, not only when a collision occurs.  An AS that needs a stable client-namespace identifier and has none <span class="bcp14">MUST</span> reject with <code>actor_unauthorized</code> a request that requires the client as actor.  A pair that the AS derives from a client's <code>client_id</code> identifies that client under <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>.<a href="#section-5.2-8" class="pilcrow">¶</a></p>
+<p id="section-5.2-8">An AS that needs such an identifier and has none <span class="bcp14">MUST</span> reject with <code>actor_unauthorized</code> a request that requires the client as actor.  A pair derived from a client's <code>client_id</code> identifies that client under <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>.<a href="#section-5.2-8" class="pilcrow">¶</a></p>
 <p id="section-5.2-9">The following carry the inbound chain forward and establish no new actor:<a href="#section-5.2-9" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.2-10.1">
