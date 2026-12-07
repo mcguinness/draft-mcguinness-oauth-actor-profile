@@ -157,7 +157,7 @@ Identity Chaining {{I-D.ietf-oauth-identity-chaining}} propagates subject identi
 
 {::boilerplate bcp14-tagged}
 
-This document uses the OAuth terminology defined in {{RFC6749}} and {{RFC8693}}.  AS and RS denote authorization server and resource server, respectively.
+This document uses the OAuth terminology defined in {{RFC6749}} and {{RFC8693}}.  AS and RS denote authorization server and resource server.
 
 This document uses the following terms:
 
@@ -171,13 +171,13 @@ Presenter:
 : The party that a token identifies as its current holder: for a delegated token, the outermost actor.  The party requesting a Token Exchange can differ from the presenter of its `subject_token`.
 
 Delegated-Access Requirement:
-: A resource policy that permits a request on a particular path or for a particular operation only when the RS establishes that a distinct actor is authorized to act for the subject.
+: A resource policy that permits a request on a path or for an operation only when the RS establishes that a distinct actor is authorized to act for the subject.
 
 Grant Profile:
 : A specification that defines how a JWT assertion grant is issued and redeemed, such as ID-JAG {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
 
 Omission Marking:
-: An indication that an issuer omitted inner actor objects ([Omitting Prior Actors](#omit-prior-actors)).  The profile or trust agreement that permits the omission defines the indication.
+: An indication that an issuer omitted inner actor objects ([Omitting Prior Actors](#omit-prior-actors)).
 
 Examples are illustrative and can omit claims, parameters, or validation steps unrelated to this profile.  This document names nested claims by dot path: `act.sub` is the `sub` member of the `act` object, and `act.act.sub` is the `sub` member of the `act` object nested within it.
 
@@ -194,7 +194,7 @@ For an opaque access token, a documented introspection path that provides equiva
 
 An issuer can also elect to issue a conforming token.  It makes that election from its configuration, for example for a grant profile, an endpoint, or a resource, before it validates the request.  The shape of an inbound `act` claim, which can also carry `iss` under {{Section 4.1 of RFC8693}}, does not make that election.
 
-In this document, this profile applies to a request when conformance is required for it or the issuer elects it.  When conformance is neither required nor elected, the issuer processes the request under the applicable grant and token specifications, even if an input carries `act`.
+This profile applies to a request when conformance is required for it or the issuer elects it; otherwise, the issuer processes the request under the applicable grant and token specifications, even if an input carries `act`.
 
 This document covers the following credentials.  Companion profiles can add others ([Extension Points](#companion-profile-extensibility)).
 
@@ -231,7 +231,7 @@ act-object = {
 `act`:
 : OPTIONAL.  The actor object of the next prior actor.  An actor object conforms to this profile only when every actor object nested within it also conforms.
 
-Issuers and recipients MUST ignore unrecognized members of an actor object unless another specification or local policy defines them.  Extension members identify or describe the actor ({{Section 4.1 of RFC8693}}), and their names follow the claim-name rules of {{Section 4 of RFC7519}}.  A recipient whose policy depends on an extension member, such as an actor classification, MUST NOT treat that member's absence, or a value that it does not recognize, as satisfying the policy.
+Issuers and recipients MUST ignore unrecognized members of an actor object unless another specification or local policy defines them.  Extension members identify or describe the actor ({{Section 4.1 of RFC8693}}), and their names follow the claim-name rules of {{Section 4 of RFC7519}}.  A recipient whose policy depends on an extension member MUST NOT treat that member's absence, or a value that it does not recognize, as satisfying the policy.
 
 An actor object without `iss` conforms to {{RFC8693}} but not to this profile.  Implementations MUST NOT infer semantics for its absent claims.  A recipient MUST reject a token or assertion that carries one when conformance is required for it ([Applicability](#applicability)), or when the recipient is an issuer that elects or is required to issue a conforming token.
 
@@ -241,7 +241,7 @@ The claims of a delegated token have these roles:
 
 | Claim | Role |
 |-------|------|
-| Top-level `sub` | The subject, whose authorization is exercised |
+| Top-level `sub` | The subject |
 | Outermost (`act.iss`, `act.sub`) | The current actor's identifier |
 | Inner `act` objects | Prior actors, most recent first |
 | `client_id`, `azp` | The OAuth client |
@@ -266,7 +266,7 @@ Two identifiers identify the same entity in either of these cases:
 *  they are equal, and trusted context establishes that the same authority assigned both in one namespace in which they are unique; or
 *  configured mapping rules establish that they identify the same entity.
 
-String similarity and shared naming patterns satisfy neither condition.  If neither condition establishes that the identifiers identify the same entity, an implementation MUST treat them as distinct.  It MUST then reject a request or token whose processing requires them to identify the same entity.
+String similarity and shared naming patterns satisfy neither condition.  If neither condition holds, an implementation MUST treat the identifiers as distinct and MUST reject a request or token whose processing requires them to identify the same entity.
 
 ## Delegation Chains {#delegation-chains}
 
