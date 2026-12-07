@@ -135,14 +135,9 @@ The inventory access token nests the assistant, as prior actor, beneath the book
 The inventory service checks that Alice may check inventory and that the booking tool may do so for her.  The nested `act` records the assistant's earlier role.
 
 
-{{RFC8693}} leaves "the specifics of representing a composite token" to implementations ({{Section 1.1 of RFC8693}}).  Without a common profile, deployments face four interoperability gaps:
+{{RFC8693}} defines how to represent current and prior actors.  It leaves open how an issuer establishes an actor from a credential, preserves that identity across token types, and binds the resulting token to the presenter.  Deployments also need a way to advertise support for those rules.
 
-*  **No required actor namespace.** {{RFC8693}} permits `iss` and `sub` together to identify an actor ({{Section 4.1 of RFC8693}}).  A recipient cannot rely on every issuer to supply the namespace for `act.sub`.
-*  **Inconsistent actor representation across token types.** {{RFC8693}} does not specify how each token type yields a validated actor, how `act` propagates between JWT assertion grants and JWT access tokens, or how the outermost actor relates to the sender-constrained presenter's key.
-*  **Implicit delegation via client identity.** A client registration alone might not identify the actor, particularly when one registration serves several agents or workloads, when requests pass through intermediaries, or when tokens cross trust domains.
-*  **No discovery for actor-profile support.** Neither AS metadata {{RFC8414}} nor Protected Resource Metadata {{RFC9728}} defines parameters for advertising actor-profile support.
-
-This document profiles `act` to close those gaps.  It defines:
+This document defines:
 
 *  Issuer-scoped actor identifiers.
 *  Rules for validating, extending, and preserving actor information when tokens are exchanged or reissued.
