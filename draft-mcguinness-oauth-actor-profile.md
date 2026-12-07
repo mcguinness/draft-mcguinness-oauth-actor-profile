@@ -253,7 +253,7 @@ The claims of a delegated token have these roles:
 | Top-level `cnf` | The current presenter's key or certificate |
 {: title="Roles of Delegation Claims"}
 
-The (`act.iss`, `act.sub`) pair is the actor's canonical identifier.  An actor identifier SHOULD remain stable across rotation of its presenter key.
+The (`act.iss`, `act.sub`) pair is the actor's canonical identifier.  An actor identifier SHOULD remain stable across rotation of its presenter key.  An identifier change alone does not transfer delegations or policy entries keyed to the old identifier.  A deployment that intends them to apply to the new identifier must establish that association explicitly.  The identifier change alone does not invalidate previously issued tokens.
 
 An outermost actor identifies the subject in either of these cases:
 
