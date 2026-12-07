@@ -1988,10 +1988,10 @@ Table of Contents
    |               | yields (act.iss, act.sub)                         |
    +---------------+---------------------------------------------------+
    | Grant type    | The input-type items; its input-validation        |
-   |               | error; whether repeated redemption of one         |
-   |               | assertion is intended; and whether redemption     |
-   |               | carries the chain forward or can establish a new  |
-   |               | actor                                             |
+   |               | error; for a grant that uses an assertion,        |
+   |               | whether the same assertion may be redeemed more   |
+   |               | than once; and whether redemption carries the     |
+   |               | chain forward or can establish a new actor        |
    +---------------+---------------------------------------------------+
    | Output type   | That its issuers follow Issuing a Delegated       |
    |               | Token (Section 5); where act and the binding      |
