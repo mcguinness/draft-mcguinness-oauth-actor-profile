@@ -571,24 +571,15 @@ A JWT access token without `act` makes a service or workload the actor.  The AS 
 
 ## Authorized Actor Claim {#may-act}
 
-A `may_act` claim ({{Section 4.4 of RFC8693}}) in a validated `subject_token` MAY satisfy the delegation check ([Delegation Check](#delegation-check)) for an actor established by other means, without a separately registered grant.  The AS MUST NOT copy `may_act` into any issued token.  A `may_act` claim is usable only when both of the following hold:
+A `may_act` claim ({{Section 4.4 of RFC8693}}) in a validated `subject_token` MAY satisfy the [Delegation Check](#delegation-check) for an actor established by other means.  The AS MUST NOT copy `may_act` into any issued token.  The claim is usable only when local policy trusts the `subject_token`'s issuer to assert `may_act` for the subject and the claim's canonical identifier matches the actor under [Identifier Reconciliation](#identifier-reconciliation), using the `subject_token`'s validated tenant context, if any.  That identifier is (`may_act.iss`, `may_act.sub`), or (`subject_token.iss`, `may_act.sub`) when only the `subject_token` carries `iss`; without either `iss`, there is none.  If `may_act.iss` is present but not a valid StringOrURI, the AS MUST NOT use the claim and MUST NOT fall back to the `subject_token`'s `iss`.
 
-1.  Local policy trusts the `subject_token`'s issuer to assert `may_act` for the subject.
-2.  The claim's canonical identifier matches the actor under [Identifier Reconciliation](#identifier-reconciliation), using the `subject_token`'s validated tenant context, if any.
+On the `may_act` path, the authenticated client becomes the new actor and presenter ([Actor Pair by Source](#actor-pair-sources)).  The AS MUST NOT use that path unless the client is a confidential client and the `subject_token` carries a usable `may_act` claim.
 
-The claim's canonical identifier is:
-
-*  (`may_act.iss`, `may_act.sub`) when `may_act` carries `iss`;
-*  (`subject_token.iss`, `may_act.sub`) when only the `subject_token` carries `iss`; or
-*  none, when neither carries `iss`.
-
-If `may_act.iss` is present but not a valid StringOrURI, the AS MUST NOT use the claim and MUST NOT fall back to the `subject_token`'s `iss`.
-
-With an `actor_token`, a `may_act` claim that is absent or unusable leaves the delegation check to another independent delegation basis.  Without an `actor_token` or another source of a new actor ([Identifying the Actor](#identifying-actor)), the AS decides as follows:
+With an `actor_token`, an absent or unusable `may_act` claim leaves the delegation check to another independent delegation basis.  Without an `actor_token` or another source of a new actor ([Identifying the Actor](#identifying-actor)), the AS decides in this order:
 
 1.  When continuation is available ([Presenter Transitions](#token-exchange-presenter-model)), the `subject_token` carries a validated chain, and the request meets the continuation evidence, the AS MUST apply continuation, even when `may_act` names the client.
-2.  Otherwise, local policy decides whether the request requires the authenticated client to become a new actor, for example because that client may obtain tokens for the subject only as a delegate.  If the request requires the authenticated client to become a new actor, the AS MUST reject the request with `actor_unauthorized` unless the client is a confidential client and the `subject_token` carries a usable `may_act` claim.  If the request does not, the AS can still use the `may_act` path when the claim is usable; a request that requires no new actor is not rejected merely because its `subject_token` carries `may_act`.
-3.  On the `may_act` path, where the authenticated client becomes the new actor through a usable `may_act` claim, the requesting client MUST be a confidential client that authenticated in the request.  It becomes the new actor and presenter: `act.sub` is its `client_id`, and `act.iss` follows [Actor Pair by Source](#actor-pair-sources).
+2.  Otherwise, when local policy requires the authenticated client to become a new actor, the AS MUST reject the request with `actor_unauthorized` unless it can use the `may_act` path.
+3.  Otherwise, the AS can use the `may_act` path, and does not reject the request merely because its `subject_token` carries `may_act`.
 
 ## Presenter Transitions {#token-exchange-presenter-model}
 
