@@ -405,7 +405,7 @@ If adding a new outermost actor would exceed the AS's depth limit, the AS MUST r
 
 ## Presenter Binding {#delegated-pop-validation}
 
-{{RFC9449}} and {{RFC8705}} define how proof of possession is presented and validated.  This profile adds rules for which key a delegated token is bound to and when the AS binds it.  A DPoP proof sent to the token endpoint does not need an `ath` claim, even when the request presents an access token as `subject_token`: {{Section 4.2 of RFC9449}} requires `ath` only in protected resource access.
+{{RFC9449}} and {{RFC8705}} define how proof of possession is presented and validated; this section decides which key a delegated token is bound to and when.  A DPoP proof sent to the token endpoint does not need an `ath` claim, even when the request presents an access token as `subject_token` ({{Section 4.2 of RFC9449}}).
 
 In a delegated token, the top-level `cnf` claim ({{RFC7800}}) identifies the outermost actor's key or certificate.  With DPoP or mTLS, `cnf.jkt` or `cnf.x5t#S256`, respectively, MUST identify it.  A recipient MUST NOT treat a token that carries a top-level `cnf` claim as a bearer token solely because the recipient does not support the confirmation method.
 
@@ -425,7 +425,7 @@ A request asks for a sender-constrained token in any of these ways:
 *  it carries a proof under a mechanism that a deployment or companion profile defines for the output; or
 *  no proof selects an output binding, and the client is registered for certificate-bound access tokens ({{RFC8705}}).
 
-A DPoP proof whose key matches only an input's binding asks for binding only where the rules for that grant say so.  On a Token Exchange presenter rebind, such a proof does not ask for binding, but a proof whose key the AS establishes as the new actor's does, even when it also proves the input's binding.
+A DPoP proof whose key matches only an input's binding asks for binding only where that grant's rules say so: on code redemption ([Authorization Code Grant](#authorization-code-grant)), direct `jwt-dpop` redemption ([Grant Binding and Replay](#grant-binding-replay)), refresh ([Refresh Token Grant](#refresh-token-grant)), and Token Exchange rebind ([Presenter Transitions](#token-exchange-presenter-model)).
 
 Binding is required when the grant, a grant profile, or local policy requires it.  A grant profile that binds to a valid proof's key, as {{Section 9.11.1.1 of I-D.ietf-oauth-identity-assertion-authz-grant}} does for an ID-JAG, requires it.  On direct redemption of a JWT assertion grant without a top-level `cnf`, a request that asks for binding in any of the ways above also requires it.  Otherwise, registration for certificate-bound access tokens asks for binding but does not by itself require it ({{Section 3.4 of RFC8705}}).  A client registered for DPoP-bound access tokens sends a DPoP proof with every token request ({{Section 5.2 of RFC9449}}).
 
@@ -439,12 +439,7 @@ Token Exchange continuation follows [Presenter Transitions](#token-exchange-pres
 | None proposed or not established, binding not required, for a token whose `token_type` is `N_A` ({{Section 2.2.1 of RFC8693}}) | MUST reject the request with `invalid_request` unless the output's specification explicitly permits an unbound output |
 {: #output-binding-rules title="Binding by Proposed Key"}
 
-The first row narrows the following:
-
-*  {{Section 5 of RFC9449}}, which lets an AS issue an access token that is not DPoP-bound;
-*  {{Section 9.11.1.2.1 of I-D.ietf-oauth-identity-assertion-authz-grant}}, which lets the AS issue an access token that is not DPoP-bound for an ID-JAG whose `cnf` the proof matches;
-*  {{Sections 9.11.1.2.3 and 9.11.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}, which let the AS choose either token type for an ID-JAG without `cnf`; and
-*  {{Section 6 of I-D.parecki-oauth-jwt-dpop-grant}}, which lets the AS issue a bearer access token on `jwt-dpop` redemption.
+The first row narrows {{Section 5 of RFC9449}}, {{Section 9.11.1.2.1 of I-D.ietf-oauth-identity-assertion-authz-grant}}, {{Sections 9.11.1.2.3 and 9.11.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}, and {{Section 6 of I-D.parecki-oauth-jwt-dpop-grant}}, which let the AS issue an access token that is not sender-constrained in cases that the row covers.
 
 A per-actor confirmation member such as `act.cnf` is extension data with no proof-of-possession semantics under this profile, and an inherited one can differ from the token's top-level `cnf` claim.
 
@@ -603,7 +598,7 @@ For a delegated exchange, the AS MUST apply exactly one transition from the foll
 
 On bound continuation, the AS MAY issue an unbound token only when local policy permits removing the binding and the grant, request, and output rules permit an unbound token.
 
-On rebind, if the `subject_token`'s type lets rebind supersede its binding, that binding needs no proof from the prior presenter; a companion profile states this for the types it defines.  The requester still meets the type's conditions for using the token, such as a refresh token's sender constraint.  A bearer input, an ID Token, or a refresh token can yield a bound token on rebind.
+On rebind, a DPoP proof whose key matches only the `subject_token`'s binding does not ask for binding, but a proof whose key the AS establishes as the new actor's does, even when it also proves that binding ([Presenter Binding](#delegated-pop-validation)).  If the `subject_token`'s type lets rebind supersede its binding, that binding needs no proof from the prior presenter; a companion profile states this for the types it defines.  The requester still meets the type's conditions for using the token, such as a refresh token's sender constraint.  A bearer input, an ID Token, or a refresh token can yield a bound token on rebind.
 
 When a check on the actor, its proof, or the delegation fails, the AS MUST NOT issue a non-delegated token instead if the request does any of the following:
 
