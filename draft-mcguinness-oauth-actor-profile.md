@@ -861,6 +861,8 @@ Trust to translate `sub` into another namespace is separate from trust to sign t
 
 Without a binding to the presenter's key, anyone who obtains a token can replay it.  Rebind of a JWT access token needs no proof from the prior presenter, so a requester holding a leaked bound token can rebind it to an actor that it establishes and that is authorized for the subject.  The requester check on a JWT access token `subject_token` ([JWT Access Token](#jwt-access-token-as-subject-token)) limits this to requesters that local policy permits to exchange such tokens, but does not show that the prior presenter agreed to the handoff.
 
+On the `refresh_token` grant, retained grant state lets the AS keep a refreshed token bound to the recorded outermost actor's key when the requester proves possession of that key ([Refresh Token Grant](#refresh-token-grant)); it does not by itself prevent a bearer access token when binding is not required and the request carries no matching proof ([Binding by Proposed Key](#output-binding-rules)).
+
 ## Delegation Revocation {#delegation-revocation}
 
 Revoking a token ({{RFC7009}}) does not revoke the delegation behind it or the tokens derived from it, which remain usable until they expire unless another mechanism revokes them.  Short token lifetimes and introspection at sensitive resources limit that window ([Delegation Check](#delegation-check)).  Long-lived refresh tokens can delay revalidation of an upstream delegation; how delegation state is stored and how revocation crosses hops are deployment matters.
