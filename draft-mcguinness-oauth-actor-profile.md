@@ -466,6 +466,8 @@ A delegated JWT access token is a JWT access token {{RFC9068}} that carries a co
 
 This section applies to a Token Exchange request ({{RFC8693}}) when this profile applies ([Applicability](#applicability)).  The AS processes such a request as [Issuing a Delegated Token](#issuance) specifies, and the `subject_token` sets the scope ceiling ([Effective Scope](#effective-scope)).  The AS MUST reject such a request with `invalid_request` if it presents a `subject_token` or `actor_token` of a type that the AS does not support under this section or a companion profile that it implements.  Other Token Exchange requests follow {{RFC8693}} and local policy.
 
+When validating a JWT access token as an exchange input, the AS applies the audience check specified for that input role ([JWT Access Token](#jwt-access-token-as-subject-token), [JWT Access Token as Actor Credential](#jwt-access-token-as-actor-token)) in place of the RS audience check in {{Section 4 of RFC9068}}.
+
 If a request requires DPoP proofs for two different keys, the AS MUST reject it with `invalid_request` unless a companion profile that it implements defines how to convey and validate both.
 
 ## Subject Tokens {#subject-token-rules}
@@ -636,7 +638,7 @@ An assertion is pre-chained when its actor object contains a nested `act`, or wh
 
 When the grant profile or local policy requires a DPoP- or mTLS-bound grant, the assertion MUST carry `cnf.jkt` or `cnf.x5t#S256`, respectively; otherwise, the AS rejects the request with `invalid_grant`.
 
-When the assertion carries `cnf.jkt` or `cnf.x5t#S256`, the AS MUST verify the request's proof against that member as the issuer set it and MUST NOT substitute a locally registered key or certificate.  The AS MUST reject a request whose required proof is missing or does not match: with `invalid_grant` for a mismatch and with the missing-proof error of [Token Endpoint Errors](#actor-profile-error-responses) for a missing proof.  For DPoP, the AS validates the proof as {{I-D.parecki-oauth-jwt-dpop-grant}} and {{RFC9449}} specify for the grant type in use.
+When an assertion carries a top-level `cnf`, the AS MUST verify proof of possession using a confirmation method identified by the assertion's `cnf` and applicable to the grant type in use.  If no such method applies, the AS MUST reject the assertion as an input-validation failure.  When the assertion carries `cnf.jkt` or `cnf.x5t#S256`, the AS MUST verify the request's proof against that member as the issuer set it and MUST NOT substitute a locally registered key or certificate.  The AS MUST reject a request whose required proof is missing or does not match: with `invalid_grant` for a mismatch and with the missing-proof error of [Token Endpoint Errors](#actor-profile-error-responses) for a missing proof.  For DPoP, the AS validates the proof as {{I-D.parecki-oauth-jwt-dpop-grant}} and {{RFC9449}} specify for the grant type in use.
 
 On direct `jwt-dpop` redemption, a DPoP proof that the AS validates against the assertion's `cnf.jkt` also asks for an access token bound to that key ([Presenter Binding](#delegated-pop-validation)).  For an assertion without a top-level `cnf`, a binding request on direct redemption fails with `invalid_request` unless the AS has independent evidence that the key is the actor's ([Presenter Binding](#delegated-pop-validation)).
 
@@ -722,7 +724,7 @@ The AS MUST return the chain as issued, except that it MAY filter inner actors u
 
 The AS MUST return `"chain_complete": false` when it filters actors or knows that the chain omits actors ([Omitting Prior Actors](#omit-prior-actors)).  When it knows of an omission, the AS MUST also return the marking that the permitting profile or agreement defines.  The AS MAY return `"chain_complete": true` only when it has established that the chain was complete when issued and that the response includes every actor in it.  In every other case, it MUST omit the member.
 
-A `chain_complete` value of `false` leaves the subject and the outermost actor available for authorization.  When an active response carries `chain_complete`, with either value, but not `act`, the RS MUST reject the token with HTTP 401 and `invalid_token`.  An introspecting RS MUST process the response as it would the equivalent JWT ([Validating a Delegated Request](#validating-delegated-requests)), including [Actor Authorization](#actor-authorization).
+A `chain_complete` value of `false` leaves the subject and the outermost actor available for authorization.  When an active response carries `chain_complete`, with either value, but not `act`, the RS MUST reject the token with HTTP 401 and `invalid_token`.  An introspecting RS MUST process the response as [Validating a Delegated Request](#validating-delegated-requests) specifies, including [Actor Authorization](#actor-authorization), except that an active response from the trusted introspection endpoint for this RS's query ({{Sections 2.2 and 4 of RFC7662}}) takes the place of step 1's validation of the token under {{Section 4 of RFC9068}} and {{RFC7519}}.
 
 For a revoked delegated token, the response is `"active": false` ({{Section 2.2 of RFC7662}}) and MUST NOT include `act`.
 
@@ -864,7 +866,7 @@ On the `refresh_token` grant, retained grant state lets the AS keep a refreshed 
 
 ## Delegation Revocation {#delegation-revocation}
 
-Revoking a token ({{RFC7009}}) does not revoke the delegation behind it or the tokens derived from it, which remain usable until they expire unless another mechanism revokes them.  Short token lifetimes and introspection at sensitive resources limit that window ([Delegation Check](#delegation-check)).  Long-lived refresh tokens can delay revalidation of an upstream delegation; how delegation state is stored and how revocation crosses hops are deployment matters.
+Revoking an input token ({{RFC7009}}) does not guarantee revocation of tokens issued in exchange for it.  Propagation across issuers depends on the deployment.  Short lifetimes bound the window in which such a token remains usable.  Introspection can shorten it when the downstream issuer learns of the revocation and marks the exchanged token inactive.  Long-lived refresh tokens can delay revalidation of an upstream delegation; how delegation state is stored is a deployment matter.
 
 # Privacy Considerations {#privacy}
 
@@ -1173,7 +1175,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Rejected an actor that identifies the subject, and made client-based actor identifiers stable and unique across tenants.
 * Bound tokens only to a key established as the actor's, including on refresh from retained grant state, and required binding when it is requested and established.
 * Gave each subject token type its continuation, rebind, and scope-ceiling rules, with continuation before `may_act`.
-* Added a redeemer check for unbound assertion grants and separated issuer authority from local actor policy.
+* Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, and separated issuer authority from local actor policy.
 * Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.
 * Required the resource server's (subject, actor) check for every request accepted as delegated.
 * Gave more rejections an error code and a precedence.
