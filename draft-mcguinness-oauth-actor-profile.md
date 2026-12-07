@@ -474,19 +474,9 @@ A delegated JWT access token is a JWT access token {{RFC9068}} that carries a co
 
 # Token Exchange {#token-exchange-processing}
 
-This section applies to a Token Exchange request ({{RFC8693}}) when both of the following hold:
+This section applies to a Token Exchange request ({{RFC8693}}) when this profile applies ([Applicability](#applicability)) and the request presents a `subject_token` or `actor_token` of a type that this section, or a companion profile that the AS implements, defines.  The AS processes such a request as [Issuing a Delegated Token](#issuance) specifies, and the `subject_token` sets the scope ceiling ([Effective Scope](#effective-scope)).  This section does not change the processing of other requests.
 
-*  this profile applies to it ([Applicability](#applicability)); and
-*  it presents a `subject_token` or `actor_token` of a type defined in this section or in a companion profile that the AS implements.
-
-This section does not change the processing of other requests.  The AS processes the request as [Issuing a Delegated Token](#issuance) specifies, with these Token Exchange specifics:
-
-*  The AS validates each input under its rules below and establishes the state that the `subject_token` carries ([Subject Tokens](#subject-token-rules)).
-*  A source of a new actor ([Identifying the Actor](#identifying-actor)) establishes a new actor; otherwise, the request carries the `subject_token`'s chain forward.
-*  The AS selects one presenter transition ([Presenter Transitions](#token-exchange-presenter-model)).
-*  The `subject_token` sets the scope ceiling ([Effective Scope](#effective-scope)).
-
-One request cannot carry DPoP proofs for two different keys ({{Section 4.3 of RFC9449}}).  A request might need them, for example to prove an input's binding and to bind the output to another key.  The AS MUST reject such a request with `invalid_request` unless a companion profile that it implements defines how to convey and validate both.
+If a request requires DPoP proofs for two different keys, the AS MUST reject it with `invalid_request` unless a companion profile that it implements defines how to convey and validate both.
 
 ## Subject Tokens {#subject-token-rules}
 
