@@ -372,7 +372,7 @@ A pair that the AS derives from a `client_id` MUST identify one actor across eve
 *  its client identifiers are unique only within a tenant, in which case the namespace is that tenant's; or
 *  a pair using its issuer identifier could equal the (`iss`, `sub`) of a different entity in a token it issues.
 
-An AS that needs such an identifier and has none MUST reject with `actor_unauthorized` a request that requires the client as actor.  Likewise, the AS MUST reject with `actor_unauthorized` a request that requires the client as actor when the client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}) and so cannot be `act.sub`.  A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
+When a request requires the client as actor, the AS MUST reject it with `actor_unauthorized` if it lacks a client-namespace identifier that the rules above require, or if the client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}) and so cannot be `act.sub`.  A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
 
 ## Delegation Check {#delegation-check}
 
