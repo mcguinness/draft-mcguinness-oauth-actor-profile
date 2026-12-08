@@ -292,6 +292,8 @@ By default, an issuer that carries a chain forward or extends it includes all of
 
 A party that implements only this document cannot recognize the marking.
 
+If an issuer knows that a chain is incomplete and either condition above fails for the existing omission, the issuer MUST reject a request to carry forward, extend, or refresh that chain.  The grant type determines the error ([Input-Validation Errors by Grant Type](#iv-errors)).  Token Exchange with a refresh token as `subject_token` follows this section like any other Token Exchange.
+
 An issuer that omits actors:
 
 *  MUST first validate the inbound chain and construct the issued chain ([Issuing a Delegated Token](#issuance)), including the depth checks;
@@ -300,8 +302,6 @@ An issuer that omits actors:
 *  MUST mark the omission in the issued token as the permitting profile or trust agreement defines.
 
 That profile or agreement also defines how introspection responses report the omission and how recipients process an incomplete chain.
-
-If an issuer knows that a chain is incomplete and either condition above fails for the existing omission, the issuer MUST reject a request to carry forward, extend, or refresh that chain.  The grant type determines the error ([Input-Validation Errors by Grant Type](#iv-errors)).  Token Exchange with a refresh token as `subject_token` follows this section like any other Token Exchange.
 
 [[ Open question for the working group: should a profile or trust agreement be able to let an issuer omit actors without a marking that recipients can detect?  As defined here, an issuer marks any omission, and an introspection response that omits or filters actors returns `chain_complete: false`. ]]
 
