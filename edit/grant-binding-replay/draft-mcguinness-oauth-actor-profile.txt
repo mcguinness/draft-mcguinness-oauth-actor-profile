@@ -1425,9 +1425,9 @@ Table of Contents
    obtaining a delegated token for it.  While a single-use assertion
    remains acceptable, including any allowed clock skew, the AS MUST
    reject with invalid_grant a request that would be a further delegated
-   use of its (iss, jti) pair.  Any other assertion remains subject to
-   the grant profile's single-use rules; a validated proof of possession
-   does not by itself permit repeated redemption.
+   use of its (iss, jti) pair.  Any stricter single-use rule in the
+   grant profile also applies; a validated proof of possession does not
+   by itself permit repeated redemption.
 
 8.  Authorization Code and Refresh Token Grants
 
@@ -2537,8 +2537,8 @@ Document History
 
    *  Added a redeemer check for unbound assertion grants and a proof
       requirement for bound ones, separated issuer authority from local
-      actor policy, and limited an unbound or self-issued assertion to
-      one delegated use, leaving other reuse to its grant profile.
+      actor policy, and limited the profile's replay restriction to
+      delegated uses.
 
    *  Required positive evidence of chain completeness, and treated a
       recorded refresh chain as grant state.
