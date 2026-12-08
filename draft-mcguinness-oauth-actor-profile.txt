@@ -511,9 +511,7 @@ Table of Contents
    extension from visible depth 1 to visible depth 2 solely because of
    the depth limit.  On a path configured to accept nested chains, a
    recipient MUST NOT reject an otherwise valid chain of visible depth 2
-   solely because of the depth limit.  Cross-domain multi-hop
-   implementations SHOULD support depth 4 or greater; local policy can
-   still deny a particular delegation.
+   solely because of the depth limit.
 
 4.5.  Omitting Prior Actors
 
@@ -596,8 +594,8 @@ Table of Contents
    The AS MUST validate an input before relying on its claims, and MUST
    complete every check before issuing a token.  Within these
    constraints, it can make the checks in any order that produces the
-   same token or error; when several checks fail, Token Endpoint Errors
-   (Section 10) determines which error it returns.
+   same token; when several checks fail, Token Endpoint Errors
+   (Section 10) determines which errors it can return.
 
 5.1.  Validating an Inbound Chain
 
@@ -967,10 +965,10 @@ Table of Contents
 
    This section applies to a Token Exchange request ([RFC8693]) when
    this profile applies (Section 3).  The AS processes such a request as
-   Issuing a Delegated Token (Section 5) specifies, and the
-   subject_token sets the scope ceiling (Subject Tokens (Section 6.1)).
-   The AS MUST reject such a request with invalid_request if it presents
-   a subject_token or actor_token of a type that the AS does not support
+   Issuing a Delegated Token (Section 5) specifies, and Subject Tokens
+   (Section 6.1) specifies any applicable scope ceiling.  The AS MUST
+   reject such a request with invalid_request if it presents a
+   subject_token or actor_token of a type that the AS does not support
    under this section or a companion profile that it implements.  Other
    Token Exchange requests follow [RFC8693] and local policy.
 
@@ -983,38 +981,28 @@ Table of Contents
 
 6.1.  Subject Tokens
 
-   +=============+===========+============+==========+=================+
-   |subject_token|Establishes|Continuation|Rebind    | Scope ceiling   |
-   +=============+===========+============+==========+=================+
-   |JWT assertion|sub, top-  |Allowed     |Prohibited| Its scope       |
-   |grant        |level cnf, |            |if bound; | claim when      |
-   |             |act        |            |otherwise | present,        |
-   |             |           |            |allowed   | otherwise what  |
-   |             |           |            |          | its direct      |
-   |             |           |            |          | redemption      |
-   |             |           |            |          | would           |
-   |             |           |            |          | authorize       |
-   +-------------+-----------+------------+----------+-----------------+
-   |JWT access   |sub, top-  |Allowed     |Supersedes| Its effective   |
-   |token        |level cnf, |            |its       | scope           |
-   |             |act        |            |binding   |                 |
-   +-------------+-----------+------------+----------+-----------------+
-   |ID Token     |sub only   |Not allowed |Allowed;  | The subject's   |
-   |             |           |            |the ID    | authority       |
-   |             |           |            |Token has | under local     |
-   |             |           |            |no binding| policy,         |
-   |             |           |            |          | further         |
-   |             |           |            |          | limited to the  |
-   |             |           |            |          | actor_token's   |
-   |             |           |            |          | scope when      |
-   |             |           |            |          | that token      |
-   |             |           |            |          | carries one     |
-   +-------------+-----------+------------+----------+-----------------+
-   |Refresh token|sub,       |Not allowed |Requires  | Its authorized  |
-   |             |recorded   |            |proof of  | scope           |
-   |             |chain      |            |its       |                 |
-   |             |           |            |binding   |                 |
-   +-------------+-----------+------------+----------+-----------------+
+   +=============+===========+============+==========+===============================================+
+   |subject_token|Establishes|Continuation|Rebind    |Scope ceiling                                  |
+   +=============+===========+============+==========+===============================================+
+   |JWT assertion|sub, top-  |Allowed     |Prohibited|Its scope claim when present, otherwise what   |
+   |grant        |level cnf, |            |if bound; |its direct redemption would authorize          |
+   |             |act        |            |otherwise |                                               |
+   |             |           |            |allowed   |                                               |
+   +-------------+-----------+------------+----------+-----------------------------------------------+
+   |JWT access   |sub, top-  |Allowed     |Supersedes|Its effective scope                            |
+   |token        |level cnf, |            |its       |                                               |
+   |             |act        |            |binding   |                                               |
+   +-------------+-----------+------------+----------+-----------------------------------------------+
+   |ID Token     |sub only   |Not allowed |Allowed;  |The subject's authority under local policy,    |
+   |             |           |            |the ID    |further limited to the actor_token's scope when|
+   |             |           |            |Token has |that token carries one                         |
+   |             |           |            |no binding|                                               |
+   +-------------+-----------+------------+----------+-----------------------------------------------+
+   |Refresh token|sub,       |Not allowed |Requires  |Set by the applicable specification, if any,   |
+   |             |recorded   |            |proof of  |such as Section 4.3.3 of                       |
+   |             |chain      |            |its       |[I-D.ietf-oauth-identity-assertion-authz-grant]|
+   |             |           |            |binding   |for ID-JAG issuance                            |
+   +-------------+-----------+------------+----------+-----------------------------------------------+
 
                     Table 5: Subject Token Rules by Type
 
@@ -1023,16 +1011,17 @@ Table of Contents
    trusted refresh-token state.  Presenter Transitions (Section 6.4)
    defines continuation and rebind.
 
-   The issued scope MUST NOT exceed the scope ceiling that the
+   The issued scope MUST NOT exceed any scope ceiling that the
    subject_token sets.  Across scope vocabularies, an issued scope is
    within the ceiling only when a mapping that local policy defines
    establishes that the permissions it grants are contained in the
    authority that the ceiling conveys.  The AS MUST reject the request
-   with invalid_scope if it completes its evaluation without
-   establishing the ceiling in the output's scope vocabulary, or if no
-   scope remains before actor-based restrictions (Delegation Check
-   (Section 5.3)).  When the request and its input convey authority only
-   through another mechanism, the rules in this paragraph do not apply.
+   with invalid_scope if no scope remains before actor-based
+   restrictions (Delegation Check (Section 5.3)), or if the
+   subject_token sets a ceiling and the AS completes its evaluation
+   without establishing it in the output's scope vocabulary.  When the
+   request and its input convey authority only through another
+   mechanism, the rules in this paragraph do not apply.
 
 6.1.1.  JWT Assertion Grant
 
@@ -1044,23 +1033,12 @@ Table of Contents
    codes (Token Endpoint Errors (Section 10)).  The grant profile's
    redemption rules also apply, including on rebind.
 
-   For an ID-JAG, the following also apply:
-
-   *  The AS applies Section 4.4.1 of
-      [I-D.ietf-oauth-identity-assertion-authz-grant], including its
-      tenant, client_id, and resource rules, and the issued token stays
-      within the resources that the ID-JAG permits.
-
-   *  When the AS declines a requested resource that the ID-JAG permits,
-      it uses invalid_target.
-
-   *  When the request names no resource, the AS can issue for a subset
-      of the ID-JAG's resources.
-
-   *  Any other condition for which Section 4.4.3 of
-      [I-D.ietf-oauth-identity-assertion-authz-grant] gives
-      invalid_grant or access_denied uses invalid_request (Section 2.2.2
-      of [RFC8693]).
+   For an ID-JAG, the AS applies Section 4.4.1 of
+   [I-D.ietf-oauth-identity-assertion-authz-grant].  If it declines a
+   requested resource that the ID-JAG permits, it returns
+   invalid_target.  For other conditions that Section 4.4.3 of
+   [I-D.ietf-oauth-identity-assertion-authz-grant] maps to invalid_grant
+   or access_denied, the AS returns invalid_request.
 
 6.1.2.  JWT Access Token
 
@@ -1255,10 +1233,7 @@ Table of Contents
 
    For a non-delegated exchange, the AS applies [RFC8693] and local
    policy, and MUST verify the requester's proof of possession of any
-   top-level binding of the subject_token.  Besides rejecting a request
-   that fails a delegation requirement (Delegation Check (Section 5.3)),
-   the AS MAY reject a non-delegated exchange with actor_unauthorized
-   for other actor-policy reasons.
+   top-level binding of the subject_token.
 
    For a delegated exchange, the AS MUST apply exactly one of the
    following transitions, and MUST reject a request that meets none with
@@ -1454,17 +1429,21 @@ Table of Contents
 
    This holds even for an ID-JAG that Section 4.4.4 of
    [I-D.ietf-oauth-identity-assertion-authz-grant] would let a client
-   re-submit.
+   re-submit.  Repeated use of an assertion in non-delegated Token
+   Exchanges (Presenter Transitions (Section 6.4)) follows the grant
+   profile and local policy instead.
 
    The AS consumes an assertion's validated (iss, jti) pair when it
-   issues a token for that assertion; a request that fails does not
-   consume the pair, and concurrent requests cannot both consume a
-   single-use pair.  While a single-use assertion remains acceptable,
-   including any allowed clock skew, the AS MUST reject it with
-   invalid_grant if it has already consumed its pair.  Any other
-   assertion remains subject to the grant profile's single-use rules; a
-   validated proof of possession does not by itself permit repeated
-   redemption.
+   issues a token for that assertion, including in a non-delegated Token
+   Exchange; a request that fails does not consume the pair, and
+   concurrent requests cannot both consume a single-use pair unless both
+   are non-delegated Token Exchanges.  While a single-use assertion
+   remains acceptable, including any allowed clock skew, the AS MUST
+   reject it with invalid_grant if it has already consumed its pair,
+   unless the request and every earlier successful use of the assertion
+   are non-delegated Token Exchanges.  Any other assertion remains
+   subject to the grant profile's single-use rules; a validated proof of
+   possession does not by itself permit repeated redemption.
 
 8.  Authorization Code and Refresh Token Grants
 
@@ -1745,23 +1724,19 @@ Table of Contents
 
 10.3.  Multiple Failures
 
-   When several checks fail, the AS returns an error from the first of
-   these groups that applies, whatever order it makes the checks in:
+   When several checks fail, the AS can return the error for any of
+   them, unless the applicable specifications require an order, with
+   these exceptions:
 
-   1.  Client-authentication errors and proof-mechanism errors selected
-       under Proof Failures (Section 10.2), including invalid_dpop_proof
-       and use_dpop_nonce.
+   *  When an assertion that is also the actor_token fails client
+      authentication, the AS returns invalid_client (JWT Client
+      Assertion (Section 6.2.1)).
 
-   2.  Input-validation errors, the invalid_grant cases specified in
-       Proof Failures (Section 10.2), invalid_grant for an unusable
-       refresh token, and other invalid_request errors.  Within this
-       group, the AS returns the error for an output key that it cannot
-       establish as the outermost actor's only when no other error in
-       the group applies.
+   *  When a temporary failure prevents a required check from
+      completing, the AS follows the server-error rule above.
 
-   3.  invalid_target, actor_unauthorized, invalid_scope, and, on direct
-       redemption of an ID-JAG, access_denied, among which it can return
-       any that applies.
+   *  On the refresh_token grant, an invalid_grant error for the refresh
+      token takes precedence over an error establishing the output key.
 
 11.  Metadata
 
@@ -1996,13 +1971,11 @@ Table of Contents
 
 13.7.  Delegation Revocation
 
-   Revoking an input token ([RFC7009]) does not guarantee revocation of
-   tokens issued in exchange for it.  Propagation across issuers depends
-   on the deployment.  Short lifetimes bound the window in which such a
-   token remains usable.  Introspection can shorten it when the
-   downstream issuer learns of the revocation and marks the exchanged
-   token inactive.  Long-lived refresh tokens can delay revalidation of
-   an upstream delegation.
+   A token or refresh grant issued in exchange for a delegated input can
+   still carry the delegation after it is revoked upstream, because
+   Token Exchange does not propagate revocation as a general property
+   (Section 2.1 of [RFC8693]).  Delegation Check (Section 5.3) specifies
+   when the AS refuses to rely on a revoked delegation.
 
 14.  Privacy Considerations
 
@@ -2206,10 +2179,6 @@ Table of Contents
    [OpenID.Federation]
               OpenID Foundation, "OpenID Federation 1.0", 1 May 2024,
               <https://openid.net/specs/openid-federation-1_0.html>.
-
-   [RFC7009]  Lodderstedt, T., Ed., Dronia, S., and M. Scurtescu, "OAuth
-              2.0 Token Revocation", RFC 7009, DOI 10.17487/RFC7009,
-              August 2013, <https://www.rfc-editor.org/info/rfc7009>.
 
    [RFC8725]  Sheffer, Y., Hardt, D., and M. Jones, "JSON Web Token Best
               Current Practices", BCP 225, RFC 8725,
@@ -2592,8 +2561,9 @@ Document History
       exercise for the subject.
 
    *  Added a redeemer check for unbound assertion grants and a proof
-      requirement for bound ones, and separated issuer authority from
-      local actor policy.
+      requirement for bound ones, separated issuer authority from local
+      actor policy, and left repeated use of an assertion in non-
+      delegated exchanges to its grant profile.
 
    *  Required positive evidence of chain completeness, and treated a
       recorded refresh chain as grant state.
@@ -2601,9 +2571,10 @@ Document History
    *  Required the resource server's (subject, actor) check for every
       request accepted as delegated.
 
-   *  Gave more rejections an error code and a precedence, and specified
-      how client-authentication failures and temporary failures affect
-      error selection.
+   *  Gave more rejections an error code, kept error precedence only
+      where it changes the client's remedy, and specified how client-
+      authentication failures and temporary failures affect error
+      selection.
 
    *  Widened the companion extension points, and allowed copying an
       unrecognized claim into an issued token only under a defined
