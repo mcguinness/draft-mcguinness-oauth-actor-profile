@@ -1801,7 +1801,7 @@ act-object = {
 </li>
         </ul>
 <p id="section-4.5-7">That profile or agreement also defines how introspection responses report the omission and how recipients process an incomplete chain.<a href="#section-4.5-7" class="pilcrow">¶</a></p>
-<p id="section-4.5-8">[[ Note to the working group: Should this profile define a top-level JWT claim, <code>chain_complete</code>, that an issuer can set to <code>true</code> when it has established that the token contains the complete delegation chain?  Absence would make no assertion.  Separately, should an issuer be permitted to omit prior actors without a marking recipients can detect?  The current rules require a marking at issuance and <code>chain_complete: false</code> in an introspection response that filters actors or reports a known omission. ]]<a href="#section-4.5-8" class="pilcrow">¶</a></p>
+<p id="section-4.5-8">[[ Note to the working group: Should this profile define a top-level JWT claim, <code>chain_complete</code>, that an issuer can set to <code>true</code> when it has established that the token contains the complete delegation chain?  The claim would take only the value <code>true</code>, and its absence would make no assertion.  Separately, should an issuer be permitted to omit prior actors without a marking recipients can detect?  The current rules require a marking at issuance and <code>chain_complete: false</code> in an introspection response when the AS filters actors or knows the chain omits actors. ]]<a href="#section-4.5-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
