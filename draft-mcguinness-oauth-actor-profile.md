@@ -789,13 +789,13 @@ When several checks fail, the AS returns an error from the first of these groups
   An AS that advertises `urn:ietf:params:oauth:grant-profile:actor-profile` MUST list in `grant_types_supported` each grant type it accepts for direct redemption of such grants: `urn:ietf:params:oauth:grant-type:jwt-bearer`, `urn:ietf:params:oauth:grant-type:jwt-dpop` ({{Section 5.2 of I-D.parecki-oauth-jwt-dpop-grant}}), or both.
 
 `actor_profile_token_exchange`:
-: OPTIONAL.  A JSON object that advertises the Token Exchange inputs and outputs that the AS accepts in requests to which this profile can apply.  When the parameter is absent, the AS makes no claim about Token Exchange support under this profile.  Its members are OPTIONAL JSON arrays of token type URIs:
+: OPTIONAL.  A JSON object that advertises the Token Exchange inputs and outputs that the AS accepts in requests to which this profile can apply.  When the parameter is absent, the AS makes no claim about Token Exchange support under this profile.  Its members are OPTIONAL JSON arrays of token type URIs.  An omitted member makes no claim about the values that the AS accepts for its parameter, and an empty array advertises that the AS accepts none.  The members are:
 
   *  `subject_token_types_supported`: values of `subject_token_type`.  This document uses `urn:ietf:params:oauth:token-type:jwt`, `urn:ietf:params:oauth:token-type:id-jag`, `urn:ietf:params:oauth:token-type:access_token`, `urn:ietf:params:oauth:token-type:id_token`, and `urn:ietf:params:oauth:token-type:refresh_token`.
   *  `actor_token_types_supported`: values of `actor_token_type`.  This document uses `urn:ietf:params:oauth:token-type:jwt` and `urn:ietf:params:oauth:token-type:access_token`.
   *  `requested_token_types_supported`: values of `requested_token_type`.  This document uses `urn:ietf:params:oauth:token-type:access_token`, `urn:ietf:params:oauth:token-type:jwt`, and `urn:ietf:params:oauth:token-type:id-jag`.
 
-  An omitted member makes no claim about the values that the AS accepts for its parameter, and an empty array advertises that the AS accepts none.  Companion profiles can add values ([Extension Points](#companion-profile-extensibility)).
+  Companion profiles can add values ([Extension Points](#companion-profile-extensibility)).
 
 Metadata does not guarantee that a particular request, or every combination of advertised capabilities, is accepted.
 
