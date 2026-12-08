@@ -564,7 +564,7 @@ With an `actor_token`, an absent or unusable `may_act` claim leaves the delegati
 
 A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.
 
-For a non-delegated exchange, the AS applies {{RFC8693}} and local policy, and MUST verify the requester's proof of possession of any top-level binding of the `subject_token`.  The AS MUST reject a non-delegated exchange with `actor_unauthorized` if it knows that AS policy, the client's registration, or resource policy requires delegation for the request.  The AS MAY also reject a non-delegated exchange with `actor_unauthorized` for other actor-policy reasons.
+For a non-delegated exchange, the AS applies {{RFC8693}} and local policy, and MUST verify the requester's proof of possession of any top-level binding of the `subject_token`.  Besides rejecting a request that fails a delegation requirement ([Identifying the Actor](#identifying-actor)), the AS MAY reject a non-delegated exchange with `actor_unauthorized` for other actor-policy reasons.
 
 For a delegated exchange, the AS MUST apply exactly one of the following transitions, and MUST reject a request that meets none with `invalid_request`, except a request that [Authorized Actor Claim](#may-act) rejects with `actor_unauthorized`.  Continuation requires a `subject_token` whose type allows it, and rebind one whose type permits rebind ([Subject Tokens](#subject-token-rules)).
 
