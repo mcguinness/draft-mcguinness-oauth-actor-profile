@@ -2130,7 +2130,7 @@ act-object = {
           </tbody>
         </table>
 <p id="section-6.1-2">The AS <span class="bcp14">MUST</span> establish each item in the "Establishes" column, when present, from the validated token or, for a refresh token, from its trusted refresh-token state.  <span><a href="#token-exchange-presenter-model" class="internal xref">Presenter Transitions</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 6.4</a>)</span> defines continuation and rebind.<a href="#section-6.1-2" class="pilcrow">¶</a></p>
-<p id="section-6.1-3">These scope rules apply unless the request and its input convey authority only through another mechanism.  The issued scope <span class="bcp14">MUST NOT</span> exceed any scope ceiling that the <code>subject_token</code> sets.  Across scope vocabularies, an issued scope is within the ceiling only when a mapping that local policy defines establishes that the permissions it grants are contained in the authority that the ceiling conveys.  The AS <span class="bcp14">MUST</span> reject the request with <code>invalid_scope</code> if no scope remains before actor-based restrictions (<span><a href="#delegation-check" class="internal xref">Delegation Check</a> (<a href="#delegation-check" class="auto internal xref">Section 5.3</a>)</span>), or if the <code>subject_token</code> sets a ceiling and the AS completes its evaluation without establishing it in the output's scope vocabulary.<a href="#section-6.1-3" class="pilcrow">¶</a></p>
+<p id="section-6.1-3">These scope rules apply unless the request and its input convey authority only through another mechanism.  The issued scope <span class="bcp14">MUST NOT</span> exceed any scope ceiling that the <code>subject_token</code> sets.  Across scope vocabularies on a delegated exchange (<span><a href="#token-exchange-presenter-model" class="internal xref">Presenter Transitions</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 6.4</a>)</span>), an issued scope is within the ceiling only when a mapping that local policy defines establishes that the permissions it grants are contained in the authority that the ceiling conveys.  The AS <span class="bcp14">MUST</span> reject the request with <code>invalid_scope</code> if no scope remains before actor-based restrictions (<span><a href="#delegation-check" class="internal xref">Delegation Check</a> (<a href="#delegation-check" class="auto internal xref">Section 5.3</a>)</span>), or if the exchange is delegated, the <code>subject_token</code> sets a ceiling, and the AS completes its evaluation without establishing it in the output's scope vocabulary.<a href="#section-6.1-3" class="pilcrow">¶</a></p>
 <div id="jwt-assertion-grant-as-subject-token">
 <section id="section-6.1.1">
           <h4 id="name-jwt-assertion-grant">
@@ -2184,7 +2184,7 @@ act-object = {
 <p id="section-6.2-1">For every <code>actor_token</code> type, including one that a companion profile defines:<a href="#section-6.2-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-6.2-2">
 <li id="section-6.2-2.1">
-            <p id="section-6.2-2.1.1">The credential <span class="bcp14">MUST</span> identify the new actor in its top-level <code>sub</code>.<a href="#section-6.2-2.1.1" class="pilcrow">¶</a></p>
+            <p id="section-6.2-2.1.1">The credential <span class="bcp14">MUST</span> identify the new actor: in its top-level <code>sub</code> for a type that this document defines, or as its companion profile specifies.<a href="#section-6.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-6.2-2.2">
             <p id="section-6.2-2.2.1">The AS <span class="bcp14">MUST</span> reject an <code>actor_token</code> that carries <code>act</code> with <code>invalid_request</code>.<a href="#section-6.2-2.2.1" class="pilcrow">¶</a></p>
@@ -2332,7 +2332,7 @@ A DPoP proof whose key matches only the <code>subject_token</code>'s binding doe
         <h3 id="name-validating-the-assertion">
 <a href="#section-7.1" class="section-number selfRef">7.1. </a><a href="#name-validating-the-assertion" class="section-name selfRef">Validating the Assertion</a>
         </h3>
-<p id="section-7.1-1">The AS validates the assertion per <span><a href="https://rfc-editor.org/rfc/rfc7523#section-3" class="relref">Section 3</a> of [<a href="#RFC7523" class="cite xref">RFC7523</a>]</span>.  The <code>jti</code> claim is <span class="bcp14">REQUIRED</span>, although <span>[<a href="#RFC7523" class="cite xref">RFC7523</a>]</span> makes it optional.  The grant profile, or absent one the AS's agreement with the issuer, defines rules that distinguish a JWT assertion grant from other JWTs (<span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.12" class="relref">Section 3.12</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>), such as an ID-JAG's <code>typ</code> value <code>oauth-id-jag+jwt</code>.  The AS <span class="bcp14">MUST</span> recognize a JWT assertion grant by those rules.<a href="#section-7.1-1" class="pilcrow">¶</a></p>
+<p id="section-7.1-1">The AS validates the assertion per <span><a href="https://rfc-editor.org/rfc/rfc7523#section-3" class="relref">Section 3</a> of [<a href="#RFC7523" class="cite xref">RFC7523</a>]</span>.  When the request establishes a new actor or carries a chain forward (<span><a href="#identifying-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-actor" class="auto internal xref">Section 5.2</a>)</span>), the <code>jti</code> claim is <span class="bcp14">REQUIRED</span>, although <span>[<a href="#RFC7523" class="cite xref">RFC7523</a>]</span> makes it optional.  The grant profile, or absent one the AS's agreement with the issuer, defines rules that distinguish a JWT assertion grant from other JWTs (<span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.12" class="relref">Section 3.12</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>), such as an ID-JAG's <code>typ</code> value <code>oauth-id-jag+jwt</code>.  The AS <span class="bcp14">MUST</span> recognize a JWT assertion grant by those rules.<a href="#section-7.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="grant-delegation">
@@ -2515,7 +2515,7 @@ A DPoP proof whose key matches only the <code>subject_token</code>'s binding doe
 <a href="#section-10" class="section-number selfRef">10. </a><a href="#name-token-endpoint-errors" class="section-name selfRef">Token Endpoint Errors</a>
       </h2>
 <p id="section-10-1">When this document specifies an OAuth error code for a failed check, the AS <span class="bcp14">MUST</span> return that code, as adjusted by this section for Token Exchange and for multiple failures, in an error response as specified in <span><a href="https://rfc-editor.org/rfc/rfc6749#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>.  An actor-authorization denial uses <code>actor_unauthorized</code>, an extension error that <span><a href="https://rfc-editor.org/rfc/rfc8693#section-2.2.2" class="relref">Section 2.2.2</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> permits.<a href="#section-10-1" class="pilcrow">¶</a></p>
-<p id="section-10-2">When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS first determines the outcome of any client authentication required or attempted for the request.  If authentication fails, it returns the client-authentication error.  Otherwise, including when a temporary failure prevents that determination, it returns a server error (HTTP 5xx), and the client can retry the request.<a href="#section-10-2" class="pilcrow">¶</a></p>
+<p id="section-10-2">When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS returns a server error (HTTP 5xx), and the client can retry the request.  If the AS has established that client authentication failed, it returns the client-authentication error instead.<a href="#section-10-2" class="pilcrow">¶</a></p>
 <div id="input-validation-errors">
 <section id="section-10.1">
         <h3 id="name-input-validation">
@@ -2622,7 +2622,7 @@ A DPoP proof whose key matches only the <code>subject_token</code>'s binding doe
             <p id="section-10.3-2.1.1">When an assertion that is also the <code>actor_token</code> fails client authentication, the AS returns <code>invalid_client</code> (<span><a href="#jwt-client-assertion-as-actor-token" class="internal xref">JWT Client Assertion</a> (<a href="#jwt-client-assertion-as-actor-token" class="auto internal xref">Section 6.2.1</a>)</span>).<a href="#section-10.3-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-10.3-2.2">
-            <p id="section-10.3-2.2.1">When a temporary failure prevents a required check from completing, the AS follows the server-error rule above.<a href="#section-10.3-2.2.1" class="pilcrow">¶</a></p>
+            <p id="section-10.3-2.2.1">When a temporary failure prevents a required check from completing, the AS follows the server-error rule above, even where another exception would apply.<a href="#section-10.3-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-10.3-2.3">
             <p id="section-10.3-2.3.1">On the <code>refresh_token</code> grant, an <code>invalid_grant</code> error for the refresh token takes precedence over an error establishing the output key.<a href="#section-10.3-2.3.1" class="pilcrow">¶</a></p>
@@ -2711,16 +2711,10 @@ A DPoP proof whose key matches only the <code>subject_token</code>'s binding doe
           <p id="section-12-2.1.1">how an issuer recognizes it unambiguously (<span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.12" class="relref">Section 3.12</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>), including when other types share its token type URI;<a href="#section-12-2.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-12-2.2">
-          <p id="section-12-2.2.1">its validation;<a href="#section-12-2.2.1" class="pilcrow">¶</a></p>
+          <p id="section-12-2.2.1">whether a proof of its binding also asks for a bound output; and<a href="#section-12-2.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-12-2.3">
-          <p id="section-12-2.3.1">its issuer check, or that it has none;<a href="#section-12-2.3.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-12-2.4">
-          <p id="section-12-2.4.1">its replay protection, or that it has none; and<a href="#section-12-2.4.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-12-2.5">
-          <p id="section-12-2.5.1">whether a proof of its binding also asks for a bound output.<a href="#section-12-2.5.1" class="pilcrow">¶</a></p>
+          <p id="section-12-2.3.1">its validation rules, including issuer checks, proof requirements, and replay protection, or an explicit statement where any of these do not apply.  The profile may supply these rules by reference and specify any differences.<a href="#section-12-2.3.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="section-12-3">For each extension it defines, a companion profile <span class="bcp14">MUST</span> also specify the items in every applicable row of the following table:<a href="#section-12-3" class="pilcrow">¶</a></p>
@@ -3497,7 +3491,7 @@ Cache-Control: no-store
           <p id="appendix-D-3.7.1">Gave each subject token type its continuation, rebind, and scope-ceiling rules, with continuation before <code>may_act</code>, and limited a delegated token's authority to what the outermost actor may exercise for the subject.<a href="#appendix-D-3.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.8">
-          <p id="appendix-D-3.8.1">Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, separated issuer authority from local actor policy, and limited the profile's replay restriction to delegated uses.<a href="#appendix-D-3.8.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.8.1">Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, separated issuer authority from local actor policy, and limited the profile's <code>jti</code> requirement for incoming assertions and its replay restriction to delegated uses.<a href="#appendix-D-3.8.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.9">
           <p id="appendix-D-3.9.1">Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.<a href="#appendix-D-3.9.1" class="pilcrow">¶</a></p>
