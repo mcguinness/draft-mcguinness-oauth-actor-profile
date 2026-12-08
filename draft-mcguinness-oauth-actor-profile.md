@@ -685,9 +685,24 @@ For a revoked delegated token, the response is `"active": false` ({{Section 2.2 
 
 # Token Endpoint Errors {#actor-profile-error-responses}
 
-An AS that rejects a request for a reason that this profile defines MUST use the error codes of this section and construct the response per {{Section 5.2 of RFC6749}}.  A rule that names an error code gives the code for that failure.  The exception is Token Exchange, which uses `invalid_request` wherever this document or a grant profile gives `invalid_grant` for a JWT assertion grant.
+An AS that rejects a request for a reason that this profile defines MUST use the error that this document specifies for the failed check, and construct the response per {{Section 5.2 of RFC6749}}.  An actor-authorization denial uses `actor_unauthorized`, an extension error that {{Section 2.2.2 of RFC8693}} permits.  A temporary failure that prevents a required check from completing, such as an unavailable token store or revocation service, is a server error (HTTP 5xx), so that the client retries rather than discards its grant.
 
-An input-validation failure uses the code that the following table gives for the grant type.  Input-validation failures include:
+## Input Validation {#input-validation-errors}
+
+When a rule calls a failure an input-validation failure, the grant type determines the error:
+
+| Grant type | Input-validation error |
+|---|---|
+| Token Exchange | `invalid_request` |
+| `jwt-bearer`, `jwt-dpop` | `invalid_grant` |
+| Authorization code | `invalid_grant` for an invalid, expired, or revoked code; otherwise `invalid_request` |
+| `refresh_token` | `invalid_grant` for an invalid, expired, revoked, or unusable refresh token; otherwise `invalid_request` |
+| Companion-defined | The code that the companion profile gives, otherwise `invalid_request` |
+{: #iv-errors title="Input-Validation Errors by Grant Type"}
+
+On Token Exchange, a JWT assertion grant failure for which this document or a grant profile gives `invalid_grant` uses `invalid_request` instead.  A refresh token is unusable when a recheck of its recorded chain fails, when the AS cannot carry its recorded chain, or when a delegation denial or requirement means that no refresh under the grant can succeed; a denial for only the requested scope or resource gets `invalid_scope` or `invalid_target` instead ([Delegation Check](#delegation-check)).  These codes follow {{Section 2.2.2 of RFC8693}}, {{Section 3.1 of RFC7523}}, {{Section 5 of I-D.parecki-oauth-jwt-dpop-grant}}, and {{Section 5.2 of RFC6749}}.
+
+Input-validation failures include:
 
 *  an invalid or policy-unacceptable input;
 *  a missing required claim or an invalid actor object;
@@ -695,17 +710,6 @@ An input-validation failure uses the code that the following table gives for the
 *  a failed identifier reconciliation that processing requires, other than the `may_act` match;
 *  a valid proof whose key does not match the binding that it is meant to prove; and
 *  an inbound chain that cannot be carried into the issued token, except a recorded chain on the `refresh_token` grant.
-
-| Grant type | Input-validation error |
-|---|---|
-| Token Exchange | `invalid_request` |
-| `jwt-bearer`, `jwt-dpop` | `invalid_grant` |
-| Authorization code | `invalid_request`; `invalid_grant` for an invalid, expired, or revoked code |
-| `refresh_token` | `invalid_request`; `invalid_grant` for an invalid, expired, or revoked refresh token, for one that its recorded chain makes unusable (a failed recheck or a recorded chain that the AS cannot carry), or for one that a delegation denial or requirement makes unusable ([Delegation Check](#delegation-check)) |
-| Companion-defined | The code that the companion profile gives, otherwise `invalid_request` |
-{: #iv-errors title="Input-Validation Errors by Grant Type"}
-
-These codes follow {{Section 2.2.2 of RFC8693}}, {{Section 3.1 of RFC7523}}, {{Section 5 of I-D.parecki-oauth-jwt-dpop-grant}}, and {{Section 5.2 of RFC6749}}.
 
 An invalid proof uses its mechanism's code, such as `invalid_dpop_proof`, or `use_dpop_nonce` for a nonce challenge ({{Sections 5 and 8 of RFC9449}}); otherwise, it is an input-validation failure.
 
@@ -717,8 +721,6 @@ When a request requires a DPoP proof and none is present, the AS uses `invalid_d
 An AS that supports `jwt-dpop` rejects a DPoP-bound JWT assertion grant presented with the `jwt-bearer` grant type with `invalid_grant`, whether or not the request carries a DPoP proof ({{Section 5.2 of I-D.parecki-oauth-jwt-dpop-grant}}).
 
 [[ Note to the working group: Section 9.11.1.2.2 of ID-JAG and Section 5 of the JWT-DPoP grant draft require different errors for a missing proof on direct redemption of a DPoP-bound ID-JAG.  This document follows ID-JAG until the two align. ]]
-
-An actor-authorization denial uses `actor_unauthorized`, an extension error that {{Section 2.2.2 of RFC8693}} permits.  A temporary failure, such as an unavailable token store or revocation service, is a server error (HTTP 5xx), so that the client retries rather than discards its grant.
 
 When several checks fail, the AS returns an error from the first of these groups that applies, whatever order it makes the checks in:
 
