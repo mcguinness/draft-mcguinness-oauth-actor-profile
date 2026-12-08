@@ -589,10 +589,9 @@ Table of Contents
    (Section 6)).
 
    The AS MUST validate an input before relying on its claims, and MUST
-   complete every check before issuing a token.  Within these
-   constraints, it can make the checks in any order that produces the
-   same token; when several checks fail, Token Endpoint Errors
-   (Section 10) determines which errors it can return.
+   complete every check before issuing a token.  When several checks
+   fail, Token Endpoint Errors (Section 10) determines which errors it
+   can return.
 
 5.1.  Validating an Inbound Chain
 
@@ -617,10 +616,6 @@ Table of Contents
 
    *  The chain exceeds the AS's depth limit (Delegation Chains
       (Section 4.4)).
-
-   Trust in an issuer to assert actor pairs can come from trust-
-   framework configuration for the act.iss context, such as
-   [OpenID.Federation], or from bilateral or local policy.
 
    The AS validates a chain that it recorded for a refresh token it
    issued by validating that refresh token, and does not repeat the
@@ -1055,10 +1050,11 @@ Table of Contents
 6.1.3.  ID Token
 
    An ID Token uses subject_token_type=urn:ietf:params:oauth:token-
-   type:id_token, and the AS validates it per [OpenID.Core].  The AS
-   MUST reject the request with invalid_request if:
-
-   *  the client is not authenticated;
+   type:id_token, and the AS validates it per [OpenID.Core].  If client
+   authentication is missing or fails, the AS MUST reject the request
+   with invalid_client (Section 5.2 of [RFC6749]).  After client
+   authentication succeeds, the AS MUST reject the request with
+   invalid_request if:
 
    *  no value of the ID Token's aud identifies the client under
       Identifier Reconciliation (Section 4.3); or
@@ -1075,13 +1071,10 @@ Table of Contents
 
    The AS MUST validate the refresh token, and obtain its subject,
    authorized scope, and any chain recorded for its grant, from trusted
-   refresh-token state, such as its token store or state that it
-   integrity-protected for its own use within the token.  An expired,
-   revoked, or otherwise invalid refresh token fails validation, and a
-   valid signature alone is not enough.  The recorded chain is the
-   inbound chain, and the AS MUST carry any omission marking recorded
-   with it into the issued token, except as Omitting Prior Actors
-   (Section 4.5) permits.
+   refresh-token state, including state that it integrity-protected for
+   itself within the token.  The recorded chain is the inbound chain,
+   and the AS MUST carry any omission marking recorded with it into the
+   issued token, except as Omitting Prior Actors (Section 4.5) permits.
 
    The AS MUST reject the request with invalid_request unless the
    requester may use the refresh token under its client binding, sender
@@ -1417,13 +1410,12 @@ Table of Contents
 
 8.1.  Authorization Code Grant
 
-   On the authorization code grant, an independent delegation basis can
-   be authorization state, consent, a client registration, or a policy
-   rule.  When such a basis establishes that the OAuth client acts as a
-   distinct actor for the resource owner, the issued token represents
-   delegation and carries act (Issuing a Delegated Token (Section 5)),
-   regardless of the requested scope.  That client is the actor, and its
-   pair follows Identifying the Actor (Section 5.2).
+   When an independent delegation basis (Identifying the Actor
+   (Section 5.2)) establishes that the OAuth client acts as a distinct
+   actor for the resource owner, the issued token represents delegation
+   and carries act (Issuing a Delegated Token (Section 5)), regardless
+   of the requested scope.  That client is the actor, and its pair
+   follows Identifying the Actor (Section 5.2).
 
    A DPoP proof at code redemption asks for a DPoP-bound access token,
    including when it also proves the code's binding (Section 10 of
@@ -1504,10 +1496,11 @@ Table of Contents
        identify the actor, the actor check includes Identifier
        Reconciliation (Section 4.3).
 
-   The RS MUST treat a token without a top-level cnf claim as a bearer
-   token even if the request carries a DPoP proof.  A token whose cnf
-   carries only confirmation methods that the RS does not support fails
-   validation.
+   A DPoP proof alone does not establish a sender constraint for a token
+   without a top-level cnf.  When the request uses the DPoP
+   authentication scheme, the RS applies Section 7.1 of [RFC9449].  A
+   token whose cnf carries only confirmation methods that the RS does
+   not support fails validation.
 
    The RS responds to a failed check as follows:
 
@@ -1781,11 +1774,6 @@ Table of Contents
 
 12.  Extension Points
 
-   A companion profile MAY define top-level claims, metadata parameters,
-   and introspection response members that apply only to tokens that
-   conform to this profile or to introspection responses for delegated
-   opaque access tokens.
-
    For each input type that it defines, including a subject_token type,
    an actor_token type, and a grant type, a companion profile MUST
    specify:
@@ -1938,10 +1926,6 @@ Table of Contents
    (Omitting Prior Actors (Section 4.5)), and introspection can filter
    inner actors for a particular recipient (Token Introspection
    (Section 9.2)).
-
-   Pairwise subject identifiers reduce correlation across relying
-   parties.  An identifier that is never reassigned prevents a later
-   entity from inheriting an earlier entity's identity.
 
 15.  IANA Considerations
 
@@ -2124,10 +2108,6 @@ Table of Contents
               Internet-Draft, draft-ietf-oauth-identity-chaining-17, 19
               July 2026, <https://datatracker.ietf.org/doc/html/draft-
               ietf-oauth-identity-chaining-17>.
-
-   [OpenID.Federation]
-              OpenID Foundation, "OpenID Federation 1.0", 1 May 2024,
-              <https://openid.net/specs/openid-federation-1_0.html>.
 
    [RFC8725]  Sheffer, Y., Hardt, D., and M. Jones, "JSON Web Token Best
               Current Practices", BCP 225, RFC 8725,
