@@ -448,8 +448,9 @@ Scope governs a request unless the request and its input convey authority only i
 
 When scope governs the request, the AS MUST reject the request:
 
-*  with `invalid_scope`, if no scope remains before actor-based restrictions, or if it completes its evaluation without establishing the ceiling in the output's scope vocabulary; or
-*  if only actor-based restrictions leave no scope, with `actor_unauthorized` when local policy bars the actor from acting for the subject at that resource altogether, and with `invalid_scope` when the actor may act there but none of the requested scope can be granted.
+*  with `invalid_scope`, if no scope remains before actor-based restrictions, or if it completes its evaluation without establishing the ceiling in the output's scope vocabulary;
+*  with `actor_unauthorized`, if only actor-based restrictions leave no scope and local policy bars the actor from acting for the subject at that resource altogether; or
+*  with `invalid_scope`, if only actor-based restrictions leave no scope and the actor may act at that resource but none of the requested scope can be granted.
 
 A temporary failure that prevents the evaluation is a server error.
 
