@@ -336,9 +336,7 @@ Trust in an issuer to assert actor pairs can come from trust-framework configura
 
 The AS validates a chain that it recorded for a refresh token it issued by validating that refresh token, and does not repeat the checks above for that chain.  Local policy determines whether the AS rechecks issuer trust and its current depth limit; [Refresh Token Grant](#refresh-token-grant) gives those rechecks and their errors.
 
-Inner actor objects are prior-actor context.  They are kept for audit and downstream use.  As {{Section 4.1 of RFC8693}} specifies, they are informational only: no AS or RS uses them in an access-control decision, including scope determination.
-
-The carrier token's signature is the only endorsement of inner actor objects.  The AS MAY rely on the validated carrier token, and on its trust in that token's issuer, instead of validating each prior hop.  The AS MUST NOT treat prior-actor context as independently authenticated.
+Inner actor objects are prior-actor context, kept for audit and downstream use.  The carrier token's signature is their only endorsement.  The AS MAY rely on the validated carrier token, and on its trust in that token's issuer, instead of validating each prior hop.  The AS MUST NOT treat prior-actor context as independently authenticated.  As {{Section 4.1 of RFC8693}} specifies, inner actor objects are informational only: no AS or RS uses them in an access-control decision, including scope determination.
 
 Structural rules, such as the actor object requirements, the depth limit, and any local limit on repeated identifiers, still apply to every actor object.  A revocation check for a prior delegation uses the AS's own issuance records or independently verifiable evidence, not nested `act` objects.
 
