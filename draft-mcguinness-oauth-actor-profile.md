@@ -416,7 +416,7 @@ The AS MUST reject the request ([Token Endpoint Errors](#actor-profile-error-res
 
 In a delegated token, the top-level `cnf` claim ({{RFC7800}}) identifies the outermost actor's key or certificate.  With DPoP or mTLS, `cnf.jkt` or `cnf.x5t#S256`, respectively, MUST identify it.  A recipient MUST NOT treat a token that carries a top-level `cnf` claim as a bearer token solely because the recipient does not support the confirmation method.
 
-A proof of possession shows that the requester holds a key, not whose key it is.  The AS MUST NOT bind a delegated token to a key or certificate that it has not established as the outermost actor's.  Token Exchange continuation follows [Presenter Transitions](#token-exchange-presenter-model).  For any other request, including a presenter rebind, the proposed key is the key or certificate that the request asks the AS to bind.  For requests other than Token Exchange continuation, the AS applies the following table after validating any required proof:
+A proof of possession shows that the requester holds a key, not whose key it is.  The AS MUST NOT bind a delegated token to a key or certificate that it has not established as the outermost actor's.  The proposed key is the key or certificate requested for the output.  Token Exchange continuation follows [Presenter Transitions](#token-exchange-presenter-model).  For requests other than Token Exchange continuation, the AS applies the following table after validating any required proof:
 
 | Proposed key or certificate | Binding required | Binding not required |
 |---|---|---|
