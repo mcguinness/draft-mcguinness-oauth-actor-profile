@@ -419,8 +419,6 @@ A proof of possession shows that the requester holds a key, not whose key it is.
 
 Where the table gives an unbound output, the AS MAY issue a bearer access token; for a token whose `token_type` is `N_A` ({{Section 2.2.1 of RFC8693}}), it MUST reject the request with `invalid_request` unless the output's specification explicitly permits an unbound output, as ID-JAG does when neither DPoP nor mTLS binding applies ([Token Contents](#common-issuance)).
 
-The first row narrows {{Section 5 of RFC9449}}, {{Section 9.11.1.2.1 of I-D.ietf-oauth-identity-assertion-authz-grant}}, {{Sections 9.11.1.2.3 and 9.11.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}, and {{Section 6 of I-D.parecki-oauth-jwt-dpop-grant}}, which let the AS issue a bearer access token in cases that the row covers.
-
 A request asks for a sender-constrained token in any of these ways:
 
 *  it carries a DPoP proof ({{RFC9449}});
@@ -439,6 +437,8 @@ The AS establishes a key or certificate as the outermost actor's only from one o
 *  on the authorization code grant, trusted authorization state that identifies the client as the actor, together with a code bound to the client's key through `dpop_jkt` or a DPoP proof on a pushed authorization request ({{Section 10 of RFC9449}}, including {{Section 10.1 of RFC9449}}), and a redemption proof for that key;
 *  on the `refresh_token` grant, trusted grant state that identifies it as the key or certificate that the AS established for the recorded outermost actor ([Refresh Token Grant](#refresh-token-grant)), together with fresh proof of possession of it in the refresh request; or
 *  a method that a companion profile defines.
+
+The first row of [Binding by Proposed Key](#output-binding-rules) narrows {{Section 5 of RFC9449}}, {{Section 9.11.1.2.1 of I-D.ietf-oauth-identity-assertion-authz-grant}}, {{Sections 9.11.1.2.3 and 9.11.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}, and {{Section 6 of I-D.parecki-oauth-jwt-dpop-grant}}, which let the AS issue a bearer access token in cases that the row covers.
 
 ## Effective Scope {#effective-scope}
 
