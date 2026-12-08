@@ -455,6 +455,8 @@ When scope governs the request, the AS MUST reject the request:
 *  with `actor_unauthorized`, if only actor-based restrictions leave no scope and local policy bars the actor from acting for the subject at that resource altogether; or
 *  with `invalid_scope`, if only actor-based restrictions leave no scope and the actor may act at that resource but none of the requested scope can be granted.
 
+On the `refresh_token` grant, when actor policy bars the actor from acting for the subject at the requested resource altogether, the AS returns `invalid_target` if the grant remains usable at another resource.  It returns `invalid_grant` if no refresh under the grant can succeed for that reason.
+
 A temporary failure that prevents the evaluation is a server error.
 
 A client learns of any reduction from the token response, which carries `scope` whenever the issued scope differs from the requested scope ({{Section 5.1 of RFC6749}} and {{Section 2.2.1 of RFC8693}}).
