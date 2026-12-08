@@ -785,7 +785,7 @@ When several checks fail, the AS returns an error from the first of these groups
   *  `actor_token_types_supported`: values of `actor_token_type`.  This document uses `urn:ietf:params:oauth:token-type:jwt` and `urn:ietf:params:oauth:token-type:access_token`.
   *  `requested_token_types_supported`: values of `requested_token_type`.  This document uses `urn:ietf:params:oauth:token-type:access_token`, `urn:ietf:params:oauth:token-type:jwt`, and `urn:ietf:params:oauth:token-type:id-jag`.
 
-  Companion profiles can add values ([Extension Points](#companion-profile-extensibility)).
+  An omitted member makes no claim about the values that the AS accepts for its parameter, and an empty array advertises that the AS accepts none.  Companion profiles can add values ([Extension Points](#companion-profile-extensibility)).
 
 Metadata does not guarantee that a particular request, or every combination of advertised capabilities, is accepted.
 
