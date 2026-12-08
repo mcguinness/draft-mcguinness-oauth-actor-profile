@@ -442,12 +442,14 @@ The first row of [Binding by Proposed Key](#output-binding-rules) narrows {{Sect
 
 ## Effective Scope {#effective-scope}
 
-The issued scope MUST NOT exceed any ceiling that the input sets ([Subject Tokens](#subject-token-rules)).  Across scope vocabularies, an issued scope exceeds the ceiling unless a mapping that local policy defines establishes that the permissions it grants are contained in the authority that the ceiling conveys.  The AS can reduce it further under local policy, including on the basis of the subject and the outermost actor.  A client learns of any reduction from the token response, which carries `scope` whenever the issued scope differs from the requested scope ({{Section 5.1 of RFC6749}} and {{Section 2.2.1 of RFC8693}}).  When scope governs the request, the AS MUST reject the request:
+The issued scope MUST NOT exceed any ceiling that the input sets ([Subject Tokens](#subject-token-rules)).  Across scope vocabularies, an issued scope exceeds the ceiling unless a mapping that local policy defines establishes that the permissions it grants are contained in the authority that the ceiling conveys.  The AS can reduce it further under local policy, including on the basis of the subject and the outermost actor.  A client learns of any reduction from the token response, which carries `scope` whenever the issued scope differs from the requested scope ({{Section 5.1 of RFC6749}} and {{Section 2.2.1 of RFC8693}}).
+
+Scope governs a request unless the request and its input convey authority only in another form, such as `authorization_details` ({{RFC9396}}).  The grant profile or the specification of that form then defines how the AS evaluates and limits that authority, and the [Delegation Check](#delegation-check) applies either way.
+
+When scope governs the request, the AS MUST reject the request:
 
 *  with `invalid_scope`, if no scope remains before actor-based restrictions, or if it completes its evaluation without establishing the ceiling in the output's scope vocabulary; or
 *  if only actor-based restrictions leave no scope, with `actor_unauthorized` when local policy bars the actor from acting for the subject at that resource altogether, and with `invalid_scope` when the actor may act there but none of the requested scope can be granted.
-
-Scope governs a request unless the request and its input convey authority only in another form, such as `authorization_details` ({{RFC9396}}).  The grant profile or the specification of that form then defines how the AS evaluates and limits that authority, and the [Delegation Check](#delegation-check) applies either way.
 
 A temporary failure that prevents the evaluation is a server error.
 
