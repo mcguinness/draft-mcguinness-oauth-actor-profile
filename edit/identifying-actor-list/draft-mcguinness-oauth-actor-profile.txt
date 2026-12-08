@@ -17,10 +17,10 @@ Abstract
    OAuth JSON Web Token (JWT) assertion grants and JWT access tokens.
    It profiles the act claim defined by OAuth 2.0 Token Exchange and
    requires issuer-scoped actor identifiers.  It specifies how an actor
-   is established and authorized and how the delegation chain propagates
-   through Token Exchange, JWT assertion grants, and refresh.  It also
-   specifies how the actor relates to a sender-constrained presenter and
-   how resource servers validate delegated requests.
+   is established and authorized, how the delegation chain propagates
+   through Token Exchange, JWT assertion grants, and refresh, and how
+   the actor relates to a sender-constrained presenter.  It also
+   specifies how resource servers validate delegated requests.
 
 About This Document
 
@@ -421,9 +421,7 @@ Table of Contents
    delegations or policy entries keyed to the old identifier.  A
    deployment that intends them to apply to the new identifier must
    establish that association explicitly.  The identifier change alone
-   does not invalidate previously issued tokens.  An identifier that is
-   never reassigned prevents a later entity from inheriting an earlier
-   entity's identity.
+   does not invalidate previously issued tokens.
 
    An outermost actor identifies the subject in either of these cases:
 
@@ -732,11 +730,15 @@ Table of Contents
 
 5.3.  Delegation Check
 
-   When the request establishes a new actor, the AS MUST confirm under
-   local policy that the actor is authorized to act for the subject.
+   The check depends on what the request does with the actor
+   (Identifying the Actor (Section 5.2)):
 
-   When the request carries a chain forward, the AS SHOULD evaluate the
-   preserved relationship.
+   *  When the request establishes a new actor, the AS MUST confirm
+      under local policy that the actor is authorized to act for the
+      subject.
+
+   *  When the request carries a chain forward, the AS SHOULD evaluate
+      the preserved relationship.
 
    The AS MUST reject the request if local policy prohibits the
    relationship or a required check does not establish it.  It uses
@@ -1108,9 +1110,11 @@ Table of Contents
    type:refresh_token.  The AS MUST NOT treat a refresh token as a
    portable cross-domain delegation artifact: it MUST NOT accept a
    refresh token that another AS issued, and MUST NOT accept one as
-   actor_token.  The AS MUST validate the refresh token, and obtain its
-   subject, authorized scope, and any chain recorded for its grant, from
-   trusted refresh-token state, such as its token store or state that it
+   actor_token.
+
+   The AS MUST validate the refresh token, and obtain its subject,
+   authorized scope, and any chain recorded for its grant, from trusted
+   refresh-token state, such as its token store or state that it
    integrity-protected for its own use within the token.  An expired,
    revoked, or otherwise invalid refresh token fails validation, and a
    valid signature alone is not enough.  The recorded chain is the
@@ -1937,9 +1941,9 @@ Table of Contents
    any (subject, actor) pair.  This profile therefore requires an
    independent delegation basis for such a grant, along with the other
    conditions of Delegation in the Assertion (Section 7.2) and single
-   use (Grant Binding and Replay (Section 7.3)).  The enabling
-   specification or policy defines further controls, such as keys pinned
-   for the self-issuing party.
+   use (Replay (Section 7.3.2)).  The enabling specification or policy
+   defines further controls, such as keys pinned for the self-issuing
+   party.
 
 13.3.  Confused Deputy and Authorization Bypass
 
@@ -2014,7 +2018,8 @@ Table of Contents
    (Section 9.2)).
 
    Pairwise subject identifiers reduce correlation across relying
-   parties.
+   parties.  An identifier that is never reassigned prevents a later
+   entity from inheriting an earlier entity's identity.
 
 15.  IANA Considerations
 

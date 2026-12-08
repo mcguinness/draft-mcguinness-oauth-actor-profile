@@ -7,7 +7,7 @@
 <title>OAuth Actor Profile for Delegation</title>
 <meta content="Karl McGuinness" name="author">
 <meta content="
-       This document defines a common representation of delegated actors in OAuth JSON Web Token (JWT) assertion grants and JWT access tokens.  It profiles the  act  claim defined by OAuth 2.0 Token Exchange and requires issuer-scoped actor identifiers.  It specifies how an actor is established and authorized and how the delegation chain propagates through Token Exchange, JWT assertion grants, and refresh.  It also specifies how the actor relates to a sender-constrained presenter and how resource servers validate delegated requests. 
+       This document defines a common representation of delegated actors in OAuth JSON Web Token (JWT) assertion grants and JWT access tokens.  It profiles the  act  claim defined by OAuth 2.0 Token Exchange and requires issuer-scoped actor identifiers.  It specifies how an actor is established and authorized, how the delegation chain propagates through Token Exchange, JWT assertion grants, and refresh, and how the actor relates to a sender-constrained presenter.  It also specifies how resource servers validate delegated requests. 
     " name="description">
 <meta content="xml2rfc 3.35.0" name="generator">
 <meta content="oauth" name="keyword">
@@ -1080,7 +1080,7 @@ svg {
 <h1 id="title">OAuth Actor Profile for Delegation</h1>
 <section id="section-abstract">
       <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
-<p id="section-abstract-1">This document defines a common representation of delegated actors in OAuth JSON Web Token (JWT) assertion grants and JWT access tokens.  It profiles the <code>act</code> claim defined by OAuth 2.0 Token Exchange and requires issuer-scoped actor identifiers.  It specifies how an actor is established and authorized and how the delegation chain propagates through Token Exchange, JWT assertion grants, and refresh.  It also specifies how the actor relates to a sender-constrained presenter and how resource servers validate delegated requests.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+<p id="section-abstract-1">This document defines a common representation of delegated actors in OAuth JSON Web Token (JWT) assertion grants and JWT access tokens.  It profiles the <code>act</code> claim defined by OAuth 2.0 Token Exchange and requires issuer-scoped actor identifiers.  It specifies how an actor is established and authorized, how the delegation chain propagates through Token Exchange, JWT assertion grants, and refresh, and how the actor relates to a sender-constrained presenter.  It also specifies how resource servers validate delegated requests.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
 </section>
 <section class="note rfcEditorRemove" id="section-note.1">
       <h2 id="name-about-this-document">
@@ -1712,7 +1712,7 @@ act-object = {
             </tr>
           </tbody>
         </table>
-<p id="section-4.2-3">The (<code>act.iss</code>, <code>act.sub</code>) pair is the actor's canonical identifier.  An actor identifier <span class="bcp14">SHOULD</span> remain stable across rotation of its presenter key.  An identifier change alone does not transfer delegations or policy entries keyed to the old identifier.  A deployment that intends them to apply to the new identifier must establish that association explicitly.  The identifier change alone does not invalidate previously issued tokens.  An identifier that is never reassigned prevents a later entity from inheriting an earlier entity's identity.<a href="#section-4.2-3" class="pilcrow">¶</a></p>
+<p id="section-4.2-3">The (<code>act.iss</code>, <code>act.sub</code>) pair is the actor's canonical identifier.  An actor identifier <span class="bcp14">SHOULD</span> remain stable across rotation of its presenter key.  An identifier change alone does not transfer delegations or policy entries keyed to the old identifier.  A deployment that intends them to apply to the new identifier must establish that association explicitly.  The identifier change alone does not invalidate previously issued tokens.<a href="#section-4.2-3" class="pilcrow">¶</a></p>
 <p id="section-4.2-4">An outermost actor identifies the subject in either of these cases:<a href="#section-4.2-4" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.2-5.1">
@@ -1934,8 +1934,15 @@ act-object = {
         <h3 id="name-delegation-check">
 <a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-delegation-check" class="section-name selfRef">Delegation Check</a>
         </h3>
-<p id="section-5.3-1">When the request establishes a new actor, the AS <span class="bcp14">MUST</span> confirm under local policy that the actor is authorized to act for the subject.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
-<p id="section-5.3-2">When the request carries a chain forward, the AS <span class="bcp14">SHOULD</span> evaluate the preserved relationship.<a href="#section-5.3-2" class="pilcrow">¶</a></p>
+<p id="section-5.3-1">The check depends on what the request does with the actor (<span><a href="#identifying-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-actor" class="auto internal xref">Section 5.2</a>)</span>):<a href="#section-5.3-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-5.3-2.1">
+            <p id="section-5.3-2.1.1">When the request establishes a new actor, the AS <span class="bcp14">MUST</span> confirm under local policy that the actor is authorized to act for the subject.<a href="#section-5.3-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.3-2.2">
+            <p id="section-5.3-2.2.1">When the request carries a chain forward, the AS <span class="bcp14">SHOULD</span> evaluate the preserved relationship.<a href="#section-5.3-2.2.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
 <p id="section-5.3-3">The AS <span class="bcp14">MUST</span> reject the request if local policy prohibits the relationship or a required check does not establish it.  It uses <code>actor_unauthorized</code>, or a server error (<span><a href="#actor-profile-error-responses" class="internal xref">Token Endpoint Errors</a> (<a href="#actor-profile-error-responses" class="auto internal xref">Section 10</a>)</span>) when a temporary failure prevented a required check from completing.  On the <code>refresh_token</code> grant, the AS uses the following in place of <code>actor_unauthorized</code>, including for a delegation requirement that the request fails (<span><a href="#identifying-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-actor" class="auto internal xref">Section 5.2</a>)</span>):<a href="#section-5.3-3" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.3-4.1">
@@ -2197,8 +2204,9 @@ act-object = {
           <h4 id="name-refresh-token">
 <a href="#section-6.1.4" class="section-number selfRef">6.1.4. </a><a href="#name-refresh-token" class="section-name selfRef">Refresh Token</a>
           </h4>
-<p id="section-6.1.4-1">A refresh token uses <code>subject_token_type=urn:ietf:params:oauth:token-type:refresh_token</code>.  The AS <span class="bcp14">MUST NOT</span> treat a refresh token as a portable cross-domain delegation artifact: it <span class="bcp14">MUST NOT</span> accept a refresh token that another AS issued, and <span class="bcp14">MUST NOT</span> accept one as <code>actor_token</code>.  The AS <span class="bcp14">MUST</span> validate the refresh token, and obtain its subject, authorized scope, and any chain recorded for its grant, from trusted refresh-token state, such as its token store or state that it integrity-protected for its own use within the token.  An expired, revoked, or otherwise invalid refresh token fails validation, and a valid signature alone is not enough.  The recorded chain is the inbound chain, and the AS <span class="bcp14">MUST</span> carry any omission marking recorded with it into the issued token, except as <span><a href="#omit-prior-actors" class="internal xref">Omitting Prior Actors</a> (<a href="#omit-prior-actors" class="auto internal xref">Section 4.5</a>)</span> permits.<a href="#section-6.1.4-1" class="pilcrow">¶</a></p>
-<p id="section-6.1.4-2">The AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> unless the requester may use the refresh token under its client binding, sender constraint, rotation, and cross-client presentation policy.<a href="#section-6.1.4-2" class="pilcrow">¶</a></p>
+<p id="section-6.1.4-1">A refresh token uses <code>subject_token_type=urn:ietf:params:oauth:token-type:refresh_token</code>.  The AS <span class="bcp14">MUST NOT</span> treat a refresh token as a portable cross-domain delegation artifact: it <span class="bcp14">MUST NOT</span> accept a refresh token that another AS issued, and <span class="bcp14">MUST NOT</span> accept one as <code>actor_token</code>.<a href="#section-6.1.4-1" class="pilcrow">¶</a></p>
+<p id="section-6.1.4-2">The AS <span class="bcp14">MUST</span> validate the refresh token, and obtain its subject, authorized scope, and any chain recorded for its grant, from trusted refresh-token state, such as its token store or state that it integrity-protected for its own use within the token.  An expired, revoked, or otherwise invalid refresh token fails validation, and a valid signature alone is not enough.  The recorded chain is the inbound chain, and the AS <span class="bcp14">MUST</span> carry any omission marking recorded with it into the issued token, except as <span><a href="#omit-prior-actors" class="internal xref">Omitting Prior Actors</a> (<a href="#omit-prior-actors" class="auto internal xref">Section 4.5</a>)</span> permits.<a href="#section-6.1.4-2" class="pilcrow">¶</a></p>
+<p id="section-6.1.4-3">The AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> unless the requester may use the refresh token under its client binding, sender constraint, rotation, and cross-client presentation policy.<a href="#section-6.1.4-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2827,7 +2835,7 @@ A DPoP proof whose key matches only the <code>subject_token</code>'s binding doe
         <h3 id="name-self-issued-grants">
 <a href="#section-13.2" class="section-number selfRef">13.2. </a><a href="#name-self-issued-grants" class="section-name selfRef">Self-Issued Grants</a>
         </h3>
-<p id="section-13.2-1">In a self-issued JWT assertion grant, the actor is the grant's issuer and asserts its own delegation.  No upstream AS vouches for the actor or the delegation, so the grant alone would let an attacker assert any (subject, actor) pair.  This profile therefore requires an independent delegation basis for such a grant, along with the other conditions of <span><a href="#grant-delegation" class="internal xref">Delegation in the Assertion</a> (<a href="#grant-delegation" class="auto internal xref">Section 7.2</a>)</span> and single use (<span><a href="#grant-binding-replay" class="internal xref">Grant Binding and Replay</a> (<a href="#grant-binding-replay" class="auto internal xref">Section 7.3</a>)</span>).  The enabling specification or policy defines further controls, such as keys pinned for the self-issuing party.<a href="#section-13.2-1" class="pilcrow">¶</a></p>
+<p id="section-13.2-1">In a self-issued JWT assertion grant, the actor is the grant's issuer and asserts its own delegation.  No upstream AS vouches for the actor or the delegation, so the grant alone would let an attacker assert any (subject, actor) pair.  This profile therefore requires an independent delegation basis for such a grant, along with the other conditions of <span><a href="#grant-delegation" class="internal xref">Delegation in the Assertion</a> (<a href="#grant-delegation" class="auto internal xref">Section 7.2</a>)</span> and single use (<span><a href="#grant-replay" class="internal xref">Replay</a> (<a href="#grant-replay" class="auto internal xref">Section 7.3.2</a>)</span>).  The enabling specification or policy defines further controls, such as keys pinned for the self-issuing party.<a href="#section-13.2-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="confused-deputy-and-authorization-bypass">
@@ -2880,7 +2888,7 @@ A DPoP proof whose key matches only the <code>subject_token</code>'s binding doe
 <a href="#section-14" class="section-number selfRef">14. </a><a href="#name-privacy-considerations" class="section-name selfRef">Privacy Considerations</a>
       </h2>
 <p id="section-14-1">A delegation chain can reveal user behavior, enterprise topology, software suppliers, and internal tool composition.  An issuer controls that disclosure through the audiences of its delegated tokens and the extension members of actor objects that it creates.  Issuers <span class="bcp14">SHOULD</span> include in an actor object they create only the optional information that the token's recipients need.  Inherited actor objects are copied unchanged unless omission is permitted (<span><a href="#omit-prior-actors" class="internal xref">Omitting Prior Actors</a> (<a href="#omit-prior-actors" class="auto internal xref">Section 4.5</a>)</span>), and introspection can filter inner actors for a particular recipient (<span><a href="#token-introspection" class="internal xref">Token Introspection</a> (<a href="#token-introspection" class="auto internal xref">Section 9.2</a>)</span>).<a href="#section-14-1" class="pilcrow">¶</a></p>
-<p id="section-14-2">Pairwise subject identifiers reduce correlation across relying parties.<a href="#section-14-2" class="pilcrow">¶</a></p>
+<p id="section-14-2">Pairwise subject identifiers reduce correlation across relying parties.  An identifier that is never reassigned prevents a later entity from inheriting an earlier entity's identity.<a href="#section-14-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="iana-considerations">
