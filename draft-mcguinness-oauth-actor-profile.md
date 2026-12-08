@@ -295,7 +295,7 @@ An issuer that omits actors:
 
 That profile or agreement also defines how introspection responses report the omission and how recipients process an incomplete chain.
 
-[[ Open question for the working group: should a profile or trust agreement be able to let an issuer omit actors without a marking that recipients can detect?  As defined here, an issuer marks any omission, and an introspection response that omits or filters actors returns `chain_complete: false`. ]]
+[[ Note to the working group: Should this profile define a top-level JWT claim, `chain_complete`, that an issuer can set to `true` when it has established that the token contains the complete delegation chain?  Absence would make no assertion.  Separately, should an issuer be permitted to omit prior actors without a marking recipients can detect?  The current rules require a marking at issuance and `chain_complete: false` in an introspection response that filters actors or reports a known omission. ]]
 
 # Issuing a Delegated Token {#issuance}
 
@@ -562,7 +562,7 @@ For a delegated exchange, the AS MUST apply exactly one of the following transit
 
 *  Bound continuation: the AS MUST verify the requester's proof of possession of the `subject_token`'s top-level binding.  The issued token carries the inbound chain forward and keeps the same presenter, and a sender-constrained output keeps that binding.  The AS MAY issue an unbound token only when local policy permits removing the binding and the grant, request, and output rules permit an unbound token.
 *  Bearer continuation: the `subject_token` has no top-level binding, and the authenticated requester matches the outermost (`act.iss`, `act.sub`) under [Identifier Reconciliation](#identifier-reconciliation).  The issued token carries the inbound chain forward and keeps the same presenter, unbound.  If binding is required, or the output's `token_type` is `N_A` and its specification does not explicitly permit an unbound output, the AS MUST reject the request with `invalid_request`.
-*  Rebind: a source of a new actor ([Identifying the Actor](#identifying-actor)) establishes the new presenter.  The AS determines the output binding under [Presenter Binding](#delegated-pop-validation), and for a sender-constrained output MUST verify the new presenter's proof under the output binding mechanism.  If the new actor has exactly the inbound outermost actor's (`act.iss`, `act.sub`), the AS keeps the inbound chain unchanged; otherwise, even when the two pairs match only through a local mapping, it adds the new actor as the outermost hop ([Constructing the Issued Chain](#determine-output-chain)).
+*  Rebind: a source of a new actor ([Identifying the Actor](#identifying-actor)) establishes the new presenter.  The AS determines the output binding under [Presenter Binding](#delegated-pop-validation), and for a sender-constrained output MUST verify the new presenter's proof under the output binding mechanism.  The AS constructs the issued chain as specified in [Constructing the Issued Chain](#determine-output-chain).
 
    A DPoP proof whose key matches only the `subject_token`'s binding does not ask for binding, but a proof whose key the AS establishes as the new actor's does, even when it also proves that binding ([Presenter Binding](#delegated-pop-validation)).  If the `subject_token`'s type lets rebind supersede its binding, that binding needs no proof from the prior presenter.  The requester still meets the type's conditions for using the token, such as a refresh token's sender constraint.
 
@@ -644,7 +644,7 @@ On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the r
 
 On this grant, a DPoP proof asks for a DPoP-bound access token ({{Section 5 of RFC9449}}), including a proof that also proves the refresh token's binding.  The requirement to establish the actor's key ([Presenter Binding](#delegated-pop-validation)) concerns the delegated token's `cnf`, not a refresh token's binding to the client that holds it.
 
-Local policy decides whether the AS rechecks that it still trusts the issuer that asserted the recorded outermost actor's pair, and that the chain is within its current depth limit.  A failed recheck makes the refresh token unusable: the AS uses `invalid_grant` on the `refresh_token` grant and `invalid_request` on Token Exchange.  A temporary failure that prevents a recheck is a server error.
+Local policy decides whether the AS rechecks that it still trusts the issuer that asserted the recorded outermost actor's pair, and that the chain is within its current depth limit.  A failed recheck makes the refresh token unusable: the AS uses `invalid_grant` on the `refresh_token` grant and `invalid_request` on Token Exchange.  A temporary failure that prevents a recheck is a server error ([Token Endpoint Errors](#actor-profile-error-responses)).
 
 # Resource Server Processing {#resource-server-processing}
 
