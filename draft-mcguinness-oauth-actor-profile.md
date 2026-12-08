@@ -482,9 +482,8 @@ A JWT access token uses `subject_token_type=urn:ietf:params:oauth:token-type:acc
 
 ### ID Token {#id-tokens}
 
-An ID Token uses `subject_token_type=urn:ietf:params:oauth:token-type:id_token`, and the AS validates it per {{OpenID.Core}}.  The AS MUST reject the request with `invalid_request` if:
+An ID Token uses `subject_token_type=urn:ietf:params:oauth:token-type:id_token`, and the AS validates it per {{OpenID.Core}}.  If client authentication is missing or fails, the AS MUST reject the request with `invalid_client` ({{Section 5.2 of RFC6749}}).  After client authentication succeeds, the AS MUST reject the request with `invalid_request` if:
 
-*  the client is not authenticated;
 *  no value of the ID Token's `aud` identifies the client under [Identifier Reconciliation](#identifier-reconciliation); or
 *  the ID Token carries `act`.
 
