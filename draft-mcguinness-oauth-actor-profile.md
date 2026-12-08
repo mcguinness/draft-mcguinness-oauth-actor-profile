@@ -209,9 +209,9 @@ A conforming actor object is the JSON object value of an `act` claim with the fo
 
 ~~~
 act-object = {
-  "sub"   : StringOrURI,      ; REQUIRED
-  "iss"   : StringOrURI,      ; REQUIRED
-  ? "act" : act-object,       ; OPTIONAL
+  "sub"   : StringOrURI,
+  "iss"   : StringOrURI,
+  ? "act" : act-object,
   * StringOrURI => any        ; extension members
 }
 ~~~
