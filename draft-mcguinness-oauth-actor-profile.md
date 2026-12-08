@@ -147,7 +147,7 @@ This profile applies to human, service, workload, and AI agent delegation.  The 
 
 [Cross-Domain Delegation Example](#appendix-cross-domain) gives the requests for the travel-booking flow, and [Service-to-Service Delegation Example](#appendix-service-to-service) gives a shorter flow with a resource server decision and a refresh.
 
-## Relationship to Related Work
+## Related Work
 
 Identity Chaining {{I-D.ietf-oauth-identity-chaining}} propagates subject identity across trust domains and can be combined with this profile's actor representation.  ID-JAG {{I-D.ietf-oauth-identity-assertion-authz-grant}} defines how JWT authorization grants are issued and consumed.  It permits `actor_token` inputs but leaves their processing, and whether the issued grant carries `act`, to future profiles or extensions; this document is one such profile.
 
