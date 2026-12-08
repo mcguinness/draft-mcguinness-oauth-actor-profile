@@ -1985,7 +1985,7 @@ act-object = {
 <a href="#section-5.5" class="section-number selfRef">5.5. </a><a href="#name-presenter-binding" class="section-name selfRef">Presenter Binding</a>
         </h3>
 <p id="section-5.5-1">In a delegated token, the top-level <code>cnf</code> claim (<span>[<a href="#RFC7800" class="cite xref">RFC7800</a>]</span>) identifies the outermost actor's key or certificate.  With DPoP or mTLS, <code>cnf.jkt</code> or <code>cnf.x5t#S256</code>, respectively, <span class="bcp14">MUST</span> identify it.  A recipient <span class="bcp14">MUST NOT</span> treat a token that carries a top-level <code>cnf</code> claim as a bearer token solely because the recipient does not support the confirmation method.<a href="#section-5.5-1" class="pilcrow">¶</a></p>
-<p id="section-5.5-2">A proof of possession shows that the requester holds a key, not whose key it is.  The AS <span class="bcp14">MUST NOT</span> bind a delegated token to a key or certificate that it has not established as the outermost actor's.  Token Exchange continuation follows <span><a href="#token-exchange-presenter-model" class="internal xref">Presenter Transitions</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 6.4</a>)</span>.  For any other request, including a presenter rebind, the proposed key is the key or certificate that the request asks the AS to bind.  After validating any required proof, the AS applies the following table:<a href="#section-5.5-2" class="pilcrow">¶</a></p>
+<p id="section-5.5-2">A proof of possession shows that the requester holds a key, not whose key it is.  The AS <span class="bcp14">MUST NOT</span> bind a delegated token to a key or certificate that it has not established as the outermost actor's.  Token Exchange continuation follows <span><a href="#token-exchange-presenter-model" class="internal xref">Presenter Transitions</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 6.4</a>)</span>.  For any other request, including a presenter rebind, the proposed key is the key or certificate that the request asks the AS to bind.  For requests other than Token Exchange continuation, the AS applies the following table after validating any required proof:<a href="#section-5.5-2" class="pilcrow">¶</a></p>
 <span id="name-binding-by-proposed-key"></span><div id="output-binding-rules">
 <table class="center" id="table-4">
           <caption>
@@ -2780,7 +2780,7 @@ A DPoP proof whose key matches only the <code>subject_token</code>'s binding doe
           <p id="section-12-3.5.1">whether a proof of its binding also asks for a bound output.<a href="#section-12-3.5.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-12-4">For each extension that it defines, a companion profile <span class="bcp14">MUST</span> also specify the items in that extension's row of the following table:<a href="#section-12-4" class="pilcrow">¶</a></p>
+<p id="section-12-4">For each extension it defines, a companion profile <span class="bcp14">MUST</span> also specify the items in every applicable row of the following table:<a href="#section-12-4" class="pilcrow">¶</a></p>
 <span id="name-companion-profile-obligatio"></span><table class="center" id="table-7">
         <caption>
 <a href="#table-7" class="selfRef">Table 7</a>:
