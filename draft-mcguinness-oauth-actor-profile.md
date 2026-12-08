@@ -723,7 +723,7 @@ When a rule calls a failure an input-validation failure, the grant type determin
 | Companion-defined | The code that the companion profile gives, otherwise `invalid_request` |
 {: #iv-errors title="Input-Validation Errors by Grant Type"}
 
-A refresh token is unusable when a recheck of its recorded chain fails, when the AS cannot carry its recorded chain, or when a delegation denial or requirement means that no refresh under the grant can succeed; a denial for only the requested scope or resource gets `invalid_scope` or `invalid_target` instead ([Delegation Check](#delegation-check)).
+A refresh token is unusable when a recheck of its recorded chain fails, when the AS cannot carry its recorded chain, or when a delegation denial or requirement means that no refresh under the grant can succeed.  For a denial limited to the requested scope or resource, see [Delegation Check](#delegation-check).
 
 On Token Exchange, a JWT assertion grant failure for which this document or a grant profile gives `invalid_grant` uses `invalid_request` instead.
 
