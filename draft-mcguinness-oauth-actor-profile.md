@@ -442,7 +442,7 @@ The first row of [Binding by Proposed Key](#output-binding-rules) narrows {{Sect
 
 ## Effective Scope {#effective-scope}
 
-The issued scope MUST NOT exceed any ceiling that the input sets ([Subject Tokens](#subject-token-rules)).  Across scope vocabularies, an issued scope exceeds the ceiling unless a mapping that local policy defines establishes that the permissions it grants are contained in the authority that the ceiling conveys.  The AS can reduce it further under local policy, including on the basis of the subject and the outermost actor.  A client learns of any reduction from the token response, which carries `scope` whenever the issued scope differs from the requested scope ({{Section 5.1 of RFC6749}} and {{Section 2.2.1 of RFC8693}}).
+The issued scope MUST NOT exceed any ceiling that the input sets ([Subject Tokens](#subject-token-rules)).  Across scope vocabularies, an issued scope is within the ceiling only when a mapping that local policy defines establishes that the permissions it grants are contained in the authority that the ceiling conveys.  The AS can reduce it further under local policy, including on the basis of the subject and the outermost actor.  A client learns of any reduction from the token response, which carries `scope` whenever the issued scope differs from the requested scope ({{Section 5.1 of RFC6749}} and {{Section 2.2.1 of RFC8693}}).
 
 Scope governs a request unless the request and its input convey authority only in another form, such as `authorization_details` ({{RFC9396}}).  The grant profile or the specification of that form then defines how the AS evaluates and limits that authority, and the [Delegation Check](#delegation-check) applies either way.
 
