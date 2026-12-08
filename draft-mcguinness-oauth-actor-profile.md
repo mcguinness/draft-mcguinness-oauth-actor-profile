@@ -666,21 +666,13 @@ When it evaluates a token as delegated, the RS MUST:
 1.  Validate the token under {{Section 4 of RFC9068}}, and `nbf`, when present, under {{RFC7519}}.  Validate a `cnf.jkt` binding under {{Section 7 of RFC9449}} and a `cnf.x5t#S256` binding under {{Section 3 of RFC8705}}.  Verify that the issuer is trusted for the claims that the token carries.  For a conforming outermost actor, that includes its (`act.iss`, `act.sub`) pair ([Validating an Inbound Chain](#validate-inbound-chain)); for an actor object processed under local rules, local policy decides that trust.
 2.  Reject a token without `act` or with more visible hops than the RS's depth limit, and apply the completeness and total-depth rules of [Delegation Chains](#delegation-chains) that the RS's policy requires.  Where conformance is required ([Applicability](#applicability)), apply [Actor Object](#actor-object-structure) to every visible actor object; otherwise, the RS MAY process a nonconforming `act` under local rules without inferring semantics for absent claims.
 3.  Reject the token if a conforming outermost actor identifies the subject ([Actor Identity](#profile-invariants)).
-4.  For a conforming outermost actor, establish that the subject has authority for the operation and that the outermost actor, identified by its (`act.iss`, `act.sub`) pair, may exercise that authority for the subject ([Actor Authorization](#actor-authorization)).  When local policy expects `client_id` or `azp` to identify the actor, the actor check includes [Identifier Reconciliation](#identifier-reconciliation).
+4.  For a conforming outermost actor, establish that the subject has authority for the operation and that the outermost actor, identified by its (`act.iss`, `act.sub`) pair, may exercise that authority for the subject.  The RS can base the actor check on a delegation registered for that pair, or on the token's `scope` when it trusts the issuer to grant that scope for the subject and actor together.  When local policy expects `client_id` or `azp` to identify the actor, the actor check includes [Identifier Reconciliation](#identifier-reconciliation).
 
 The RS MUST treat a token without a top-level `cnf` claim as a bearer token even if the request carries a DPoP proof.  A token whose `cnf` carries only confirmation methods that the RS does not support fails validation.
 
-The RS MUST reject a token that fails step 1, 2, or 3 with HTTP 401 and `invalid_token` ({{Section 3.1 of RFC6750}}), except that a DPoP proof failure follows {{Section 7 of RFC9449}}.  When the token meets the operation's scope requirements, if any, and the subject has the operation's authority, but the actor check of step 4 concludes without establishing that the actor may exercise that authority, the RS MUST respond with HTTP 403 and `actor_unauthorized`, not `insufficient_scope`.  A temporary failure that prevents a check from reaching a decision is a server error (HTTP 5xx), so that the client can retry.
+The RS MUST reject a token that fails step 1, 2, or 3 with HTTP 401 and `invalid_token` ({{Section 3.1 of RFC6750}}), except that a DPoP proof failure follows {{Section 7 of RFC9449}}.  When the subject lacks the operation's authority, the RS rejects the request as it would a non-delegated request.  When the token meets the operation's scope requirements, if any, and the subject has the operation's authority, but the actor check of step 4 concludes without establishing that the actor may exercise that authority, the RS MUST respond with HTTP 403 and `actor_unauthorized`, not `insufficient_scope`.  A temporary failure that prevents a check from reaching a decision is a server error (HTTP 5xx), so that the client can retry.
 
 Outside its trust domain, the RS MUST NOT reveal actor-specific reasons for a rejection beyond the error code, including in `error_description`.
-
-## Actor Authorization {#actor-authorization}
-
-Accepting a request as delegated under this profile requires a conforming outermost actor; an RS that accepts a token whose `act` lacks `iss` does so outside this profile.
-
-Step 4 of [Validating a Delegated Request](#validating-delegated-requests) checks that the subject has authority for the operation and that the outermost actor may exercise that authority for the subject.  If either check fails or cannot be completed, the RS MUST reject the request with the response that [Validating a Delegated Request](#validating-delegated-requests) gives, or, for a subject failure, as it would reject a non-delegated request.
-
-The RS can base the actor check on a delegation registered for the outermost actor's (`act.iss`, `act.sub`) pair, or on the token's `scope` when it trusts the issuer to grant that scope for the subject and actor together.
 
 ## Token Introspection {#token-introspection}
 
@@ -697,7 +689,7 @@ The AS MUST return the chain as issued, except that it MAY filter inner actors u
 
 The AS MUST return `"chain_complete": false` when it filters actors or knows that the chain omits actors ([Omitting Prior Actors](#omit-prior-actors)).  When it knows of an omission, the AS MUST also return the marking that the permitting profile or agreement defines.  The AS MAY return `"chain_complete": true` only when it has established that the chain was complete when issued and that the response includes every actor in it.  In every other case, it MUST omit the member.
 
-A `chain_complete` value of `false` leaves the subject and the outermost actor available for authorization.  When an active response carries `chain_complete`, with either value, but not `act`, the RS MUST reject the token with HTTP 401 and `invalid_token`.  If trusted token-specific context establishes that an active token was issued as delegated, the RS MUST reject an introspection response that omits `act` with HTTP 401 and `invalid_token`.  An introspecting RS MUST process the response as [Validating a Delegated Request](#validating-delegated-requests) specifies, including [Actor Authorization](#actor-authorization), except that an active response from the trusted introspection endpoint for this RS's query ({{Sections 2.2 and 4 of RFC7662}}) takes the place of step 1's validation of the token under {{Section 4 of RFC9068}} and {{RFC7519}}.
+A `chain_complete` value of `false` leaves the subject and the outermost actor available for authorization.  When an active response carries `chain_complete`, with either value, but not `act`, the RS MUST reject the token with HTTP 401 and `invalid_token`.  If trusted token-specific context establishes that an active token was issued as delegated, the RS MUST reject an introspection response that omits `act` with HTTP 401 and `invalid_token`.  An introspecting RS MUST process the response as [Validating a Delegated Request](#validating-delegated-requests) specifies, except that an active response from the trusted introspection endpoint for this RS's query ({{Sections 2.2 and 4 of RFC7662}}) takes the place of step 1's validation of the token under {{Section 4 of RFC9068}} and {{RFC7519}}.
 
 For a revoked delegated token, the response is `"active": false` ({{Section 2.2 of RFC7662}}) and MUST NOT include `act`.
 
@@ -821,7 +813,7 @@ In a self-issued JWT assertion grant, the actor is the grant's issuer and assert
 
 ## Confused Deputy and Authorization Bypass
 
-An RS that evaluates only `sub` when `act` is present lets an actor exploit the subject's permissions without the subject's ongoing consent.  An RS that applies [Actor Authorization](#actor-authorization) on some request paths but not others, including introspection-based paths, lets an attacker bypass its actor policy.  Clients can also overinterpret `actor_profile_required: true` when the paths a deployment documents differ from those it enforces.
+An RS that evaluates only `sub` when `act` is present lets an actor exploit the subject's permissions without the subject's ongoing consent.  An RS that applies the actor check of [Validating a Delegated Request](#validating-delegated-requests) on some request paths but not others, including introspection-based paths, lets an attacker bypass its actor policy.  Clients can also overinterpret `actor_profile_required: true` when the paths a deployment documents differ from those it enforces.
 
 ## Shared Client Registrations
 
@@ -1080,7 +1072,7 @@ The billing job hands its access token for the Reports API to the report worker.
 
 `act.sub` is the client assertion's `sub`, and `act.iss` is the AS at which the worker is registered ([Actor Tokens](#actor-tokens)).
 
-The Reports API validates the token and the DPoP proof for WorkerJKT.  It then makes both checks of [Actor Authorization](#actor-authorization): the billing job holds `reports:generate`, and local policy lets the report worker exercise it for the billing job.  If that policy names only the billing job, a token in which the same worker acts for another job fails the actor check.  The Reports API rejects that token with `actor_unauthorized`, although the worker's own credentials are valid.
+The Reports API validates the token and the DPoP proof for WorkerJKT.  It then makes both checks of step 4 of [Validating a Delegated Request](#validating-delegated-requests): the billing job holds `reports:generate`, and local policy lets the report worker exercise it for the billing job.  If that policy names only the billing job, a token in which the same worker acts for another job fails the actor check.  The Reports API rejects that token with `actor_unauthorized`, although the worker's own credentials are valid.
 
 Local policy authorizes the report worker to run a long report job that can outlast the billing job's access token.  The AS therefore also returns a refresh token ({{Section 2.2.1 of RFC8693}}) and records the `act` chain for the grant ([Authorization Code and Refresh Token Grants](#delegated-token-issuance)).  The worker is a confidential client, so the refresh token is bound to that client, not to WorkerJKT ({{Section 5 of RFC9449}}).  To refresh, the worker authenticates with a new client assertion and presents a new DPoP proof for WorkerJKT:
 
