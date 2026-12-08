@@ -273,13 +273,13 @@ A hop is visible to a recipient when it appears in the chain as received, after 
 
 A recipient MUST NOT otherwise treat a chain as complete: an issuer that carries every actor it receives can still have received an incomplete chain, so neither a chain's shape nor the absence of an omission marking shows completeness.
 
-Implementations MUST set and enforce a local maximum on the number of visible hops (the depth limit), and can also require a complete chain or limit total depth.  A chain passes:
+Implementations MUST set and enforce a local maximum on the number of visible hops (the depth limit), and can also require a complete chain or limit total depth.  For a chain that the AS recorded for a refresh token it issued, local policy determines whether the AS rechecks the chain's visible hops against its current depth limit ([Refresh Token Grant](#refresh-token-grant)); the other policies still apply.  A chain passes:
 
 *  the depth limit when its visible hops are within it, even when the chain is known to be incomplete;
 *  a complete-chain requirement only when it is established as complete; and
 *  a total-depth limit only when it is established as complete and within the limit, or when trusted evidence shows that its total depth, including every hidden actor, is within the limit.
 
-An implementation MUST reject a chain that fails any of these policies that it applies.  For a chain that the AS recorded for a refresh token it issued, local policy determines whether the AS rechecks the chain's visible hops against its current depth limit ([Refresh Token Grant](#refresh-token-grant)); the other policies still apply.
+An implementation MUST reject a chain that fails any of these policies that it applies.
 
 Depth 1 is the interoperable minimum.  On a path configured to extend an inherited chain, an issuer MUST NOT reject an otherwise permitted extension from visible depth 1 to visible depth 2 solely because of the depth limit; on a path configured to accept nested chains, a recipient MUST NOT reject an otherwise valid chain of visible depth 2 for that reason alone.  Cross-domain multi-hop implementations SHOULD support depth 4 or greater; local policy can still deny a particular delegation.
 
