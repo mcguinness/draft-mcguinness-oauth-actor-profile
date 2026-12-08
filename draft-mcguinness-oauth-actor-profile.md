@@ -763,8 +763,8 @@ When a proof is present but invalid, the AS uses its mechanism's code, such as `
 
 When several checks fail, the AS returns an error from the first of these groups that applies, whatever order it makes the checks in:
 
-1.  Client-authentication and proof-mechanism errors.
-2.  Input-validation errors, `invalid_grant` for an unusable refresh token, and other `invalid_request` errors.  Within this group, the AS returns the error for an output key that it cannot establish as the outermost actor's only when no other error in the group applies.
+1.  Client-authentication errors and proof-mechanism errors selected under [Proof Failures](#proof-errors), including `invalid_dpop_proof` and `use_dpop_nonce`.
+2.  Input-validation errors, the `invalid_grant` cases specified in [Proof Failures](#proof-errors), `invalid_grant` for an unusable refresh token, and other `invalid_request` errors.  Within this group, the AS returns the error for an output key that it cannot establish as the outermost actor's only when no other error in the group applies.
 3.  `invalid_target`, `actor_unauthorized`, `invalid_scope`, and, on direct redemption of an ID-JAG, `access_denied`, among which it can return any that applies.
 
 # Metadata {#metadata-and-discovery}
