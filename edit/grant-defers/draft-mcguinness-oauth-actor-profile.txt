@@ -965,10 +965,10 @@ Table of Contents
 
    This section applies to a Token Exchange request ([RFC8693]) when
    this profile applies (Section 3).  The AS processes such a request as
-   Issuing a Delegated Token (Section 5) specifies, and the
-   subject_token sets the scope ceiling (Subject Tokens (Section 6.1)).
-   The AS MUST reject such a request with invalid_request if it presents
-   a subject_token or actor_token of a type that the AS does not support
+   Issuing a Delegated Token (Section 5) specifies, and Subject Tokens
+   (Section 6.1) specifies any applicable scope ceiling.  The AS MUST
+   reject such a request with invalid_request if it presents a
+   subject_token or actor_token of a type that the AS does not support
    under this section or a companion profile that it implements.  Other
    Token Exchange requests follow [RFC8693] and local policy.
 
@@ -1011,17 +1011,17 @@ Table of Contents
    trusted refresh-token state.  Presenter Transitions (Section 6.4)
    defines continuation and rebind.
 
-   The issued scope MUST NOT exceed the scope ceiling that the
+   The issued scope MUST NOT exceed any scope ceiling that the
    subject_token sets.  Across scope vocabularies, an issued scope is
    within the ceiling only when a mapping that local policy defines
    establishes that the permissions it grants are contained in the
    authority that the ceiling conveys.  The AS MUST reject the request
-   with invalid_scope if it completes its evaluation without
-   establishing the ceiling in the output's scope vocabulary, or if no
-   scope remains before actor-based restrictions (Delegation Check
-   (Section 5.3)).  When the request and its input convey authority only
-   through another mechanism, or when the subject_token sets no scope
-   ceiling, the rules in this paragraph do not apply.
+   with invalid_scope if no scope remains before actor-based
+   restrictions (Delegation Check (Section 5.3)), or if the
+   subject_token sets a ceiling and the AS completes its evaluation
+   without establishing it in the output's scope vocabulary.  When the
+   request and its input convey authority only through another
+   mechanism, the rules in this paragraph do not apply.
 
 6.1.1.  JWT Assertion Grant
 
@@ -1429,19 +1429,21 @@ Table of Contents
 
    This holds even for an ID-JAG that Section 4.4.4 of
    [I-D.ietf-oauth-identity-assertion-authz-grant] would let a client
-   re-submit.  In a non-delegated Token Exchange (Presenter Transitions
-   (Section 6.4)), the grant profile and local policy govern reuse of
-   the subject_token instead.
+   re-submit.  Repeated use of an assertion in non-delegated Token
+   Exchanges (Presenter Transitions (Section 6.4)) follows the grant
+   profile and local policy instead.
 
    The AS consumes an assertion's validated (iss, jti) pair when it
-   issues a token for that assertion; a request that fails does not
-   consume the pair, and concurrent requests cannot both consume a
-   single-use pair.  While a single-use assertion remains acceptable,
-   including any allowed clock skew, the AS MUST reject it with
-   invalid_grant if it has already consumed its pair.  Any other
-   assertion remains subject to the grant profile's single-use rules; a
-   validated proof of possession does not by itself permit repeated
-   redemption.
+   issues a token for that assertion, including in a non-delegated Token
+   Exchange; a request that fails does not consume the pair, and
+   concurrent requests cannot both consume a single-use pair unless both
+   are non-delegated Token Exchanges.  While a single-use assertion
+   remains acceptable, including any allowed clock skew, the AS MUST
+   reject it with invalid_grant if it has already consumed its pair,
+   unless the request and every earlier successful use of the assertion
+   are non-delegated Token Exchanges.  Any other assertion remains
+   subject to the grant profile's single-use rules; a validated proof of
+   possession does not by itself permit repeated redemption.
 
 8.  Authorization Code and Refresh Token Grants
 
@@ -1733,9 +1735,8 @@ Table of Contents
    *  When a temporary failure prevents a required check from
       completing, the AS follows the server-error rule above.
 
-   *  On the refresh_token grant, when the refresh token is unusable,
-      the AS returns invalid_grant rather than the error for an output
-      key that it cannot establish as the outermost actor's.
+   *  On the refresh_token grant, an invalid_grant error for the refresh
+      token takes precedence over an error establishing the output key.
 
 11.  Metadata
 
@@ -2561,8 +2562,8 @@ Document History
 
    *  Added a redeemer check for unbound assertion grants and a proof
       requirement for bound ones, separated issuer authority from local
-      actor policy, and left reuse of an assertion in a non-delegated
-      exchange to its grant profile.
+      actor policy, and left repeated use of an assertion in non-
+      delegated exchanges to its grant profile.
 
    *  Required positive evidence of chain completeness, and treated a
       recorded refresh chain as grant state.
