@@ -319,7 +319,7 @@ The AS MUST perform the following steps:
 
 When the request neither establishes a new actor nor carries a chain, the AS rejects it if delegation is required ([Delegation Check](#delegation-check)).  Otherwise, the AS applies the grant rules and this profile's rules for non-delegated requests ([Token Exchange](#token-exchange-processing)).  Any token issued in this case omits `act`.
 
-The AS MUST validate an input before relying on its claims, and MUST complete every check before issuing a token.  Within these constraints, it can make the checks in any order that produces the same token or error; when several checks fail, [Token Endpoint Errors](#actor-profile-error-responses) determines which error it returns.
+The AS MUST validate an input before relying on its claims, and MUST complete every check before issuing a token.  Within these constraints, it can make the checks in any order that produces the same token; when several checks fail, [Token Endpoint Errors](#actor-profile-error-responses) determines which errors it can return.
 
 ## Validating an Inbound Chain {#validate-inbound-chain}
 
@@ -754,11 +754,11 @@ When a proof is present but invalid, the AS uses its mechanism's code, such as `
 
 ## Multiple Failures {#error-precedence}
 
-When several checks fail, the AS returns an error from the first of these groups that applies, whatever order it makes the checks in:
+When several checks fail, the AS can return the error for any of them, unless the applicable specifications require an order, with these exceptions:
 
-1.  Client-authentication errors and proof-mechanism errors selected under [Proof Failures](#proof-errors), including `invalid_dpop_proof` and `use_dpop_nonce`.
-2.  Input-validation errors, the `invalid_grant` cases specified in [Proof Failures](#proof-errors), `invalid_grant` for an unusable refresh token, and other `invalid_request` errors.  Within this group, the AS returns the error for an output key that it cannot establish as the outermost actor's only when no other error in the group applies.
-3.  `invalid_target`, `actor_unauthorized`, `invalid_scope`, and, on direct redemption of an ID-JAG, `access_denied`, among which it can return any that applies.
+*  When an assertion that is also the `actor_token` fails client authentication, the AS returns `invalid_client` ([JWT Client Assertion](#jwt-client-assertion-as-actor-token)).
+*  When a temporary failure prevents a required check from completing, the AS follows the server-error rule above.
+*  On the `refresh_token` grant, when the refresh token is unusable, the AS returns `invalid_grant` rather than the error for an output key that it cannot establish as the outermost actor's.
 
 # Metadata {#metadata-and-discovery}
 
@@ -1188,7 +1188,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, and separated issuer authority from local actor policy.
 * Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.
 * Required the resource server's (subject, actor) check for every request accepted as delegated.
-* Gave more rejections an error code and a precedence, and specified how client-authentication failures and temporary failures affect error selection.
+* Gave more rejections an error code, kept error precedence only where it changes the client's remedy, and specified how client-authentication failures and temporary failures affect error selection.
 * Widened the companion extension points, and allowed copying an unrecognized claim into an issued token only under a defined propagation rule.
 
 -02
