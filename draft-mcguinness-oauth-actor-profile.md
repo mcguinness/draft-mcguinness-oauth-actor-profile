@@ -499,7 +499,7 @@ The AS MUST reject the request with `invalid_request` unless the requester may u
 
 For every `actor_token` type, including one that a companion profile defines:
 
-1.  The credential MUST identify the new actor in its top-level `sub`.
+1.  The credential MUST identify the new actor: in its top-level `sub` for a type that this document defines, or as its companion profile specifies.
 2.  The AS MUST reject an `actor_token` that carries `act` with `invalid_request`.
 3.  The AS MUST validate any proof that the credential's type or its top-level `cnf` requires, whether or not the issued token is sender-constrained.
 4.  When the `subject_token` carries a chain and local policy requires the new actor to identify the same entity as the inbound outermost actor, the AS MUST reject the request with `invalid_request` unless [Identifier Reconciliation](#identifier-reconciliation) establishes it.
