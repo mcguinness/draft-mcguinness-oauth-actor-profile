@@ -721,7 +721,7 @@ A `chain_complete` value of `false` leaves the subject and the outermost actor a
 
 When this document specifies an OAuth error code for a failed check, the AS MUST return that code, as adjusted by this section for Token Exchange and for multiple failures, in an error response as specified in {{Section 5.2 of RFC6749}}.  An actor-authorization denial uses `actor_unauthorized`, an extension error that {{Section 2.2.2 of RFC8693}} permits.
 
-When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS returns an HTTP 5xx response.  The client can retry the request.
+When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS returns a server error (HTTP 5xx).  The client can retry the request.
 
 ## Input Validation {#input-validation-errors}
 
