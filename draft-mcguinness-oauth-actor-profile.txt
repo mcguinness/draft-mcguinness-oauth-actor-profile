@@ -573,9 +573,9 @@ Table of Contents
    1.  Validate the inputs and any inbound chain (Validating an Inbound
        Chain (Section 5.1)).
 
-   2.  Identify the actor: either a new actor that the request
-       establishes or a chain that it carries forward (Identifying the
-       Actor (Section 5.2)).
+   2.  Determine whether the request establishes a new actor, carries a
+       chain forward, or does neither (Identifying the Actor
+       (Section 5.2)).
 
    3.  Check that the actor may act for the subject (Delegation Check
        (Section 5.3)).
@@ -589,6 +589,12 @@ Table of Contents
    6.  Determine the token's scope (Effective Scope (Section 5.6)).
 
    7.  Issue the token (Token Contents (Section 5.7)).
+
+   When the request neither establishes a new actor nor carries a chain,
+   the AS rejects it if delegation is required (Identifying the Actor
+   (Section 5.2)).  Otherwise, the AS applies the grant rules and this
+   profile's rules for non-delegated requests (Token Exchange
+   (Section 6)).  Any token issued in this case omits act.
 
    The AS MUST validate an input before relying on its claims, and MUST
    complete every check before issuing a token.  Within these
@@ -716,8 +722,11 @@ Table of Contents
       different entity in a token it issues.
 
    An AS that needs such an identifier and has none MUST reject with
-   actor_unauthorized a request that requires the client as actor.  A
-   pair derived from a client's client_id identifies that client under
+   actor_unauthorized a request that requires the client as actor.
+   Likewise, the AS MUST reject with actor_unauthorized a request that
+   requires the client as actor when the client's client_id is not a
+   valid StringOrURI (Section 2 of [RFC7519]) and so cannot be act.sub.
+   A pair derived from a client's client_id identifies that client under
    Identifier Reconciliation (Section 4.3).
 
    When the AS knows that policy requires delegation for a client and
@@ -1667,7 +1676,12 @@ Table of Contents
 
    When a temporary failure prevents a required check from completing,
    such as when the revocation service is unavailable, the AS returns a
-   server error (HTTP 5xx).  The client can retry the request.
+   server error (HTTP 5xx).  The client can retry the request.  Before
+   returning a server error for another check, the AS determines the
+   outcome of any client authentication required or attempted for the
+   request.  If authentication fails, it returns the client-
+   authentication error.  If a temporary failure prevents that
+   determination, it returns HTTP 5xx.
 
 10.1.  Input Validation
 
@@ -1821,7 +1835,10 @@ Table of Contents
          urn:ietf:params:oauth:token-type:jwt, and
          urn:ietf:params:oauth:token-type:id-jag.
 
-      Companion profiles can add values (Extension Points (Section 12)).
+      An omitted member makes no claim about the values that the AS
+      accepts for its parameter, and an empty array advertises that the
+      AS accepts none.  Companion profiles can add values (Extension
+      Points (Section 12)).
 
    Metadata does not guarantee that a particular request, or every
    combination of advertised capabilities, is accepted.
@@ -2600,7 +2617,8 @@ Document History
       to inputs that have a validation profile.
 
    *  Rejected an actor that identifies the subject, and made client-
-      based actor identifiers stable and unique across tenants.
+      based actor identifiers stable, unique across tenants, and valid
+      as act.sub.
 
    *  Bound tokens only to a key established as the actor's, including
       on refresh from retained grant state, and required binding when it
@@ -2619,7 +2637,9 @@ Document History
    *  Required the resource server's (subject, actor) check for every
       request accepted as delegated.
 
-   *  Gave more rejections an error code and a precedence.
+   *  Gave more rejections an error code and a precedence, and specified
+      how client-authentication failures and temporary failures affect
+      error selection.
 
    *  Widened the companion extension points, and allowed copying an
       unrecognized claim into an issued token only under a defined

@@ -1824,7 +1824,7 @@ act-object = {
           <p id="section-5-3.1.1">Validate the inputs and any inbound chain (<span><a href="#validate-inbound-chain" class="internal xref">Validating an Inbound Chain</a> (<a href="#validate-inbound-chain" class="auto internal xref">Section 5.1</a>)</span>).<a href="#section-5-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-5-3.2">
-          <p id="section-5-3.2.1">Identify the actor: either a new actor that the request establishes or a chain that it carries forward (<span><a href="#identifying-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-actor" class="auto internal xref">Section 5.2</a>)</span>).<a href="#section-5-3.2.1" class="pilcrow">¶</a></p>
+          <p id="section-5-3.2.1">Determine whether the request establishes a new actor, carries a chain forward, or does neither (<span><a href="#identifying-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-actor" class="auto internal xref">Section 5.2</a>)</span>).<a href="#section-5-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-5-3.3">
           <p id="section-5-3.3.1">Check that the actor may act for the subject (<span><a href="#delegation-check" class="internal xref">Delegation Check</a> (<a href="#delegation-check" class="auto internal xref">Section 5.3</a>)</span>).<a href="#section-5-3.3.1" class="pilcrow">¶</a></p>
@@ -1842,7 +1842,8 @@ act-object = {
           <p id="section-5-3.7.1">Issue the token (<span><a href="#common-issuance" class="internal xref">Token Contents</a> (<a href="#common-issuance" class="auto internal xref">Section 5.7</a>)</span>).<a href="#section-5-3.7.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
-<p id="section-5-4">The AS <span class="bcp14">MUST</span> validate an input before relying on its claims, and <span class="bcp14">MUST</span> complete every check before issuing a token.  Within these constraints, it can make the checks in any order that produces the same token or error; when several checks fail, <span><a href="#actor-profile-error-responses" class="internal xref">Token Endpoint Errors</a> (<a href="#actor-profile-error-responses" class="auto internal xref">Section 10</a>)</span> determines which error it returns.<a href="#section-5-4" class="pilcrow">¶</a></p>
+<p id="section-5-4">When the request neither establishes a new actor nor carries a chain, the AS rejects it if delegation is required (<span><a href="#identifying-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-actor" class="auto internal xref">Section 5.2</a>)</span>).  Otherwise, the AS applies the grant rules and this profile's rules for non-delegated requests (<span><a href="#token-exchange-processing" class="internal xref">Token Exchange</a> (<a href="#token-exchange-processing" class="auto internal xref">Section 6</a>)</span>).  Any token issued in this case omits <code>act</code>.<a href="#section-5-4" class="pilcrow">¶</a></p>
+<p id="section-5-5">The AS <span class="bcp14">MUST</span> validate an input before relying on its claims, and <span class="bcp14">MUST</span> complete every check before issuing a token.  Within these constraints, it can make the checks in any order that produces the same token or error; when several checks fail, <span><a href="#actor-profile-error-responses" class="internal xref">Token Endpoint Errors</a> (<a href="#actor-profile-error-responses" class="auto internal xref">Section 10</a>)</span> determines which error it returns.<a href="#section-5-5" class="pilcrow">¶</a></p>
 <div id="validate-inbound-chain">
 <section id="section-5.1">
         <h3 id="name-validating-an-inbound-chain">
@@ -1925,7 +1926,7 @@ act-object = {
             <p id="section-5.2-10.2.1">a pair using its issuer identifier could equal the (<code>iss</code>, <code>sub</code>) of a different entity in a token it issues.<a href="#section-5.2-10.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.2-11">An AS that needs such an identifier and has none <span class="bcp14">MUST</span> reject with <code>actor_unauthorized</code> a request that requires the client as actor.  A pair derived from a client's <code>client_id</code> identifies that client under <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>.<a href="#section-5.2-11" class="pilcrow">¶</a></p>
+<p id="section-5.2-11">An AS that needs such an identifier and has none <span class="bcp14">MUST</span> reject with <code>actor_unauthorized</code> a request that requires the client as actor.  Likewise, the AS <span class="bcp14">MUST</span> reject with <code>actor_unauthorized</code> a request that requires the client as actor when the client's <code>client_id</code> is not a valid StringOrURI (<span><a href="https://rfc-editor.org/rfc/rfc7519#section-2" class="relref">Section 2</a> of [<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>) and so cannot be <code>act.sub</code>.  A pair derived from a client's <code>client_id</code> identifies that client under <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>.<a href="#section-5.2-11" class="pilcrow">¶</a></p>
 <p id="section-5.2-12">When the AS knows that policy requires delegation for a client and operation, it <span class="bcp14">MUST</span> enforce that requirement across all grant types to which the policy applies.  The AS rejects a request that fails that requirement, including an otherwise valid JWT assertion grant without <code>act</code>, with <code>actor_unauthorized</code>; on the <code>refresh_token</code> grant, it uses the codes that <span><a href="#delegation-check" class="internal xref">Delegation Check</a> (<a href="#delegation-check" class="auto internal xref">Section 5.3</a>)</span> gives for the <code>refresh_token</code> grant.<a href="#section-5.2-12" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -2556,7 +2557,7 @@ A DPoP proof whose key matches only the <code>subject_token</code>'s binding doe
 <a href="#section-10" class="section-number selfRef">10. </a><a href="#name-token-endpoint-errors" class="section-name selfRef">Token Endpoint Errors</a>
       </h2>
 <p id="section-10-1">When this document specifies an OAuth error code for a failed check, the AS <span class="bcp14">MUST</span> return that code, as adjusted by this section for Token Exchange and for multiple failures, in an error response as specified in <span><a href="https://rfc-editor.org/rfc/rfc6749#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>.  An actor-authorization denial uses <code>actor_unauthorized</code>, an extension error that <span><a href="https://rfc-editor.org/rfc/rfc8693#section-2.2.2" class="relref">Section 2.2.2</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> permits.<a href="#section-10-1" class="pilcrow">¶</a></p>
-<p id="section-10-2">When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS returns a server error (HTTP 5xx).  The client can retry the request.<a href="#section-10-2" class="pilcrow">¶</a></p>
+<p id="section-10-2">When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS returns a server error (HTTP 5xx).  The client can retry the request.  Before returning a server error for another check, the AS determines the outcome of any client authentication required or attempted for the request.  If authentication fails, it returns the client-authentication error.  If a temporary failure prevents that determination, it returns HTTP 5xx.<a href="#section-10-2" class="pilcrow">¶</a></p>
 <div id="input-validation-errors">
 <section id="section-10.1">
         <h3 id="name-input-validation">
@@ -2707,7 +2708,7 @@ A DPoP proof whose key matches only the <code>subject_token</code>'s binding doe
                 <p id="section-11.1-1.4.2.3.1"><code>requested_token_types_supported</code>: values of <code>requested_token_type</code>.  This document uses <code>urn:ietf:params:oauth:token-type:access_token</code>, <code>urn:ietf:params:oauth:token-type:jwt</code>, and <code>urn:ietf:params:oauth:token-type:id-jag</code>.<a href="#section-11.1-1.4.2.3.1" class="pilcrow">¶</a></p>
 </li>
             </ul>
-<p id="section-11.1-1.4.3">Companion profiles can add values (<span><a href="#companion-profile-extensibility" class="internal xref">Extension Points</a> (<a href="#companion-profile-extensibility" class="auto internal xref">Section 12</a>)</span>).<a href="#section-11.1-1.4.3" class="pilcrow">¶</a></p>
+<p id="section-11.1-1.4.3">An omitted member makes no claim about the values that the AS accepts for its parameter, and an empty array advertises that the AS accepts none.  Companion profiles can add values (<span><a href="#companion-profile-extensibility" class="internal xref">Extension Points</a> (<a href="#companion-profile-extensibility" class="auto internal xref">Section 12</a>)</span>).<a href="#section-11.1-1.4.3" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
@@ -3553,7 +3554,7 @@ Cache-Control: no-store
           <p id="appendix-D-3.4.1">Applied the profile only where it is required or elected, and only to inputs that have a validation profile.<a href="#appendix-D-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.5">
-          <p id="appendix-D-3.5.1">Rejected an actor that identifies the subject, and made client-based actor identifiers stable and unique across tenants.<a href="#appendix-D-3.5.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.5.1">Rejected an actor that identifies the subject, and made client-based actor identifiers stable, unique across tenants, and valid as <code>act.sub</code>.<a href="#appendix-D-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.6">
           <p id="appendix-D-3.6.1">Bound tokens only to a key established as the actor's, including on refresh from retained grant state, and required binding when it is requested and established.<a href="#appendix-D-3.6.1" class="pilcrow">¶</a></p>
@@ -3571,7 +3572,7 @@ Cache-Control: no-store
           <p id="appendix-D-3.10.1">Required the resource server's (subject, actor) check for every request accepted as delegated.<a href="#appendix-D-3.10.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.11">
-          <p id="appendix-D-3.11.1">Gave more rejections an error code and a precedence.<a href="#appendix-D-3.11.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.11.1">Gave more rejections an error code and a precedence, and specified how client-authentication failures and temporary failures affect error selection.<a href="#appendix-D-3.11.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.12">
           <p id="appendix-D-3.12.1">Widened the companion extension points, and allowed copying an unrecognized claim into an issued token only under a defined propagation rule.<a href="#appendix-D-3.12.1" class="pilcrow">¶</a></p>
