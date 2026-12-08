@@ -785,10 +785,8 @@ The following is an example of Protected Resource Metadata for a resource that r
 For each input type that it defines, including a `subject_token` type, an `actor_token` type, and a grant type, a companion profile MUST specify:
 
 *  how an issuer recognizes it unambiguously ({{Section 3.12 of RFC8725}}), including when other types share its token type URI;
-*  its validation;
-*  its issuer check, or that it has none;
-*  its replay protection, or that it has none; and
-*  whether a proof of its binding also asks for a bound output.
+*  whether a proof of its binding also asks for a bound output; and
+*  its validation rules, including issuer checks, proof requirements, and replay protection, or an explicit statement where any of these do not apply.  The profile may supply these rules by reference and specify any differences.
 
 For each extension it defines, a companion profile MUST also specify the items in every applicable row of the following table:
 
