@@ -486,7 +486,7 @@ For an ID-JAG, the AS applies {{Section 4.4.1 of ID-JAG}}.  If it declines a req
 
 ### JWT Access Token {#jwt-access-token-as-subject-token}
 
-A JWT access token uses `subject_token_type=urn:ietf:params:oauth:token-type:access_token`.  The AS MUST reject the request with `invalid_request` unless a value of the token's `aud` identifies an audience that local policy permits the requester to use in a subject token from the token's issuer.  The AS also requires the `sub` and `jti` claims of {{Section 2.2 of RFC9068}}.  [Validating an Inbound Chain](#validate-inbound-chain) gives the issuer-trust check for any chain that it carries.
+A JWT access token uses `subject_token_type=urn:ietf:params:oauth:token-type:access_token`.  The AS MUST reject the request with `invalid_request` unless a value of the token's `aud` identifies an audience that local policy permits the requester to use in a subject token from the token's issuer.  [Validating an Inbound Chain](#validate-inbound-chain) gives the issuer-trust check for any chain that it carries.
 
 ### ID Token {#id-tokens}
 
