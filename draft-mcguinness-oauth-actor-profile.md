@@ -472,12 +472,12 @@ If a request requires DPoP proofs for two different keys, the AS MUST reject it 
 | JWT assertion grant | `sub`, top-level `cnf`, `act` | Allowed | Prohibited if bound; otherwise allowed | Its `scope` claim when present, otherwise what its direct redemption would authorize |
 | JWT access token | `sub`, top-level `cnf`, `act` | Allowed | Supersedes its binding | Its effective scope |
 | ID Token | `sub` only | Not allowed | Allowed; the ID Token has no binding | The subject's authority under local policy, further limited to the `actor_token`'s scope when that token carries one |
-| Refresh token | `sub`, recorded chain | Not allowed | Requires proof of its binding | Its authorized scope |
+| Refresh token | `sub`, recorded chain | Not allowed | Requires proof of its binding | Set by the applicable specification, if any, such as {{Section 4.3.3 of I-D.ietf-oauth-identity-assertion-authz-grant}} for ID-JAG issuance |
 {: title="Subject Token Rules by Type"}
 
 The AS MUST establish each item in the "Establishes" column, when present, from the validated token or, for a refresh token, from its trusted refresh-token state.  [Presenter Transitions](#token-exchange-presenter-model) defines continuation and rebind.
 
-The issued scope MUST NOT exceed the scope ceiling that the `subject_token` sets.  Across scope vocabularies, an issued scope is within the ceiling only when a mapping that local policy defines establishes that the permissions it grants are contained in the authority that the ceiling conveys.  The AS MUST reject the request with `invalid_scope` if it completes its evaluation without establishing the ceiling in the output's scope vocabulary, or if no scope remains before actor-based restrictions ([Delegation Check](#delegation-check)).  When the request and its input convey authority only through another mechanism, the rules in this paragraph do not apply.
+The issued scope MUST NOT exceed the scope ceiling that the `subject_token` sets.  Across scope vocabularies, an issued scope is within the ceiling only when a mapping that local policy defines establishes that the permissions it grants are contained in the authority that the ceiling conveys.  The AS MUST reject the request with `invalid_scope` if it completes its evaluation without establishing the ceiling in the output's scope vocabulary, or if no scope remains before actor-based restrictions ([Delegation Check](#delegation-check)).  When the request and its input convey authority only through another mechanism, or when the `subject_token` sets no scope ceiling, the rules in this paragraph do not apply.
 
 ### JWT Assertion Grant {#jwt-assertion-grant-as-subject-token}
 
