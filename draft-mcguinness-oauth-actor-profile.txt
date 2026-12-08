@@ -959,6 +959,14 @@ Table of Contents
    endpoint.  Token Endpoint Errors (Section 10) gives the error
    response.
 
+   [[ Note to the working group: When an AS accepts a JWT access token
+   issued by another AS as a subject_token or actor_token, should the
+   client use urn:ietf:params:oauth:token-type:access_token or
+   urn:ietf:params:oauth:token-type:jwt for the corresponding type
+   parameter?  This draft uses access_token in both roles.  Section 3 of
+   [RFC8693] describes syntax-based identifiers for tokens issued by
+   other parties. ]]
+
    If a request requires DPoP proofs for two different keys, the AS MUST
    reject it with invalid_request unless a companion profile that it
    implements defines how to convey and validate both.
