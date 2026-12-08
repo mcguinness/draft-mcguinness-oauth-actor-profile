@@ -378,7 +378,9 @@ When the AS knows that policy requires delegation for a client and operation, it
 
 ## Delegation Check {#delegation-check}
 
-When the request establishes a new actor, the AS MUST confirm under local policy that the actor is authorized to act for the subject.  When the request carries a chain forward, the AS SHOULD evaluate the preserved relationship.  The AS MUST reject the request if local policy prohibits the relationship or a required check does not establish it.  A temporary failure that prevents a required check from completing is a server error ([Token Endpoint Errors](#actor-profile-error-responses)); otherwise, the AS rejects the request with `actor_unauthorized`.  On the `refresh_token` grant, for that rejection and for a delegation requirement that the request fails ([Identifying the Actor](#identifying-actor)), it uses instead:
+When the request establishes a new actor, the AS MUST confirm under local policy that the actor is authorized to act for the subject.  When the request carries a chain forward, the AS SHOULD evaluate the preserved relationship.
+
+The AS MUST reject the request if local policy prohibits the relationship or a required check does not establish it.  It uses `actor_unauthorized`, or a server error ([Token Endpoint Errors](#actor-profile-error-responses)) when a temporary failure prevented a required check from completing.  On the `refresh_token` grant, the AS uses the following in place of `actor_unauthorized`, including for a delegation requirement that the request fails ([Identifying the Actor](#identifying-actor)):
 
 *  `invalid_grant` when no refresh under that grant can succeed for that reason, for example because a delegation or policy rule on which the grant depends has been revoked or removed, or because a delegation requirement covers every resource and scope that the grant authorizes; or
 *  `invalid_scope` or `invalid_target` when the grant remains usable but the requested scope or resource is the reason for the rejection.
