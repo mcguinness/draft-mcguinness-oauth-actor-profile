@@ -757,7 +757,7 @@ When several checks fail, the AS can return the error for any of them, unless th
 
 *  When an assertion that is also the `actor_token` fails client authentication, the AS returns `invalid_client` ([JWT Client Assertion](#jwt-client-assertion-as-actor-token)).
 *  When a temporary failure prevents a required check from completing, the AS follows the server-error rule above.
-*  On the `refresh_token` grant, when the refresh token is unusable, the AS returns `invalid_grant` rather than the error for an output key that it cannot establish as the outermost actor's.
+*  On the `refresh_token` grant, an `invalid_grant` error for the refresh token takes precedence over an error establishing the output key.
 
 # Metadata {#metadata-and-discovery}
 
