@@ -459,7 +459,7 @@ The AS MUST NOT substitute a different subject.  It MUST NOT translate `sub` int
 
 When issuing a token under this profile, an issuer MUST NOT copy an unrecognized top-level claim from an input token unless a specification or local policy that it applies identifies the claim as one that issuers carry unchanged.  For a claim carried this way, the issuer's signature shows only that the claim was in an input token, not who originated its value or that the issuer verified it; a recipient that needs either relies on the specification that defines the claim.
 
-Client identifiers MUST retain their client-identity meaning, and the AS MUST NOT rewrite `client_id` or `azp` to represent delegation.  A JWT access token's `client_id` identifies the client that requested it ({{Section 4.3 of RFC8693}}); the AS MAY carry other inbound client identifiers where the output's specification or local policy permits.
+The AS MUST NOT rewrite `client_id`, `azp`, or another client identifier to represent delegation.  A JWT access token's `client_id` identifies the client that requested it ({{Section 4.3 of RFC8693}}).
 
 On Token Exchange, the AS MUST issue the token for every requested `audience` and `resource` or reject the request with `invalid_target`, unless the output's specification permits a subset, as {{Section 4.3.3 of I-D.ietf-oauth-identity-assertion-authz-grant}} does for ID-JAG resources.  This narrows {{Section 2.2.2 of RFC8693}}, which only recommends `invalid_target`.  Other grants follow {{Section 2.2 of RFC8707}}.
 
