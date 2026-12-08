@@ -78,7 +78,6 @@ normative:
     target: https://www.ietf.org/archive/id/draft-parecki-oauth-jwt-dpop-grant-02.txt
 
 informative:
-  RFC7009:
   RFC8725:
   RFC8792:
   I-D.ietf-oauth-identity-chaining:
@@ -859,7 +858,7 @@ On the `refresh_token` grant, retained grant state lets the AS keep a refreshed 
 
 ## Delegation Revocation {#delegation-revocation}
 
-Revoking an input token ({{RFC7009}}) does not guarantee revocation of tokens issued in exchange for it.  Propagation across issuers depends on the deployment.  Short lifetimes bound the window in which such a token remains usable.  Introspection can shorten it when the downstream issuer learns of the revocation and marks the exchanged token inactive.  Long-lived refresh tokens can delay revalidation of an upstream delegation.
+A token or refresh grant issued in exchange for a delegated input can still carry the delegation after it is revoked upstream, because Token Exchange does not propagate revocation as a general property ({{Section 2.1 of RFC8693}}).  [Delegation Check](#delegation-check) specifies when the AS refuses to rely on a revoked delegation.
 
 # Privacy Considerations {#privacy}
 
