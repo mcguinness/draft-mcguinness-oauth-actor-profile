@@ -2078,8 +2078,9 @@ act-object = {
             <p id="section-5.6-4.3.1">with <code>invalid_scope</code>, if only actor-based restrictions leave no scope and the actor may act at that resource but none of the requested scope can be granted.<a href="#section-5.6-4.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.6-5">A temporary failure that prevents the evaluation is a server error.<a href="#section-5.6-5" class="pilcrow">¶</a></p>
-<p id="section-5.6-6">A client learns of any reduction from the token response, which carries <code>scope</code> whenever the issued scope differs from the requested scope (<span><a href="https://rfc-editor.org/rfc/rfc6749#section-5.1" class="relref">Section 5.1</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> and <span><a href="https://rfc-editor.org/rfc/rfc8693#section-2.2.1" class="relref">Section 2.2.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>).<a href="#section-5.6-6" class="pilcrow">¶</a></p>
+<p id="section-5.6-5">On the <code>refresh_token</code> grant, when actor policy bars the actor from acting for the subject at the requested resource altogether, the AS returns <code>invalid_target</code> if the grant remains usable at another resource.  It returns <code>invalid_grant</code> if no refresh under the grant can succeed for that reason.<a href="#section-5.6-5" class="pilcrow">¶</a></p>
+<p id="section-5.6-6">A temporary failure that prevents the evaluation is a server error.<a href="#section-5.6-6" class="pilcrow">¶</a></p>
+<p id="section-5.6-7">A client learns of any reduction from the token response, which carries <code>scope</code> whenever the issued scope differs from the requested scope (<span><a href="https://rfc-editor.org/rfc/rfc6749#section-5.1" class="relref">Section 5.1</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> and <span><a href="https://rfc-editor.org/rfc/rfc8693#section-2.2.1" class="relref">Section 2.2.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>).<a href="#section-5.6-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="common-issuance">
@@ -2554,7 +2555,8 @@ A DPoP proof whose key matches only the <code>subject_token</code>'s binding doe
       <h2 id="name-token-endpoint-errors">
 <a href="#section-10" class="section-number selfRef">10. </a><a href="#name-token-endpoint-errors" class="section-name selfRef">Token Endpoint Errors</a>
       </h2>
-<p id="section-10-1">An AS that rejects a request for a reason that this profile defines <span class="bcp14">MUST</span> use the error that this document specifies for the failed check, and construct the response per <span><a href="https://rfc-editor.org/rfc/rfc6749#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>.  An actor-authorization denial uses <code>actor_unauthorized</code>, an extension error that <span><a href="https://rfc-editor.org/rfc/rfc8693#section-2.2.2" class="relref">Section 2.2.2</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> permits.  A temporary failure that prevents a required check from completing, such as an unavailable token store or revocation service, is a server error (HTTP 5xx), so that the client retries rather than discards its grant.<a href="#section-10-1" class="pilcrow">¶</a></p>
+<p id="section-10-1">When this document specifies an OAuth error code for a failed check, the AS <span class="bcp14">MUST</span> return that code in an error response as specified in <span><a href="https://rfc-editor.org/rfc/rfc6749#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>.  An actor-authorization denial uses <code>actor_unauthorized</code>, an extension error that <span><a href="https://rfc-editor.org/rfc/rfc8693#section-2.2.2" class="relref">Section 2.2.2</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> permits.<a href="#section-10-1" class="pilcrow">¶</a></p>
+<p id="section-10-2">When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS returns an HTTP 5xx response.  The client can retry the request.<a href="#section-10-2" class="pilcrow">¶</a></p>
 <div id="input-validation-errors">
 <section id="section-10.1">
         <h3 id="name-input-validation">
@@ -2659,10 +2661,10 @@ A DPoP proof whose key matches only the <code>subject_token</code>'s binding doe
 <p id="section-10.3-1">When several checks fail, the AS returns an error from the first of these groups that applies, whatever order it makes the checks in:<a href="#section-10.3-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-10.3-2">
 <li id="section-10.3-2.1">
-            <p id="section-10.3-2.1.1">Client-authentication and proof-mechanism errors.<a href="#section-10.3-2.1.1" class="pilcrow">¶</a></p>
+            <p id="section-10.3-2.1.1">Client-authentication errors and proof-mechanism errors selected under <span><a href="#proof-errors" class="internal xref">Proof Failures</a> (<a href="#proof-errors" class="auto internal xref">Section 10.2</a>)</span>, including <code>invalid_dpop_proof</code> and <code>use_dpop_nonce</code>.<a href="#section-10.3-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-10.3-2.2">
-            <p id="section-10.3-2.2.1">Input-validation errors, <code>invalid_grant</code> for an unusable refresh token, and other <code>invalid_request</code> errors.  Within this group, the AS returns the error for an output key that it cannot establish as the outermost actor's only when no other error in the group applies.<a href="#section-10.3-2.2.1" class="pilcrow">¶</a></p>
+            <p id="section-10.3-2.2.1">Input-validation errors, the <code>invalid_grant</code> cases specified in <span><a href="#proof-errors" class="internal xref">Proof Failures</a> (<a href="#proof-errors" class="auto internal xref">Section 10.2</a>)</span>, <code>invalid_grant</code> for an unusable refresh token, and other <code>invalid_request</code> errors.  Within this group, the AS returns the error for an output key that it cannot establish as the outermost actor's only when no other error in the group applies.<a href="#section-10.3-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-10.3-2.3">
             <p id="section-10.3-2.3.1"><code>invalid_target</code>, <code>actor_unauthorized</code>, <code>invalid_scope</code>, and, on direct redemption of an ID-JAG, <code>access_denied</code>, among which it can return any that applies.<a href="#section-10.3-2.3.1" class="pilcrow">¶</a></p>

@@ -945,6 +945,12 @@ Table of Contents
       scope and the actor may act at that resource but none of the
       requested scope can be granted.
 
+   On the refresh_token grant, when actor policy bars the actor from
+   acting for the subject at the requested resource altogether, the AS
+   returns invalid_target if the grant remains usable at another
+   resource.  It returns invalid_grant if no refresh under the grant can
+   succeed for that reason.
+
    A temporary failure that prevents the evaluation is a server error.
 
    A client learns of any reduction from the token response, which
@@ -1651,14 +1657,15 @@ Table of Contents
 
 10.  Token Endpoint Errors
 
-   An AS that rejects a request for a reason that this profile defines
-   MUST use the error that this document specifies for the failed check,
-   and construct the response per Section 5.2 of [RFC6749].  An actor-
-   authorization denial uses actor_unauthorized, an extension error that
-   Section 2.2.2 of [RFC8693] permits.  A temporary failure that
-   prevents a required check from completing, such as an unavailable
-   token store or revocation service, is a server error (HTTP 5xx), so
-   that the client retries rather than discards its grant.
+   When this document specifies an OAuth error code for a failed check,
+   the AS MUST return that code in an error response as specified in
+   Section 5.2 of [RFC6749].  An actor-authorization denial uses
+   actor_unauthorized, an extension error that Section 2.2.2 of
+   [RFC8693] permits.
+
+   When a temporary failure prevents a required check from completing,
+   such as when the revocation service is unavailable, the AS returns an
+   HTTP 5xx response.  The client can retry the request.
 
 10.1.  Input Validation
 
@@ -1753,13 +1760,16 @@ Table of Contents
    When several checks fail, the AS returns an error from the first of
    these groups that applies, whatever order it makes the checks in:
 
-   1.  Client-authentication and proof-mechanism errors.
+   1.  Client-authentication errors and proof-mechanism errors selected
+       under Proof Failures (Section 10.2), including invalid_dpop_proof
+       and use_dpop_nonce.
 
-   2.  Input-validation errors, invalid_grant for an unusable refresh
-       token, and other invalid_request errors.  Within this group, the
-       AS returns the error for an output key that it cannot establish
-       as the outermost actor's only when no other error in the group
-       applies.
+   2.  Input-validation errors, the invalid_grant cases specified in
+       Proof Failures (Section 10.2), invalid_grant for an unusable
+       refresh token, and other invalid_request errors.  Within this
+       group, the AS returns the error for an output key that it cannot
+       establish as the outermost actor's only when no other error in
+       the group applies.
 
    3.  invalid_target, actor_unauthorized, invalid_scope, and, on direct
        redemption of an ID-JAG, access_denied, among which it can return
