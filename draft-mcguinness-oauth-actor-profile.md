@@ -333,7 +333,7 @@ Before reading any actor claim, the AS MUST validate the carrier token under the
 
 Trust in an issuer to assert actor pairs can come from trust-framework configuration for the `act.iss` context, such as {{OpenID.Federation}}, or from bilateral or local policy.
 
-The AS validates a chain that it recorded for a refresh token it issued by validating that refresh token, and does not repeat the checks above for that chain.  Local policy determines whether the AS rechecks issuer trust and its current depth limit; [Refresh Token Grant](#refresh-token-grant) gives those rechecks and their errors.
+The AS validates a chain that it recorded for a refresh token it issued by validating that refresh token, and does not repeat the checks above for that chain, except for the rechecks that [Refresh Token Grant](#refresh-token-grant) leaves to local policy.
 
 Inner actor objects are prior-actor context, kept for audit and downstream use.  The carrier token's signature is their only endorsement.  The AS MAY rely on the validated carrier token, and on its trust in that token's issuer, instead of validating each prior hop.  The AS MUST NOT treat prior-actor context as independently authenticated.  As {{Section 4.1 of RFC8693}} specifies, inner actor objects are informational only: no AS or RS uses them in an access-control decision, including scope determination.
 
