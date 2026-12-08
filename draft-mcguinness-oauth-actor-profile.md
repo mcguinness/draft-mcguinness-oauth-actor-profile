@@ -157,8 +157,6 @@ Identity Chaining {{I-D.ietf-oauth-identity-chaining}} propagates subject identi
 
 This document uses the OAuth terminology defined in {{RFC6749}} and {{RFC8693}}.  AS and RS denote authorization server and resource server.
 
-This document uses the following terms:
-
 Actor:
 : A party that acts for the subject.  A delegated token identifies the current actor in its top-level `act` object and any prior actors in the `act` objects nested within it.  The current actor is called the outermost actor.
 
@@ -183,7 +181,7 @@ Grant Profile:
 Omission Marking:
 : An indication that an issuer omitted inner actor objects ([Omitting Prior Actors](#omit-prior-actors)).
 
-Examples are illustrative and can omit claims, parameters, or validation steps unrelated to this profile.  This document names nested claims by dot path: `act.sub` is the `sub` member of the `act` object, and `act.act.sub` is the `sub` member of the `act` object nested within it.
+Examples are illustrative and can omit claims, parameters, or validation steps unrelated to this profile.  This document names nested claims by dot path: `act.sub` is the `sub` member of the `act` object.
 
 # Applicability {#applicability}
 
