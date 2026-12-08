@@ -476,7 +476,7 @@ These scope rules apply unless the request and its input convey authority only t
 
 A JWT assertion grant uses `subject_token_type=urn:ietf:params:oauth:token-type:jwt` or a type that its grant profile defines, such as `urn:ietf:params:oauth:token-type:id-jag`.  The AS validates it as [JWT Assertion Grants](#jwt-assertion-grants) specifies, including its issuer check, with the Token Exchange error codes ([Token Endpoint Errors](#actor-profile-error-responses)).  The grant profile's redemption rules also apply, including on rebind.
 
-For an ID-JAG, the AS applies {{Section 4.4.1 of ID-JAG}}.  If it declines a requested `resource` that the ID-JAG permits, it returns `invalid_target`.  For other conditions that {{Section 4.4.3 of ID-JAG}} maps to `invalid_grant` or `access_denied`, the AS returns `invalid_request`.
+For an ID-JAG, the AS applies {{Section 4.4.1 of ID-JAG}}.  If the AS rejects the exchange because it declines a requested `resource` that the ID-JAG permits, it returns `invalid_target`.  For other conditions that {{Section 4.4.3 of ID-JAG}} maps to `invalid_grant` or `access_denied`, the AS returns `invalid_request`.
 
 ### JWT Access Token {#jwt-access-token-as-subject-token}
 
