@@ -3422,48 +3422,24 @@ grant_type=refresh_token
   client-assertion-type:jwt-bearer
 </pre><a href="#appendix-B-8" class="pilcrow">¶</a>
 </div>
-<p id="appendix-B-9">Client authentication establishes that the requester is the recorded outermost actor, and the DPoP proof shows that it holds WorkerJKT, so the AS binds the refreshed token to that key (<span><a href="#output-binding-rules" class="internal xref">Binding by Proposed Key</a> (<a href="#output-binding-rules" class="auto internal xref">Table 4</a>)</span>).  The AS carries the recorded chain into the refreshed token, which differs from the exchanged token only in token-specific claims:<a href="#appendix-B-9" class="pilcrow">¶</a></p>
-<span id="name-exchanged-and-refreshed-tok"></span><table class="center" id="table-10">
-        <caption>
-<a href="#table-10" class="selfRef">Table 10</a>:
-<a href="#name-exchanged-and-refreshed-tok" class="selfRef">Exchanged and Refreshed Tokens</a>
-        </caption>
-<thead>
-          <tr>
-            <th class="text-left" rowspan="1" colspan="1">Claim</th>
-            <th class="text-left" rowspan="1" colspan="1">Exchanged token</th>
-            <th class="text-left" rowspan="1" colspan="1">Refreshed token</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">
-              <code>act</code>
-</td>
-            <td class="text-left" rowspan="1" colspan="1">The report worker, with <code>iss</code> <code>https://as.example.com</code>
-</td>
-            <td class="text-left" rowspan="1" colspan="1">The same, from the recorded chain</td>
-          </tr>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">
-              <code>cnf.jkt</code>
-</td>
-            <td class="text-left" rowspan="1" colspan="1">WorkerJKT</td>
-            <td class="text-left" rowspan="1" colspan="1">WorkerJKT, from the new DPoP proof</td>
-          </tr>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">
-              <code>jti</code>
-</td>
-            <td class="text-left" rowspan="1" colspan="1">
-              <code>k7m2p9</code>
-</td>
-            <td class="text-left" rowspan="1" colspan="1">
-              <code>q4t8v1</code>
-</td>
-          </tr>
-        </tbody>
-      </table>
+<p id="appendix-B-9">Client authentication establishes that the requester is the recorded outermost actor, and the DPoP proof shows that it holds WorkerJKT, so the AS binds the refreshed token to that key (<span><a href="#output-binding-rules" class="internal xref">Binding by Proposed Key</a> (<a href="#output-binding-rules" class="auto internal xref">Table 4</a>)</span>).  The AS carries the recorded chain into the refreshed token; only token-specific claims, such as <code>jti</code>, change:<a href="#appendix-B-9" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="appendix-B-10">
+<pre>
+{
+  "iss": "https://as.example.com",
+  "sub": "https://workloads.example.com/billing-job",
+  "aud": "https://reports.example.com",
+  "client_id": "https://workloads.example.com/report-worker",
+  "jti": "q4t8v1",
+  "scope": "reports:generate",
+  "cnf": { "jkt": "q3Vb8NrT0xLw5kYh2PcZ..." },
+  "act": {
+    "sub": "https://workloads.example.com/report-worker",
+    "iss": "https://as.example.com"
+  }
+}
+</pre><a href="#appendix-B-10" class="pilcrow">¶</a>
+</div>
 <p id="appendix-B-11">The AS might no longer be able to recover the recorded chain, for example because the grant still identifies a recorded chain but the chain record it references is confirmed lost.  In that case, the AS rejects the refresh rather than issue a token without <code>act</code>:<a href="#appendix-B-11" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-B-12">
 <pre>
@@ -3482,9 +3458,9 @@ Cache-Control: no-store
 <a href="#appendix-B.1" class="section-number selfRef">B.1. </a><a href="#name-workers-that-share-a-client" class="section-name selfRef">Workers That Share a Client Registration</a>
         </h3>
 <p id="appendix-B.1-1">In a variation of this flow, two report workers run under one client registration, <code>report-service</code>, and each authenticates as that client.  A client assertion would name only the shared client, so each worker instead presents as <code>actor_token</code> a JWT access token that <code>https://idp.example.com</code> issued to it, addressed to the AS and bound to the worker's own key (<span><a href="#jwt-access-token-as-actor-token" class="internal xref">JWT Access Token as Actor Credential</a> (<a href="#jwt-access-token-as-actor-token" class="auto internal xref">Section 6.2.2</a>)</span>).  Each worker sends a DPoP proof for that key, and the AS binds the issued token to it (<span><a href="#delegated-pop-validation" class="internal xref">Presenter Binding</a> (<a href="#delegated-pop-validation" class="auto internal xref">Section 5.5</a>)</span>).  The Reports API's policy lets only worker A act for the billing job:<a href="#appendix-B.1-1" class="pilcrow">¶</a></p>
-<span id="name-workers-sharing-a-client-re"></span><table class="center" id="table-11">
+<span id="name-workers-sharing-a-client-re"></span><table class="center" id="table-10">
           <caption>
-<a href="#table-11" class="selfRef">Table 11</a>:
+<a href="#table-10" class="selfRef">Table 10</a>:
 <a href="#name-workers-sharing-a-client-re" class="selfRef">Workers Sharing a Client Registration</a>
           </caption>
 <thead>

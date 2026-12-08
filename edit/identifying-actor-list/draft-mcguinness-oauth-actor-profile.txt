@@ -2509,22 +2509,21 @@ Appendix B.  Service-to-Service Delegation Example
    outermost actor, and the DPoP proof shows that it holds WorkerJKT, so
    the AS binds the refreshed token to that key (Binding by Proposed Key
    (Table 4)).  The AS carries the recorded chain into the refreshed
-   token, which differs from the exchanged token only in token-specific
-   claims:
+   token; only token-specific claims, such as jti, change:
 
-       +=========+============================+====================+
-       | Claim   | Exchanged token            | Refreshed token    |
-       +=========+============================+====================+
-       | act     | The report worker, with    | The same, from the |
-       |         | iss https://as.example.com | recorded chain     |
-       +---------+----------------------------+--------------------+
-       | cnf.jkt | WorkerJKT                  | WorkerJKT, from    |
-       |         |                            | the new DPoP proof |
-       +---------+----------------------------+--------------------+
-       | jti     | k7m2p9                     | q4t8v1             |
-       +---------+----------------------------+--------------------+
-
-                  Table 10: Exchanged and Refreshed Tokens
+   {
+     "iss": "https://as.example.com",
+     "sub": "https://workloads.example.com/billing-job",
+     "aud": "https://reports.example.com",
+     "client_id": "https://workloads.example.com/report-worker",
+     "jti": "q4t8v1",
+     "scope": "reports:generate",
+     "cnf": { "jkt": "q3Vb8NrT0xLw5kYh2PcZ..." },
+     "act": {
+       "sub": "https://workloads.example.com/report-worker",
+       "iss": "https://as.example.com"
+     }
+   }
 
    The AS might no longer be able to recover the recorded chain, for
    example because the grant still identifies a recorded chain but the
@@ -2567,7 +2566,7 @@ B.1.  Workers That Share a Client Registration
    |              |                         | actor_unauthorized      |
    +--------------+-------------------------+-------------------------+
 
-             Table 11: Workers Sharing a Client Registration
+             Table 10: Workers Sharing a Client Registration
 
    Had each worker presented the shared client's assertion as
    actor_token, both tokens would carry the same (act.iss, act.sub), and
