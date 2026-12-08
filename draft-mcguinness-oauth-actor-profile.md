@@ -483,12 +483,7 @@ The issued scope MUST NOT exceed the scope ceiling that the `subject_token` sets
 
 A JWT assertion grant uses `subject_token_type=urn:ietf:params:oauth:token-type:jwt` or a type that its grant profile defines, such as `urn:ietf:params:oauth:token-type:id-jag`.  The AS validates it as [JWT Assertion Grants](#jwt-assertion-grants) specifies, including its issuer check, with the Token Exchange error codes ([Token Endpoint Errors](#actor-profile-error-responses)).  The grant profile's redemption rules also apply, including on rebind.
 
-For an ID-JAG, the following also apply:
-
-*  The AS applies {{Section 4.4.1 of I-D.ietf-oauth-identity-assertion-authz-grant}}, including its `tenant`, `client_id`, and `resource` rules, and the issued token stays within the resources that the ID-JAG permits.
-*  When the AS declines a requested `resource` that the ID-JAG permits, it uses `invalid_target`.
-*  When the request names no `resource`, the AS can issue for a subset of the ID-JAG's resources.
-*  Any other condition for which {{Section 4.4.3 of I-D.ietf-oauth-identity-assertion-authz-grant}} gives `invalid_grant` or `access_denied` uses `invalid_request` ({{Section 2.2.2 of RFC8693}}).
+For an ID-JAG, the AS applies {{Section 4.4.1 of I-D.ietf-oauth-identity-assertion-authz-grant}}.  If it declines a requested `resource` that the ID-JAG permits, it returns `invalid_target`.  For other conditions that {{Section 4.4.3 of I-D.ietf-oauth-identity-assertion-authz-grant}} maps to `invalid_grant` or `access_denied`, the AS returns `invalid_request`.
 
 ### JWT Access Token {#jwt-access-token-as-subject-token}
 
