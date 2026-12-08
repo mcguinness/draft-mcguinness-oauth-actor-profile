@@ -517,8 +517,7 @@ For every `actor_token` type, including one that a companion profile defines:
 
 1.  The credential MUST identify the new actor in its top-level `sub`.
 2.  The AS MUST reject an `actor_token` that carries `act` with `invalid_request`.
-3.  After validating the credential, the AS MUST derive the new outermost (`act.iss`, `act.sub`) from it as [Actor Pair by Source](#actor-pair-sources) shows.
-4.  The AS MUST validate any proof that the credential's type or its top-level `cnf` requires, whether or not the issued token is sender-constrained.
+3.  The AS MUST validate any proof that the credential's type or its top-level `cnf` requires, whether or not the issued token is sender-constrained.
 5.  When the `subject_token` carries a chain, local policy MAY require the new actor to identify the same entity as the inbound outermost actor.  The AS MUST reject the request with `invalid_request` when such a policy applies and [Identifier Reconciliation](#identifier-reconciliation) cannot establish it.
 
 
