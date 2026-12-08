@@ -433,7 +433,7 @@ A request asks for a sender-constrained token in any of these ways:
 *  it carries a proof under a mechanism that a deployment or companion profile defines for the output; or
 *  no proof selects an output binding, and the client is registered for certificate-bound access tokens ({{RFC8705}}).
 
-A DPoP proof whose key matches only an input's binding asks for binding only where the rules for that grant or input type say so, as [Authorization Code Grant](#authorization-code-grant), [Binding](#grant-binding) for direct `jwt-dpop` redemption, and [Refresh Token Grant](#refresh-token-grant) do; [Presenter Transitions](#token-exchange-presenter-model) gives the rule for Token Exchange rebind.
+A DPoP proof whose key matches only an input's binding asks for binding only where the rules for that grant or input type say so.
 
 Binding is required when the grant, a grant profile, or local policy requires it.  ID-JAG issuance with a valid DPoP proof is one case ([Token Contents](#common-issuance)), and a request that asks for binding on direct redemption of a JWT assertion grant without a top-level `cnf` is another ([Binding](#grant-binding)).  Otherwise, registration for certificate-bound access tokens asks for binding but does not by itself require it ({{Section 3.4 of RFC8705}}).  When `dpop_bound_access_tokens` is `true`, the AS requires a valid DPoP proof on every token request ({{Sections 5 and 5.2 of RFC9449}}).  This registration alone does not require a DPoP-bound access token.
 
