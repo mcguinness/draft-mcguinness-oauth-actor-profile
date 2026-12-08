@@ -81,12 +81,6 @@ informative:
   RFC8725:
   RFC8792:
   I-D.ietf-oauth-identity-chaining:
-  OpenID.Federation:
-    title: "OpenID Federation 1.0"
-    author:
-      org: OpenID Foundation
-    date: 2024-05-01
-    target: https://openid.net/specs/openid-federation-1_0.html
 
 ...
 
@@ -318,7 +312,7 @@ The AS MUST perform the following steps:
 
 When the request neither establishes a new actor nor carries a chain, the AS rejects it if delegation is required ([Delegation Check](#delegation-check)).  Otherwise, the AS applies the grant rules and this profile's rules for non-delegated requests ([Token Exchange](#token-exchange-processing)).
 
-The AS MUST validate an input before relying on its claims, and MUST complete every check before issuing a token.  Within these constraints, it can make the checks in any order that produces the same token; when several checks fail, [Token Endpoint Errors](#actor-profile-error-responses) determines which errors it can return.
+The AS MUST validate an input before relying on its claims, and MUST complete every check before issuing a token.  When several checks fail, [Token Endpoint Errors](#actor-profile-error-responses) determines which errors it can return.
 
 ## Validating an Inbound Chain {#validate-inbound-chain}
 
@@ -330,8 +324,6 @@ Before reading any actor claim, the AS MUST validate the carrier token under the
 *  Local policy does not trust the carrier token's issuer to assert the outermost (`act.iss`, `act.sub`) pair.
 *  The outermost actor identifies the subject ([Actor Identity](#profile-invariants)).
 *  The chain exceeds the AS's depth limit ([Delegation Chains](#delegation-chains)).
-
-Trust in an issuer to assert actor pairs can come from trust-framework configuration for the `act.iss` context, such as {{OpenID.Federation}}, or from bilateral or local policy.
 
 The AS validates a chain that it recorded for a refresh token it issued by validating that refresh token, and does not repeat the checks above for that chain, except for the rechecks that [Refresh Token Grant](#refresh-token-grant) leaves to local policy.
 
@@ -490,9 +482,8 @@ A JWT access token uses `subject_token_type=urn:ietf:params:oauth:token-type:acc
 
 ### ID Token {#id-tokens}
 
-An ID Token uses `subject_token_type=urn:ietf:params:oauth:token-type:id_token`, and the AS validates it per {{OpenID.Core}}.  The AS MUST reject the request with `invalid_request` if:
+An ID Token uses `subject_token_type=urn:ietf:params:oauth:token-type:id_token`, and the AS validates it per {{OpenID.Core}}.  If client authentication is missing or fails, the AS MUST reject the request with `invalid_client` ({{Section 5.2 of RFC6749}}).  After client authentication succeeds, the AS MUST reject the request with `invalid_request` if:
 
-*  the client is not authenticated;
 *  no value of the ID Token's `aud` identifies the client under [Identifier Reconciliation](#identifier-reconciliation); or
 *  the ID Token carries `act`.
 
@@ -500,7 +491,7 @@ An ID Token uses `subject_token_type=urn:ietf:params:oauth:token-type:id_token`,
 
 A refresh token uses `subject_token_type=urn:ietf:params:oauth:token-type:refresh_token`.  The AS MUST NOT treat a refresh token as a portable cross-domain delegation artifact: it MUST NOT accept a refresh token that another AS issued, and MUST NOT accept one as `actor_token`.
 
-The AS MUST validate the refresh token, and obtain its subject, authorized scope, and any chain recorded for its grant, from trusted refresh-token state, such as its token store or state that it integrity-protected for its own use within the token.  An expired, revoked, or otherwise invalid refresh token fails validation, and a valid signature alone is not enough.  The recorded chain is the inbound chain, and the AS MUST carry any omission marking recorded with it into the issued token, except as [Omitting Prior Actors](#omit-prior-actors) permits.
+The AS MUST validate the refresh token, and obtain its subject, authorized scope, and any chain recorded for its grant, from trusted refresh-token state, including state that it integrity-protected for itself within the token.  The recorded chain is the inbound chain, and the AS MUST carry any omission marking recorded with it into the issued token, except as [Omitting Prior Actors](#omit-prior-actors) permits.
 
 The AS MUST reject the request with `invalid_request` unless the requester may use the refresh token under its client binding, sender constraint, rotation, and cross-client presentation policy.
 
@@ -639,7 +630,7 @@ A delegated use of an assertion is a request that succeeds in obtaining a delega
 
 ## Authorization Code Grant {#authorization-code-grant}
 
-On the authorization code grant, an independent delegation basis can be authorization state, consent, a client registration, or a policy rule.  When such a basis establishes that the OAuth client acts as a distinct actor for the resource owner, the issued token represents delegation and carries `act` ([Issuing a Delegated Token](#issuance)), regardless of the requested scope.  That client is the actor, and its pair follows [Identifying the Actor](#identifying-actor).
+When an independent delegation basis ([Identifying the Actor](#identifying-actor)) establishes that the OAuth client acts as a distinct actor for the resource owner, the issued token represents delegation and carries `act` ([Issuing a Delegated Token](#issuance)), regardless of the requested scope.  That client is the actor, and its pair follows [Identifying the Actor](#identifying-actor).
 
 A DPoP proof at code redemption asks for a DPoP-bound access token, including when it also proves the code's binding ({{Section 10 of RFC9449}}).  A proof first presented at redemption, even with PKCE, does not by itself establish that the key is the actor's ([Presenter Binding](#delegated-pop-validation)).
 
@@ -666,7 +657,7 @@ When it evaluates a token as delegated, the RS MUST:
 3.  Reject the token if a conforming outermost actor identifies the subject ([Actor Identity](#profile-invariants)).
 4.  For a conforming outermost actor, establish that the subject has authority for the operation and that the outermost actor, identified by its (`act.iss`, `act.sub`) pair, may exercise that authority for the subject.  The RS can base the actor check on a delegation registered for that pair, or on the token's `scope` when it trusts the issuer to grant that scope for the subject and actor together.  When local policy expects `client_id` or `azp` to identify the actor, the actor check includes [Identifier Reconciliation](#identifier-reconciliation).
 
-The RS MUST treat a token without a top-level `cnf` claim as a bearer token even if the request carries a DPoP proof.  A token whose `cnf` carries only confirmation methods that the RS does not support fails validation.
+A DPoP proof alone does not establish a sender constraint for a token without a top-level `cnf`.  When the request uses the DPoP authentication scheme, the RS applies {{Section 7.1 of RFC9449}}.  A token whose `cnf` carries only confirmation methods that the RS does not support fails validation.
 
 The RS responds to a failed check as follows:
 
@@ -791,8 +782,6 @@ The following is an example of Protected Resource Metadata for a resource that r
 
 # Extension Points {#companion-profile-extensibility}
 
-A companion profile MAY define top-level claims, metadata parameters, and introspection response members that apply only to tokens that conform to this profile or to introspection responses for delegated opaque access tokens.
-
 For each input type that it defines, including a `subject_token` type, an `actor_token` type, and a grant type, a companion profile MUST specify:
 
 *  how an issuer recognizes it unambiguously ({{Section 3.12 of RFC8725}}), including when other types share its token type URI;
@@ -852,8 +841,6 @@ A token or refresh grant issued in exchange for a delegated input can still carr
 # Privacy Considerations {#privacy}
 
 A delegation chain can reveal user behavior, enterprise topology, software suppliers, and internal tool composition.  An issuer controls that disclosure through the audiences of its delegated tokens.  Issuers SHOULD include in an actor object they create only the optional information that the token's recipients need.  Inherited actor objects are copied unchanged unless omission is permitted ([Omitting Prior Actors](#omit-prior-actors)), and introspection can filter inner actors for a particular recipient ([Token Introspection](#token-introspection)).
-
-Pairwise subject identifiers reduce correlation across relying parties.  An identifier that is never reassigned prevents a later entity from inheriting an earlier entity's identity.
 
 # IANA Considerations
 
