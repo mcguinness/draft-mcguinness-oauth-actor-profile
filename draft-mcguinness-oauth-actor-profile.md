@@ -477,7 +477,7 @@ If a request requires DPoP proofs for two different keys, the AS MUST reject it 
 
 The AS MUST establish each item in the "Establishes" column, when present, from the validated token or, for a refresh token, from its trusted refresh-token state.  [Presenter Transitions](#token-exchange-presenter-model) defines continuation and rebind.
 
-The issued scope MUST NOT exceed the scope ceiling that the `subject_token` sets.  Across scope vocabularies, an issued scope is within the ceiling only when a mapping that local policy defines establishes that the permissions it grants are contained in the authority that the ceiling conveys.  The AS MUST reject the request with `invalid_scope` if it completes its evaluation without establishing the ceiling in the output's scope vocabulary, or if no scope remains before actor-based restrictions ([Delegation Check](#delegation-check)).
+The issued scope MUST NOT exceed the scope ceiling that the `subject_token` sets.  Across scope vocabularies, an issued scope is within the ceiling only when a mapping that local policy defines establishes that the permissions it grants are contained in the authority that the ceiling conveys.  The AS MUST reject the request with `invalid_scope` if it completes its evaluation without establishing the ceiling in the output's scope vocabulary, or if no scope remains before actor-based restrictions ([Delegation Check](#delegation-check)).  When the request and its input convey authority only through another mechanism, the rules in this paragraph do not apply.
 
 ### JWT Assertion Grant {#jwt-assertion-grant-as-subject-token}
 
