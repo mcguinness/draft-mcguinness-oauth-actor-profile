@@ -783,8 +783,6 @@ The following is an example of Protected Resource Metadata for a resource that r
 
 # Extension Points {#companion-profile-extensibility}
 
-A companion profile MAY define top-level claims, metadata parameters, and introspection response members that apply only to tokens that conform to this profile or to introspection responses for delegated opaque access tokens.
-
 For each input type that it defines, including a `subject_token` type, an `actor_token` type, and a grant type, a companion profile MUST specify:
 
 *  how an issuer recognizes it unambiguously ({{Section 3.12 of RFC8725}}), including when other types share its token type URI;
