@@ -499,7 +499,7 @@ For an ID-JAG, the following also apply:
 
 ### JWT Access Token {#jwt-access-token-as-subject-token}
 
-A JWT access token uses `subject_token_type=urn:ietf:params:oauth:token-type:access_token`.  The AS validates it under {{Section 4 of RFC9068}}, using the subject-token audience check below in place of the RS audience check.  It validates `nbf`, when present, under {{RFC7519}} and requires the `sub` and `jti` claims of {{Section 2.2 of RFC9068}}.  [Validating an Inbound Chain](#validate-inbound-chain) gives the issuer-trust check for any chain that it carries.  The AS MUST reject the request with `invalid_request` unless a value of the token's `aud` identifies an audience that local policy permits the requester to use in a subject token from that issuer.  The AS MUST NOT reject the token solely because `aud` omits the AS's token endpoint.
+A JWT access token uses `subject_token_type=urn:ietf:params:oauth:token-type:access_token`.  The AS validates it under {{Section 4 of RFC9068}}, using the following subject-token audience check in place of the RS audience check.  The AS MUST reject the request with `invalid_request` unless a value of the token's `aud` identifies an audience that local policy permits the requester to use in a subject token from the token's issuer.  The AS MUST NOT reject the token solely because `aud` omits the AS's token endpoint.  The AS also validates `nbf`, when present, under {{RFC7519}} and requires the `sub` and `jti` claims of {{Section 2.2 of RFC9068}}.  [Validating an Inbound Chain](#validate-inbound-chain) gives the issuer-trust check for any chain that it carries.
 
 ### ID Token {#id-tokens}
 
