@@ -381,11 +381,11 @@ The check depends on what the request does with the actor ([Identifying the Acto
 *  When the request establishes a new actor, the AS MUST confirm under local policy that the actor is authorized to act for the subject.  In Token Exchange, a basis authorizes an actor only after a source of a new actor has established that actor.
 *  When the request carries a chain forward, the AS SHOULD evaluate the preserved relationship.
 
-The AS MUST reject the request if local policy prohibits the relationship or a required check does not establish it.  It uses `actor_unauthorized`, or a server error ([Token Endpoint Errors](#actor-profile-error-responses)) when a temporary failure prevented a required check from completing.
+The AS MUST reject the request if local policy prohibits the relationship or a required check does not establish it.
 
-When the AS knows that policy requires delegation for a client and operation, it MUST enforce that requirement across all grant types to which the policy applies.  The AS rejects a request that fails that requirement, including an otherwise valid JWT assertion grant without `act`, with `actor_unauthorized`.
+When the AS knows that policy requires delegation for a client and operation, it MUST enforce that requirement across all grant types to which the policy applies.  The AS rejects a request that fails that requirement, including an otherwise valid JWT assertion grant without `act`.
 
-On the `refresh_token` grant, the following codes apply both to a delegation denial and to an unmet delegation requirement:
+For either rejection, the AS uses `actor_unauthorized`, or a server error ([Token Endpoint Errors](#actor-profile-error-responses)) when a temporary failure prevented a required check from completing.  On the `refresh_token` grant, the following codes apply both to a delegation denial and to an unmet delegation requirement:
 
 *  `invalid_grant` when no refresh under that grant can succeed for that reason, for example because a delegation or policy rule on which the grant depends has been revoked or removed, or because a delegation requirement covers every resource and scope that the grant authorizes; or
 *  `invalid_scope` or `invalid_target` when the grant remains usable but the requested scope or resource is the reason for the rejection.
