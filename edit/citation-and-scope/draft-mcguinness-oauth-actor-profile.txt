@@ -1633,7 +1633,7 @@ Table of Contents
 10.1.  Input Validation
 
    When a rule calls a failure an input-validation failure, the grant
-   type determines the error (Section 5.2 of [RFC6749]):
+   type determines the error:
 
      +===================+===========================================+
      | Grant type        | Input-validation error                    |
