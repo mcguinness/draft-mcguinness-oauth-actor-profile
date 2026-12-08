@@ -504,10 +504,10 @@ Table of Contents
       depth, including every hidden actor, is within the limit.
 
    An implementation MUST reject a chain that fails any of these
-   policies that it applies.  On the refresh_token grant, local policy
-   determines whether the AS rechecks a recorded chain's visible hops
-   against its current depth limit (Refresh Token Grant (Section 8.2));
-   the other policies still apply.
+   policies that it applies.  For a chain that the AS recorded for a
+   refresh token it issued, local policy determines whether the AS
+   rechecks the chain's visible hops against its current depth limit
+   (Refresh Token Grant (Section 8.2)); the other policies still apply.
 
    Depth 1 is the interoperable minimum.  On a path configured to extend
    an inherited chain, an issuer MUST NOT reject an otherwise permitted
@@ -1154,10 +1154,11 @@ Table of Contents
 
    A credential whose issuer scopes sub by tenant establishes a new
    actor only when validated tenant context identifies the issuer's
-   tenant namespace in which sub is unique; act.iss is then a stable
-   identifier of that namespace, such as a tenant-specific issuer
-   identifier that the credential's issuer defines.  Without such
-   context, the AS MUST reject the request with invalid_request.
+   tenant namespace in which sub is unique; the AS then uses the
+   credential's sub as act.sub and a stable identifier of that namespace
+   as act.iss, such as a tenant-specific issuer identifier that the
+   credential's issuer defines.  Without such context, the AS MUST
+   reject the request with invalid_request.
 
    A JWT access token uses actor_token_type=urn:ietf:params:oauth:token-
    type:access_token.  A client assertion [RFC7523] uses
@@ -1583,15 +1584,17 @@ Table of Contents
 
    The RS MUST reject a token that fails step 1, 2, or 3 with HTTP 401
    and invalid_token (Section 3.1 of [RFC6750]), except that a DPoP
-   proof failure follows Section 7 of [RFC9449].  When the subject lacks
-   the operation's authority, the RS rejects the request as it would a
-   non-delegated request.  When the token meets the operation's scope
-   requirements, if any, and the subject has the operation's authority,
-   but the actor check of step 4 concludes without establishing that the
-   actor may exercise that authority, the RS MUST respond with HTTP 403
-   and actor_unauthorized, not insufficient_scope.  A temporary failure
-   that prevents a check from reaching a decision is a server error
-   (HTTP 5xx), so that the client can retry.
+   proof failure follows Section 7 of [RFC9449].  If the token lacks a
+   scope that the operation requires, the RS MUST respond with HTTP 403
+   and insufficient_scope.  When the subject lacks the operation's
+   authority, the RS rejects the request as it would a non-delegated
+   request.  When the token meets the operation's scope requirements, if
+   any, and the subject has the operation's authority, but the actor
+   check of step 4 concludes without establishing that the actor may
+   exercise that authority, the RS MUST respond with HTTP 403 and
+   actor_unauthorized, not insufficient_scope.  A temporary failure that
+   prevents a check from reaching a decision is a server error (HTTP
+   5xx), so that the client can retry.
 
    Outside its trust domain, the RS MUST NOT reveal actor-specific
    reasons for a rejection beyond the error code, including in
