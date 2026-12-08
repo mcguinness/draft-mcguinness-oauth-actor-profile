@@ -725,10 +725,12 @@ When a proof is present but invalid, the AS uses its mechanism's code, such as `
 
 [[ Note to the working group: Section 9.11.1.2.2 of ID-JAG and Section 5 of the JWT-DPoP grant draft require different errors for a missing proof on direct redemption of a DPoP-bound ID-JAG.  This document follows ID-JAG until the two align. ]]
 
+## Multiple Failures {#error-precedence}
+
 When several checks fail, the AS returns an error from the first of these groups that applies, whatever order it makes the checks in:
 
 1.  Client-authentication and proof-mechanism errors.
-2.  Input-validation errors, `invalid_grant` for a refresh token that its recorded chain, its recorded delegation, or a delegation requirement makes unusable, and other `invalid_request` errors.  Within this group, the AS returns the error for an output key that it cannot establish as the outermost actor's only when no other error in the group applies.
+2.  Input-validation errors, `invalid_grant` for an unusable refresh token, and other `invalid_request` errors.  Within this group, the AS returns the error for an output key that it cannot establish as the outermost actor's only when no other error in the group applies.
 3.  `invalid_target`, `actor_unauthorized`, `invalid_scope`, and, on direct redemption of an ID-JAG, `access_denied`, among which it can return any that applies.
 
 # Metadata {#metadata-and-discovery}
