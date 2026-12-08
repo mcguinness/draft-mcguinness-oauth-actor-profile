@@ -400,7 +400,9 @@ The AS MUST carry every inherited actor object and member unchanged, except as [
 
 The AS MUST NOT give a new outermost actor object a pair equal to the issued token's (`iss`, `sub`) when the two pairs identify different entities.  When the actor's source supplies no namespace that distinguishes the actor, the AS rejects the request with `actor_unauthorized`.
 
-If adding a new outermost actor would make the issued chain fail the AS's depth limit, or a total-depth limit that it applies ([Delegation Chains](#delegation-chains)), the AS MUST reject the request with `invalid_request` rather than truncate the chain.  The AS MUST reject the request ([Token Endpoint Errors](#actor-profile-error-responses)) if it cannot produce the required chain for any other reason, including when a carried outermost actor would identify the issued token's subject.  This can happen, for example, when the AS translates `sub` or issues under a different `iss`.
+If adding a new outermost actor would make the issued chain fail the AS's depth limit, or a total-depth limit that it applies ([Delegation Chains](#delegation-chains)), the AS MUST reject the request with `invalid_request` rather than truncate the chain.
+
+The AS MUST reject the request ([Token Endpoint Errors](#actor-profile-error-responses)) if it cannot produce the required chain for any other reason, including when a carried outermost actor would identify the issued token's subject.  This can happen, for example, when the AS translates `sub` or issues under a different `iss`.
 
 ## Presenter Binding {#delegated-pop-validation}
 
