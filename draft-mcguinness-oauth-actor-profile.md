@@ -281,7 +281,7 @@ Implementations MUST set and enforce a local maximum on the number of visible ho
 
 An implementation MUST reject a chain that fails any of these policies that it applies.
 
-Depth 1 is the interoperable minimum.  On a path configured to extend an inherited chain, an issuer MUST NOT reject an otherwise permitted extension from visible depth 1 to visible depth 2 solely because of the depth limit; on a path configured to accept nested chains, a recipient MUST NOT reject an otherwise valid chain of visible depth 2 for that reason alone.  Cross-domain multi-hop implementations SHOULD support depth 4 or greater; local policy can still deny a particular delegation.
+Depth 1 is the interoperable minimum.  On a path configured to extend an inherited chain, an issuer MUST NOT reject an otherwise permitted extension from visible depth 1 to visible depth 2 solely because of the depth limit.  On a path configured to accept nested chains, a recipient MUST NOT reject an otherwise valid chain of visible depth 2 solely because of the depth limit.  Cross-domain multi-hop implementations SHOULD support depth 4 or greater; local policy can still deny a particular delegation.
 
 ## Omitting Prior Actors {#omit-prior-actors}
 
