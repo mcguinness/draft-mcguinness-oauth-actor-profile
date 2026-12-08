@@ -356,7 +356,7 @@ The following carry the inbound chain forward and establish no new actor:
 *  the `refresh_token` grant; and
 *  a grant type whose companion profile says so.
 
-A token represents delegation only when a distinct actor is authorized to act for the subject.  When a request neither establishes a new actor nor carries a chain, the AS MUST NOT include `act`.  The AS MUST NOT treat a request as delegated, or make the OAuth client the actor, solely because `sub` differs from `client_id` or because no actor credential is present.
+When a request neither establishes a new actor nor carries a chain, the AS MUST NOT include `act`.  The AS MUST NOT treat a request as delegated, or make the OAuth client the actor, solely because `sub` differs from `client_id` or because no actor credential is present.
 
 The AS MUST derive the (`act.iss`, `act.sub`) of a new actor from its source as follows:
 
