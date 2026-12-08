@@ -1091,23 +1091,14 @@ grant_type=refresh_token
   client-assertion-type:jwt-bearer
 ~~~
 
-Client authentication establishes that the requester is the recorded outermost actor, and the DPoP proof shows that it holds WorkerJKT, so the AS binds the refreshed token to that key ([Binding by Proposed Key](#output-binding-rules)).  The AS carries the recorded chain into the refreshed token; only token-specific claims, such as `jti`, change:
+Client authentication establishes that the requester is the recorded outermost actor, and the DPoP proof shows that it holds WorkerJKT, so the AS binds the refreshed token to that key ([Binding by Proposed Key](#output-binding-rules)).  The AS carries the recorded chain into the refreshed token, which differs from the exchanged token only in token-specific claims:
 
-~~~json
-{
-  "iss": "https://as.example.com",
-  "sub": "https://workloads.example.com/billing-job",
-  "aud": "https://reports.example.com",
-  "client_id": "https://workloads.example.com/report-worker",
-  "jti": "q4t8v1",
-  "scope": "reports:generate",
-  "cnf": { "jkt": "q3Vb8NrT0xLw5kYh2PcZ..." },
-  "act": {
-    "sub": "https://workloads.example.com/report-worker",
-    "iss": "https://as.example.com"
-  }
-}
-~~~
+| Claim | Exchanged token | Refreshed token |
+|---|---|---|
+| `act` | The report worker, with `iss` `https://as.example.com` | The same, from the recorded chain |
+| `cnf.jkt` | WorkerJKT | WorkerJKT, from the new DPoP proof |
+| `jti` | `k7m2p9` | `q4t8v1` |
+{: title="Exchanged and Refreshed Tokens"}
 
 The AS might no longer be able to recover the recorded chain, for example because the grant still identifies a recorded chain but the chain record it references is confirmed lost.  In that case, the AS rejects the refresh rather than issue a token without `act`:
 
