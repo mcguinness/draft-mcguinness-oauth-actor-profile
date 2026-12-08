@@ -456,7 +456,7 @@ Scope governs a request unless the request and its input convey authority only i
 When scope governs the request, the AS MUST reject the request:
 
 *  with `invalid_scope`, if it completes its evaluation without establishing the ceiling in the output's scope vocabulary, or if no scope remains before actor-based restrictions;
-*  with `invalid_scope`, if only actor-based restrictions leave no scope and the actor may act at that resource but none of the requested scope can be granted; or
+*  with `invalid_scope`, if only actor-based restrictions leave no scope and the actor may act at the requested resource but none of the requested scope can be granted; or
 *  if only actor-based restrictions leave no scope and local policy bars the actor from acting for the subject at that resource altogether, with `actor_unauthorized`, except on the `refresh_token` grant, where it uses `invalid_target` if the grant remains usable at another resource and `invalid_grant` if no refresh under the grant can succeed for that reason.
 
 A temporary failure that prevents the evaluation is a server error.
