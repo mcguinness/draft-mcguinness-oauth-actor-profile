@@ -454,6 +454,8 @@ This section applies to a Token Exchange request ({{RFC8693}}) when this profile
 
 For a JWT access token in either input role, the AS applies the validation checks in {{Section 4 of RFC9068}} and checks `nbf`, when present, under {{RFC7519}}.  It uses the audience check for the input's role ([JWT Access Token](#jwt-access-token-as-subject-token), [JWT Access Token as Actor Credential](#jwt-access-token-as-actor-token)) in place of the RS audience check.  The AS MUST NOT reject the token solely because `aud` omits the AS's token endpoint.  [Token Endpoint Errors](#actor-profile-error-responses) gives the error response.
 
+[[ Note to the working group: When an AS accepts a JWT access token issued by another AS as a `subject_token` or `actor_token`, should the client use `urn:ietf:params:oauth:token-type:access_token` or `urn:ietf:params:oauth:token-type:jwt` for the corresponding type parameter?  This draft uses `access_token` in both roles.  {{Section 3 of RFC8693}} describes syntax-based identifiers for tokens issued by other parties. ]]
+
 If a request requires DPoP proofs for two different keys, the AS MUST reject it with `invalid_request` unless a companion profile that it implements defines how to convey and validate both.
 
 ## Subject Tokens {#subject-token-rules}
