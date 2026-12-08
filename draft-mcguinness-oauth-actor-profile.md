@@ -696,7 +696,7 @@ When an RS uses token introspection ({{RFC7662}}) for delegated tokens, the resp
 *  `scope`: REQUIRED when the token has a scope.  The token's effective scope.
 *  `iss`: REQUIRED when the AS has a stable issuer identifier.
 *  `cnf`: REQUIRED for a sender-constrained token, as {{Section 6.2 of RFC9449}} and {{Section 3.2 of RFC8705}} specify.
-*  `chain_complete`: OPTIONAL.  `true` asserts that the returned chain is complete, and `false` that actors were omitted or filtered.
+*  `chain_complete`: OPTIONAL.  Whether the returned chain is complete.
 
 The AS MUST return the chain as issued, except that it MAY filter inner actors under local privacy policy.
 
