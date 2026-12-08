@@ -712,7 +712,7 @@ When a temporary failure prevents a required check from completing, such as when
 
 ## Input Validation {#input-validation-errors}
 
-When a rule calls a failure an input-validation failure, the grant type determines the error ({{Section 5.2 of RFC6749}}):
+When a rule calls a failure an input-validation failure, the grant type determines the error:
 
 | Grant type | Input-validation error |
 |---|---|
