@@ -592,10 +592,9 @@ Table of Contents
 
    When the request neither establishes a new actor nor carries a chain,
    the AS rejects it if delegation is required (Delegation Check
-   (Section 5.3)).  Otherwise, it processes the request under the
-   grant's own rules; for Token Exchange, these are the rules for a non-
-   delegated exchange (Presenter Transitions (Section 6.4)).  Any token
-   it issues omits act.
+   (Section 5.3)).  Otherwise, the AS applies the grant rules and this
+   profile's rules for non-delegated requests (Token Exchange
+   (Section 6)).  Any token issued in this case omits act.
 
    The AS MUST validate an input before relying on its claims, and MUST
    complete every check before issuing a token.  Within these
