@@ -81,12 +81,6 @@ informative:
   RFC8725:
   RFC8792:
   I-D.ietf-oauth-identity-chaining:
-  OpenID.Federation:
-    title: "OpenID Federation 1.0"
-    author:
-      org: OpenID Foundation
-    date: 2024-05-01
-    target: https://openid.net/specs/openid-federation-1_0.html
 
 ...
 
@@ -330,8 +324,6 @@ Before reading any actor claim, the AS MUST validate the carrier token under the
 *  Local policy does not trust the carrier token's issuer to assert the outermost (`act.iss`, `act.sub`) pair.
 *  The outermost actor identifies the subject ([Actor Identity](#profile-invariants)).
 *  The chain exceeds the AS's depth limit ([Delegation Chains](#delegation-chains)).
-
-Trust in an issuer to assert actor pairs can come from trust-framework configuration for the `act.iss` context, such as {{OpenID.Federation}}, or from bilateral or local policy.
 
 The AS validates a chain that it recorded for a refresh token it issued by validating that refresh token, and does not repeat the checks above for that chain, except for the rechecks that [Refresh Token Grant](#refresh-token-grant) leaves to local policy.
 
