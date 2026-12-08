@@ -635,7 +635,7 @@ An assertion is single-use if either of the following holds:
 
 This holds even for an ID-JAG that {{Section 4.4.4 of ID-JAG}} would let a client re-submit.  In a non-delegated Token Exchange ([Presenter Transitions](#token-exchange-presenter-model)), the grant profile and local policy govern reuse of the assertion.
 
-A delegated use of an assertion is a request that succeeds in obtaining a delegated token for it.  While a single-use assertion remains acceptable, including any allowed clock skew, the AS MUST reject with `invalid_grant` a request that would be a further delegated use of its (`iss`, `jti`) pair.  Any other assertion remains subject to the grant profile's single-use rules; a validated proof of possession does not by itself permit repeated redemption.
+A delegated use of an assertion is a request that succeeds in obtaining a delegated token for it.  While a single-use assertion remains acceptable, including any allowed clock skew, the AS MUST reject with `invalid_grant` a request that would be a further delegated use of its (`iss`, `jti`) pair.  Any stricter single-use rule in the grant profile also applies; a validated proof of possession does not by itself permit repeated redemption.
 
 # Authorization Code and Refresh Token Grants {#delegated-token-issuance}
 
