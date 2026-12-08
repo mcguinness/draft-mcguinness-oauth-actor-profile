@@ -1842,7 +1842,7 @@ act-object = {
           <p id="section-5-3.7.1">Issue the token (<span><a href="#common-issuance" class="internal xref">Token Contents</a> (<a href="#common-issuance" class="auto internal xref">Section 5.7</a>)</span>).<a href="#section-5-3.7.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
-<p id="section-5-4">When the request neither establishes a new actor nor carries a chain, the AS rejects it if delegation is required (<span><a href="#identifying-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-actor" class="auto internal xref">Section 5.2</a>)</span>).  Otherwise, the AS applies the grant rules and this profile's rules for non-delegated requests (<span><a href="#token-exchange-processing" class="internal xref">Token Exchange</a> (<a href="#token-exchange-processing" class="auto internal xref">Section 6</a>)</span>).  Any token issued in this case omits <code>act</code>.<a href="#section-5-4" class="pilcrow">¶</a></p>
+<p id="section-5-4">When the request neither establishes a new actor nor carries a chain, the AS rejects it if delegation is required (<span><a href="#delegation-check" class="internal xref">Delegation Check</a> (<a href="#delegation-check" class="auto internal xref">Section 5.3</a>)</span>).  Otherwise, the AS applies the grant rules and this profile's rules for non-delegated requests (<span><a href="#token-exchange-processing" class="internal xref">Token Exchange</a> (<a href="#token-exchange-processing" class="auto internal xref">Section 6</a>)</span>).  Any token issued in this case omits <code>act</code>.<a href="#section-5-4" class="pilcrow">¶</a></p>
 <p id="section-5-5">The AS <span class="bcp14">MUST</span> validate an input before relying on its claims, and <span class="bcp14">MUST</span> complete every check before issuing a token.  Within these constraints, it can make the checks in any order that produces the same token or error; when several checks fail, <span><a href="#actor-profile-error-responses" class="internal xref">Token Endpoint Errors</a> (<a href="#actor-profile-error-responses" class="auto internal xref">Section 10</a>)</span> determines which error it returns.<a href="#section-5-5" class="pilcrow">¶</a></p>
 <div id="validate-inbound-chain">
 <section id="section-5.1">
@@ -1888,23 +1888,23 @@ act-object = {
             <p id="section-5.2-2.3.1">a source that a companion profile defines (<span><a href="#companion-profile-extensibility" class="internal xref">Extension Points</a> (<a href="#companion-profile-extensibility" class="auto internal xref">Section 12</a>)</span>).<a href="#section-5.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.2-3">The following carry the inbound chain forward and establish no new actor:<a href="#section-5.2-3" class="pilcrow">¶</a></p>
+<p id="section-5.2-3">A grant, consent record, <code>may_act</code> claim, or policy rule that authorizes delegation is an independent delegation basis; a policy rule can cover a class of acting parties.  Outside Token Exchange, a client registration <span class="bcp14">MAY</span> serve as a basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
+<p id="section-5.2-4">The following carry the inbound chain forward and establish no new actor:<a href="#section-5.2-4" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-5.2-4.1">
-            <p id="section-5.2-4.1.1">Token Exchange presenter continuation (<span><a href="#token-exchange-presenter-model" class="internal xref">Presenter Transitions</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 6.4</a>)</span>);<a href="#section-5.2-4.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-5.2-5.1">
+            <p id="section-5.2-5.1.1">Token Exchange presenter continuation (<span><a href="#token-exchange-presenter-model" class="internal xref">Presenter Transitions</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 6.4</a>)</span>);<a href="#section-5.2-5.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.2-4.2">
-            <p id="section-5.2-4.2.1">direct redemption of a JWT assertion grant that carries <code>act</code>;<a href="#section-5.2-4.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-5.2-5.2">
+            <p id="section-5.2-5.2.1">direct redemption of a JWT assertion grant that carries <code>act</code>;<a href="#section-5.2-5.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.2-4.3">
-            <p id="section-5.2-4.3.1">the <code>refresh_token</code> grant; and<a href="#section-5.2-4.3.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-5.2-5.3">
+            <p id="section-5.2-5.3.1">the <code>refresh_token</code> grant; and<a href="#section-5.2-5.3.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.2-4.4">
-            <p id="section-5.2-4.4.1">a grant type whose companion profile says so.<a href="#section-5.2-4.4.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-5.2-5.4">
+            <p id="section-5.2-5.4.1">a grant type whose companion profile says so.<a href="#section-5.2-5.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.2-5">A token represents delegation only when a distinct actor is authorized to act for the subject.  When a request neither establishes a new actor nor carries a chain, the AS <span class="bcp14">MUST NOT</span> include <code>act</code>.  The AS <span class="bcp14">MUST NOT</span> treat a request as delegated, or make the OAuth client the actor, solely because <code>sub</code> differs from <code>client_id</code> or because no actor credential is present.<a href="#section-5.2-5" class="pilcrow">¶</a></p>
-<p id="section-5.2-6">A grant, consent record, <code>may_act</code> claim, or policy rule that authorizes delegation is an independent delegation basis; a policy rule can cover a class of acting parties.  In Token Exchange, a basis authorizes an actor only after a source of a new actor has established that actor.  Outside Token Exchange, a client registration <span class="bcp14">MAY</span> serve as a basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone.<a href="#section-5.2-6" class="pilcrow">¶</a></p>
+<p id="section-5.2-6">A token represents delegation only when a distinct actor is authorized to act for the subject.  When a request neither establishes a new actor nor carries a chain, the AS <span class="bcp14">MUST NOT</span> include <code>act</code>.  The AS <span class="bcp14">MUST NOT</span> treat a request as delegated, or make the OAuth client the actor, solely because <code>sub</code> differs from <code>client_id</code> or because no actor credential is present.<a href="#section-5.2-6" class="pilcrow">¶</a></p>
 <p id="section-5.2-7">The AS <span class="bcp14">MUST</span> derive the (<code>act.iss</code>, <code>act.sub</code>) of a new actor from its source as follows:<a href="#section-5.2-7" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.2-8.1">
@@ -1927,7 +1927,6 @@ act-object = {
 </li>
         </ul>
 <p id="section-5.2-11">An AS that needs such an identifier and has none <span class="bcp14">MUST</span> reject with <code>actor_unauthorized</code> a request that requires the client as actor.  Likewise, the AS <span class="bcp14">MUST</span> reject with <code>actor_unauthorized</code> a request that requires the client as actor when the client's <code>client_id</code> is not a valid StringOrURI (<span><a href="https://rfc-editor.org/rfc/rfc7519#section-2" class="relref">Section 2</a> of [<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>) and so cannot be <code>act.sub</code>.  A pair derived from a client's <code>client_id</code> identifies that client under <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>.<a href="#section-5.2-11" class="pilcrow">¶</a></p>
-<p id="section-5.2-12">When the AS knows that policy requires delegation for a client and operation, it <span class="bcp14">MUST</span> enforce that requirement across all grant types to which the policy applies.  The AS rejects a request that fails that requirement, including an otherwise valid JWT assertion grant without <code>act</code>, with <code>actor_unauthorized</code>; on the <code>refresh_token</code> grant, it uses the codes that <span><a href="#delegation-check" class="internal xref">Delegation Check</a> (<a href="#delegation-check" class="auto internal xref">Section 5.3</a>)</span> gives for the <code>refresh_token</code> grant.<a href="#section-5.2-12" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="delegation-check">
@@ -1938,32 +1937,34 @@ act-object = {
 <p id="section-5.3-1">The check depends on what the request does with the actor (<span><a href="#identifying-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-actor" class="auto internal xref">Section 5.2</a>)</span>):<a href="#section-5.3-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.3-2.1">
-            <p id="section-5.3-2.1.1">When the request establishes a new actor, the AS <span class="bcp14">MUST</span> confirm under local policy that the actor is authorized to act for the subject.<a href="#section-5.3-2.1.1" class="pilcrow">¶</a></p>
+            <p id="section-5.3-2.1.1">When the request establishes a new actor, the AS <span class="bcp14">MUST</span> confirm under local policy that the actor is authorized to act for the subject.  In Token Exchange, a basis authorizes an actor only after a source of a new actor has established that actor.<a href="#section-5.3-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.3-2.2">
             <p id="section-5.3-2.2.1">When the request carries a chain forward, the AS <span class="bcp14">SHOULD</span> evaluate the preserved relationship.<a href="#section-5.3-2.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.3-3">The AS <span class="bcp14">MUST</span> reject the request if local policy prohibits the relationship or a required check does not establish it.  It uses <code>actor_unauthorized</code>, or a server error (<span><a href="#actor-profile-error-responses" class="internal xref">Token Endpoint Errors</a> (<a href="#actor-profile-error-responses" class="auto internal xref">Section 10</a>)</span>) when a temporary failure prevented a required check from completing.  On the <code>refresh_token</code> grant, the AS uses the following in place of <code>actor_unauthorized</code>, including for a delegation requirement that the request fails (<span><a href="#identifying-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-actor" class="auto internal xref">Section 5.2</a>)</span>):<a href="#section-5.3-3" class="pilcrow">¶</a></p>
+<p id="section-5.3-3">The AS <span class="bcp14">MUST</span> reject the request if local policy prohibits the relationship or a required check does not establish it.  It uses <code>actor_unauthorized</code>, or a server error (<span><a href="#actor-profile-error-responses" class="internal xref">Token Endpoint Errors</a> (<a href="#actor-profile-error-responses" class="auto internal xref">Section 10</a>)</span>) when a temporary failure prevented a required check from completing.<a href="#section-5.3-3" class="pilcrow">¶</a></p>
+<p id="section-5.3-4">When the AS knows that policy requires delegation for a client and operation, it <span class="bcp14">MUST</span> enforce that requirement across all grant types to which the policy applies.  The AS rejects a request that fails that requirement, including an otherwise valid JWT assertion grant without <code>act</code>, with <code>actor_unauthorized</code>.<a href="#section-5.3-4" class="pilcrow">¶</a></p>
+<p id="section-5.3-5">On the <code>refresh_token</code> grant, the following codes apply both to a delegation denial and to an unmet delegation requirement:<a href="#section-5.3-5" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-5.3-4.1">
-            <p id="section-5.3-4.1.1"><code>invalid_grant</code> when no refresh under that grant can succeed for that reason, for example because a delegation or policy rule on which the grant depends has been revoked or removed, or because a delegation requirement covers every resource and scope that the grant authorizes; or<a href="#section-5.3-4.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-5.3-6.1">
+            <p id="section-5.3-6.1.1"><code>invalid_grant</code> when no refresh under that grant can succeed for that reason, for example because a delegation or policy rule on which the grant depends has been revoked or removed, or because a delegation requirement covers every resource and scope that the grant authorizes; or<a href="#section-5.3-6.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.3-4.2">
-            <p id="section-5.3-4.2.1"><code>invalid_scope</code> or <code>invalid_target</code> when the grant remains usable but the requested scope or resource is the reason for the rejection.<a href="#section-5.3-4.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-5.3-6.2">
+            <p id="section-5.3-6.2.1"><code>invalid_scope</code> or <code>invalid_target</code> when the grant remains usable but the requested scope or resource is the reason for the rejection.<a href="#section-5.3-6.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.3-5">An AS with authoritative knowledge that a delegation has been revoked <span class="bcp14">SHOULD</span> refuse to issue a token that relies on it, including on continuation and refresh.  When AS policy requires a revocation check, the AS <span class="bcp14">MUST</span> make it wherever the delegation sits in the chain.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
-<p id="section-5.3-6">A new actor identifies the subject in either of these cases:<a href="#section-5.3-6" class="pilcrow">¶</a></p>
+<p id="section-5.3-7">An AS with authoritative knowledge that a delegation has been revoked <span class="bcp14">SHOULD</span> refuse to issue a token that relies on it, including on continuation and refresh.  When AS policy requires a revocation check, the AS <span class="bcp14">MUST</span> make it wherever the delegation sits in the chain.<a href="#section-5.3-7" class="pilcrow">¶</a></p>
+<p id="section-5.3-8">A new actor identifies the subject in either of these cases:<a href="#section-5.3-8" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-5.3-7.1">
-            <p id="section-5.3-7.1.1">its (<code>act.iss</code>, <code>act.sub</code>) equals the (<code>iss</code>, <code>sub</code>) of the input that establishes the subject, in a namespace in which that pair is unique; or<a href="#section-5.3-7.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-5.3-9.1">
+            <p id="section-5.3-9.1.1">its (<code>act.iss</code>, <code>act.sub</code>) equals the (<code>iss</code>, <code>sub</code>) of the input that establishes the subject, in a namespace in which that pair is unique; or<a href="#section-5.3-9.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.3-7.2">
-            <p id="section-5.3-7.2.1"><span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>, using any validated tenant context, establishes that the actor and the subject identify the same entity.<a href="#section-5.3-7.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-5.3-9.2">
+            <p id="section-5.3-9.2.1"><span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>, using any validated tenant context, establishes that the actor and the subject identify the same entity.<a href="#section-5.3-9.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.3-8">When a new actor identifies the subject, the AS <span class="bcp14">MUST</span> reject the request as an input-validation failure rather than issue a token with or without <code>act</code>.<a href="#section-5.3-8" class="pilcrow">¶</a></p>
+<p id="section-5.3-10">When a new actor identifies the subject, the AS <span class="bcp14">MUST</span> reject the request as an input-validation failure rather than issue a token with or without <code>act</code>.<a href="#section-5.3-10" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="determine-output-chain">
@@ -2319,7 +2320,7 @@ act-object = {
 <a href="#section-6.4" class="section-number selfRef">6.4. </a><a href="#name-presenter-transitions" class="section-name selfRef">Presenter Transitions</a>
         </h3>
 <p id="section-6.4-1">A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.<a href="#section-6.4-1" class="pilcrow">¶</a></p>
-<p id="section-6.4-2">For a non-delegated exchange, the AS applies <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> and local policy, and <span class="bcp14">MUST</span> verify the requester's proof of possession of any top-level binding of the <code>subject_token</code>.  Besides rejecting a request that fails a delegation requirement (<span><a href="#identifying-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-actor" class="auto internal xref">Section 5.2</a>)</span>), the AS <span class="bcp14">MAY</span> reject a non-delegated exchange with <code>actor_unauthorized</code> for other actor-policy reasons.<a href="#section-6.4-2" class="pilcrow">¶</a></p>
+<p id="section-6.4-2">For a non-delegated exchange, the AS applies <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> and local policy, and <span class="bcp14">MUST</span> verify the requester's proof of possession of any top-level binding of the <code>subject_token</code>.  Besides rejecting a request that fails a delegation requirement (<span><a href="#delegation-check" class="internal xref">Delegation Check</a> (<a href="#delegation-check" class="auto internal xref">Section 5.3</a>)</span>), the AS <span class="bcp14">MAY</span> reject a non-delegated exchange with <code>actor_unauthorized</code> for other actor-policy reasons.<a href="#section-6.4-2" class="pilcrow">¶</a></p>
 <p id="section-6.4-3">For a delegated exchange, the AS <span class="bcp14">MUST</span> apply exactly one of the following transitions, and <span class="bcp14">MUST</span> reject a request that meets none with <code>invalid_request</code>, except a request that <span><a href="#may-act" class="internal xref">Authorized Actor Claim</a> (<a href="#may-act" class="auto internal xref">Section 6.3</a>)</span> rejects with <code>actor_unauthorized</code>.  Continuation requires a <code>subject_token</code> whose type allows it and applies only when no new actor is established; rebind requires one whose type permits rebind (<span><a href="#subject-token-rules" class="internal xref">Subject Tokens</a> (<a href="#subject-token-rules" class="auto internal xref">Section 6.1</a>)</span>).<a href="#section-6.4-3" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-6.4-4.1">
@@ -3220,7 +3221,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &amp;scope=booking:create
 </pre><a href="#appendix-A.1-2" class="pilcrow">¶</a>
 </div>
-<p id="appendix-A.1-3">The enterprise AS issues an ID-JAG that names the assistant as actor and is bound to AgentJKT:<a href="#appendix-A.1-3" class="pilcrow">¶</a></p>
+<p id="appendix-A.1-3">The enterprise AS issues the following ID-JAG:<a href="#appendix-A.1-3" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="appendix-A.1-4">
 <pre>
 {
