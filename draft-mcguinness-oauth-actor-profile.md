@@ -370,7 +370,7 @@ A pair that the AS derives from a `client_id` MUST identify one actor across eve
 *  its client identifiers are unique only within a tenant, in which case the namespace is that tenant's; or
 *  a pair using its issuer identifier could equal the (`iss`, `sub`) of a different entity in a token it issues.
 
-An AS that needs such an identifier and has none MUST reject with `actor_unauthorized` a request that requires the client as actor.  A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
+An AS that needs such an identifier and has none MUST reject with `actor_unauthorized` a request that requires the client as actor.  Likewise, the AS MUST reject with `actor_unauthorized` a request that requires the client as actor when the client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}) and so cannot be `act.sub`.  A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
 
 When the AS knows that policy requires delegation for a client and operation, it MUST enforce that requirement across all grant types to which the policy applies.  The AS rejects a request that fails that requirement, including an otherwise valid JWT assertion grant without `act`, with `actor_unauthorized`; on the `refresh_token` grant, it uses the codes that [Delegation Check](#delegation-check) gives for the `refresh_token` grant.
 
@@ -1191,7 +1191,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Removed the `sub_profile` rules and `entity_profiles_supported`, and revised the values of the subject and requested token-type arrays of `actor_profile_token_exchange`.
 * Rewrote the processing as one issuance procedure for every grant, with each grant section defining only its inputs.
 * Applied the profile only where it is required or elected, and only to inputs that have a validation profile.
-* Rejected an actor that identifies the subject, and made client-based actor identifiers stable and unique across tenants.
+* Rejected an actor that identifies the subject, and made client-based actor identifiers stable, unique across tenants, and valid as `act.sub`.
 * Bound tokens only to a key established as the actor's, including on refresh from retained grant state, and required binding when it is requested and established.
 * Gave each subject token type its continuation, rebind, and scope-ceiling rules, with continuation before `may_act`.
 * Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, and separated issuer authority from local actor policy.
