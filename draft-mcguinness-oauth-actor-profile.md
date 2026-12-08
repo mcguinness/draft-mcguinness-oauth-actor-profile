@@ -332,7 +332,7 @@ Before reading any actor claim, the AS MUST validate the carrier token under the
 *  The outermost actor identifies the subject ([Actor Identity](#profile-invariants)).
 *  The chain exceeds the AS's depth limit ([Delegation Chains](#delegation-chains)).
 
-Trust in an issuer to assert actor pairs can come from federation metadata or trust-framework configuration for the `act.iss` context, such as {{OpenID.Federation}}, from pre-registered pairs or identifier forms, or from bilateral or local policy.
+Trust in an issuer to assert actor pairs can come from trust-framework configuration for the `act.iss` context, such as {{OpenID.Federation}}, or from bilateral or local policy.
 
 The AS validates a chain that it recorded for a refresh token it issued by validating that refresh token, and does not repeat the checks above for that chain.  Local policy determines whether the AS rechecks issuer trust and its current depth limit; [Refresh Token Grant](#refresh-token-grant) gives those rechecks and their errors.
 
