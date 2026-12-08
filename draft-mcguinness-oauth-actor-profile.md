@@ -970,7 +970,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &scope=booking:create
 ~~~
 
-The enterprise AS issues an ID-JAG that names the assistant as actor and is bound to AgentJKT:
+The enterprise AS issues the following ID-JAG:
 
 ~~~json
 {
