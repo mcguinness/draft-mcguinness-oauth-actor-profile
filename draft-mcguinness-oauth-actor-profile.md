@@ -460,7 +460,7 @@ A delegated JWT access token is a JWT access token {{RFC9068}} that carries a co
 
 # Token Exchange {#token-exchange-processing}
 
-This section applies to a Token Exchange request ({{RFC8693}}) when this profile applies ([Applicability](#applicability)).  The AS processes such a request as [Issuing a Delegated Token](#issuance) specifies, and the `subject_token` sets the scope ceiling ([Subject Tokens](#subject-token-rules)).  The AS MUST reject such a request with `invalid_request` if it presents a `subject_token` or `actor_token` of a type that the AS does not support under this section or a companion profile that it implements.  Other Token Exchange requests follow {{RFC8693}} and local policy.
+This section applies to a Token Exchange request ({{RFC8693}}) when this profile applies ([Applicability](#applicability)).  The AS processes such a request as [Issuing a Delegated Token](#issuance) specifies, and [Subject Tokens](#subject-token-rules) specifies any applicable scope ceiling.  The AS MUST reject such a request with `invalid_request` if it presents a `subject_token` or `actor_token` of a type that the AS does not support under this section or a companion profile that it implements.  Other Token Exchange requests follow {{RFC8693}} and local policy.
 
 If a request requires DPoP proofs for two different keys, the AS MUST reject it with `invalid_request` unless a companion profile that it implements defines how to convey and validate both.  A DPoP proof sent to the token endpoint does not need an `ath` claim, even when the request presents an access token as `subject_token` ({{Section 4.2 of RFC9449}}).
 
@@ -476,7 +476,7 @@ If a request requires DPoP proofs for two different keys, the AS MUST reject it 
 
 The AS MUST establish each item in the "Establishes" column, when present, from the validated token or, for a refresh token, from its trusted refresh-token state.  [Presenter Transitions](#token-exchange-presenter-model) defines continuation and rebind.
 
-The issued scope MUST NOT exceed the scope ceiling that the `subject_token` sets.  Across scope vocabularies, an issued scope is within the ceiling only when a mapping that local policy defines establishes that the permissions it grants are contained in the authority that the ceiling conveys.  The AS MUST reject the request with `invalid_scope` if it completes its evaluation without establishing the ceiling in the output's scope vocabulary, or if no scope remains before actor-based restrictions ([Delegation Check](#delegation-check)).  When the request and its input convey authority only through another mechanism, or when the `subject_token` sets no scope ceiling, the rules in this paragraph do not apply.
+The issued scope MUST NOT exceed any scope ceiling that the `subject_token` sets.  Across scope vocabularies, an issued scope is within the ceiling only when a mapping that local policy defines establishes that the permissions it grants are contained in the authority that the ceiling conveys.  The AS MUST reject the request with `invalid_scope` if no scope remains before actor-based restrictions ([Delegation Check](#delegation-check)), or if the `subject_token` sets a ceiling and the AS completes its evaluation without establishing it in the output's scope vocabulary.  When the request and its input convey authority only through another mechanism, the rules in this paragraph do not apply.
 
 ### JWT Assertion Grant {#jwt-assertion-grant-as-subject-token}
 
