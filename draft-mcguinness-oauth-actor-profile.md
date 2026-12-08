@@ -828,7 +828,7 @@ For each input type that it defines, including a `subject_token` type, an `actor
 *  its replay protection, or that it has none; and
 *  whether a proof of its binding also asks for a bound output.
 
-For each extension that it defines, a companion profile MUST also specify the items in that extension's row of the following table:
+For each extension it defines, a companion profile MUST also specify the items in every applicable row of the following table:
 
 | Extension | The companion profile specifies |
 |---|---|
