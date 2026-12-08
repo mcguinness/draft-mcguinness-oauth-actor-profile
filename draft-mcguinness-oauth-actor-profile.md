@@ -837,10 +837,6 @@ In a self-issued JWT assertion grant, the actor is the grant's issuer and assert
 
 An RS that evaluates only `sub` when `act` is present can let an actor exercise authority that it was never granted for that subject.  An RS that applies the actor check of [Validating a Delegated Request](#validating-delegated-requests) on some request paths but not others, including introspection-based paths, lets an attacker bypass its actor policy.  Clients can also overinterpret `actor_profile_required: true` when the paths a deployment documents differ from those it enforces.
 
-## Shared Client Registrations
-
-When actors that share one client registration do not each present an actor credential that names them ([Actor Tokens](#actor-tokens)), recipients cannot tell those actors apart.
-
 ## Subject Namespace Translation {#subject-namespace-translation}
 
 Trust to translate `sub` into another namespace is separate from trust to sign tokens.  A translated `sub` is authoritative only within the trust context of the issuer that translated it; equivalence to an upstream subject needs further evidence, such as a trust agreement or an identity-chaining mechanism.
