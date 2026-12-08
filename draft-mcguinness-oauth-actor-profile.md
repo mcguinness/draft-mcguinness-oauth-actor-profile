@@ -677,9 +677,8 @@ The RS MUST treat a token without a top-level `cnf` claim as a bearer token even
 The RS responds to a failed check as follows:
 
 *  For a token that fails step 1, 2, or 3, the RS MUST reject it with HTTP 401 and `invalid_token` ({{Section 3.1 of RFC6750}}), except that a DPoP proof failure follows {{Section 7 of RFC9449}}.
-*  If the token lacks a scope that the operation requires, the RS MUST respond with HTTP 403 and `insufficient_scope`.
-*  When the subject lacks the operation's authority, the RS rejects the request as it would a non-delegated request.
-*  When the token meets the operation's scope requirements, if any, and the subject has the operation's authority, but the actor check of step 4 concludes without establishing that the actor may exercise that authority, the RS MUST respond with HTTP 403 and `actor_unauthorized`, not `insufficient_scope`.
+*  If the token lacks a required scope or the subject lacks authority for the operation, the RS rejects the request as it would a non-delegated request.
+*  When the token meets the operation's scope requirements, if any, and the subject has the operation's authority, but the actor check of step 4 concludes without establishing that the actor may exercise that authority, the RS MUST respond with HTTP 403 and `actor_unauthorized`.
 *  A temporary failure that prevents a check from reaching a decision is a server error (HTTP 5xx), so that the client can retry.
 
 Outside its trust domain, the RS MUST NOT reveal actor-specific reasons for a rejection beyond the error code, including in `error_description`.
@@ -1186,7 +1185,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Gave each subject token type its continuation, rebind, and scope-ceiling rules, with continuation before `may_act`, and limited a delegated token's authority to what the outermost actor may exercise for the subject.
 * Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, separated issuer authority from local actor policy, and left repeated use of an assertion in non-delegated exchanges to its grant profile.
 * Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.
-* Required the resource server's (subject, actor) check for every request accepted as delegated.
+* Required the resource server to authorize the subject and outermost actor for delegated access, and left ordinary scope and subject denials to the resource's existing rules.
 * Gave more rejections an error code, kept error precedence only where it changes the client's remedy, and specified how client-authentication failures and temporary failures affect error selection.
 * Widened the companion extension points, and allowed copying an unrecognized claim into an issued token only under a defined propagation rule.
 
