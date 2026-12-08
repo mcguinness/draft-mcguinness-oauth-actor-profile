@@ -629,6 +629,8 @@ An assertion is pre-chained when its actor object contains a nested `act`, or wh
 
 ## Grant Binding and Replay {#grant-binding-replay}
 
+### Binding {#grant-binding}
+
 When the grant profile or local policy requires a DPoP- or mTLS-bound grant, the assertion MUST carry `cnf.jkt` or `cnf.x5t#S256`, respectively; otherwise, the AS rejects the request with `invalid_grant`.
 
 When an assertion carries a top-level `cnf`, the AS MUST verify the request's proof of possession against the `cnf` member as the issuer set it, using a confirmation method that the member identifies and that applies to the grant type in use, and MUST NOT substitute a locally registered key or certificate.  If no such method applies, the AS MUST reject the assertion as an input-validation failure.  The AS MUST reject a request whose required proof is missing or does not match: with `invalid_grant` for a mismatch and with the missing-proof error of [Token Endpoint Errors](#actor-profile-error-responses) for a missing proof.
@@ -636,6 +638,8 @@ When an assertion carries a top-level `cnf`, the AS MUST verify the request's pr
 On direct `jwt-dpop` redemption, a DPoP proof that the AS validates against the assertion's `cnf.jkt` also asks for an access token bound to that key ([Presenter Binding](#delegated-pop-validation)).  For an assertion without a top-level `cnf`, a request that asks for binding on direct redemption, in any of the ways that [Presenter Binding](#delegated-pop-validation) lists, also requires it, so it fails with `invalid_request` unless the AS has independent evidence that the key is the actor's.
 
 Because a certificate-bound assertion is redeemed with `jwt-bearer` ({{Section 9.11.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}), an issuer SHOULD issue one only for an AS that it knows, for example from a trust agreement or explicit configuration, enforces the assertion's certificate binding on every enabled path that accepts the assertion.  Support for mTLS client authentication alone does not show that.
+
+### Replay {#grant-replay}
 
 An assertion is single-use, even when it is an ID-JAG that {{Section 4.4.4 of I-D.ietf-oauth-identity-assertion-authz-grant}} would let a client re-submit, if either of the following holds:
 
