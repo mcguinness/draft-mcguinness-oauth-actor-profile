@@ -476,7 +476,7 @@ These scope rules apply unless the request and its input convey authority only t
 
 A JWT assertion grant uses `subject_token_type=urn:ietf:params:oauth:token-type:jwt` or a type that its grant profile defines, such as `urn:ietf:params:oauth:token-type:id-jag`.  The AS validates it as [JWT Assertion Grants](#jwt-assertion-grants) specifies, including its issuer check, with the Token Exchange error codes ([Token Endpoint Errors](#actor-profile-error-responses)).  The grant profile's redemption rules also apply, including on rebind.
 
-For an ID-JAG, the AS applies {{Section 4.4.1 of ID-JAG}}.  If it declines a requested `resource` that the ID-JAG permits, it returns `invalid_target`.  For other conditions that {{Section 4.4.3 of ID-JAG}} maps to `invalid_grant` or `access_denied`, the AS returns `invalid_request`.
+For an ID-JAG, the AS applies {{Section 4.4.1 of ID-JAG}}.  If the AS rejects the exchange because it declines a requested `resource` that the ID-JAG permits, it returns `invalid_target`.  For other conditions that {{Section 4.4.3 of ID-JAG}} maps to `invalid_grant` or `access_denied`, the AS returns `invalid_request`.
 
 ### JWT Access Token {#jwt-access-token-as-subject-token}
 
@@ -654,10 +654,10 @@ An RS evaluates a JWT access token as delegated when the token carries `act` or 
 
 When it evaluates a token as delegated, the RS MUST:
 
-1.  Validate the token under {{Section 4 of RFC9068}}, and `nbf`, when present, under {{RFC7519}}.  Validate a `cnf.jkt` binding under {{Section 7 of RFC9449}} and a `cnf.x5t#S256` binding under {{Section 3 of RFC8705}}.  Verify that the issuer is trusted for the claims that the token carries.  For a conforming outermost actor, that includes its (`act.iss`, `act.sub`) pair ([Validating an Inbound Chain](#validate-inbound-chain)); for an actor object processed under local rules, local policy decides that trust.
+1.  Validate the token under {{Section 4 of RFC9068}}, and `nbf`, when present, under {{RFC7519}}.  Validate a `cnf.jkt` binding under {{Section 7 of RFC9449}} and a `cnf.x5t#S256` binding under {{Section 3 of RFC8705}}.  Verify that the issuer is trusted for the claims that the token carries.  For an outermost actor whose `iss` and `sub` are valid StringOrURI values, that includes its (`act.iss`, `act.sub`) pair ([Validating an Inbound Chain](#validate-inbound-chain)); for an actor object processed under local rules, local policy decides that trust.
 2.  Reject a token without `act` or with more visible hops than the RS's depth limit, and apply the completeness and total-depth rules of [Delegation Chains](#delegation-chains) that the RS's policy requires.  Where conformance is required ([Applicability](#applicability)), apply [Actor Object](#actor-object-structure) to every visible actor object; otherwise, the RS MAY process a nonconforming `act` under local rules without inferring semantics for absent claims.
-3.  Reject the token if a conforming outermost actor identifies the subject ([Actor Identity](#profile-invariants)).
-4.  For a conforming outermost actor, establish that the subject has authority for the operation and that the outermost actor, identified by its (`act.iss`, `act.sub`) pair, may exercise that authority for the subject.  The RS can base the actor check on a delegation registered for that pair, or on the token's `scope` when it trusts the issuer to grant that scope for the subject and actor together.  When local policy expects `client_id` or `azp` to identify the actor, the actor check includes [Identifier Reconciliation](#identifier-reconciliation).
+3.  Reject the token if an outermost actor with that pair identifies the subject ([Actor Identity](#profile-invariants)).
+4.  For an outermost actor with that pair, establish that the subject has authority for the operation and that the outermost actor, identified by that pair, may exercise that authority for the subject.  The RS can base the actor check on a delegation authorizing that actor for that subject, or on the token's `scope` when it trusts the issuer to grant that scope for the subject and actor together.  When local policy expects `client_id` or `azp` to identify the actor, the actor check includes [Identifier Reconciliation](#identifier-reconciliation).
 
 A DPoP proof alone does not establish a sender constraint for a token without a top-level `cnf`.  When the request uses the DPoP authentication scheme, the RS applies {{Section 7.1 of RFC9449}}.  A token whose `cnf` carries only confirmation methods that the RS does not support fails validation.
 
@@ -731,7 +731,7 @@ When a required proof is missing, the AS uses `invalid_grant` on direct redempti
 *  the ID-JAG carries `cnf.jkt` ({{Section 9.11.1.2.2 of ID-JAG}}); or
 *  the ID-JAG carries no `cnf`, and binding is required ({{Sections 9.11.1.2.4 and 9.11.2.2 of ID-JAG}}).
 
-Otherwise, a missing DPoP proof uses `invalid_dpop_proof`, or `use_dpop_nonce` with a `DPoP-Nonce` header when a nonce is required, on every grant type, including `jwt-dpop` ({{Section 5 of JWT-DPOP-GRANT}}).  Any other missing required proof, including one that [Presenter Binding](#delegated-pop-validation) identifies, uses the missing-proof code that its mechanism defines, if any, and is otherwise an input-validation failure.
+Otherwise, when a DPoP proof is required and is missing, the AS uses `invalid_dpop_proof`, or `use_dpop_nonce` with a `DPoP-Nonce` header when a nonce is required, on every grant type, including `jwt-dpop` ({{Section 5 of JWT-DPOP-GRANT}}).  When binding is required without a particular mechanism, and the request uses none of the mechanisms that the AS accepts, the AS uses `invalid_request`.  Any other missing required proof, including one that [Presenter Binding](#delegated-pop-validation) identifies, uses the missing-proof code that its mechanism defines, if any, and is otherwise an input-validation failure.
 
 When a proof is present but invalid, the AS uses its mechanism's code, such as `invalid_dpop_proof`, or `use_dpop_nonce` for a nonce challenge ({{Sections 5 and 8 of RFC9449}}); if the mechanism defines none, the failure is an input-validation failure.  A valid proof whose key does not match the binding that it is meant to prove is an input-validation failure.
 
