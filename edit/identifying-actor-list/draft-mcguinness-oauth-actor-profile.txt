@@ -17,12 +17,10 @@ Abstract
    OAuth JSON Web Token (JWT) assertion grants and JWT access tokens.
    It profiles the act claim defined by OAuth 2.0 Token Exchange and
    requires issuer-scoped actor identifiers.  It specifies how an actor
-   is established and authorized; how the delegation chain propagates
-   through Token Exchange, JWT assertion grants, and refresh; how the
-   actor relates to a sender-constrained presenter; and how resource
-   servers validate delegated requests.  With these rules, issuers and
-   resource servers in different trust domains interpret delegated
-   actors consistently.
+   is established and authorized and how the delegation chain propagates
+   through Token Exchange, JWT assertion grants, and refresh.  It also
+   specifies how the actor relates to a sender-constrained presenter and
+   how resource servers validate delegated requests.
 
 About This Document
 
@@ -76,7 +74,7 @@ Copyright Notice
 Table of Contents
 
    1.  Introduction
-     1.1.  Relationship to Related Work
+     1.1.  Related Work
    2.  Conventions and Definitions
    3.  Applicability
    4.  Actor Representation
@@ -247,7 +245,7 @@ Table of Contents
    (Appendix B) gives a shorter flow with a resource server decision and
    a refresh.
 
-1.1.  Relationship to Related Work
+1.1.  Related Work
 
    Identity Chaining [I-D.ietf-oauth-identity-chaining] propagates
    subject identity across trust domains and can be combined with this
@@ -269,8 +267,6 @@ Table of Contents
    This document uses the OAuth terminology defined in [RFC6749] and
    [RFC8693].  AS and RS denote authorization server and resource
    server.
-
-   This document uses the following terms:
 
    Actor:  A party that acts for the subject.  A delegated token
       identifies the current actor in its top-level act object and any
@@ -310,8 +306,7 @@ Table of Contents
    Examples are illustrative and can omit claims, parameters, or
    validation steps unrelated to this profile.  This document names
    nested claims by dot path: act.sub is the sub member of the act
-   object, and act.act.sub is the sub member of the act object nested
-   within it.
+   object.
 
 3.  Applicability
 
@@ -326,12 +321,11 @@ Table of Contents
 
    An issuer can also elect the profile from its configuration, for
    example for a grant profile, an endpoint, or a resource, before it
-   validates the request.  The shape of an inbound act claim, which can
-   also carry iss under Section 4.1 of [RFC8693], does not make that
-   election.  This profile applies to a request when conformance is
-   required for it or the issuer elects it; otherwise, the issuer
-   processes the request under the applicable grant and token
-   specifications, even if an input carries act.
+   validates the request.  This profile applies to a request when
+   conformance is required for it or the issuer elects it; otherwise,
+   the issuer processes the request under the applicable grant and token
+   specifications, even if an input carries act, with or without iss
+   (Section 4.1 of [RFC8693]).
 
    This document covers the following credentials; companion profiles
    can add others (Extension Points (Section 12)).  An AS need not
@@ -361,9 +355,9 @@ Table of Contents
    with the following members:
 
    act-object = {
-     "sub"   : StringOrURI,      ; REQUIRED
-     "iss"   : StringOrURI,      ; REQUIRED
-     ? "act" : act-object,       ; OPTIONAL
+     "sub"   : StringOrURI,
+     "iss"   : StringOrURI,
+     ? "act" : act-object,
      * StringOrURI => any        ; extension members
    }
 
@@ -435,10 +429,8 @@ Table of Contents
       tenant context, establishes that the actor and the subject
       identify the same entity.
 
-   A token whose outermost actor identifies the subject does not
-   represent delegation; Validating an Inbound Chain (Section 5.1),
-   Constructing the Issued Chain (Section 5.4), and Validating a
-   Delegated Request (Section 9.1) reject it.
+   A token whose outermost actor identifies the subject cannot represent
+   delegation.
 
    A recipient MUST NOT infer delegation from client_id, azp, or other
    client identity alone.  When act is present, an implementation MUST
@@ -494,7 +486,11 @@ Table of Contents
 
    Implementations MUST set and enforce a local maximum on the number of
    visible hops (the depth limit), and can also require a complete chain
-   or limit total depth.  A chain passes:
+   or limit total depth.  For a chain that the AS recorded for a refresh
+   token it issued, local policy determines whether the AS rechecks the
+   chain's visible hops against its current depth limit (Refresh Token
+   Grant (Section 8.2)); the other policies still apply.  A chain
+   passes:
 
    *  the depth limit when its visible hops are within it, even when the
       chain is known to be incomplete;
@@ -507,10 +503,7 @@ Table of Contents
       depth, including every hidden actor, is within the limit.
 
    An implementation MUST reject a chain that fails any of these
-   policies that it applies.  For a chain that the AS recorded for a
-   refresh token it issued, local policy determines whether the AS
-   rechecks the chain's visible hops against its current depth limit
-   (Refresh Token Grant (Section 8.2)); the other policies still apply.
+   policies that it applies.
 
    Depth 1 is the interoperable minimum.  On a path configured to extend
    an inherited chain, an issuer MUST NOT reject an otherwise permitted
@@ -554,6 +547,7 @@ Table of Contents
 
    That profile or agreement also defines how introspection responses
    report the omission and how recipients process an incomplete chain.
+
    If an issuer knows that a chain is incomplete and either condition
    above fails for the existing omission, the issuer MUST reject a
    request to carry forward, extend, or refresh that chain.  The grant
