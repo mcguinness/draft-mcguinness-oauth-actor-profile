@@ -480,7 +480,7 @@ If a request requires DPoP proofs for two different keys, the AS MUST reject it 
 |---|---|---|---|---|
 | JWT assertion grant | `sub`, top-level `cnf`, `act` | Allowed | Prohibited if bound; otherwise allowed | Its `scope` claim when present, otherwise what its direct redemption would authorize |
 | JWT access token | `sub`, top-level `cnf`, `act` | Allowed | Supersedes its binding | Its effective scope |
-| ID Token | `sub` only | Not allowed | Allowed; no binding | The subject's authority under local policy, further limited to the `actor_token`'s scope when that token carries one |
+| ID Token | `sub` only | Not allowed | Allowed; the ID Token has no binding | The subject's authority under local policy, further limited to the `actor_token`'s scope when that token carries one |
 | Refresh token | `sub`, recorded chain | Not allowed | Requires proof of its binding | Its authorized scope |
 {: title="Subject Token Rules by Type"}
 
