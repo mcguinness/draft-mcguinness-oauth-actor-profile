@@ -1256,6 +1256,14 @@ svg {
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.3">
                 <p id="section-toc.1-1.7.2.3.1"><a href="#section-7.3" class="auto internal xref">7.3</a>.  <a href="#name-grant-binding-and-replay" class="internal xref">Grant Binding and Replay</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.3.2.1">
+                    <p id="section-toc.1-1.7.2.3.2.1.1"><a href="#section-7.3.1" class="auto internal xref">7.3.1</a>.  <a href="#name-binding" class="internal xref">Binding</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.3.2.2">
+                    <p id="section-toc.1-1.7.2.3.2.2.1"><a href="#section-7.3.2" class="auto internal xref">7.3.2</a>.  <a href="#name-replay" class="internal xref">Replay</a></p>
+</li>
+                </ul>
 </li>
             </ul>
 </li>
@@ -1926,27 +1934,28 @@ act-object = {
         <h3 id="name-delegation-check">
 <a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-delegation-check" class="section-name selfRef">Delegation Check</a>
         </h3>
-<p id="section-5.3-1">When the request establishes a new actor, the AS <span class="bcp14">MUST</span> confirm under local policy that the actor is authorized to act for the subject.  When the request carries a chain forward, the AS <span class="bcp14">SHOULD</span> evaluate the preserved relationship.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
-<p id="section-5.3-2">The AS <span class="bcp14">MUST</span> reject the request if local policy prohibits the relationship or a required check does not establish it.  It uses <code>actor_unauthorized</code>, or a server error (<span><a href="#actor-profile-error-responses" class="internal xref">Token Endpoint Errors</a> (<a href="#actor-profile-error-responses" class="auto internal xref">Section 10</a>)</span>) when a temporary failure prevented a required check from completing.  On the <code>refresh_token</code> grant, the AS uses the following in place of <code>actor_unauthorized</code>, including for a delegation requirement that the request fails (<span><a href="#identifying-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-actor" class="auto internal xref">Section 5.2</a>)</span>):<a href="#section-5.3-2" class="pilcrow">¶</a></p>
+<p id="section-5.3-1">When the request establishes a new actor, the AS <span class="bcp14">MUST</span> confirm under local policy that the actor is authorized to act for the subject.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
+<p id="section-5.3-2">When the request carries a chain forward, the AS <span class="bcp14">SHOULD</span> evaluate the preserved relationship.<a href="#section-5.3-2" class="pilcrow">¶</a></p>
+<p id="section-5.3-3">The AS <span class="bcp14">MUST</span> reject the request if local policy prohibits the relationship or a required check does not establish it.  It uses <code>actor_unauthorized</code>, or a server error (<span><a href="#actor-profile-error-responses" class="internal xref">Token Endpoint Errors</a> (<a href="#actor-profile-error-responses" class="auto internal xref">Section 10</a>)</span>) when a temporary failure prevented a required check from completing.  On the <code>refresh_token</code> grant, the AS uses the following in place of <code>actor_unauthorized</code>, including for a delegation requirement that the request fails (<span><a href="#identifying-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-actor" class="auto internal xref">Section 5.2</a>)</span>):<a href="#section-5.3-3" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-5.3-3.1">
-            <p id="section-5.3-3.1.1"><code>invalid_grant</code> when no refresh under that grant can succeed for that reason, for example because a delegation or policy rule on which the grant depends has been revoked or removed, or because a delegation requirement covers every resource and scope that the grant authorizes; or<a href="#section-5.3-3.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-5.3-4.1">
+            <p id="section-5.3-4.1.1"><code>invalid_grant</code> when no refresh under that grant can succeed for that reason, for example because a delegation or policy rule on which the grant depends has been revoked or removed, or because a delegation requirement covers every resource and scope that the grant authorizes; or<a href="#section-5.3-4.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.3-3.2">
-            <p id="section-5.3-3.2.1"><code>invalid_scope</code> or <code>invalid_target</code> when the grant remains usable but the requested scope or resource is the reason for the rejection.<a href="#section-5.3-3.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-5.3-4.2">
+            <p id="section-5.3-4.2.1"><code>invalid_scope</code> or <code>invalid_target</code> when the grant remains usable but the requested scope or resource is the reason for the rejection.<a href="#section-5.3-4.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.3-4">An AS with authoritative knowledge that a delegation has been revoked <span class="bcp14">SHOULD</span> refuse to issue a token that relies on it, including on continuation and refresh.  When AS policy requires a revocation check, the AS <span class="bcp14">MUST</span> make it wherever the delegation sits in the chain.<a href="#section-5.3-4" class="pilcrow">¶</a></p>
-<p id="section-5.3-5">A new actor identifies the subject in either of these cases:<a href="#section-5.3-5" class="pilcrow">¶</a></p>
+<p id="section-5.3-5">An AS with authoritative knowledge that a delegation has been revoked <span class="bcp14">SHOULD</span> refuse to issue a token that relies on it, including on continuation and refresh.  When AS policy requires a revocation check, the AS <span class="bcp14">MUST</span> make it wherever the delegation sits in the chain.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
+<p id="section-5.3-6">A new actor identifies the subject in either of these cases:<a href="#section-5.3-6" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-5.3-6.1">
-            <p id="section-5.3-6.1.1">its (<code>act.iss</code>, <code>act.sub</code>) equals the (<code>iss</code>, <code>sub</code>) of the input that establishes the subject, in a namespace in which that pair is unique; or<a href="#section-5.3-6.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-5.3-7.1">
+            <p id="section-5.3-7.1.1">its (<code>act.iss</code>, <code>act.sub</code>) equals the (<code>iss</code>, <code>sub</code>) of the input that establishes the subject, in a namespace in which that pair is unique; or<a href="#section-5.3-7.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-5.3-6.2">
-            <p id="section-5.3-6.2.1"><span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>, using any validated tenant context, establishes that the actor and the subject identify the same entity.<a href="#section-5.3-6.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-5.3-7.2">
+            <p id="section-5.3-7.2.1"><span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>, using any validated tenant context, establishes that the actor and the subject identify the same entity.<a href="#section-5.3-7.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.3-7">When a new actor identifies the subject, the AS <span class="bcp14">MUST</span> reject the request as an input-validation failure rather than issue a token with or without <code>act</code>.<a href="#section-5.3-7" class="pilcrow">¶</a></p>
+<p id="section-5.3-8">When a new actor identifies the subject, the AS <span class="bcp14">MUST</span> reject the request as an input-validation failure rather than issue a token with or without <code>act</code>.<a href="#section-5.3-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="determine-output-chain">
@@ -2390,20 +2399,34 @@ A DPoP proof whose key matches only the <code>subject_token</code>'s binding doe
         <h3 id="name-grant-binding-and-replay">
 <a href="#section-7.3" class="section-number selfRef">7.3. </a><a href="#name-grant-binding-and-replay" class="section-name selfRef">Grant Binding and Replay</a>
         </h3>
-<p id="section-7.3-1">When the grant profile or local policy requires a DPoP- or mTLS-bound grant, the assertion <span class="bcp14">MUST</span> carry <code>cnf.jkt</code> or <code>cnf.x5t#S256</code>, respectively; otherwise, the AS rejects the request with <code>invalid_grant</code>.<a href="#section-7.3-1" class="pilcrow">¶</a></p>
-<p id="section-7.3-2">When an assertion carries a top-level <code>cnf</code>, the AS <span class="bcp14">MUST</span> verify the request's proof of possession against the <code>cnf</code> member as the issuer set it, using a confirmation method that the member identifies and that applies to the grant type in use, and <span class="bcp14">MUST NOT</span> substitute a locally registered key or certificate.  If no such method applies, the AS <span class="bcp14">MUST</span> reject the assertion as an input-validation failure.  The AS <span class="bcp14">MUST</span> reject a request whose required proof is missing or does not match: with <code>invalid_grant</code> for a mismatch and with the missing-proof error of <span><a href="#actor-profile-error-responses" class="internal xref">Token Endpoint Errors</a> (<a href="#actor-profile-error-responses" class="auto internal xref">Section 10</a>)</span> for a missing proof.<a href="#section-7.3-2" class="pilcrow">¶</a></p>
-<p id="section-7.3-3">On direct <code>jwt-dpop</code> redemption, a DPoP proof that the AS validates against the assertion's <code>cnf.jkt</code> also asks for an access token bound to that key (<span><a href="#delegated-pop-validation" class="internal xref">Presenter Binding</a> (<a href="#delegated-pop-validation" class="auto internal xref">Section 5.5</a>)</span>).  For an assertion without a top-level <code>cnf</code>, a request that asks for binding on direct redemption, in any of the ways that <span><a href="#delegated-pop-validation" class="internal xref">Presenter Binding</a> (<a href="#delegated-pop-validation" class="auto internal xref">Section 5.5</a>)</span> lists, also requires it, so it fails with <code>invalid_request</code> unless the AS has independent evidence that the key is the actor's.<a href="#section-7.3-3" class="pilcrow">¶</a></p>
-<p id="section-7.3-4">Because a certificate-bound assertion is redeemed with <code>jwt-bearer</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-9.11.2.2" class="relref">Section 9.11.2.2</a> of [<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>), an issuer <span class="bcp14">SHOULD</span> issue one only for an AS that it knows, for example from a trust agreement or explicit configuration, enforces the assertion's certificate binding on every enabled path that accepts the assertion.  Support for mTLS client authentication alone does not show that.<a href="#section-7.3-4" class="pilcrow">¶</a></p>
-<p id="section-7.3-5">An assertion is single-use, even when it is an ID-JAG that <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.4.4" class="relref">Section 4.4.4</a> of [<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> would let a client re-submit, if either of the following holds:<a href="#section-7.3-5" class="pilcrow">¶</a></p>
+<div id="grant-binding">
+<section id="section-7.3.1">
+          <h4 id="name-binding">
+<a href="#section-7.3.1" class="section-number selfRef">7.3.1. </a><a href="#name-binding" class="section-name selfRef">Binding</a>
+          </h4>
+<p id="section-7.3.1-1">When the grant profile or local policy requires a DPoP- or mTLS-bound grant, the assertion <span class="bcp14">MUST</span> carry <code>cnf.jkt</code> or <code>cnf.x5t#S256</code>, respectively; otherwise, the AS rejects the request with <code>invalid_grant</code>.<a href="#section-7.3.1-1" class="pilcrow">¶</a></p>
+<p id="section-7.3.1-2">When an assertion carries a top-level <code>cnf</code>, the AS <span class="bcp14">MUST</span> verify the request's proof of possession against the <code>cnf</code> member as the issuer set it, using a confirmation method that the member identifies and that applies to the grant type in use, and <span class="bcp14">MUST NOT</span> substitute a locally registered key or certificate.  If no such method applies, the AS <span class="bcp14">MUST</span> reject the assertion as an input-validation failure.  The AS <span class="bcp14">MUST</span> reject a request whose required proof is missing or does not match: with <code>invalid_grant</code> for a mismatch and with the missing-proof error of <span><a href="#actor-profile-error-responses" class="internal xref">Token Endpoint Errors</a> (<a href="#actor-profile-error-responses" class="auto internal xref">Section 10</a>)</span> for a missing proof.<a href="#section-7.3.1-2" class="pilcrow">¶</a></p>
+<p id="section-7.3.1-3">On direct <code>jwt-dpop</code> redemption, a DPoP proof that the AS validates against the assertion's <code>cnf.jkt</code> also asks for an access token bound to that key (<span><a href="#delegated-pop-validation" class="internal xref">Presenter Binding</a> (<a href="#delegated-pop-validation" class="auto internal xref">Section 5.5</a>)</span>).  For an assertion without a top-level <code>cnf</code>, a request that asks for binding on direct redemption, in any of the ways that <span><a href="#delegated-pop-validation" class="internal xref">Presenter Binding</a> (<a href="#delegated-pop-validation" class="auto internal xref">Section 5.5</a>)</span> lists, also requires it, so it fails with <code>invalid_request</code> unless the AS has independent evidence that the key is the actor's.<a href="#section-7.3.1-3" class="pilcrow">¶</a></p>
+<p id="section-7.3.1-4">Because a certificate-bound assertion is redeemed with <code>jwt-bearer</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-9.11.2.2" class="relref">Section 9.11.2.2</a> of [<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span>), an issuer <span class="bcp14">SHOULD</span> issue one only for an AS that it knows, for example from a trust agreement or explicit configuration, enforces the assertion's certificate binding on every enabled path that accepts the assertion.  Support for mTLS client authentication alone does not show that.<a href="#section-7.3.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="grant-replay">
+<section id="section-7.3.2">
+          <h4 id="name-replay">
+<a href="#section-7.3.2" class="section-number selfRef">7.3.2. </a><a href="#name-replay" class="section-name selfRef">Replay</a>
+          </h4>
+<p id="section-7.3.2-1">An assertion is single-use, even when it is an ID-JAG that <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.4.4" class="relref">Section 4.4.4</a> of [<a href="#I-D.ietf-oauth-identity-assertion-authz-grant" class="cite xref">I-D.ietf-oauth-identity-assertion-authz-grant</a>]</span> would let a client re-submit, if either of the following holds:<a href="#section-7.3.2-1" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-7.3-6.1">
-            <p id="section-7.3-6.1.1">the AS does not validate the request's proof against the assertion's top-level <code>cnf</code> (a proof used only for client authentication or to bind the issued token does not count); or<a href="#section-7.3-6.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-7.3.2-2.1">
+              <p id="section-7.3.2-2.1.1">the AS does not validate the request's proof against the assertion's top-level <code>cnf</code> (a proof used only for client authentication or to bind the issued token does not count); or<a href="#section-7.3.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-7.3-6.2">
-            <p id="section-7.3-6.2.1">it is self-issued, and the specification that enables it does not expressly permit repeated redemption; local policy that enables self-issued grants does not by itself permit it.<a href="#section-7.3-6.2.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-7.3.2-2.2">
+              <p id="section-7.3.2-2.2.1">it is self-issued, and the specification that enables it does not expressly permit repeated redemption; local policy that enables self-issued grants does not by itself permit it.<a href="#section-7.3.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
-        </ul>
-<p id="section-7.3-7">The AS consumes an assertion's validated (<code>iss</code>, <code>jti</code>) pair when it issues a token for that assertion; a request that fails does not consume the pair, and concurrent requests cannot both consume a single-use pair.  While a single-use assertion remains acceptable, including any allowed clock skew, the AS <span class="bcp14">MUST</span> reject it with <code>invalid_grant</code> if it has already consumed its pair.  Any other assertion remains subject to the grant profile's single-use rules; a validated proof of possession does not by itself permit repeated redemption.<a href="#section-7.3-7" class="pilcrow">¶</a></p>
+          </ul>
+<p id="section-7.3.2-3">The AS consumes an assertion's validated (<code>iss</code>, <code>jti</code>) pair when it issues a token for that assertion; a request that fails does not consume the pair, and concurrent requests cannot both consume a single-use pair.  While a single-use assertion remains acceptable, including any allowed clock skew, the AS <span class="bcp14">MUST</span> reject it with <code>invalid_grant</code> if it has already consumed its pair.  Any other assertion remains subject to the grant profile's single-use rules; a validated proof of possession does not by itself permit repeated redemption.<a href="#section-7.3.2-3" class="pilcrow">¶</a></p>
+</section>
+</div>
 </section>
 </div>
 </section>

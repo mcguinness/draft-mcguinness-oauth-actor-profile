@@ -106,6 +106,8 @@ Table of Contents
      7.1.  Validating the Assertion
      7.2.  Delegation in the Assertion
      7.3.  Grant Binding and Replay
+       7.3.1.  Binding
+       7.3.2.  Replay
    8.  Authorization Code and Refresh Token Grants
      8.1.  Authorization Code Grant
      8.2.  Refresh Token Grant
@@ -732,6 +734,7 @@ Table of Contents
 
    When the request establishes a new actor, the AS MUST confirm under
    local policy that the actor is authorized to act for the subject.
+
    When the request carries a chain forward, the AS SHOULD evaluate the
    preserved relationship.
 
@@ -1414,6 +1417,8 @@ Table of Contents
 
 7.3.  Grant Binding and Replay
 
+7.3.1.  Binding
+
    When the grant profile or local policy requires a DPoP- or mTLS-bound
    grant, the assertion MUST carry cnf.jkt or cnf.x5t#S256,
    respectively; otherwise, the AS rejects the request with
@@ -1444,6 +1449,8 @@ Table of Contents
    agreement or explicit configuration, enforces the assertion's
    certificate binding on every enabled path that accepts the assertion.
    Support for mTLS client authentication alone does not show that.
+
+7.3.2.  Replay
 
    An assertion is single-use, even when it is an ID-JAG that
    Section 4.4.4 of [I-D.ietf-oauth-identity-assertion-authz-grant]
