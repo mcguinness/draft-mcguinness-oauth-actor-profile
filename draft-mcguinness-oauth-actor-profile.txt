@@ -2469,16 +2469,15 @@ Document History
 
    *  Narrowed the base to actor representation, chain propagation,
       presenter binding, and resource server validation, and left multi-
-      target Token Exchange requests to the underlying specifications;
-      Transaction Tokens, the TTS, and workload credentials move to a
-      companion profile.
+      target Token Exchange requests to the underlying specifications.
 
-   *  Removed the sub_profile rules and entity_profiles_supported, and
-      revised the values of the subject and requested token-type arrays
-      of actor_profile_token_exchange.
+   *  Removed the Transaction Token and TTS rules, workload credentials,
+      sub_profile, and entity_profiles_supported, and updated the token-
+      type values of actor_profile_token_exchange to match.
 
    *  Rewrote the processing as one issuance procedure for every grant,
-      with each grant section defining only its inputs.
+      with each grant section defining only its inputs, and removed the
+      deployment and capability-signaling guidance.
 
    *  Applied the profile only where it is required or elected, and only
       to inputs that have a validation profile.
@@ -2492,14 +2491,17 @@ Document History
       is requested and established.
 
    *  Gave each subject token type its continuation, rebind, and scope-
-      ceiling rules, with continuation before may_act, and limited a
-      delegated token's authority to what the outermost actor may
-      exercise for the subject.
+      ceiling rules, with continuation before may_act.
+
+   *  Limited a delegated token's authority to what the outermost actor
+      may exercise for the subject.
 
    *  Added a redeemer check for unbound assertion grants and a proof
-      requirement for bound ones, separated issuer authority from local
-      actor policy, and limited the profile's jti requirement for
-      incoming assertions and its replay restriction to delegated uses.
+      requirement for bound ones, and separated issuer authority from
+      local actor policy.
+
+   *  Limited the profile's jti requirement for incoming assertions and
+      its replay restriction to delegated uses.
 
    *  Required positive evidence of chain completeness, and treated a
       recorded refresh chain as grant state.

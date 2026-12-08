@@ -3471,13 +3471,13 @@ Cache-Control: no-store
 <p id="appendix-D-2">-03<a href="#appendix-D-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-D-3.1">
-          <p id="appendix-D-3.1.1">Narrowed the base to actor representation, chain propagation, presenter binding, and resource server validation, and left multi-target Token Exchange requests to the underlying specifications; Transaction Tokens, the TTS, and workload credentials move to a companion profile.<a href="#appendix-D-3.1.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.1.1">Narrowed the base to actor representation, chain propagation, presenter binding, and resource server validation, and left multi-target Token Exchange requests to the underlying specifications.<a href="#appendix-D-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.2">
-          <p id="appendix-D-3.2.1">Removed the <code>sub_profile</code> rules and <code>entity_profiles_supported</code>, and revised the values of the subject and requested token-type arrays of <code>actor_profile_token_exchange</code>.<a href="#appendix-D-3.2.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.2.1">Removed the Transaction Token and TTS rules, workload credentials, <code>sub_profile</code>, and <code>entity_profiles_supported</code>, and updated the token-type values of <code>actor_profile_token_exchange</code> to match.<a href="#appendix-D-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.3">
-          <p id="appendix-D-3.3.1">Rewrote the processing as one issuance procedure for every grant, with each grant section defining only its inputs.<a href="#appendix-D-3.3.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.3.1">Rewrote the processing as one issuance procedure for every grant, with each grant section defining only its inputs, and removed the deployment and capability-signaling guidance.<a href="#appendix-D-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.4">
           <p id="appendix-D-3.4.1">Applied the profile only where it is required or elected, and only to inputs that have a validation profile.<a href="#appendix-D-3.4.1" class="pilcrow">¶</a></p>
@@ -3489,22 +3489,28 @@ Cache-Control: no-store
           <p id="appendix-D-3.6.1">Bound tokens only to a key established as the actor's, including on refresh from retained grant state, and required binding when it is requested and established.<a href="#appendix-D-3.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.7">
-          <p id="appendix-D-3.7.1">Gave each subject token type its continuation, rebind, and scope-ceiling rules, with continuation before <code>may_act</code>, and limited a delegated token's authority to what the outermost actor may exercise for the subject.<a href="#appendix-D-3.7.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.7.1">Gave each subject token type its continuation, rebind, and scope-ceiling rules, with continuation before <code>may_act</code>.<a href="#appendix-D-3.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.8">
-          <p id="appendix-D-3.8.1">Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, separated issuer authority from local actor policy, and limited the profile's <code>jti</code> requirement for incoming assertions and its replay restriction to delegated uses.<a href="#appendix-D-3.8.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.8.1">Limited a delegated token's authority to what the outermost actor may exercise for the subject.<a href="#appendix-D-3.8.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.9">
-          <p id="appendix-D-3.9.1">Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.<a href="#appendix-D-3.9.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.9.1">Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, and separated issuer authority from local actor policy.<a href="#appendix-D-3.9.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.10">
-          <p id="appendix-D-3.10.1">Required the resource server to authorize the subject and outermost actor for delegated access, and left ordinary scope and subject denials to the resource's existing rules.<a href="#appendix-D-3.10.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.10.1">Limited the profile's <code>jti</code> requirement for incoming assertions and its replay restriction to delegated uses.<a href="#appendix-D-3.10.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.11">
-          <p id="appendix-D-3.11.1">Gave more rejections an error code, kept error precedence only where it changes the client's remedy, and specified how client-authentication failures and temporary failures affect error selection.<a href="#appendix-D-3.11.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.11.1">Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.<a href="#appendix-D-3.11.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.12">
-          <p id="appendix-D-3.12.1">Widened the companion extension points, and allowed copying an unrecognized claim into an issued token only under a defined propagation rule.<a href="#appendix-D-3.12.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.12.1">Required the resource server to authorize the subject and outermost actor for delegated access, and left ordinary scope and subject denials to the resource's existing rules.<a href="#appendix-D-3.12.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-D-3.13">
+          <p id="appendix-D-3.13.1">Gave more rejections an error code, kept error precedence only where it changes the client's remedy, and specified how client-authentication failures and temporary failures affect error selection.<a href="#appendix-D-3.13.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-D-3.14">
+          <p id="appendix-D-3.14.1">Widened the companion extension points, and allowed copying an unrecognized claim into an issued token only under a defined propagation rule.<a href="#appendix-D-3.14.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-D-4">-02<a href="#appendix-D-4" class="pilcrow">¶</a></p>
