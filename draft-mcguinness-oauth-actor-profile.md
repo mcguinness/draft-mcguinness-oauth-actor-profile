@@ -312,12 +312,14 @@ This section applies to every token that an AS issues under this profile, whatev
 The AS MUST perform the following steps:
 
 1.  Validate the inputs and any inbound chain ([Validating an Inbound Chain](#validate-inbound-chain)).
-2.  Identify the actor: either a new actor that the request establishes or a chain that it carries forward ([Identifying the Actor](#identifying-actor)).
+2.  Determine whether the request establishes a new actor, carries a chain forward, or does neither ([Identifying the Actor](#identifying-actor)).
 3.  Check that the actor may act for the subject ([Delegation Check](#delegation-check)).
 4.  Construct the issued `act` claim ([Constructing the Issued Chain](#determine-output-chain)).
 5.  Bind the token to the outermost actor's key where binding applies ([Presenter Binding](#delegated-pop-validation)).
 6.  Determine the token's scope ([Effective Scope](#effective-scope)).
 7.  Issue the token ([Token Contents](#common-issuance)).
+
+When the request neither establishes a new actor nor carries a chain, the AS rejects it if delegation is required ([Identifying the Actor](#identifying-actor)).  Otherwise, the AS applies the grant rules and this profile's rules for non-delegated requests ([Token Exchange](#token-exchange-processing)).  Any token issued in this case omits `act`.
 
 The AS MUST validate an input before relying on its claims, and MUST complete every check before issuing a token.  Within these constraints, it can make the checks in any order that produces the same token or error; when several checks fail, [Token Endpoint Errors](#actor-profile-error-responses) determines which error it returns.
 
@@ -370,7 +372,7 @@ A pair that the AS derives from a `client_id` MUST identify one actor across eve
 *  its client identifiers are unique only within a tenant, in which case the namespace is that tenant's; or
 *  a pair using its issuer identifier could equal the (`iss`, `sub`) of a different entity in a token it issues.
 
-An AS that needs such an identifier and has none MUST reject with `actor_unauthorized` a request that requires the client as actor.  A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
+An AS that needs such an identifier and has none MUST reject with `actor_unauthorized` a request that requires the client as actor.  Likewise, the AS MUST reject with `actor_unauthorized` a request that requires the client as actor when the client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}) and so cannot be `act.sub`.  A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
 
 When the AS knows that policy requires delegation for a client and operation, it MUST enforce that requirement across all grant types to which the policy applies.  The AS rejects a request that fails that requirement, including an otherwise valid JWT assertion grant without `act`, with `actor_unauthorized`; on the `refresh_token` grant, it uses the codes that [Delegation Check](#delegation-check) gives for the `refresh_token` grant.
 
@@ -721,7 +723,7 @@ A `chain_complete` value of `false` leaves the subject and the outermost actor a
 
 When this document specifies an OAuth error code for a failed check, the AS MUST return that code, as adjusted by this section for Token Exchange and for multiple failures, in an error response as specified in {{Section 5.2 of RFC6749}}.  An actor-authorization denial uses `actor_unauthorized`, an extension error that {{Section 2.2.2 of RFC8693}} permits.
 
-When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS returns a server error (HTTP 5xx).  The client can retry the request.
+When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS returns a server error (HTTP 5xx).  The client can retry the request.  Before returning a server error for another check, the AS determines the outcome of any client authentication required or attempted for the request.  If authentication fails, it returns the client-authentication error.  If a temporary failure prevents that determination, it returns HTTP 5xx.
 
 ## Input Validation {#input-validation-errors}
 
@@ -785,7 +787,7 @@ When several checks fail, the AS returns an error from the first of these groups
   *  `actor_token_types_supported`: values of `actor_token_type`.  This document uses `urn:ietf:params:oauth:token-type:jwt` and `urn:ietf:params:oauth:token-type:access_token`.
   *  `requested_token_types_supported`: values of `requested_token_type`.  This document uses `urn:ietf:params:oauth:token-type:access_token`, `urn:ietf:params:oauth:token-type:jwt`, and `urn:ietf:params:oauth:token-type:id-jag`.
 
-  Companion profiles can add values ([Extension Points](#companion-profile-extensibility)).
+  An omitted member makes no claim about the values that the AS accepts for its parameter, and an empty array advertises that the AS accepts none.  Companion profiles can add values ([Extension Points](#companion-profile-extensibility)).
 
 Metadata does not guarantee that a particular request, or every combination of advertised capabilities, is accepted.
 
@@ -1191,13 +1193,13 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Removed the `sub_profile` rules and `entity_profiles_supported`, and revised the values of the subject and requested token-type arrays of `actor_profile_token_exchange`.
 * Rewrote the processing as one issuance procedure for every grant, with each grant section defining only its inputs.
 * Applied the profile only where it is required or elected, and only to inputs that have a validation profile.
-* Rejected an actor that identifies the subject, and made client-based actor identifiers stable and unique across tenants.
+* Rejected an actor that identifies the subject, and made client-based actor identifiers stable, unique across tenants, and valid as `act.sub`.
 * Bound tokens only to a key established as the actor's, including on refresh from retained grant state, and required binding when it is requested and established.
 * Gave each subject token type its continuation, rebind, and scope-ceiling rules, with continuation before `may_act`.
 * Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, and separated issuer authority from local actor policy.
 * Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.
 * Required the resource server's (subject, actor) check for every request accepted as delegated.
-* Gave more rejections an error code and a precedence.
+* Gave more rejections an error code and a precedence, and specified how client-authentication failures and temporary failures affect error selection.
 * Widened the companion extension points, and allowed copying an unrecognized claim into an issued token only under a defined propagation rule.
 
 -02
