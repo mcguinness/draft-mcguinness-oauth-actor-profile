@@ -319,7 +319,7 @@ The AS MUST perform the following steps:
 6.  Determine the token's scope ([Effective Scope](#effective-scope)).
 7.  Issue the token ([Token Contents](#common-issuance)).
 
-When the request neither establishes a new actor nor carries a chain, the AS rejects it if delegation is required ([Identifying the Actor](#identifying-actor)).  Otherwise, it processes the request under the grant's own rules; for Token Exchange, these are the rules for a non-delegated exchange ([Presenter Transitions](#token-exchange-presenter-model)).  Any token it issues omits `act`.
+When the request neither establishes a new actor nor carries a chain, the AS rejects it if delegation is required ([Identifying the Actor](#identifying-actor)).  Otherwise, the AS applies the grant rules and this profile's rules for non-delegated requests ([Token Exchange](#token-exchange-processing)).  Any token issued in this case omits `act`.
 
 The AS MUST validate an input before relying on its claims, and MUST complete every check before issuing a token.  Within these constraints, it can make the checks in any order that produces the same token or error; when several checks fail, [Token Endpoint Errors](#actor-profile-error-responses) determines which error it returns.
 
