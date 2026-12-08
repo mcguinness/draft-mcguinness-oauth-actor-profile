@@ -657,7 +657,7 @@ The AS consumes an assertion's validated (`iss`, `jti`) pair when it issues a to
 
 On the authorization code grant, an independent delegation basis can be authorization state, consent, a client registration, or a policy rule.  When such a basis establishes that the OAuth client acts as a distinct actor for the resource owner, the issued token represents delegation and carries `act` ([Issuing a Delegated Token](#issuance)), regardless of the requested scope.  That client is the actor, and its pair follows [Actor Pair by Source](#actor-pair-sources).
 
-A DPoP proof that redeems a code bound to its key ({{Section 10 of RFC9449}}) asks for a DPoP-bound access token.  A DPoP proof first presented when a code is redeemed, even with PKCE, shows possession of a key but does not by itself show that the key is the actor's ([Presenter Binding](#delegated-pop-validation)).
+A DPoP proof at code redemption asks for a DPoP-bound access token, including when it also proves the code's binding ({{Section 10 of RFC9449}}).  A proof first presented at redemption, even with PKCE, does not by itself establish that the key is the actor's ([Presenter Binding](#delegated-pop-validation)).
 
 ## Refresh Token Grant {#refresh-token-grant}
 
