@@ -1179,7 +1179,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Rejected an actor that identifies the subject, and made client-based actor identifiers stable, unique across tenants, and valid as `act.sub`.
 * Bound tokens only to a key established as the actor's, including on refresh from retained grant state, and required binding when it is requested and established.
 * Gave each subject token type its continuation, rebind, and scope-ceiling rules, with continuation before `may_act`, and limited a delegated token's authority to what the outermost actor may exercise for the subject.
-* Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, separated issuer authority from local actor policy, and limited an unbound or self-issued assertion to one delegated use, leaving other reuse to its grant profile.
+* Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, separated issuer authority from local actor policy, and limited the profile's replay restriction to delegated uses.
 * Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.
 * Required the resource server to authorize the subject and outermost actor for delegated access, and left ordinary scope and subject denials to the resource's existing rules.
 * Gave more rejections an error code, kept error precedence only where it changes the client's remedy, and specified how client-authentication failures and temporary failures affect error selection.
