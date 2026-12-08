@@ -295,7 +295,7 @@ An issuer that omits actors:
 
 That profile or agreement also defines how introspection responses report the omission and how recipients process an incomplete chain.
 
-[[ Open question for the working group: should a profile or trust agreement be able to let an issuer omit actors without a marking that recipients can detect?  As defined here, an issuer marks any omission, and an introspection response that omits or filters actors returns `chain_complete: false`. ]]
+[[ Note to the working group: Should this profile define a top-level JWT claim, `chain_complete`, that an issuer can set to `true` when it has established that the token contains the complete delegation chain?  Absence would make no assertion.  Separately, should an issuer be permitted to omit prior actors without a marking recipients can detect?  The current rules require a marking at issuance and `chain_complete: false` in an introspection response that filters actors or reports a known omission. ]]
 
 # Issuing a Delegated Token {#issuance}
 
