@@ -462,6 +462,8 @@ This section applies to a Token Exchange request ({{RFC8693}}) when this profile
 
 For a JWT access token in either input role, the AS applies the validation checks in {{Section 4 of RFC9068}} and checks `nbf`, when present, under {{RFC7519}}.  It uses the audience check for the input's role ([JWT Access Token](#jwt-access-token-as-subject-token), [JWT Access Token as Actor Credential](#jwt-access-token-as-actor-token)) in place of the RS audience check.  The AS MUST NOT reject the token solely because `aud` omits the AS's token endpoint.  [Token Endpoint Errors](#actor-profile-error-responses) gives the error response.
 
+[[ Note to the working group: When an AS accepts a JWT access token issued by another AS as a `subject_token` or `actor_token`, should the client use `urn:ietf:params:oauth:token-type:access_token` or `urn:ietf:params:oauth:token-type:jwt` for the corresponding type parameter?  This draft uses `access_token` in both roles.  {{Section 3 of RFC8693}} describes syntax-based identifiers for tokens issued by other parties. ]]
+
 If a request requires DPoP proofs for two different keys, the AS MUST reject it with `invalid_request` unless a companion profile that it implements defines how to convey and validate both.
 
 ## Subject Tokens {#subject-token-rules}
@@ -521,8 +523,6 @@ A JWT access token uses `actor_token_type=urn:ietf:params:oauth:token-type:acces
 *  its `iss` and `sub` both equal the authenticated client's `client_id` ({{Section 5.2 of RFC7521}}).
 
 The AS MUST reject the request with `invalid_request` unless exactly one credential type that it supports applies.
-
-[[ Note to the working group: When one AS accepts a JWT access token issued by another AS as an actor credential, should the client send `actor_token_type=urn:ietf:params:oauth:token-type:access_token` or `urn:ietf:params:oauth:token-type:jwt`?  This draft uses `access_token`.  {{Section 3 of RFC8693}} describes that identifier for access tokens issued by the given AS and describes syntax-based identifiers for tokens issued by other parties. ]]
 
 When several actors share one client registration, each actor SHOULD present an actor credential that names it, such as a JWT access token issued to it and bound to its key, so that each has a distinct (`act.iss`, `act.sub`).  A JWT client assertion or the `may_act` path names only the shared client.
 
