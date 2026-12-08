@@ -551,11 +551,14 @@ Table of Contents
    That profile or agreement also defines how introspection responses
    report the omission and how recipients process an incomplete chain.
 
-   [[ Open question for the working group: should a profile or trust
-   agreement be able to let an issuer omit actors without a marking that
-   recipients can detect?  As defined here, an issuer marks any
-   omission, and an introspection response that omits or filters actors
-   returns chain_complete: false. ]]
+   [[ Note to the working group: Should this profile define a top-level
+   JWT claim, chain_complete, that an issuer can set to true when it has
+   established that the token contains the complete delegation chain?
+   Absence would make no assertion.  Separately, should an issuer be
+   permitted to omit prior actors without a marking recipients can
+   detect?  The current rules require a marking at issuance and
+   chain_complete: false in an introspection response that filters
+   actors or reports a known omission. ]]
 
 5.  Issuing a Delegated Token
 
@@ -1259,11 +1262,8 @@ Table of Contents
       (Section 5.2)) establishes the new presenter.  The AS determines
       the output binding under Presenter Binding (Section 5.5), and for
       a sender-constrained output MUST verify the new presenter's proof
-      under the output binding mechanism.  If the new actor has exactly
-      the inbound outermost actor's (act.iss, act.sub), the AS keeps the
-      inbound chain unchanged; otherwise, even when the two pairs match
-      only through a local mapping, it adds the new actor as the
-      outermost hop (Constructing the Issued Chain (Section 5.4)).
+      under the output binding mechanism.  The AS constructs the issued
+      chain as specified in Constructing the Issued Chain (Section 5.4).
 
       A DPoP proof whose key matches only the subject_token's binding
       does not ask for binding, but a proof whose key the AS establishes
@@ -1466,7 +1466,8 @@ Table of Contents
    the chain is within its current depth limit.  A failed recheck makes
    the refresh token unusable: the AS uses invalid_grant on the
    refresh_token grant and invalid_request on Token Exchange.  A
-   temporary failure that prevents a recheck is a server error.
+   temporary failure that prevents a recheck is a server error (Token
+   Endpoint Errors (Section 10)).
 
 9.  Resource Server Processing
 
