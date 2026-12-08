@@ -468,7 +468,7 @@ If a request requires DPoP proofs for two different keys, the AS MUST reject it 
 
 The AS MUST establish each item in the "Establishes" column, when present, from the validated token or, for a refresh token, from its trusted refresh-token state.  [Presenter Transitions](#token-exchange-presenter-model) defines continuation and rebind.
 
-These scope rules apply unless the request and its input convey authority only through another mechanism.  The issued scope MUST NOT exceed any scope ceiling that the `subject_token` sets.  Across scope vocabularies, an issued scope is within the ceiling only when a mapping that local policy defines establishes that the permissions it grants are contained in the authority that the ceiling conveys.  The AS MUST reject the request with `invalid_scope` if no scope remains before actor-based restrictions ([Delegation Check](#delegation-check)), or if the `subject_token` sets a ceiling and the AS completes its evaluation without establishing it in the output's scope vocabulary.
+These scope rules apply unless the request and its input convey authority only through another mechanism.  The issued scope MUST NOT exceed any scope ceiling that the `subject_token` sets.  Across scope vocabularies on a delegated exchange ([Presenter Transitions](#token-exchange-presenter-model)), an issued scope is within the ceiling only when a mapping that local policy defines establishes that the permissions it grants are contained in the authority that the ceiling conveys.  The AS MUST reject the request with `invalid_scope` if no scope remains before actor-based restrictions ([Delegation Check](#delegation-check)), or if the exchange is delegated, the `subject_token` sets a ceiling, and the AS completes its evaluation without establishing it in the output's scope vocabulary.
 
 ### JWT Assertion Grant {#jwt-assertion-grant-as-subject-token}
 
@@ -499,7 +499,7 @@ The AS MUST reject the request with `invalid_request` unless the requester may u
 
 For every `actor_token` type, including one that a companion profile defines:
 
-1.  The credential MUST identify the new actor in its top-level `sub`.
+1.  The credential MUST identify the new actor: in its top-level `sub` for a type that this document defines, or as its companion profile specifies.
 2.  The AS MUST reject an `actor_token` that carries `act` with `invalid_request`.
 3.  The AS MUST validate any proof that the credential's type or its top-level `cnf` requires, whether or not the issued token is sender-constrained.
 4.  When the `subject_token` carries a chain and local policy requires the new actor to identify the same entity as the inbound outermost actor, the AS MUST reject the request with `invalid_request` unless [Identifier Reconciliation](#identifier-reconciliation) establishes it.
@@ -581,7 +581,7 @@ Direct redemption uses the `jwt-bearer` grant type ({{RFC7523}}) or, for a DPoP-
 
 ## Validating the Assertion {#jwt-assertion-grants-processing}
 
-The AS validates the assertion per {{Section 3 of RFC7523}}.  The `jti` claim is REQUIRED, although {{RFC7523}} makes it optional.  The grant profile, or absent one the AS's agreement with the issuer, defines rules that distinguish a JWT assertion grant from other JWTs ({{Section 3.12 of RFC8725}}), such as an ID-JAG's `typ` value `oauth-id-jag+jwt`.  The AS MUST recognize a JWT assertion grant by those rules.
+The AS validates the assertion per {{Section 3 of RFC7523}}.  When the request establishes a new actor or carries a chain forward ([Identifying the Actor](#identifying-actor)), the `jti` claim is REQUIRED, although {{RFC7523}} makes it optional.  The grant profile, or absent one the AS's agreement with the issuer, defines rules that distinguish a JWT assertion grant from other JWTs ({{Section 3.12 of RFC8725}}), such as an ID-JAG's `typ` value `oauth-id-jag+jwt`.  The AS MUST recognize a JWT assertion grant by those rules.
 
 ## Delegation in the Assertion {#grant-delegation}
 
@@ -693,7 +693,7 @@ An introspecting RS MUST process the response as [Validating a Delegated Request
 
 When this document specifies an OAuth error code for a failed check, the AS MUST return that code, as adjusted by this section for Token Exchange and for multiple failures, in an error response as specified in {{Section 5.2 of RFC6749}}.  An actor-authorization denial uses `actor_unauthorized`, an extension error that {{Section 2.2.2 of RFC8693}} permits.
 
-When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS first determines the outcome of any client authentication required or attempted for the request.  If authentication fails, it returns the client-authentication error.  Otherwise, including when a temporary failure prevents that determination, it returns a server error (HTTP 5xx), and the client can retry the request.
+When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS returns a server error (HTTP 5xx), and the client can retry the request.  If the AS has established that client authentication failed, it returns the client-authentication error instead.
 
 ## Input Validation {#input-validation-errors}
 
@@ -740,7 +740,7 @@ When a proof is present but invalid, the AS uses its mechanism's code, such as `
 When several checks fail, the AS can return the error for any of them, unless the applicable specifications require an order, with these exceptions:
 
 *  When an assertion that is also the `actor_token` fails client authentication, the AS returns `invalid_client` ([JWT Client Assertion](#jwt-client-assertion-as-actor-token)).
-*  When a temporary failure prevents a required check from completing, the AS follows the server-error rule above.
+*  When a temporary failure prevents a required check from completing, the AS follows the server-error rule above, even where another exception would apply.
 *  On the `refresh_token` grant, an `invalid_grant` error for the refresh token takes precedence over an error establishing the output key.
 
 # Metadata {#metadata-and-discovery}
@@ -785,10 +785,8 @@ The following is an example of Protected Resource Metadata for a resource that r
 For each input type that it defines, including a `subject_token` type, an `actor_token` type, and a grant type, a companion profile MUST specify:
 
 *  how an issuer recognizes it unambiguously ({{Section 3.12 of RFC8725}}), including when other types share its token type URI;
-*  its validation;
-*  its issuer check, or that it has none;
-*  its replay protection, or that it has none; and
-*  whether a proof of its binding also asks for a bound output.
+*  whether a proof of its binding also asks for a bound output; and
+*  its validation rules, including issuer checks, proof requirements, and replay protection, or an explicit statement where any of these do not apply.  The profile may supply these rules by reference and specify any differences.
 
 For each extension it defines, a companion profile MUST also specify the items in every applicable row of the following table:
 
@@ -1158,7 +1156,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Rejected an actor that identifies the subject, and made client-based actor identifiers stable, unique across tenants, and valid as `act.sub`.
 * Bound tokens only to a key established as the actor's, including on refresh from retained grant state, and required binding when it is requested and established.
 * Gave each subject token type its continuation, rebind, and scope-ceiling rules, with continuation before `may_act`, and limited a delegated token's authority to what the outermost actor may exercise for the subject.
-* Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, separated issuer authority from local actor policy, and limited the profile's replay restriction to delegated uses.
+* Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, separated issuer authority from local actor policy, and limited the profile's `jti` requirement for incoming assertions and its replay restriction to delegated uses.
 * Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.
 * Required the resource server to authorize the subject and outermost actor for delegated access, and left ordinary scope and subject denials to the resource's existing rules.
 * Gave more rejections an error code, kept error precedence only where it changes the client's remedy, and specified how client-authentication failures and temporary failures affect error selection.
