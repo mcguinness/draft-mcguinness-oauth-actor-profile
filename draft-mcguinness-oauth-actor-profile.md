@@ -382,14 +382,7 @@ The AS MUST reject the request if local policy prohibits the relationship or a r
 
 When the AS knows that policy requires delegation for a client and operation, it MUST enforce that requirement across all grant types to which the policy applies.  The AS rejects a request that fails that requirement, including an otherwise valid JWT assertion grant without `act`.
 
-For either rejection, the AS uses `actor_unauthorized`, or a server error ([Token Endpoint Errors](#actor-profile-error-responses)) when a temporary failure prevented a required check from completing.  On the `refresh_token` grant, the following codes apply both to a delegation denial and to an unmet delegation requirement:
-
-*  `invalid_grant` when no refresh under that grant can succeed for that reason, for example because a delegation or policy rule on which the grant depends has been revoked or removed, or because a delegation requirement covers every resource and scope that the grant authorizes; or
-*  `invalid_scope` or `invalid_target` when the grant remains usable but the requested scope or resource is the reason for the rejection.
-
 The AS determines the authority of the issued token under the applicable grant and input-token rules.  When issuing a delegated token, the AS MUST limit that authority to what the outermost actor is authorized to exercise for the subject.  Establishing a new actor or presenter key does not expand the authority available under the grant.
-
-If that limit alone leaves none of the requested scope, the AS rejects the request with `invalid_scope` when the actor may act for the subject at the requested resource, and as a prohibited relationship, with the codes above, when local policy bars the actor from acting for the subject at that resource altogether.
 
 An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse to issue a token that relies on it, including on continuation and refresh.  When AS policy requires a revocation check, the AS MUST make it wherever the delegation sits in the chain.
 
@@ -399,6 +392,11 @@ A new actor identifies the subject in either of these cases:
 *  [Identifier Reconciliation](#identifier-reconciliation), using any validated tenant context, establishes that the actor and the subject identify the same entity.
 
 When a new actor identifies the subject, the AS MUST reject the request as an input-validation failure rather than issue a token with or without `act`.
+
+For a rejection because local policy prohibits the relationship, a required check does not establish it, or a delegation requirement is unmet, the AS uses `actor_unauthorized`, or a server error ([Token Endpoint Errors](#actor-profile-error-responses)) when a temporary failure prevented a required check from completing.  If the authority limit alone leaves none of the requested scope, the AS rejects the request with `invalid_scope` when the actor may act for the subject at the requested resource, and as a prohibited relationship when local policy bars the actor from acting for the subject at that resource altogether.  On the `refresh_token` grant, the following codes apply both to a delegation denial and to an unmet delegation requirement:
+
+*  `invalid_grant` when no refresh under that grant can succeed for that reason, for example because a delegation or policy rule on which the grant depends has been revoked or removed, or because a delegation requirement covers every resource and scope that the grant authorizes; or
+*  `invalid_scope` or `invalid_target` when the grant remains usable but the requested scope or resource is the reason for the rejection.
 
 ## Constructing the Issued Chain {#determine-output-chain}
 
