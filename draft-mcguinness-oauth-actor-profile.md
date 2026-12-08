@@ -590,7 +590,12 @@ When a check on the actor, its proof, or the delegation fails, the AS MUST NOT i
 
 # JWT Assertion Grants {#jwt-assertion-grants}
 
-A JWT assertion grant is a JWT authorization grant ({{RFC7521}}, {{RFC7523}}), such as an ID-JAG {{I-D.ietf-oauth-identity-assertion-authz-grant}}.  When this profile applies ([Applicability](#applicability)), this section applies to a JWT assertion grant that carries `act` and that an AS redeems directly, and to any JWT assertion grant that an AS receives as a Token Exchange `subject_token`.  Direct redemption uses the `jwt-bearer` grant type ({{RFC7523}}) or, for a DPoP-bound grant, the `jwt-dpop` grant type ({{I-D.parecki-oauth-jwt-dpop-grant}}).  Actor claims in client authentication assertions are outside the scope of this document.
+A JWT assertion grant is a JWT authorization grant ({{RFC7521}}, {{RFC7523}}), such as an ID-JAG {{I-D.ietf-oauth-identity-assertion-authz-grant}}.  When this profile applies ([Applicability](#applicability)), this section applies to:
+
+*  a JWT assertion grant that carries `act` and that an AS redeems directly; and
+*  any JWT assertion grant that an AS receives as a Token Exchange `subject_token`.
+
+Direct redemption uses the `jwt-bearer` grant type ({{RFC7523}}) or, for a DPoP-bound grant, the `jwt-dpop` grant type ({{I-D.parecki-oauth-jwt-dpop-grant}}).  Actor claims in client authentication assertions are outside the scope of this document.
 
 ## Validating the Assertion {#jwt-assertion-grants-processing}
 
