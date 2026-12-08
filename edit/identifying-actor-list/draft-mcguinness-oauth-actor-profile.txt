@@ -1658,15 +1658,16 @@ Table of Contents
 
 10.  Token Endpoint Errors
 
-   When rejecting a request with an OAuth error, the AS MUST select the
-   error code under this section and return it as specified in
-   Section 5.2 of [RFC6749].  An actor-authorization denial uses
+   When this document specifies an OAuth error code for a failed check,
+   the AS MUST return that code, as adjusted by this section for Token
+   Exchange and for multiple failures, in an error response as specified
+   in Section 5.2 of [RFC6749].  An actor-authorization denial uses
    actor_unauthorized, an extension error that Section 2.2.2 of
    [RFC8693] permits.
 
    When a temporary failure prevents a required check from completing,
-   such as when the revocation service is unavailable, the AS returns an
-   HTTP 5xx response.  The client can retry the request.
+   such as when the revocation service is unavailable, the AS returns a
+   server error (HTTP 5xx).  The client can retry the request.
 
 10.1.  Input Validation
 
@@ -1952,9 +1953,9 @@ Table of Contents
    any (subject, actor) pair.  This profile therefore requires an
    independent delegation basis for such a grant, along with the other
    conditions of Delegation in the Assertion (Section 7.2) and single
-   use (Replay (Section 7.3.2)).  The enabling specification or policy
-   defines further controls, such as keys pinned for the self-issuing
-   party.
+   use as Replay (Section 7.3.2) specifies.  The enabling specification
+   or policy defines further controls, such as keys pinned for the self-
+   issuing party.
 
 13.3.  Confused Deputy and Authorization Bypass
 
