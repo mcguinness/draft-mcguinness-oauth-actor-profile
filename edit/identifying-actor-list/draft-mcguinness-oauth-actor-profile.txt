@@ -419,7 +419,9 @@ Table of Contents
    delegations or policy entries keyed to the old identifier.  A
    deployment that intends them to apply to the new identifier must
    establish that association explicitly.  The identifier change alone
-   does not invalidate previously issued tokens.
+   does not invalidate previously issued tokens.  An identifier that is
+   never reassigned prevents a later entity from inheriting an earlier
+   entity's identity.
 
    An outermost actor identifies the subject in either of these cases:
 
@@ -1763,11 +1765,14 @@ Table of Contents
       profile SHOULD include urn:ietf:params:oauth:grant-profile:actor-
       profile.  The value advertises the processing of JWT Assertion
       Grants (Section 7) on the paths where the AS applies this profile,
-      not the grant types that the AS accepts.  An AS that advertises it
-      MUST list in grant_types_supported each grant type it accepts for
-      direct redemption of such grants: urn:ietf:params:oauth:grant-
-      type:jwt-bearer, urn:ietf:params:oauth:grant-type:jwt-dpop
-      (Section 5.2 of [I-D.parecki-oauth-jwt-dpop-grant]), or both.
+      not the grant types that the AS accepts.
+
+      An AS that advertises urn:ietf:params:oauth:grant-profile:actor-
+      profile MUST list in grant_types_supported each grant type it
+      accepts for direct redemption of such grants:
+      urn:ietf:params:oauth:grant-type:jwt-bearer,
+      urn:ietf:params:oauth:grant-type:jwt-dpop (Section 5.2 of
+      [I-D.parecki-oauth-jwt-dpop-grant]), or both.
 
    actor_profile_token_exchange:  OPTIONAL.  A JSON object that
       advertises the Token Exchange inputs and outputs that the AS
@@ -1795,6 +1800,9 @@ Table of Contents
 
       Companion profiles can add values (Extension Points (Section 12)).
 
+   Metadata does not guarantee that a particular request, or every
+   combination of advertised capabilities, is accepted.
+
 11.2.  Protected Resource Metadata
 
    actor_profile_required:  OPTIONAL.  A Protected Resource Metadata
@@ -1814,9 +1822,6 @@ Table of Contents
    provides equivalent actor information (Token Introspection
    (Section 9.2)).
 
-   Metadata does not guarantee that a particular request, or every
-   combination of advertised capabilities, is accepted.
-
    The following is an example of Protected Resource Metadata for a
    resource that requires conforming actor information:
 
@@ -1831,64 +1836,68 @@ Table of Contents
    A companion profile MAY define top-level claims, metadata parameters,
    and introspection response members that apply only to tokens that
    conform to this profile or to introspection responses for delegated
-   opaque access tokens.  It MAY also define input and output token
-   types, grant types, sources of a new actor, and methods that
-   establish a key as the actor's.  For each extension that it defines,
-   it MUST specify what the following table lists:
+   opaque access tokens.
 
-   +===============+===================================================+
-   | Extension     | The companion profile specifies                   |
-   +===============+===================================================+
-   | Input type    | How an issuer recognizes it unambiguously         |
-   |               | (Section 3.12 of [RFC8725]), including            |
-   |               | when other types share its token type URI;        |
-   |               | its validation; its issuer check, or that         |
-   |               | it has none; its replay protection, or            |
-   |               | that it has none; and whether a proof of          |
-   |               | its binding also asks for a bound output          |
-   +---------------+---------------------------------------------------+
-   | subject_token | The input-type items; its row of Subject          |
-   | type          | Tokens (Section 6.1); and whether rebind          |
-   |               | is prohibited, requires proof of the              |
-   |               | input's binding, or supersedes it                 |
-   +---------------+---------------------------------------------------+
-   | actor_token   | The input-type items; how exactly one             |
-   | type          | credential type applies; and how the              |
-   |               | validated credential yields (act.iss,             |
-   |               | act.sub)                                          |
-   +---------------+---------------------------------------------------+
-   | Grant type    | The input-type items; its input-validation        |
-   |               | error; for a grant that uses an assertion,        |
-   |               | whether the same assertion may be redeemed        |
-   |               | more than once; and whether redemption            |
-   |               | carries the chain forward or can establish        |
-   |               | a new actor                                       |
-   +---------------+---------------------------------------------------+
-   | Output type   | That its issuers follow Issuing a                 |
-   |               | Delegated Token (Section 5); where act and        |
-   |               | the binding appear; how recipients                |
-   |               | identify its issuer and validate its              |
-   |               | binding; and whether an unbound output is         |
-   |               | permitted                                         |
-   +---------------+---------------------------------------------------+
-   | Source of a   | The requests to which it applies; how it          |
-   | new actor     | authenticates the actor, sets (act.iss,           |
-   |               | act.sub), and proves the new presenter            |
-   +---------------+---------------------------------------------------+
-   | Actor-key     | The requests to which it applies, and how         |
-   | method        | the issuer verifies that the key is the           |
-   |               | actor's                                           |
-   +---------------+---------------------------------------------------+
-   | Top-level     | Whether an issuer carries it unchanged,           |
-   | claim         | recomputes it, or omits it when issuing           |
-   |               | from an input that carries it; and how            |
-   |               | recipients process a token or                     |
-   |               | introspection response without it                 |
-   +---------------+---------------------------------------------------+
-   | Data aligned  | The alignment, and the behavior when              |
-   | to the        | coverage is partial or when filtering or          |
-   | visible chain | omission hides part of the chain                  |
-   +---------------+---------------------------------------------------+
+   For each input type that it defines, including a subject_token type,
+   an actor_token type, and a grant type, a companion profile MUST
+   specify:
+
+   *  how an issuer recognizes it unambiguously (Section 3.12 of
+      [RFC8725]), including when other types share its token type URI;
+
+   *  its validation;
+
+   *  its issuer check, or that it has none;
+
+   *  its replay protection, or that it has none; and
+
+   *  whether a proof of its binding also asks for a bound output.
+
+   For each extension that it defines, it MUST also specify what the
+   following table lists:
+
+      +===============+=============================================+
+      | Extension     | The companion profile specifies             |
+      +===============+=============================================+
+      | subject_token | Its row of Subject Tokens (Section 6.1);    |
+      | type          | and whether rebind is prohibited, requires  |
+      |               | proof of the input's binding, or supersedes |
+      |               | it                                          |
+      +---------------+---------------------------------------------+
+      | actor_token   | How exactly one credential type applies;    |
+      | type          | and how the validated credential yields     |
+      |               | (act.iss, act.sub)                          |
+      +---------------+---------------------------------------------+
+      | Grant type    | Its input-validation error; for a grant     |
+      |               | that uses an assertion, whether the same    |
+      |               | assertion may be redeemed more than once;   |
+      |               | and whether redemption carries the chain    |
+      |               | forward or can establish a new actor        |
+      +---------------+---------------------------------------------+
+      | Output type   | That its issuers follow Issuing a Delegated |
+      |               | Token (Section 5); where act and the        |
+      |               | binding appear; how recipients identify its |
+      |               | issuer and validate its binding; and        |
+      |               | whether an unbound output is permitted      |
+      +---------------+---------------------------------------------+
+      | Source of a   | The requests to which it applies; how it    |
+      | new actor     | authenticates the actor, sets (act.iss,     |
+      |               | act.sub), and proves the new presenter      |
+      +---------------+---------------------------------------------+
+      | Actor-key     | The requests to which it applies, and how   |
+      | method        | the issuer verifies that the key is the     |
+      |               | actor's                                     |
+      +---------------+---------------------------------------------+
+      | Top-level     | Whether an issuer carries it unchanged,     |
+      | claim         | recomputes it, or omits it when issuing     |
+      |               | from an input that carries it; and how      |
+      |               | recipients process a token or introspection |
+      |               | response without it                         |
+      +---------------+---------------------------------------------+
+      | Data aligned  | The alignment, and the behavior when        |
+      | to the        | coverage is partial or when filtering or    |
+      | visible chain | omission hides part of the chain            |
+      +---------------+---------------------------------------------+
 
                    Table 7: Companion Profile Obligations
 
@@ -1918,13 +1927,12 @@ Table of Contents
    In a self-issued JWT assertion grant, the actor is the grant's issuer
    and asserts its own delegation.  No upstream AS vouches for the actor
    or the delegation, so the grant alone would let an attacker assert
-   any (subject, actor) pair.  This profile therefore rejects such
-   grants unless they are enabled, and then requires an independent
-   delegation basis, acceptance only within the AS's own trust domain
-   (Delegation in the Assertion (Section 7.2)), and single use as Grant
-   Binding and Replay (Section 7.3) specifies.  The enabling
-   specification or policy defines the other controls, such as keys
-   pinned for the self-issuing party.
+   any (subject, actor) pair.  This profile therefore requires an
+   independent delegation basis for such a grant, along with the other
+   conditions of Delegation in the Assertion (Section 7.2) and single
+   use (Grant Binding and Replay (Section 7.3)).  The enabling
+   specification or policy defines further controls, such as keys pinned
+   for the self-issuing party.
 
 13.3.  Confused Deputy and Authorization Bypass
 
@@ -1941,11 +1949,7 @@ Table of Contents
 
    When actors that share one client registration do not each present an
    actor credential that names them (Actor Tokens (Section 6.2)),
-   recipients cannot tell those actors apart.  Likewise, when a client
-   that is not the actor redeems an unbound JWT assertion grant as its
-   named redeemer (Delegation in the Assertion (Section 7.2)), a bearer
-   token that it receives names the grant's actor as presenter, but that
-   client holds it.
+   recipients cannot tell those actors apart.
 
 13.5.  Subject Namespace Translation
 
@@ -1958,13 +1962,18 @@ Table of Contents
 13.6.  Presenter Rebind
 
    Without a binding to the presenter's key, anyone who obtains a token
-   can replay it.  Rebind of a JWT access token needs no proof from the
-   prior presenter, so a requester holding a leaked bound token can
-   rebind it to an actor that it establishes and that is authorized for
-   the subject.  The requester check on a JWT access token subject_token
-   (JWT Access Token (Section 6.1.2)) limits this to requesters that
-   local policy permits to exchange such tokens, but does not show that
-   the prior presenter agreed to the handoff.
+   can replay it.  When a client that is not the actor redeems an
+   unbound JWT assertion grant as its named redeemer (Delegation in the
+   Assertion (Section 7.2)), a bearer token that it receives names the
+   grant's actor as presenter, but that client holds it.
+
+   Rebind of a JWT access token needs no proof from the prior presenter,
+   so a requester holding a leaked bound token can rebind it to an actor
+   that it establishes and that is authorized for the subject.  The
+   requester check on a JWT access token subject_token (JWT Access Token
+   (Section 6.1.2)) limits this to requesters that local policy permits
+   to exchange such tokens, but does not show that the prior presenter
+   agreed to the handoff.
 
    On the refresh_token grant, retained grant state lets the AS keep a
    refreshed token bound to the recorded outermost actor's key when the
@@ -1998,8 +2007,7 @@ Table of Contents
    (Section 9.2)).
 
    Pairwise subject identifiers reduce correlation across relying
-   parties.  An identifier that is never reassigned prevents a later
-   entity from inheriting an earlier entity's identity.
+   parties.
 
 15.  IANA Considerations
 
@@ -2209,13 +2217,6 @@ Table of Contents
 
 Appendix A.  Cross-Domain Delegation Example
 
-   Alice authorizes a travel assistant to book a trip.  The enterprise
-   AS issues an ID-JAG naming the assistant as actor.  The assistant
-   redeems it at the travel provider for an access token.  When the
-   booking tool exchanges that token for an access token to the
-   inventory service, the travel provider AS authenticates the tool,
-   authorizes it to act for Alice, and adds it as the outermost actor.
-
    The examples show only the members relevant to this profile and omit
    others, such as exp and iat.  Request parameters are shown one per
    line without URL encoding, and long lines are wrapped as [RFC8792]
@@ -2365,17 +2366,20 @@ A.3.  Access Token for the Inventory Service
 
    The access token's aud names the booking tool's API, an audience that
    the tool may use in a subject token (JWT Access Token
-   (Section 6.1.2)).  The exchange is a presenter rebind (Presenter
-   Transitions (Section 6.4)).  The AS confirms that the tool may act
-   for Alice, adds it as the outermost actor over the inbound chain, and
-   binds the token to ToolJKT, which the tool's client authentication
-   and DPoP proof establish as its key (Presenter Binding
-   (Section 5.5)).  The access token's booking:create scope sets the
-   ceiling.  At the inventory service, this AS's policy maps
-   booking:create to inventory:check, the narrower operation that
-   creating a booking needs there, and so establishes that the
-   permission inventory:check grants is contained in the authority that
-   booking:create conveys (Effective Scope (Section 5.6)):
+   (Section 6.1.2)).
+
+   The exchange is a presenter rebind (Presenter Transitions
+   (Section 6.4)).  The AS confirms that the tool may act for Alice,
+   adds it as the outermost actor over the inbound chain, and binds the
+   token to ToolJKT, which the tool's client authentication and DPoP
+   proof establish as its key (Presenter Binding (Section 5.5)).
+
+   The access token's booking:create scope sets the ceiling.  At the
+   inventory service, this AS's policy maps booking:create to
+   inventory:check, the narrower operation that creating a booking needs
+   there, and so establishes that the permission inventory:check grants
+   is contained in the authority that booking:create conveys (Effective
+   Scope (Section 5.6)):
 
    {
      "iss": "https://as.travel-provider.example",
