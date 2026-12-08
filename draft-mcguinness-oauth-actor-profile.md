@@ -468,8 +468,6 @@ This section applies to a Token Exchange request ({{RFC8693}}) when this profile
 
 The AS MUST issue the token for every requested `audience` and `resource` or reject the request with `invalid_target`, unless the output's specification permits a subset, as {{Section 4.3.3 of I-D.ietf-oauth-identity-assertion-authz-grant}} does for ID-JAG resources.  This narrows {{Section 2.2.2 of RFC8693}}, which only recommends `invalid_target`.
 
-When validating a JWT access token as an exchange input, the AS applies the audience check specified for that input role ([JWT Access Token](#jwt-access-token-as-subject-token), [JWT Access Token as Actor Credential](#jwt-access-token-as-actor-token)) in place of the RS audience check in {{Section 4 of RFC9068}}.
-
 If a request requires DPoP proofs for two different keys, the AS MUST reject it with `invalid_request` unless a companion profile that it implements defines how to convey and validate both.
 
 A DPoP proof sent to the token endpoint does not need an `ath` claim, even when the request presents an access token as `subject_token` ({{Section 4.2 of RFC9449}}).
@@ -499,7 +497,7 @@ For an ID-JAG, the following also apply:
 
 ### JWT Access Token {#jwt-access-token-as-subject-token}
 
-A JWT access token uses `subject_token_type=urn:ietf:params:oauth:token-type:access_token`.  The AS validates it under {{Section 4 of RFC9068}}, using the subject-token audience check below in place of the RS audience check ([Token Exchange](#token-exchange-processing)).  It validates `nbf`, when present, under {{RFC7519}} and requires the `sub` and `jti` claims of {{Section 2.2 of RFC9068}}.  [Validating an Inbound Chain](#validate-inbound-chain) gives the issuer-trust check for any chain that it carries.  The AS MUST reject the request with `invalid_request` unless a value of the token's `aud` identifies an audience that local policy permits the requester to use in a subject token from that issuer.  The AS MUST NOT reject the token solely because `aud` omits the AS's token endpoint.
+A JWT access token uses `subject_token_type=urn:ietf:params:oauth:token-type:access_token`.  The AS validates it under {{Section 4 of RFC9068}}, using the subject-token audience check below in place of the RS audience check.  It validates `nbf`, when present, under {{RFC7519}} and requires the `sub` and `jti` claims of {{Section 2.2 of RFC9068}}.  [Validating an Inbound Chain](#validate-inbound-chain) gives the issuer-trust check for any chain that it carries.  The AS MUST reject the request with `invalid_request` unless a value of the token's `aud` identifies an audience that local policy permits the requester to use in a subject token from that issuer.  The AS MUST NOT reject the token solely because `aud` omits the AS's token endpoint.
 
 ### ID Token {#id-tokens}
 
@@ -547,7 +545,7 @@ A client can present one assertion as both `client_assertion` and `actor_token`.
 
 ### JWT Access Token as Actor Credential {#jwt-access-token-as-actor-token}
 
-The AS validates a JWT access token without `act` under {{RFC9068}}, using the actor-token audience check below in place of the RS audience check ([Token Exchange](#token-exchange-processing)).  The AS MUST reject the request with `invalid_request` when:
+The AS validates a JWT access token without `act` under {{RFC9068}}, using the actor-token audience check below in place of the RS audience check.  The AS MUST reject the request with `invalid_request` when:
 
 *  local policy does not trust its issuer for the actor's identity;
 *  no value of its `aud` identifies an audience that the AS accepts for actor credentials; or
