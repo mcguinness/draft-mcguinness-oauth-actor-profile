@@ -319,7 +319,7 @@ The AS MUST perform the following steps:
 6.  Determine the token's scope ([Effective Scope](#effective-scope)).
 7.  Issue the token ([Token Contents](#common-issuance)).
 
-When the request neither establishes a new actor nor carries a chain, the AS rejects it if delegation is required ([Identifying the Actor](#identifying-actor)).  Otherwise, the AS applies the grant rules and this profile's rules for non-delegated requests ([Token Exchange](#token-exchange-processing)).  Any token issued in this case omits `act`.
+When the request neither establishes a new actor nor carries a chain, the AS rejects it if delegation is required ([Delegation Check](#delegation-check)).  Otherwise, the AS applies the grant rules and this profile's rules for non-delegated requests ([Token Exchange](#token-exchange-processing)).  Any token issued in this case omits `act`.
 
 The AS MUST validate an input before relying on its claims, and MUST complete every check before issuing a token.  Within these constraints, it can make the checks in any order that produces the same token or error; when several checks fail, [Token Endpoint Errors](#actor-profile-error-responses) determines which error it returns.
 
@@ -350,6 +350,8 @@ A request establishes a new actor, carries a chain forward, or does neither.  On
 *  on the authorization code grant, an actor that an independent delegation basis identifies ([Authorization Code Grant](#authorization-code-grant)); or
 *  a source that a companion profile defines ([Extension Points](#companion-profile-extensibility)).
 
+A grant, consent record, `may_act` claim, or policy rule that authorizes delegation is an independent delegation basis; a policy rule can cover a class of acting parties.  Outside Token Exchange, a client registration MAY serve as a basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone.
+
 The following carry the inbound chain forward and establish no new actor:
 
 *  Token Exchange presenter continuation ([Presenter Transitions](#token-exchange-presenter-model));
@@ -358,8 +360,6 @@ The following carry the inbound chain forward and establish no new actor:
 *  a grant type whose companion profile says so.
 
 A token represents delegation only when a distinct actor is authorized to act for the subject.  When a request neither establishes a new actor nor carries a chain, the AS MUST NOT include `act`.  The AS MUST NOT treat a request as delegated, or make the OAuth client the actor, solely because `sub` differs from `client_id` or because no actor credential is present.
-
-A grant, consent record, `may_act` claim, or policy rule that authorizes delegation is an independent delegation basis; a policy rule can cover a class of acting parties.  In Token Exchange, a basis authorizes an actor only after a source of a new actor has established that actor.  Outside Token Exchange, a client registration MAY serve as a basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone.
 
 The AS MUST derive the (`act.iss`, `act.sub`) of a new actor from its source as follows:
 
@@ -374,16 +374,18 @@ A pair that the AS derives from a `client_id` MUST identify one actor across eve
 
 An AS that needs such an identifier and has none MUST reject with `actor_unauthorized` a request that requires the client as actor.  Likewise, the AS MUST reject with `actor_unauthorized` a request that requires the client as actor when the client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}) and so cannot be `act.sub`.  A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
 
-When the AS knows that policy requires delegation for a client and operation, it MUST enforce that requirement across all grant types to which the policy applies.  The AS rejects a request that fails that requirement, including an otherwise valid JWT assertion grant without `act`, with `actor_unauthorized`; on the `refresh_token` grant, it uses the codes that [Delegation Check](#delegation-check) gives for the `refresh_token` grant.
-
 ## Delegation Check {#delegation-check}
 
 The check depends on what the request does with the actor ([Identifying the Actor](#identifying-actor)):
 
-*  When the request establishes a new actor, the AS MUST confirm under local policy that the actor is authorized to act for the subject.
+*  When the request establishes a new actor, the AS MUST confirm under local policy that the actor is authorized to act for the subject.  In Token Exchange, a basis authorizes an actor only after a source of a new actor has established that actor.
 *  When the request carries a chain forward, the AS SHOULD evaluate the preserved relationship.
 
-The AS MUST reject the request if local policy prohibits the relationship or a required check does not establish it.  It uses `actor_unauthorized`, or a server error ([Token Endpoint Errors](#actor-profile-error-responses)) when a temporary failure prevented a required check from completing.  On the `refresh_token` grant, the AS uses the following in place of `actor_unauthorized`, including for a delegation requirement that the request fails ([Identifying the Actor](#identifying-actor)):
+The AS MUST reject the request if local policy prohibits the relationship or a required check does not establish it.  It uses `actor_unauthorized`, or a server error ([Token Endpoint Errors](#actor-profile-error-responses)) when a temporary failure prevented a required check from completing.
+
+When the AS knows that policy requires delegation for a client and operation, it MUST enforce that requirement across all grant types to which the policy applies.  The AS rejects a request that fails that requirement, including an otherwise valid JWT assertion grant without `act`, with `actor_unauthorized`.
+
+On the `refresh_token` grant, the following codes apply both to a delegation denial and to an unmet delegation requirement:
 
 *  `invalid_grant` when no refresh under that grant can succeed for that reason, for example because a delegation or policy rule on which the grant depends has been revoked or removed, or because a delegation requirement covers every resource and scope that the grant authorizes; or
 *  `invalid_scope` or `invalid_target` when the grant remains usable but the requested scope or resource is the reason for the rejection.
@@ -581,7 +583,7 @@ With an `actor_token`, an absent or unusable `may_act` claim leaves the delegati
 
 A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.
 
-For a non-delegated exchange, the AS applies {{RFC8693}} and local policy, and MUST verify the requester's proof of possession of any top-level binding of the `subject_token`.  Besides rejecting a request that fails a delegation requirement ([Identifying the Actor](#identifying-actor)), the AS MAY reject a non-delegated exchange with `actor_unauthorized` for other actor-policy reasons.
+For a non-delegated exchange, the AS applies {{RFC8693}} and local policy, and MUST verify the requester's proof of possession of any top-level binding of the `subject_token`.  Besides rejecting a request that fails a delegation requirement ([Delegation Check](#delegation-check)), the AS MAY reject a non-delegated exchange with `actor_unauthorized` for other actor-policy reasons.
 
 For a delegated exchange, the AS MUST apply exactly one of the following transitions, and MUST reject a request that meets none with `invalid_request`, except a request that [Authorized Actor Claim](#may-act) rejects with `actor_unauthorized`.  Continuation requires a `subject_token` whose type allows it and applies only when no new actor is established; rebind requires one whose type permits rebind ([Subject Tokens](#subject-token-rules)).
 
@@ -968,7 +970,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &scope=booking:create
 ~~~
 
-The enterprise AS issues an ID-JAG that names the assistant as actor and is bound to AgentJKT:
+The enterprise AS issues the following ID-JAG:
 
 ~~~json
 {
