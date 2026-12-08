@@ -1038,7 +1038,11 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &scope=inventory:check
 ~~~
 
-The access token's `aud` names the booking tool's API, an audience that the tool may use in a subject token ([JWT Access Token](#jwt-access-token-as-subject-token)).  The exchange is a presenter rebind ([Presenter Transitions](#token-exchange-presenter-model)).  The AS confirms that the tool may act for Alice, adds it as the outermost actor over the inbound chain, and binds the token to ToolJKT, which the tool's client authentication and DPoP proof establish as its key ([Presenter Binding](#delegated-pop-validation)).  The access token's `booking:create` scope sets the ceiling.  At the inventory service, this AS's policy maps `booking:create` to `inventory:check`, the narrower operation that creating a booking needs there, and so establishes that the permission `inventory:check` grants is contained in the authority that `booking:create` conveys ([Effective Scope](#effective-scope)):
+The access token's `aud` names the booking tool's API, an audience that the tool may use in a subject token ([JWT Access Token](#jwt-access-token-as-subject-token)).
+
+The exchange is a presenter rebind ([Presenter Transitions](#token-exchange-presenter-model)).  The AS confirms that the tool may act for Alice, adds it as the outermost actor over the inbound chain, and binds the token to ToolJKT, which the tool's client authentication and DPoP proof establish as its key ([Presenter Binding](#delegated-pop-validation)).
+
+The access token's `booking:create` scope sets the ceiling.  At the inventory service, this AS's policy maps `booking:create` to `inventory:check`, the narrower operation that creating a booking needs there, and so establishes that the permission `inventory:check` grants is contained in the authority that `booking:create` conveys ([Effective Scope](#effective-scope)):
 
 ~~~json
 {
