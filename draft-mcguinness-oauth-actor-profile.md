@@ -721,7 +721,7 @@ A `chain_complete` value of `false` leaves the subject and the outermost actor a
 
 When this document specifies an OAuth error code for a failed check, the AS MUST return that code, as adjusted by this section for Token Exchange and for multiple failures, in an error response as specified in {{Section 5.2 of RFC6749}}.  An actor-authorization denial uses `actor_unauthorized`, an extension error that {{Section 2.2.2 of RFC8693}} permits.
 
-When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS returns a server error (HTTP 5xx).  The client can retry the request.
+When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS returns a server error (HTTP 5xx).  The client can retry the request.  Before returning a server error for another check, the AS determines the outcome of any client authentication required or attempted for the request.  If authentication fails, it returns the client-authentication error.  If a temporary failure prevents that determination, it returns HTTP 5xx.
 
 ## Input Validation {#input-validation-errors}
 
@@ -1197,7 +1197,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, and separated issuer authority from local actor policy.
 * Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.
 * Required the resource server's (subject, actor) check for every request accepted as delegated.
-* Gave more rejections an error code and a precedence.
+* Gave more rejections an error code and a precedence, and specified how client-authentication failures and temporary failures affect error selection.
 * Widened the companion extension points, and allowed copying an unrecognized claim into an issued token only under a defined propagation rule.
 
 -02
