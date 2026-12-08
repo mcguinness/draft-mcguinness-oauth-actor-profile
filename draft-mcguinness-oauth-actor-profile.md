@@ -729,7 +729,7 @@ An introspecting RS MUST process the response as [Validating a Delegated Request
 
 When this document specifies an OAuth error code for a failed check, the AS MUST return that code, as adjusted by this section for Token Exchange and for multiple failures, in an error response as specified in {{Section 5.2 of RFC6749}}.  An actor-authorization denial uses `actor_unauthorized`, an extension error that {{Section 2.2.2 of RFC8693}} permits.
 
-When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS returns a server error (HTTP 5xx).  The client can retry the request.  Before returning a server error for another check, the AS determines the outcome of any client authentication required or attempted for the request.  If authentication fails, it returns the client-authentication error.  If a temporary failure prevents that determination, it returns HTTP 5xx.
+When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS first determines the outcome of any client authentication required or attempted for the request.  If authentication fails, it returns the client-authentication error.  Otherwise, including when a temporary failure prevents that determination, it returns a server error (HTTP 5xx), and the client can retry the request.
 
 ## Input Validation {#input-validation-errors}
 
