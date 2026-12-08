@@ -312,12 +312,14 @@ This section applies to every token that an AS issues under this profile, whatev
 The AS MUST perform the following steps:
 
 1.  Validate the inputs and any inbound chain ([Validating an Inbound Chain](#validate-inbound-chain)).
-2.  Identify the actor: either a new actor that the request establishes or a chain that it carries forward ([Identifying the Actor](#identifying-actor)).
+2.  Determine whether the request establishes a new actor, carries a chain forward, or does neither ([Identifying the Actor](#identifying-actor)).
 3.  Check that the actor may act for the subject ([Delegation Check](#delegation-check)).
 4.  Construct the issued `act` claim ([Constructing the Issued Chain](#determine-output-chain)).
 5.  Bind the token to the outermost actor's key where binding applies ([Presenter Binding](#delegated-pop-validation)).
 6.  Determine the token's scope ([Effective Scope](#effective-scope)).
 7.  Issue the token ([Token Contents](#common-issuance)).
+
+When the request neither establishes a new actor nor carries a chain, the AS rejects it if delegation is required ([Identifying the Actor](#identifying-actor)).  Otherwise, it processes the request under the grant's own rules; for Token Exchange, these are the rules for a non-delegated exchange ([Presenter Transitions](#token-exchange-presenter-model)).  Any token it issues omits `act`.
 
 The AS MUST validate an input before relying on its claims, and MUST complete every check before issuing a token.  Within these constraints, it can make the checks in any order that produces the same token or error; when several checks fail, [Token Endpoint Errors](#actor-profile-error-responses) determines which error it returns.
 
