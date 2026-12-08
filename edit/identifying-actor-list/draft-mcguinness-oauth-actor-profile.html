@@ -2072,7 +2072,7 @@ act-object = {
             <p id="section-5.6-4.1.1">with <code>invalid_scope</code>, if no scope remains before actor-based restrictions, or if it completes its evaluation without establishing the ceiling in the output's scope vocabulary;<a href="#section-5.6-4.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.6-4.2">
-            <p id="section-5.6-4.2.1">with <code>actor_unauthorized</code>, if only actor-based restrictions leave no scope and local policy bars the actor from acting for the subject at that resource altogether; or<a href="#section-5.6-4.2.1" class="pilcrow">¶</a></p>
+            <p id="section-5.6-4.2.1">on grants other than <code>refresh_token</code>, with <code>actor_unauthorized</code>, if only actor-based restrictions leave no scope and local policy bars the actor from acting for the subject at that resource altogether; or<a href="#section-5.6-4.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.6-4.3">
             <p id="section-5.6-4.3.1">with <code>invalid_scope</code>, if only actor-based restrictions leave no scope and the actor may act at that resource but none of the requested scope can be granted.<a href="#section-5.6-4.3.1" class="pilcrow">¶</a></p>
@@ -2555,7 +2555,7 @@ A DPoP proof whose key matches only the <code>subject_token</code>'s binding doe
       <h2 id="name-token-endpoint-errors">
 <a href="#section-10" class="section-number selfRef">10. </a><a href="#name-token-endpoint-errors" class="section-name selfRef">Token Endpoint Errors</a>
       </h2>
-<p id="section-10-1">When this document specifies an OAuth error code for a failed check, the AS <span class="bcp14">MUST</span> return that code in an error response as specified in <span><a href="https://rfc-editor.org/rfc/rfc6749#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>.  An actor-authorization denial uses <code>actor_unauthorized</code>, an extension error that <span><a href="https://rfc-editor.org/rfc/rfc8693#section-2.2.2" class="relref">Section 2.2.2</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> permits.<a href="#section-10-1" class="pilcrow">¶</a></p>
+<p id="section-10-1">When rejecting a request with an OAuth error, the AS <span class="bcp14">MUST</span> select the error code under this section and return it as specified in <span><a href="https://rfc-editor.org/rfc/rfc6749#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>.  An actor-authorization denial uses <code>actor_unauthorized</code>, an extension error that <span><a href="https://rfc-editor.org/rfc/rfc8693#section-2.2.2" class="relref">Section 2.2.2</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> permits.<a href="#section-10-1" class="pilcrow">¶</a></p>
 <p id="section-10-2">When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS returns an HTTP 5xx response.  The client can retry the request.<a href="#section-10-2" class="pilcrow">¶</a></p>
 <div id="input-validation-errors">
 <section id="section-10.1">

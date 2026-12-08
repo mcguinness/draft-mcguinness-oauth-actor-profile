@@ -937,9 +937,10 @@ Table of Contents
       restrictions, or if it completes its evaluation without
       establishing the ceiling in the output's scope vocabulary;
 
-   *  with actor_unauthorized, if only actor-based restrictions leave no
-      scope and local policy bars the actor from acting for the subject
-      at that resource altogether; or
+   *  on grants other than refresh_token, with actor_unauthorized, if
+      only actor-based restrictions leave no scope and local policy bars
+      the actor from acting for the subject at that resource altogether;
+      or
 
    *  with invalid_scope, if only actor-based restrictions leave no
       scope and the actor may act at that resource but none of the
@@ -1657,8 +1658,8 @@ Table of Contents
 
 10.  Token Endpoint Errors
 
-   When this document specifies an OAuth error code for a failed check,
-   the AS MUST return that code in an error response as specified in
+   When rejecting a request with an OAuth error, the AS MUST select the
+   error code under this section and return it as specified in
    Section 5.2 of [RFC6749].  An actor-authorization denial uses
    actor_unauthorized, an extension error that Section 2.2.2 of
    [RFC8693] permits.
