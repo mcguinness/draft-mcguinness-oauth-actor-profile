@@ -673,13 +673,11 @@ A DPoP proof at code redemption asks for a DPoP-bound access token, including wh
 
 An AS that issues a refresh token together with a token carrying `act` MUST record that chain, with any omission marking, as part of the grant.  When the accompanying delegated access token is sender-constrained, the AS MUST retain enough trusted grant state to recognize the key or certificate it established for the recorded outermost actor.
 
-On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the recorded chain and marking into the refreshed token unchanged, or reject the request.  It MUST NOT omit actors.  Expiry of a token that carried the chain does not affect the request.
+On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the recorded chain and marking into the refreshed token unchanged, or reject the request.  It MUST NOT omit actors.  Expiry of a token that carried the chain does not affect the request.  The check that a carried outermost actor does not identify the issued token's subject ([Constructing the Issued Chain](#determine-output-chain)) still applies, as does the [Delegation Check](#delegation-check) with the errors that it gives for this grant.
 
 On this grant, a DPoP proof asks for a DPoP-bound access token ({{Section 5 of RFC9449}}), including a proof that also proves the refresh token's binding.  The requirement to establish the actor's key ([Presenter Binding](#delegated-pop-validation)) concerns the delegated token's `cnf`, not a refresh token's binding to the client that holds it ({{Section 5 of RFC9449}}).
 
 Local policy decides whether the AS rechecks that it still trusts the issuer that asserted the recorded outermost actor's pair, and that the chain is within its current depth limit.  A failed recheck makes the refresh token unusable: the AS uses `invalid_grant` on the `refresh_token` grant and `invalid_request` on Token Exchange.  A temporary failure that prevents a recheck is a server error.
-
-The check that a carried outermost actor does not identify the issued token's subject ([Constructing the Issued Chain](#determine-output-chain)) still applies, as does the [Delegation Check](#delegation-check) with the errors that it gives for this grant.
 
 # Resource Server Processing {#resource-server-processing}
 
