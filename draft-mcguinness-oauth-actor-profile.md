@@ -81,7 +81,6 @@ informative:
   RFC7009:
   RFC8725:
   RFC8792:
-  RFC9396:
   I-D.ietf-oauth-identity-chaining:
   OpenID.Federation:
     title: "OpenID Federation 1.0"
@@ -313,11 +312,10 @@ The AS MUST perform the following steps:
 
 1.  Validate the inputs and any inbound chain ([Validating an Inbound Chain](#validate-inbound-chain)).
 2.  Determine whether the request establishes a new actor, carries a chain forward, or does neither ([Identifying the Actor](#identifying-actor)).
-3.  Check that the actor may act for the subject ([Delegation Check](#delegation-check)).
+3.  Check that the actor may act for the subject, and limit the token's authority accordingly ([Delegation Check](#delegation-check)).
 4.  Construct the issued `act` claim ([Constructing the Issued Chain](#determine-output-chain)).
 5.  Bind the token to the outermost actor's key where binding applies ([Presenter Binding](#delegated-pop-validation)).
-6.  Determine the token's scope ([Effective Scope](#effective-scope)).
-7.  Issue the token ([Token Contents](#common-issuance)).
+6.  Issue the token ([Token Contents](#common-issuance)).
 
 When the request neither establishes a new actor nor carries a chain, the AS rejects it if delegation is required ([Delegation Check](#delegation-check)).  Otherwise, the AS applies the grant rules and this profile's rules for non-delegated requests ([Token Exchange](#token-exchange-processing)).  Any token issued in this case omits `act`.
 
@@ -390,6 +388,10 @@ For either rejection, the AS uses `actor_unauthorized`, or a server error ([Toke
 *  `invalid_grant` when no refresh under that grant can succeed for that reason, for example because a delegation or policy rule on which the grant depends has been revoked or removed, or because a delegation requirement covers every resource and scope that the grant authorizes; or
 *  `invalid_scope` or `invalid_target` when the grant remains usable but the requested scope or resource is the reason for the rejection.
 
+The AS determines the authority of the issued token under the applicable grant and input-token rules.  When issuing a delegated token, the AS MUST limit that authority to what the outermost actor is authorized to exercise for the subject.  Establishing a new actor or presenter key does not expand the authority available under the grant.
+
+If that limit alone leaves none of the requested scope, the AS rejects the request with `invalid_scope` when the actor may act for the subject at the requested resource, and as a prohibited relationship, with the codes above, when local policy bars the actor from acting for the subject at that resource altogether.
+
 An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse to issue a token that relies on it, including on continuation and refresh.  When AS policy requires a revocation check, the AS MUST make it wherever the delegation sits in the chain.
 
 A new actor identifies the subject in either of these cases:
@@ -447,22 +449,6 @@ The AS establishes a key or certificate as the outermost actor's only from one o
 
 The first row of [Binding by Proposed Key](#output-binding-rules) narrows {{Section 5 of RFC9449}}, {{Section 9.11.1.2.1 of I-D.ietf-oauth-identity-assertion-authz-grant}}, {{Sections 9.11.1.2.3 and 9.11.2.2 of I-D.ietf-oauth-identity-assertion-authz-grant}}, and {{Section 6 of I-D.parecki-oauth-jwt-dpop-grant}}, which let the AS issue a bearer access token in cases that the row covers.
 
-## Effective Scope {#effective-scope}
-
-The issued scope MUST NOT exceed any ceiling that the input sets ([Subject Tokens](#subject-token-rules)).  Across scope vocabularies, an issued scope is within the ceiling only when a mapping that local policy defines establishes that the permissions it grants are contained in the authority that the ceiling conveys.  The AS can reduce it further under local policy, including on the basis of the subject and the outermost actor.
-
-Scope governs a request unless the request and its input convey authority only in another form, such as `authorization_details` ({{RFC9396}}).  The grant profile or the specification of that form then defines how the AS evaluates and limits that authority, and the [Delegation Check](#delegation-check) applies either way.
-
-When scope governs the request, the AS MUST reject the request:
-
-*  with `invalid_scope`, if it completes its evaluation without establishing the ceiling in the output's scope vocabulary, or if no scope remains before actor-based restrictions;
-*  with `invalid_scope`, if only actor-based restrictions leave no scope and the actor may act at the requested resource but none of the requested scope can be granted; or
-*  if only actor-based restrictions leave no scope and local policy bars the actor from acting for the subject at that resource altogether, with `actor_unauthorized`, except on the `refresh_token` grant, where it uses `invalid_target` if the grant remains usable at another resource and `invalid_grant` if no refresh under the grant can succeed for that reason.
-
-A temporary failure that prevents the evaluation is a server error.
-
-A client learns of any reduction from the token response, which carries `scope` whenever the issued scope differs from the requested scope ({{Section 5.1 of RFC6749}} and {{Section 2.2.1 of RFC8693}}).
-
 ## Token Contents {#common-issuance}
 
 The AS MUST NOT substitute a different subject.  It MUST NOT translate `sub` into another namespace unless local policy establishes that both identifiers refer to the same subject.  The AS vouches for an actor that it derives from an `actor_token`; the issued token alone does not show whether the `subject_token`'s issuer endorsed that actor.
@@ -475,7 +461,7 @@ A delegated JWT access token is a JWT access token {{RFC9068}} that carries a co
 
 # Token Exchange {#token-exchange-processing}
 
-This section applies to a Token Exchange request ({{RFC8693}}) when this profile applies ([Applicability](#applicability)).  The AS processes such a request as [Issuing a Delegated Token](#issuance) specifies, and the `subject_token` sets the scope ceiling ([Effective Scope](#effective-scope)).  The AS MUST reject such a request with `invalid_request` if it presents a `subject_token` or `actor_token` of a type that the AS does not support under this section or a companion profile that it implements.  Other Token Exchange requests follow {{RFC8693}} and local policy.
+This section applies to a Token Exchange request ({{RFC8693}}) when this profile applies ([Applicability](#applicability)).  The AS processes such a request as [Issuing a Delegated Token](#issuance) specifies, and the `subject_token` sets the scope ceiling ([Subject Tokens](#subject-token-rules)).  The AS MUST reject such a request with `invalid_request` if it presents a `subject_token` or `actor_token` of a type that the AS does not support under this section or a companion profile that it implements.  Other Token Exchange requests follow {{RFC8693}} and local policy.
 
 If a request requires DPoP proofs for two different keys, the AS MUST reject it with `invalid_request` unless a companion profile that it implements defines how to convey and validate both.  A DPoP proof sent to the token endpoint does not need an `ath` claim, even when the request presents an access token as `subject_token` ({{Section 4.2 of RFC9449}}).
 
@@ -490,6 +476,8 @@ If a request requires DPoP proofs for two different keys, the AS MUST reject it 
 {: title="Subject Token Rules by Type"}
 
 The AS MUST establish each item in the "Establishes" column, when present, from the validated token or, for a refresh token, from its trusted refresh-token state.  [Presenter Transitions](#token-exchange-presenter-model) defines continuation and rebind.
+
+The issued scope MUST NOT exceed the scope ceiling that the `subject_token` sets.  Across scope vocabularies, an issued scope is within the ceiling only when a mapping that local policy defines establishes that the permissions it grants are contained in the authority that the ceiling conveys.  The AS MUST reject the request with `invalid_scope` if it completes its evaluation without establishing the ceiling in the output's scope vocabulary, or if no scope remains before actor-based restrictions ([Delegation Check](#delegation-check)).
 
 ### JWT Assertion Grant {#jwt-assertion-grant-as-subject-token}
 
@@ -1063,7 +1051,7 @@ The access token's `aud` names the booking tool's API, an audience that the tool
 
 The exchange is a presenter rebind ([Presenter Transitions](#token-exchange-presenter-model)).  The AS confirms that the tool may act for Alice, adds it as the outermost actor over the inbound chain, and binds the token to ToolJKT, which the tool's client authentication and DPoP proof establish as its key ([Presenter Binding](#delegated-pop-validation)).
 
-The access token's `booking:create` scope sets the ceiling.  For the inventory service, this AS's policy maps `booking:create` to `inventory:check`, because checking inventory there is within the authority to create a booking ([Effective Scope](#effective-scope)):
+The access token's `booking:create` scope sets the ceiling.  For the inventory service, this AS's policy maps `booking:create` to `inventory:check`, because checking inventory there is within the authority to create a booking ([Subject Tokens](#subject-token-rules)):
 
 ~~~json
 {
@@ -1201,7 +1189,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Applied the profile only where it is required or elected, and only to inputs that have a validation profile.
 * Rejected an actor that identifies the subject, and made client-based actor identifiers stable, unique across tenants, and valid as `act.sub`.
 * Bound tokens only to a key established as the actor's, including on refresh from retained grant state, and required binding when it is requested and established.
-* Gave each subject token type its continuation, rebind, and scope-ceiling rules, with continuation before `may_act`.
+* Gave each subject token type its continuation, rebind, and scope-ceiling rules, with continuation before `may_act`, and limited a delegated token's authority to what the outermost actor may exercise for the subject.
 * Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, and separated issuer authority from local actor policy.
 * Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.
 * Required the resource server's (subject, actor) check for every request accepted as delegated.
