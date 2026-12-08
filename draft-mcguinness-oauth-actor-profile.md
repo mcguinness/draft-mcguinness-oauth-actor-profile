@@ -713,12 +713,12 @@ When a temporary failure prevents a required check from completing, such as when
 
 ## Input Validation {#input-validation-errors}
 
-When a rule calls a failure an input-validation failure, the grant type determines the error, following {{Section 2.2.2 of RFC8693}}, {{Section 3.1 of RFC7523}}, {{Section 5 of I-D.parecki-oauth-jwt-dpop-grant}}, and {{Section 5.2 of RFC6749}}:
+When a rule calls a failure an input-validation failure, the grant type determines the error ({{Section 5.2 of RFC6749}}):
 
 | Grant type | Input-validation error |
 |---|---|
-| Token Exchange | `invalid_request` |
-| `jwt-bearer`, `jwt-dpop` | `invalid_grant` |
+| Token Exchange | `invalid_request` ({{Section 2.2.2 of RFC8693}}) |
+| `jwt-bearer`, `jwt-dpop` | `invalid_grant` ({{Section 3.1 of RFC7523}}, {{Section 5 of I-D.parecki-oauth-jwt-dpop-grant}}) |
 | Authorization code | `invalid_grant` for an invalid, expired, or revoked code; otherwise `invalid_request` |
 | `refresh_token` | `invalid_grant` for an invalid, expired, revoked, or unusable refresh token; otherwise `invalid_request` |
 | Companion-defined | The code that the companion profile gives, otherwise `invalid_request` |
