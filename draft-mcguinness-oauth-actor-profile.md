@@ -773,7 +773,7 @@ The following is an example of Protected Resource Metadata for a resource that r
 
 # Extension Points {#companion-profile-extensibility}
 
-A companion profile MAY define top-level claims, metadata parameters, and introspection response members that apply only to tokens that conform to this profile or to introspection responses for delegated opaque access tokens.  It MAY also define input and output token types, grant types, sources of a new actor, and methods that establish a key as the actor's.  For each, it MUST specify the following:
+A companion profile MAY define top-level claims, metadata parameters, and introspection response members that apply only to tokens that conform to this profile or to introspection responses for delegated opaque access tokens.  It MAY also define input and output token types, grant types, sources of a new actor, and methods that establish a key as the actor's.  For each extension that it defines, it MUST specify what the following table lists:
 
 | Extension | The companion profile specifies |
 |---|---|
@@ -784,20 +784,11 @@ A companion profile MAY define top-level claims, metadata parameters, and intros
 | Output type | That its issuers follow [Issuing a Delegated Token](#issuance); where `act` and the binding appear; how recipients identify its issuer and validate its binding; and whether an unbound output is permitted |
 | Source of a new actor | The requests to which it applies; how it authenticates the actor, sets (`act.iss`, `act.sub`), and proves the new presenter |
 | Actor-key method | The requests to which it applies, and how the issuer verifies that the key is the actor's |
+| Top-level claim | Whether an issuer carries it unchanged, recomputes it, or omits it when issuing from an input that carries it; and how recipients process a token or introspection response without it |
+| Data aligned to the visible chain | The alignment, and the behavior when coverage is partial or when filtering or omission hides part of the chain |
 {: title="Companion Profile Obligations"}
 
 A companion profile MUST preserve the meanings of `sub`, the (`act.iss`, `act.sub`) pair, the order of the nested chain, and the top-level `cnf` claim.  It MUST NOT treat `act.iss`, nested `act` objects, or `cnf` as independently trusted evidence about prior hops.
-
-A companion profile that defines data aligned to the visible chain MUST specify the following:
-
-*  the alignment;
-*  the behavior when coverage is partial; and
-*  the behavior when filtering or omission hides part of the chain.
-
-A companion profile that defines a top-level claim MUST specify the following:
-
-*  whether an issuer carries the claim unchanged, recomputes it, or omits it when issuing from an input that carries it; and
-*  how recipients process a token or introspection response from which the claim is absent.
 
 An implementation of this document alone MUST ignore claims, metadata parameters, and introspection response members that it does not recognize, unless another specification or local policy defines them.
 
