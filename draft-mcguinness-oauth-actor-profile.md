@@ -170,7 +170,7 @@ Continuation:
 : A delegated Token Exchange that establishes no new actor, so that the issued token keeps the `subject_token`'s presenter ([Presenter Transitions](#token-exchange-presenter-model)).
 
 Rebind:
-: A Token Exchange in which a new actor that the request establishes becomes the issued token's presenter, even when that actor has the inbound outermost actor's (`act.iss`, `act.sub`) ([Presenter Transitions](#token-exchange-presenter-model)).
+: A Token Exchange that establishes a new actor as the issued token's presenter ([Presenter Transitions](#token-exchange-presenter-model)).  The new actor can have the same (`act.iss`, `act.sub`) as the inbound outermost actor.
 
 Delegated-Access Requirement:
 : A resource policy that permits a request on a path or for an operation only when the RS establishes that a distinct actor is authorized to act for the subject.
