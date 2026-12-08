@@ -774,14 +774,14 @@ When several checks fail, the AS returns an error from the first of these groups
 
   Companion profiles can add values ([Extension Points](#companion-profile-extensibility)).
 
+Metadata does not guarantee that a particular request, or every combination of advertised capabilities, is accepted.
+
 ## Protected Resource Metadata {#protected-resource-metadata}
 
 `actor_profile_required`:
 : OPTIONAL.  A Protected Resource Metadata ({{RFC9728}}) boolean indicating that delegated access to the resource requires actor information conforming to this profile.  A value of `false`, or an absent parameter, makes no such claim.  The value applies to the whole resource; an RS whose requirement depends on the path MAY advertise `true`.  An RS that expects delegated requests to carry conforming actor information SHOULD advertise `true`.
 
 When an AS knows, from configuration or this metadata, that a resource requires conformance, it MUST reject with `invalid_target` a request that would produce a nonconforming delegated token for that resource.  The exception is an opaque access token for which a documented introspection path, not inferred from this parameter, provides equivalent actor information ([Token Introspection](#token-introspection)).
-
-Metadata does not guarantee that a particular request, or every combination of advertised capabilities, is accepted.
 
 The following is an example of Protected Resource Metadata for a resource that requires conforming actor information:
 
