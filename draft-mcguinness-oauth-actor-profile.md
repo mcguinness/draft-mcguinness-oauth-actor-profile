@@ -522,6 +522,8 @@ A JWT access token uses `actor_token_type=urn:ietf:params:oauth:token-type:acces
 
 The AS MUST reject the request with `invalid_request` unless exactly one credential type that it supports applies.
 
+[[ Note to the working group: When one AS accepts a JWT access token issued by another AS as an actor credential, should the client send `actor_token_type=urn:ietf:params:oauth:token-type:access_token` or `urn:ietf:params:oauth:token-type:jwt`?  This draft uses `access_token`.  {{Section 3 of RFC8693}} describes that identifier for access tokens issued by the given AS and describes syntax-based identifiers for tokens issued by other parties. ]]
+
 When several actors share one client registration, each actor SHOULD present an actor credential that names it, such as a JWT access token issued to it and bound to its key, so that each has a distinct (`act.iss`, `act.sub`).  A JWT client assertion or the `may_act` path names only the shared client.
 
 ### JWT Client Assertion {#jwt-client-assertion-as-actor-token}
