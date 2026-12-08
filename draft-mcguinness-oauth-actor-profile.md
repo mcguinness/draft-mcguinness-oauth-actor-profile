@@ -693,7 +693,7 @@ An introspecting RS MUST process the response as [Validating a Delegated Request
 
 When this document specifies an OAuth error code for a failed check, the AS MUST return that code, as adjusted by this section for Token Exchange and for multiple failures, in an error response as specified in {{Section 5.2 of RFC6749}}.  An actor-authorization denial uses `actor_unauthorized`, an extension error that {{Section 2.2.2 of RFC8693}} permits.
 
-When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS first determines the outcome of any client authentication required or attempted for the request.  If authentication fails, it returns the client-authentication error.  Otherwise, including when a temporary failure prevents that determination, it returns a server error (HTTP 5xx), and the client can retry the request.
+When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS returns a server error (HTTP 5xx), and the client can retry the request.  If the AS has established that client authentication failed, it returns the client-authentication error instead.
 
 ## Input Validation {#input-validation-errors}
 
@@ -740,7 +740,7 @@ When a proof is present but invalid, the AS uses its mechanism's code, such as `
 When several checks fail, the AS can return the error for any of them, unless the applicable specifications require an order, with these exceptions:
 
 *  When an assertion that is also the `actor_token` fails client authentication, the AS returns `invalid_client` ([JWT Client Assertion](#jwt-client-assertion-as-actor-token)).
-*  When a temporary failure prevents a required check from completing, the AS follows the server-error rule above.
+*  When a temporary failure prevents a required check from completing, the AS follows the server-error rule above, even where another exception would apply.
 *  On the `refresh_token` grant, an `invalid_grant` error for the refresh token takes precedence over an error establishing the output key.
 
 # Metadata {#metadata-and-discovery}
