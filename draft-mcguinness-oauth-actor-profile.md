@@ -1158,7 +1158,7 @@ Client authentication establishes that the requester is the recorded outermost a
 }
 ~~~
 
-The AS might no longer be able to recover the recorded chain, for example because the grant still identifies a recorded chain but the chain record it references is confirmed lost.  In that case, the AS rejects the refresh rather than issue a token without `act`:
+If the grant records that a chain existed but the AS has confirmed that the referenced chain record is lost, the AS rejects the refresh rather than issue a token without `act`:
 
 ~~~
 HTTP/1.1 400 Bad Request
