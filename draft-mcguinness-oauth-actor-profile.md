@@ -344,11 +344,20 @@ Structural rules, such as the actor object requirements, the depth limit, and an
 
 ## Identifying the Actor {#identifying-actor}
 
-Only the following establish a new actor:
+A request establishes a new actor, carries a chain forward, or does neither.  Only the following establish a new actor:
 
 *  in Token Exchange, a validated actor credential presented as `actor_token` ([Actor Tokens](#actor-tokens)), or the authenticated client on the `may_act` path ([Authorized Actor Claim](#may-act));
 *  on the authorization code grant, an actor that an independent delegation basis identifies ([Authorization Code Grant](#authorization-code-grant)); or
 *  a source that a companion profile defines ([Extension Points](#companion-profile-extensibility)).
+
+The following carry the inbound chain forward and establish no new actor:
+
+*  Token Exchange presenter continuation ([Presenter Transitions](#token-exchange-presenter-model));
+*  direct redemption of a JWT assertion grant that carries `act`;
+*  the `refresh_token` grant; and
+*  a grant type whose companion profile says so.
+
+A token represents delegation only when a distinct actor is authorized to act for the subject.  When a request neither establishes a new actor nor carries a chain, the AS MUST NOT include `act`.  The AS MUST NOT treat a request as delegated, or make the OAuth client the actor, solely because `sub` differs from `client_id` or because no actor credential is present.
 
 A grant, consent record, `may_act` claim, or policy rule that authorizes delegation is an independent delegation basis; a policy rule can cover a class of acting parties.  In Token Exchange, a basis authorizes an actor only after a source of a new actor has established that actor.  Outside Token Exchange, a client registration MAY serve as a basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone.
 
@@ -365,14 +374,7 @@ A pair that the AS derives from a `client_id` MUST identify one actor across eve
 
 An AS that needs such an identifier and has none MUST reject with `actor_unauthorized` a request that requires the client as actor.  A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
 
-The following carry the inbound chain forward and establish no new actor:
-
-*  Token Exchange presenter continuation ([Presenter Transitions](#token-exchange-presenter-model));
-*  direct redemption of a JWT assertion grant that carries `act`;
-*  the `refresh_token` grant; and
-*  a grant type whose companion profile says so.
-
-A token represents delegation only when a distinct actor is authorized to act for the subject.  When a request neither establishes a new actor nor carries a chain, the AS MUST NOT include `act`.  The AS MUST NOT treat a request as delegated, or make the OAuth client the actor, solely because `sub` differs from `client_id` or because no actor credential is present.  When the AS knows that policy requires delegation for a client and operation, it MUST enforce that requirement across all grant types to which the policy applies.  The AS rejects a request that fails that requirement, including an otherwise valid JWT assertion grant without `act`, with `actor_unauthorized`; on the `refresh_token` grant, it uses the codes that [Delegation Check](#delegation-check) gives for the `refresh_token` grant.
+When the AS knows that policy requires delegation for a client and operation, it MUST enforce that requirement across all grant types to which the policy applies.  The AS rejects a request that fails that requirement, including an otherwise valid JWT assertion grant without `act`, with `actor_unauthorized`; on the `refresh_token` grant, it uses the codes that [Delegation Check](#delegation-check) gives for the `refresh_token` grant.
 
 ## Delegation Check {#delegation-check}
 
