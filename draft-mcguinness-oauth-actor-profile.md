@@ -521,7 +521,7 @@ For every `actor_token` type, including one that a companion profile defines:
 
 When several actors share one client registration, each actor SHOULD present an actor credential that names it, such as a JWT access token issued to it and bound to its key, so that each has a distinct (`act.iss`, `act.sub`).  A JWT client assertion or the `may_act` path names only the shared client.
 
-A credential whose issuer scopes `sub` by tenant establishes a new actor only when validated tenant context identifies the issuer's tenant namespace in which `sub` is unique; `act.iss` is then a stable identifier of that namespace, such as a tenant-specific issuer identifier that the credential's issuer defines.  Without such context, the AS MUST reject the request with `invalid_request`.
+A credential whose issuer scopes `sub` by tenant establishes a new actor only when validated tenant context identifies the issuer's tenant namespace in which `sub` is unique; the AS then uses the credential's `sub` as `act.sub` and a stable identifier of that namespace as `act.iss`, such as a tenant-specific issuer identifier that the credential's issuer defines.  Without such context, the AS MUST reject the request with `invalid_request`.
 
 A JWT access token uses `actor_token_type=urn:ietf:params:oauth:token-type:access_token`.  A client assertion {{RFC7523}} uses `actor_token_type=urn:ietf:params:oauth:token-type:jwt`, which a companion profile can also use for another credential.  A JWT `actor_token` is a client assertion in either of these cases:
 
