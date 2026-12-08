@@ -1031,7 +1031,8 @@ Table of Contents
    with invalid_scope if it completes its evaluation without
    establishing the ceiling in the output's scope vocabulary, or if no
    scope remains before actor-based restrictions (Delegation Check
-   (Section 5.3)).
+   (Section 5.3)).  When the request and its input convey authority only
+   through another mechanism, the rules in this paragraph do not apply.
 
 6.1.1.  JWT Assertion Grant
 
@@ -1830,7 +1831,9 @@ Table of Contents
    resource.  The exception is an opaque access token for which a
    documented introspection path, not inferred from this parameter,
    provides equivalent actor information (Token Introspection
-   (Section 9.2)).
+   (Section 9.2)).  When the applicable specifications permit the AS to
+   issue for a subset of the requested resources, this requirement
+   applies to each resource the issued token covers.
 
    The following is an example of Protected Resource Metadata for a
    resource that requires conforming actor information:
