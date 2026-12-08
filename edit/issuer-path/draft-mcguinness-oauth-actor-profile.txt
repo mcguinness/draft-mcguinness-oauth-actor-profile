@@ -878,7 +878,9 @@ Table of Contents
    redemption of a JWT assertion grant without a top-level cnf (Binding
    (Section 7.3.1)).  Registration for certificate-bound access tokens
    (Section 3.4 of [RFC8705]) or with dpop_bound_access_tokens
-   (Section 5.2 of [RFC9449]) does not by itself require binding.
+   (Section 5.2 of [RFC9449]) does not by itself require output binding.
+   With dpop_bound_access_tokens set to true, the token request still
+   requires a DPoP header.
 
    The AS establishes a key or certificate as the outermost actor's only
    from one of the following:
@@ -1893,7 +1895,7 @@ Table of Contents
    or the delegation, so the grant alone would let an attacker assert
    any (subject, actor) pair; Delegation in the Assertion (Section 7.2)
    requires an independent delegation basis, and Replay (Section 7.3.2)
-   makes the grant single-use.  The enabling specification or policy
+   governs repeated redemption.  The enabling specification or policy
    defines further controls, such as keys pinned for the self-issuing
    party.
 
@@ -2454,8 +2456,8 @@ B.1.  Workers That Share a Client Registration
    Each worker presents as actor_token a JWT access token that
    https://idp.example.com issued to it, addressed to the AS and bound
    to the worker's own key (JWT Access Token as Actor Credential
-   (Section 6.2.2)).  The Reports API's policy lets only worker A act
-   for the billing job:
+   (Section 6.2.2)), and sends a DPoP proof for that key.  The Reports
+   API's policy lets only worker A act for the billing job:
 
    +==============+=========================+=========================+
    | Issued token | Worker A                | Worker B                |
