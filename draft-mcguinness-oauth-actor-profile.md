@@ -719,7 +719,9 @@ A `chain_complete` value of `false` leaves the subject and the outermost actor a
 
 # Token Endpoint Errors {#actor-profile-error-responses}
 
-An AS that rejects a request for a reason that this profile defines MUST use the error that this document specifies for the failed check, and construct the response per {{Section 5.2 of RFC6749}}.  An actor-authorization denial uses `actor_unauthorized`, an extension error that {{Section 2.2.2 of RFC8693}} permits.  A temporary failure that prevents a required check from completing, such as an unavailable token store or revocation service, is a server error (HTTP 5xx), so that the client retries rather than discards its grant.
+When this document specifies an OAuth error code for a failed check, the AS MUST return that code in an error response as specified in {{Section 5.2 of RFC6749}}.  An actor-authorization denial uses `actor_unauthorized`, an extension error that {{Section 2.2.2 of RFC8693}} permits.
+
+When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS returns an HTTP 5xx response.  The client can retry the request.
 
 ## Input Validation {#input-validation-errors}
 
