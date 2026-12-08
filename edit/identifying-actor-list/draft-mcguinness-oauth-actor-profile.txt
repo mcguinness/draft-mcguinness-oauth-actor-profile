@@ -618,10 +618,9 @@ Table of Contents
    *  The chain exceeds the AS's depth limit (Delegation Chains
       (Section 4.4)).
 
-   Trust in an issuer to assert actor pairs can come from federation
-   metadata or trust-framework configuration for the act.iss context,
-   such as [OpenID.Federation], from pre-registered pairs or identifier
-   forms, or from bilateral or local policy.
+   Trust in an issuer to assert actor pairs can come from trust-
+   framework configuration for the act.iss context, such as
+   [OpenID.Federation], or from bilateral or local policy.
 
    The AS validates a chain that it recorded for a refresh token it
    issued by validating that refresh token, and does not repeat the
@@ -629,16 +628,14 @@ Table of Contents
    rechecks issuer trust and its current depth limit; Refresh Token
    Grant (Section 8.2) gives those rechecks and their errors.
 
-   Inner actor objects are prior-actor context.  They are kept for audit
-   and downstream use.  As Section 4.1 of [RFC8693] specifies, they are
-   informational only: no AS or RS uses them in an access-control
-   decision, including scope determination.
-
-   The carrier token's signature is the only endorsement of inner actor
-   objects.  The AS MAY rely on the validated carrier token, and on its
-   trust in that token's issuer, instead of validating each prior hop.
-   The AS MUST NOT treat prior-actor context as independently
-   authenticated.
+   Inner actor objects are prior-actor context, kept for audit and
+   downstream use.  The carrier token's signature is their only
+   endorsement.  The AS MAY rely on the validated carrier token, and on
+   its trust in that token's issuer, instead of validating each prior
+   hop.  The AS MUST NOT treat prior-actor context as independently
+   authenticated.  As Section 4.1 of [RFC8693] specifies, inner actor
+   objects are informational only: no AS or RS uses them in an access-
+   control decision, including scope determination.
 
    Structural rules, such as the actor object requirements, the depth
    limit, and any local limit on repeated identifiers, still apply to
@@ -798,12 +795,13 @@ Table of Contents
    If adding a new outermost actor would make the issued chain fail the
    AS's depth limit, or a total-depth limit that it applies (Delegation
    Chains (Section 4.4)), the AS MUST reject the request with
-   invalid_request rather than truncate the chain.  The AS MUST reject
-   the request (Token Endpoint Errors (Section 10)) if it cannot produce
-   the required chain for any other reason, including when a carried
-   outermost actor would identify the issued token's subject.  This can
-   happen, for example, when the AS translates sub or issues under a
-   different iss.
+   invalid_request rather than truncate the chain.
+
+   The AS MUST reject the request (Token Endpoint Errors (Section 10))
+   if it cannot produce the required chain for any other reason,
+   including when a carried outermost actor would identify the issued
+   token's subject.  This can happen, for example, when the AS
+   translates sub or issues under a different iss.
 
 5.5.  Presenter Binding
 
@@ -847,12 +845,6 @@ Table of Contents
    the output's specification explicitly permits an unbound output, as
    ID-JAG does when neither DPoP nor mTLS binding applies (Token
    Contents (Section 5.7)).
-
-   The first row narrows Section 5 of [RFC9449], Section 9.11.1.2.1 of
-   [I-D.ietf-oauth-identity-assertion-authz-grant], Sections 9.11.1.2.3
-   and 9.11.2.2 of [I-D.ietf-oauth-identity-assertion-authz-grant], and
-   Section 6 of [I-D.parecki-oauth-jwt-dpop-grant], which let the AS
-   issue a bearer access token in cases that the row covers.
 
    A request asks for a sender-constrained token in any of these ways:
 
@@ -909,29 +901,22 @@ Table of Contents
 
    *  a method that a companion profile defines.
 
+   The first row of Binding by Proposed Key (Table 4) narrows Section 5
+   of [RFC9449], Section 9.11.1.2.1 of
+   [I-D.ietf-oauth-identity-assertion-authz-grant], Sections 9.11.1.2.3
+   and 9.11.2.2 of [I-D.ietf-oauth-identity-assertion-authz-grant], and
+   Section 6 of [I-D.parecki-oauth-jwt-dpop-grant], which let the AS
+   issue a bearer access token in cases that the row covers.
+
 5.6.  Effective Scope
 
    The issued scope MUST NOT exceed any ceiling that the input sets
    (Subject Tokens (Section 6.1)).  Across scope vocabularies, an issued
-   scope exceeds the ceiling unless a mapping that local policy defines
-   establishes that the permissions it grants are contained in the
-   authority that the ceiling conveys.  The AS can reduce it further
+   scope is within the ceiling only when a mapping that local policy
+   defines establishes that the permissions it grants are contained in
+   the authority that the ceiling conveys.  The AS can reduce it further
    under local policy, including on the basis of the subject and the
-   outermost actor.  A client learns of any reduction from the token
-   response, which carries scope whenever the issued scope differs from
-   the requested scope (Section 5.1 of [RFC6749] and Section 2.2.1 of
-   [RFC8693]).  When scope governs the request, the AS MUST reject the
-   request:
-
-   *  with invalid_scope, if no scope remains before actor-based
-      restrictions, or if it completes its evaluation without
-      establishing the ceiling in the output's scope vocabulary; or
-
-   *  if only actor-based restrictions leave no scope, with
-      actor_unauthorized when local policy bars the actor from acting
-      for the subject at that resource altogether, and with
-      invalid_scope when the actor may act there but none of the
-      requested scope can be granted.
+   outermost actor.
 
    Scope governs a request unless the request and its input convey
    authority only in another form, such as authorization_details
@@ -939,7 +924,25 @@ Table of Contents
    then defines how the AS evaluates and limits that authority, and the
    Delegation Check (Section 5.3) applies either way.
 
+   When scope governs the request, the AS MUST reject the request:
+
+   *  with invalid_scope, if no scope remains before actor-based
+      restrictions, or if it completes its evaluation without
+      establishing the ceiling in the output's scope vocabulary;
+
+   *  with actor_unauthorized, if only actor-based restrictions leave no
+      scope and local policy bars the actor from acting for the subject
+      at that resource altogether; or
+
+   *  with invalid_scope, if only actor-based restrictions leave no
+      scope and the actor may act at that resource but none of the
+      requested scope can be granted.
+
    A temporary failure that prevents the evaluation is a server error.
+
+   A client learns of any reduction from the token response, which
+   carries scope whenever the issued scope differs from the requested
+   scope (Section 5.1 of [RFC6749] and Section 2.2.1 of [RFC8693]).
 
 5.7.  Token Contents
 
@@ -949,6 +952,10 @@ Table of Contents
    an actor that it derives from an actor_token; the issued token alone
    does not show whether the subject_token's issuer endorsed that actor.
 
+   The AS MUST NOT rewrite client_id, azp, or another client identifier
+   to represent delegation.  A JWT access token's client_id identifies
+   the client that requested it (Section 4.3 of [RFC8693]).
+
    When issuing a token under this profile, an issuer MUST NOT copy an
    unrecognized top-level claim from an input token unless a
    specification or local policy that it applies identifies the claim as
@@ -956,11 +963,9 @@ Table of Contents
    issuer's signature shows only that the claim was in an input token,
    not who originated its value or that the issuer verified it; a
    recipient that needs either relies on the specification that defines
-   the claim.
-
-   The AS MUST NOT rewrite client_id, azp, or another client identifier
-   to represent delegation.  A JWT access token's client_id identifies
-   the client that requested it (Section 4.3 of [RFC8693]).
+   the claim.  An unrecognized member of an inherited actor object is
+   different: the issuer carries it as Constructing the Issued Chain
+   (Section 5.4) specifies.
 
    A delegated JWT access token is a JWT access token [RFC9068] that
    carries a conforming act claim.  A JWT assertion grant that the AS
