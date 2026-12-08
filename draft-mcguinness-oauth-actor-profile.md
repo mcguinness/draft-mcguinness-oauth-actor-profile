@@ -795,14 +795,23 @@ The following is an example of Protected Resource Metadata for a resource that r
 
 # Extension Points {#companion-profile-extensibility}
 
-A companion profile MAY define top-level claims, metadata parameters, and introspection response members that apply only to tokens that conform to this profile or to introspection responses for delegated opaque access tokens.  It MAY also define input and output token types, grant types, sources of a new actor, and methods that establish a key as the actor's.  For each extension that it defines, it MUST specify what the following table lists:
+A companion profile MAY define top-level claims, metadata parameters, and introspection response members that apply only to tokens that conform to this profile or to introspection responses for delegated opaque access tokens.
+
+For each input type that it defines, including a `subject_token` type, an `actor_token` type, and a grant type, a companion profile MUST specify:
+
+*  how an issuer recognizes it unambiguously ({{Section 3.12 of RFC8725}}), including when other types share its token type URI;
+*  its validation;
+*  its issuer check, or that it has none;
+*  its replay protection, or that it has none; and
+*  whether a proof of its binding also asks for a bound output.
+
+For each extension that it defines, it MUST also specify what the following table lists:
 
 | Extension | The companion profile specifies |
 |---|---|
-| Input type | How an issuer recognizes it unambiguously ({{Section 3.12 of RFC8725}}), including when other types share its token type URI; its validation; its issuer check, or that it has none; its replay protection, or that it has none; and whether a proof of its binding also asks for a bound output |
-| `subject_token` type | The input-type items; its row of [Subject Tokens](#subject-token-rules); and whether rebind is prohibited, requires proof of the input's binding, or supersedes it |
-| `actor_token` type | The input-type items; how exactly one credential type applies; and how the validated credential yields (`act.iss`, `act.sub`) |
-| Grant type | The input-type items; its input-validation error; for a grant that uses an assertion, whether the same assertion may be redeemed more than once; and whether redemption carries the chain forward or can establish a new actor |
+| `subject_token` type | Its row of [Subject Tokens](#subject-token-rules); and whether rebind is prohibited, requires proof of the input's binding, or supersedes it |
+| `actor_token` type | How exactly one credential type applies; and how the validated credential yields (`act.iss`, `act.sub`) |
+| Grant type | Its input-validation error; for a grant that uses an assertion, whether the same assertion may be redeemed more than once; and whether redemption carries the chain forward or can establish a new actor |
 | Output type | That its issuers follow [Issuing a Delegated Token](#issuance); where `act` and the binding appear; how recipients identify its issuer and validate its binding; and whether an unbound output is permitted |
 | Source of a new actor | The requests to which it applies; how it authenticates the actor, sets (`act.iss`, `act.sub`), and proves the new presenter |
 | Actor-key method | The requests to which it applies, and how the issuer verifies that the key is the actor's |
