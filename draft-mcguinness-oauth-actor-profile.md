@@ -477,8 +477,6 @@ A delegated JWT access token is a JWT access token {{RFC9068}} that carries a co
 
 This section applies to a Token Exchange request ({{RFC8693}}) when this profile applies ([Applicability](#applicability)).  The AS processes such a request as [Issuing a Delegated Token](#issuance) specifies, and the `subject_token` sets the scope ceiling ([Effective Scope](#effective-scope)).  The AS MUST reject such a request with `invalid_request` if it presents a `subject_token` or `actor_token` of a type that the AS does not support under this section or a companion profile that it implements.  Other Token Exchange requests follow {{RFC8693}} and local policy.
 
-The AS MUST issue the token for every requested `audience` and `resource` or reject the request with `invalid_target`, unless the output's specification permits a subset, as {{Section 4.3.3 of I-D.ietf-oauth-identity-assertion-authz-grant}} does for ID-JAG resources.  This narrows {{Section 2.2.2 of RFC8693}}, which only recommends `invalid_target`.
-
 If a request requires DPoP proofs for two different keys, the AS MUST reject it with `invalid_request` unless a companion profile that it implements defines how to convey and validate both.  A DPoP proof sent to the token endpoint does not need an `ath` claim, even when the request presents an access token as `subject_token` ({{Section 4.2 of RFC9449}}).
 
 ## Subject Tokens {#subject-token-rules}
@@ -1197,7 +1195,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 
 -03
 
-* Narrowed the base to actor representation, chain propagation, presenter binding, and resource server validation; Transaction Tokens, the TTS, and workload credentials move to a companion profile.
+* Narrowed the base to actor representation, chain propagation, presenter binding, and resource server validation, and left multi-target Token Exchange requests to the underlying specifications; Transaction Tokens, the TTS, and workload credentials move to a companion profile.
 * Removed the `sub_profile` rules and `entity_profiles_supported`, and revised the values of the subject and requested token-type arrays of `actor_profile_token_exchange`.
 * Rewrote the processing as one issuance procedure for every grant, with each grant section defining only its inputs.
 * Applied the profile only where it is required or elected, and only to inputs that have a validation profile.
