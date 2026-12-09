@@ -530,9 +530,9 @@ A JWT client assertion makes the OAuth client itself the actor.  The AS validate
 *  it is signed with the client's private key, and the signature verifies with a public key registered for that client; and
 *  local policy permits that client's assertion as an actor credential.
 
-A client can present one assertion as both `client_assertion` and `actor_token`.  The AS MAY then derive the actor from the client authentication it already performed; the checks above still apply, and the AS MUST NOT reject the `actor_token` as a replay of the `client_assertion`.
+A client can present one client assertion as both `client_assertion` and `actor_token`.  The AS MAY then derive the actor from the client authentication it already performed; the checks above still apply, and the AS MUST NOT reject the `actor_token` as a replay of the `client_assertion`.
 
-If client authentication fails, including for an assertion that is also the `actor_token`, the AS MUST reject the request with `invalid_client` ({{Section 5.2 of RFC6749}}).  After client authentication succeeds, the AS MUST reject the request with `invalid_request` if the `actor_token` fails validation or any check above.
+If client authentication fails, including for a client assertion that is also the `actor_token`, the AS MUST reject the request with `invalid_client` ({{Section 5.2 of RFC6749}}).  After client authentication succeeds, the AS MUST reject the request with `invalid_request` if the `actor_token` fails validation or any check above.
 
 ### JWT Access Token as Actor Credential {#jwt-access-token-as-actor-token}
 
@@ -744,7 +744,7 @@ For any other missing required proof, and for a proof that is present but invali
 
 When several checks fail, the AS can return the error for any of them, unless the applicable specifications require an order, with these exceptions:
 
-*  When an assertion that is also the `actor_token` fails client authentication, the AS returns `invalid_client` ([JWT Client Assertion](#jwt-client-assertion-as-actor-token)).
+*  When a client assertion that is also the `actor_token` fails client authentication, the AS returns `invalid_client` ([JWT Client Assertion](#jwt-client-assertion-as-actor-token)).
 *  When a temporary failure prevents a required check from completing, the AS returns a server error even where another exception would apply, unless it has established that client authentication failed ([Token Endpoint Errors](#actor-profile-error-responses)).
 *  On the `refresh_token` grant, an `invalid_grant` error for the refresh token takes precedence over an error establishing the output key.
 
