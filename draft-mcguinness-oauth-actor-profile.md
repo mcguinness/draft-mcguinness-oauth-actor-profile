@@ -92,7 +92,7 @@ This document defines a common representation of delegated actors in OAuth JSON 
 
 # Introduction
 
-When a service calls an API on behalf of a subject, the API needs to determine whether the subject has authority for the operation and whether the service may exercise that authority for the subject.  A single OAuth client registration can serve several actors, so `client_id` alone cannot answer the second question.
+When a service calls an API on behalf of a subject, the API decides whether the subject has authority for the operation and whether the service may exercise that authority.  One OAuth client registration can serve several actors, so `client_id` alone cannot answer the second question.
 
 OAuth 2.0 Token Exchange {{RFC8693}} defines the `act` claim, whose outermost object identifies the current actor, and permits nested `act` objects for prior actors.  Token Exchange also permits an actor object to omit `iss`.  This profile requires both `act.iss` and `act.sub` so that recipients can identify the actor in its namespace.  The top-level `sub` identifies the subject.  When a delegated token is sender-constrained, its top-level `cnf` identifies the current actor's key or certificate.
 
