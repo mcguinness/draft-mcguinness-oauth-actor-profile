@@ -347,8 +347,8 @@ When the issuer of an actor credential scopes `sub` by tenant, `act.sub` is the 
 
 A pair derived from a `client_id` MUST identify one actor across every tenant that the AS serves.  For a client that meets either condition below, the AS uses a stable identifier of its client namespace as `act.iss` in every pair derived from that client's `client_id`, not only in a pair that would collide:
 
-*  its client identifiers are unique only within a tenant, in which case the namespace is that tenant's; or
-*  a pair using its issuer identifier could equal the (`iss`, `sub`) of a different entity in a token it issues.
+*  the AS's client identifiers are unique only within a tenant, in which case the namespace is that tenant's; or
+*  a pair using the AS's issuer identifier could equal the (`iss`, `sub`) of a different entity in a token that the AS issues.
 
 When a request requires the client as actor, the AS MUST reject it with `actor_unauthorized` if the AS lacks a client-namespace identifier that the rules above require, or if the client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}).  A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
 
