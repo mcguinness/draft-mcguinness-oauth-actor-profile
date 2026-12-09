@@ -794,7 +794,7 @@ For each input type that it defines, including a `subject_token` type, an `actor
 
 *  how an issuer recognizes it unambiguously ({{Section 3.12 of RFC8725}}), including when other types share its token type URI;
 *  whether a proof of its binding also asks for a bound output; and
-*  its validation rules, including issuer checks, proof requirements, and replay protection, or an explicit statement where any of these do not apply.  The profile may supply these rules by reference and specify any differences.
+*  its validation rules, including issuer checks, proof requirements, and replay protection, or a statement that one does not apply; the profile can give these rules by reference, with any differences.
 
 For each extension it defines, a companion profile MUST also specify the items in every applicable row of the following table:
 
@@ -802,7 +802,7 @@ For each extension it defines, a companion profile MUST also specify the items i
 |---|---|
 | `subject_token` type | Its row of [Subject Tokens](#subject-token-rules); and whether rebind is prohibited, requires proof of the input's binding, or supersedes it |
 | `actor_token` type | How exactly one credential type applies; and how the validated credential yields (`act.iss`, `act.sub`) |
-| Grant type | Its input-validation error; for a grant that uses an assertion, whether the same assertion may be redeemed more than once; and whether redemption carries the chain forward or can establish a new actor |
+| Grant type | Its input-validation error; whether an assertion that it uses may be redeemed more than once; and whether redemption carries the chain forward or can establish a new actor |
 | Output type | That its issuers follow [Issuing a Delegated Token](#issuance); where `act` and the binding appear; how recipients identify its issuer and validate its binding; and whether an unbound output is permitted |
 | Source of a new actor | The requests to which it applies; how it authenticates the actor, sets (`act.iss`, `act.sub`), and proves the new presenter |
 | Actor-key method | The requests to which it applies, and how the issuer verifies that the key is the actor's |
