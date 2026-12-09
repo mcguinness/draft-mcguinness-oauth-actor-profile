@@ -887,10 +887,11 @@ Table of Contents
 
    *  a method that a companion profile defines.
 
-   The first row of Binding by Proposed Key (Table 3) narrows the rules
-   that let the AS issue a bearer access token in cases that the row
-   covers: Section 5 of [RFC9449], Sections 9.11.1.2.1, 9.11.1.2.3, and
-   9.11.2.2 of [ID-JAG], and Section 6 of [JWT-DPOP-GRANT].
+   When the AS establishes the proposed key or certificate as the
+   outermost actor's, it binds the token to that key or certificate
+   (Binding by Proposed Key (Table 3)), even where Section 5 of
+   [RFC9449], Sections 9.11.1.2.1, 9.11.1.2.3, and 9.11.2.2 of [ID-JAG],
+   or Section 6 of [JWT-DPOP-GRANT] would permit a bearer access token.
 
 5.6.  Token Contents
 
