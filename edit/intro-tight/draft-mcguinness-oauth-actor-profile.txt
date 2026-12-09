@@ -1289,18 +1289,12 @@ Table of Contents
 
 7.2.  Delegation in the Assertion
 
-   For an assertion that carries act, the AS answers three separate
-   questions: whether it trusts the assertion's issuer to assert the
-   delegation, whether its own policy permits the outermost actor to act
-   for the subject, and, on direct redemption, whether the requesting
-   client may redeem the assertion.
-
    When the assertion carries act, the AS validates the chain with the
    assertion as the carrier token (Validating an Inbound Chain
-   (Section 5.1)).  The AS MUST also verify that local policy trusts the
-   assertion's iss to assert this delegation, from sub to the outermost
-   actor, within the scope of its trust agreement.  If local policy does
-   not, the AS MUST reject the request with invalid_grant.
+   (Section 5.1)).  The AS MUST reject the request with invalid_grant
+   unless local policy trusts the assertion's iss to assert this
+   delegation, from sub to the outermost actor, under the AS's trust
+   agreement with that issuer.
 
    The Delegation Check (Section 5.3) separately decides whether the AS
    itself permits the outermost actor to act for the subject; its denial
@@ -1325,12 +1319,12 @@ Table of Contents
    as a redeemer authorizes it to redeem the grant, not to act as the
    grant's actor or to continue as the actor in Token Exchange.
 
-   An assertion is self-issued when its iss identifies the same entity
-   as its outermost (act.iss, act.sub).  The AS decides this from
-   trusted issuer and namespace information; iss equal to act.iss, or
-   string equality of iss and act.sub, is not enough.  The AS MUST
-   reject a self-issued assertion with invalid_grant unless both of the
-   following hold:
+   An assertion is self-issued when trusted issuer and namespace
+   information establishes that its iss identifies the same entity as
+   its outermost (act.iss, act.sub); iss equal to act.iss, or string
+   equality of iss and act.sub, is not enough.  The AS MUST reject a
+   self-issued assertion with invalid_grant unless both of the following
+   hold:
 
    *  another specification or local policy enables self-issued grants;
       and
