@@ -595,9 +595,11 @@ An assertion is pre-chained when its actor object contains a nested `act`, or wh
 
 ## Binding {#grant-binding}
 
-When an assertion carries a top-level `cnf`, the AS MUST verify the request's proof of possession against the `cnf` member as the issuer set it, using a confirmation method that the member identifies and that applies to the grant type in use, and MUST NOT substitute a locally registered key or certificate.  If no such method applies, the AS MUST reject the assertion as an input-validation failure.  [Proof Failures](#proof-errors) gives the error for a missing or mismatched proof.
+When an assertion carries a top-level `cnf`, the AS MUST verify the request's proof of possession against that `cnf` as the issuer set it, using a confirmation method that it identifies and that applies to the grant type in use.  The AS MUST NOT substitute a locally registered key or certificate for that `cnf`.  If no such method applies, the AS MUST reject the assertion as an input-validation failure.  [Proof Failures](#proof-errors) gives the error for a missing or mismatched proof.
 
-On direct `jwt-dpop` redemption, a DPoP proof that the AS validates against the assertion's `cnf.jkt` also asks for an access token bound to that key ([Presenter Binding](#delegated-pop-validation)).  For an assertion without a top-level `cnf`, a request on direct redemption that asks for binding, in any of the ways that [Presenter Binding](#delegated-pop-validation) lists, also makes binding required, so the AS rejects the request with `invalid_request` unless the AS has independent evidence that the proposed key is the actor's.
+On direct `jwt-dpop` redemption, a DPoP proof that the AS validates against the assertion's `cnf.jkt` also asks for an access token bound to that key ([Presenter Binding](#delegated-pop-validation)).
+
+On direct redemption of an assertion without a top-level `cnf`, a request that asks for binding in any of the ways that [Presenter Binding](#delegated-pop-validation) lists makes binding required.  The AS then rejects the request with `invalid_request` unless it has independent evidence that the proposed key is the actor's.
 
 ## Replay {#grant-replay}
 
