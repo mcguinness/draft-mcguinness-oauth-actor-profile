@@ -725,7 +725,6 @@ Input-validation failures include:
 
 *  an invalid or policy-unacceptable input;
 *  a missing required claim or an invalid actor object;
-*  an inbound chain that exceeds the depth limit;
 *  a failed identifier reconciliation that processing requires, other than the `may_act` match; and
 *  an inbound chain that cannot be carried into the issued token, except a recorded chain on the `refresh_token` grant.
 
