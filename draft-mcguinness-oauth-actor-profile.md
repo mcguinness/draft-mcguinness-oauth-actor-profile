@@ -801,7 +801,7 @@ For each extension it defines, a companion profile MUST also specify the items i
 | Grant type | Its input-validation error; whether an assertion that it uses may be redeemed more than once; and whether redemption carries the chain forward or can establish a new actor |
 | Output type | That its issuers follow [Issuing a Delegated Token](#issuance); where `act` and the binding appear; how recipients identify its issuer and validate its binding; and whether an unbound output is permitted |
 | Source of a new actor | The requests to which it applies; how it authenticates the actor, sets (`act.iss`, `act.sub`), and proves the new presenter |
-| Actor-key method | The requests to which it applies, and how the issuer verifies that the key is the actor's |
+| Actor-key method | The requests to which it applies, and how the issuer establishes the key as the actor's |
 | Top-level claim | Whether an issuer carries it unchanged, recomputes it, or omits it when issuing from an input that carries it; and how recipients process a token or introspection response without it |
 | Data aligned to the visible chain | The alignment, and the behavior when coverage is partial or when filtering or omission hides part of the chain |
 {: title="Companion Profile Obligations"}
