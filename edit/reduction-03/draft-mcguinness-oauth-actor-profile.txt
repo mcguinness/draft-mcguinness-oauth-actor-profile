@@ -1616,33 +1616,37 @@ Table of Contents
    When a rule calls a failure an input-validation failure, the grant
    type determines the error:
 
-     +===================+===========================================+
-     | Grant type        | Input-validation error                    |
-     +===================+===========================================+
-     | Token Exchange    | invalid_request (Section 2.2.2 of         |
-     |                   | [RFC8693])                                |
-     +-------------------+-------------------------------------------+
-     | jwt-bearer, jwt-  | invalid_grant (Section 3.1 of [RFC7523],  |
-     | dpop              | Section 5 of [JWT-DPOP-GRANT])            |
-     +-------------------+-------------------------------------------+
-     | Authorization     | invalid_grant for an invalid, expired, or |
-     | code              | revoked code; otherwise invalid_request   |
-     +-------------------+-------------------------------------------+
-     | refresh_token     | invalid_grant for an invalid, expired,    |
-     |                   | revoked, or unusable refresh token;       |
-     |                   | otherwise invalid_request                 |
-     +-------------------+-------------------------------------------+
-     | Companion-defined | The code that the companion profile       |
-     |                   | gives, otherwise invalid_request          |
-     +-------------------+-------------------------------------------+
+      +===================+========================================+
+      | Grant type        | Input-validation error                 |
+      +===================+========================================+
+      | Token Exchange    | invalid_request (Section 2.2.2 of      |
+      |                   | [RFC8693])                             |
+      +-------------------+----------------------------------------+
+      | jwt-bearer, jwt-  | invalid_grant (Section 3.1 of          |
+      | dpop              | [RFC7523], Section 5 of                |
+      |                   | [JWT-DPOP-GRANT])                      |
+      +-------------------+----------------------------------------+
+      | Authorization     | invalid_grant for an invalid, expired, |
+      | code              | or revoked code; otherwise             |
+      |                   | invalid_request                        |
+      +-------------------+----------------------------------------+
+      | refresh_token     | invalid_grant for an invalid, expired, |
+      |                   | revoked, or unusable refresh token;    |
+      |                   | otherwise invalid_request, except for  |
+      |                   | the chain-policy failures below        |
+      +-------------------+----------------------------------------+
+      | Companion-defined | The code that the companion profile    |
+      |                   | gives, otherwise invalid_request       |
+      +-------------------+----------------------------------------+
 
-               Table 6: Input-Validation Errors by Grant Type
+              Table 6: Input-Validation Errors by Grant Type
 
-   A refresh token is unusable when a recheck of its recorded chain
-   fails, when the AS cannot carry its recorded chain, or when a
-   delegation denial or requirement means that no refresh under the
-   grant can succeed.  For a denial limited to the requested scope or
-   resource, see the refresh delegation codes (Section 10, Paragraph 4).
+   A refresh token is unusable when an issuer-trust or depth-limit
+   recheck under Refresh Token Grant (Section 8.2) fails, when the AS
+   cannot carry its recorded chain, or when a delegation denial or
+   requirement means that no refresh under the grant can succeed.  For a
+   denial limited to the requested scope or resource, see the refresh
+   delegation codes (Section 10, Paragraph 4).
 
    On the refresh_token grant, a recorded chain that fails a complete-
    chain requirement or total-depth limit makes the refresh token
