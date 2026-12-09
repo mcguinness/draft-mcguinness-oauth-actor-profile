@@ -603,14 +603,14 @@ On direct redemption of an assertion without a top-level `cnf`, a request that a
 
 ## Replay {#grant-replay}
 
+A delegated use of an assertion is a request that obtains a delegated token for it.  In a non-delegated Token Exchange ([Presenter Transitions](#token-exchange-presenter-model)), the grant profile and local policy govern reuse of the assertion.
+
 An assertion is single-use if either of the following holds:
 
 *  the AS does not validate the request's proof against the assertion's top-level `cnf` (a proof used only for client authentication or to bind the issued token does not count); or
-*  it is self-issued, and the specification that enables it does not expressly permit repeated redemption.
+*  it is self-issued, and the specification that enables it does not expressly permit repeated redemption; local policy that enables self-issued grants does not by itself permit it.
 
-This holds even for an ID-JAG that {{Section 4.4.4 of ID-JAG}} would let a client re-submit.  Local policy that enables self-issued grants does not by itself permit repeated redemption.  In a non-delegated Token Exchange ([Presenter Transitions](#token-exchange-presenter-model)), the grant profile and local policy govern reuse of the assertion.
-
-A delegated use of an assertion is a request that obtains a delegated token for it.  While a single-use assertion remains acceptable, including any allowed clock skew, the AS MUST reject with `invalid_grant` a request that would be a further delegated use of its (`iss`, `jti`) pair.  Any stricter single-use rule in the grant profile also applies; a validated proof of possession does not by itself permit repeated redemption.
+This holds even for an ID-JAG that {{Section 4.4.4 of ID-JAG}} would let a client re-submit.  While a single-use assertion remains acceptable, including any allowed clock skew, the AS MUST reject with `invalid_grant` a request that would be a further delegated use of its (`iss`, `jti`) pair.  Any stricter single-use rule in the grant profile also applies; a validated proof of possession does not by itself permit repeated redemption.
 
 # Authorization Code and Refresh Token Grants {#delegated-token-issuance}
 
