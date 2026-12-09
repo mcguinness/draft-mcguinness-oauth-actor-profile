@@ -818,7 +818,7 @@ An attacker who can inject or forge `act` claims can impersonate any actor and e
 
 ## Self-Issued Grants {#security-self-issued-grants}
 
-In a self-issued JWT assertion grant, the actor is the grant's issuer and asserts its own delegation.  No upstream AS vouches for the actor or the delegation, so the grant alone would let an attacker assert any (subject, actor) pair; [Delegation in the Assertion](#grant-delegation) requires an independent delegation basis, and [Replay](#grant-replay) governs repeated redemption.  The enabling specification or policy defines further controls, such as keys pinned for the self-issuing party.
+In a self-issued JWT assertion grant, the actor is the grant's issuer and asserts its own delegation.  No upstream AS vouches for the actor or the delegation, so the grant alone would let an attacker assert any (subject, actor) pair; [Delegation in the Assertion](#grant-delegation) requires an independent delegation basis, and [Replay](#grant-replay) governs repeated redemption.  The specification or policy enabling self-issued grants defines further controls, such as keys pinned for the self-issuing party.
 
 ## Confused Deputy and Authorization Bypass
 
