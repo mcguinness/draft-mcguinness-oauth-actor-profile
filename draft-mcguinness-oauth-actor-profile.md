@@ -288,7 +288,7 @@ That profile or agreement also defines how introspection responses report the om
 
 # Issuing a Delegated Token {#issuance}
 
-This section applies to every token that an AS issues under this profile, whatever the grant type.
+This section applies to every token that an AS issues under this profile.
 
 The AS MUST perform the following steps:
 
