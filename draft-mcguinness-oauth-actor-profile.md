@@ -506,7 +506,7 @@ The AS MUST reject the request with `invalid_request` unless the requester may u
 For every `actor_token` type, including one that a companion profile defines:
 
 1.  The credential MUST identify the new actor: in its top-level `sub` for a type that this document defines, or as its companion profile specifies.
-2.  The AS MUST reject an `actor_token` that carries `act` with `invalid_request`.
+2.  If the `actor_token` carries `act`, the AS MUST reject the request with `invalid_request`.
 3.  The AS MUST validate any proof that the credential's type or its top-level `cnf` requires, whether or not the issued token is sender-constrained.
 4.  When the `subject_token` carries a chain and local policy requires the new actor to identify the same entity as the inbound outermost actor, the AS MUST reject the request with `invalid_request` unless [Identifier Reconciliation](#identifier-reconciliation) establishes it.
 
@@ -727,7 +727,7 @@ Input-validation failures include:
 
 ## Proof Failures {#proof-errors}
 
-An AS that supports `jwt-dpop` rejects a DPoP-bound JWT assertion grant presented with the `jwt-bearer` grant type with `invalid_grant`, whether or not the request carries a DPoP proof ({{Section 5.2 of JWT-DPOP-GRANT}}).
+If a DPoP-bound JWT assertion grant is presented with the `jwt-bearer` grant type, an AS that supports `jwt-dpop` rejects the request with `invalid_grant`, whether or not the request carries a DPoP proof ({{Section 5.2 of JWT-DPOP-GRANT}}).
 
 When a required proof is missing, the AS uses `invalid_grant` on direct redemption of an ID-JAG in either of these cases:
 
