@@ -2108,32 +2108,29 @@ act-object = {
         <h3 id="name-actor-tokens">
 <a href="#section-6.2" class="section-number selfRef">6.2. </a><a href="#name-actor-tokens" class="section-name selfRef">Actor Tokens</a>
         </h3>
-<p id="section-6.2-1">For every <code>actor_token</code> type, including one that a companion profile defines:<a href="#section-6.2-1" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-6.2-2">
-<li id="section-6.2-2.1">
-            <p id="section-6.2-2.1.1">The credential <span class="bcp14">MUST</span> identify the new actor: in its top-level <code>sub</code> for a type that this document defines, or as its companion profile specifies.<a href="#section-6.2-2.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-6.2-2.2">
-            <p id="section-6.2-2.2.1">If the <code>actor_token</code> carries <code>act</code>, the AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code>.<a href="#section-6.2-2.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-6.2-2.3">
-            <p id="section-6.2-2.3.1">The AS <span class="bcp14">MUST</span> validate any proof that the credential's type or its top-level <code>cnf</code> requires, whether or not the issued token is sender-constrained.<a href="#section-6.2-2.3.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-6.2-2.4">
-            <p id="section-6.2-2.4.1">When the <code>subject_token</code> carries a chain and local policy requires the new actor to identify the same entity as the inbound outermost actor, the AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> unless <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span> establishes it.<a href="#section-6.2-2.4.1" class="pilcrow">¶</a></p>
-</li>
-        </ol>
-<p id="section-6.2-3">A credential whose issuer scopes <code>sub</code> by tenant establishes a new actor only when validated tenant context identifies the issuer's tenant namespace in which <code>sub</code> is unique (<span><a href="#identifying-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-actor" class="auto internal xref">Section 5.2</a>)</span> gives the resulting pair).  Without such context, the AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code>.<a href="#section-6.2-3" class="pilcrow">¶</a></p>
-<p id="section-6.2-4">A JWT access token uses <code>actor_token_type=urn:ietf:params:oauth:token-type:access_token</code>.  A client assertion <span>[<a href="#RFC7523" class="cite xref">RFC7523</a>]</span> uses <code>actor_token_type=urn:ietf:params:oauth:token-type:jwt</code>, which a companion profile can also use for another credential.  A JWT <code>actor_token</code> is a client assertion in either of these cases:<a href="#section-6.2-4" class="pilcrow">¶</a></p>
+<p id="section-6.2-1">A JWT access token uses <code>actor_token_type=urn:ietf:params:oauth:token-type:access_token</code>.  A client assertion <span>[<a href="#RFC7523" class="cite xref">RFC7523</a>]</span> uses <code>actor_token_type=urn:ietf:params:oauth:token-type:jwt</code>, which a companion profile can also use for another credential.  A JWT <code>actor_token</code> is a client assertion in either of these cases:<a href="#section-6.2-1" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-6.2-5.1">
-            <p id="section-6.2-5.1.1">it is also the request's <code>client_assertion</code>, of type <code>urn:ietf:params:oauth:client-assertion-type:jwt-bearer</code>, and its <code>sub</code> equals the authenticating client's <code>client_id</code>; or<a href="#section-6.2-5.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-6.2-2.1">
+            <p id="section-6.2-2.1.1">it is also the request's <code>client_assertion</code>, the request's <code>client_assertion_type</code> is <code>urn:ietf:params:oauth:client-assertion-type:jwt-bearer</code>, and its <code>sub</code> equals the authenticating client's <code>client_id</code>; or<a href="#section-6.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-6.2-5.2">
-            <p id="section-6.2-5.2.1">its <code>iss</code> and <code>sub</code> both equal the authenticated client's <code>client_id</code> (<span><a href="https://rfc-editor.org/rfc/rfc7521#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC7521" class="cite xref">RFC7521</a>]</span>).<a href="#section-6.2-5.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-6.2-2.2">
+            <p id="section-6.2-2.2.1">its <code>iss</code> and <code>sub</code> both equal the authenticated client's <code>client_id</code> (<span><a href="https://rfc-editor.org/rfc/rfc7521#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC7521" class="cite xref">RFC7521</a>]</span>).<a href="#section-6.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-6.2-6">The AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> unless exactly one credential type that it supports applies.<a href="#section-6.2-6" class="pilcrow">¶</a></p>
+<p id="section-6.2-3">The AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> unless exactly one credential type that it supports applies.<a href="#section-6.2-3" class="pilcrow">¶</a></p>
+<p id="section-6.2-4">For every <code>actor_token</code> type, including one that a companion profile defines, the credential <span class="bcp14">MUST</span> identify the new actor: in its top-level <code>sub</code> for a type that this document defines, or as its companion profile specifies.  The AS <span class="bcp14">MUST</span> validate any proof that the credential's type or its top-level <code>cnf</code> requires, whether or not the issued token is sender-constrained.  The AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> if:<a href="#section-6.2-4" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-6.2-5.1">
+            <p id="section-6.2-5.1.1">the <code>actor_token</code> carries <code>act</code>;<a href="#section-6.2-5.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-6.2-5.2">
+            <p id="section-6.2-5.2.1">the <code>subject_token</code> carries a chain, local policy requires the new actor to identify the same entity as the inbound outermost actor, and <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span> does not establish it; or<a href="#section-6.2-5.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-6.2-5.3">
+            <p id="section-6.2-5.3.1">the credential's issuer scopes <code>sub</code> by tenant, and no validated tenant context identifies the issuer's tenant namespace in which <code>sub</code> is unique.<a href="#section-6.2-5.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-6.2-6"><span><a href="#identifying-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-actor" class="auto internal xref">Section 5.2</a>)</span> gives the pair for a tenant-scoped <code>sub</code>.<a href="#section-6.2-6" class="pilcrow">¶</a></p>
 <p id="section-6.2-7">When several actors share one client registration, each actor <span class="bcp14">SHOULD</span> present an actor credential that names it, such as a JWT access token issued to it and bound to its key, so that each has a distinct (<code>act.iss</code>, <code>act.sub</code>).  A JWT client assertion or the <code>may_act</code> path names only the shared client.<a href="#section-6.2-7" class="pilcrow">¶</a></p>
 <div id="jwt-client-assertion-as-actor-token">
 <section id="section-6.2.1">
@@ -2155,7 +2152,7 @@ act-object = {
               <p id="section-6.2.1-2.4.1">local policy permits that client's assertion as an actor credential.<a href="#section-6.2.1-2.4.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-6.2.1-3">A client can present one client assertion as both <code>client_assertion</code> and <code>actor_token</code>.  The AS <span class="bcp14">MAY</span> then derive the actor from the client authentication it already performed; the checks above still apply, and the AS <span class="bcp14">MUST NOT</span> reject the <code>actor_token</code> as a replay of the <code>client_assertion</code>.<a href="#section-6.2.1-3" class="pilcrow">¶</a></p>
+<p id="section-6.2.1-3">A client can present one client assertion as both <code>client_assertion</code> and <code>actor_token</code>.  The AS <span class="bcp14">MAY</span> then derive the actor from the client authentication it already performed.  The checks above still apply, and the AS <span class="bcp14">MUST NOT</span> reject the <code>actor_token</code> as a replay of the <code>client_assertion</code>.<a href="#section-6.2.1-3" class="pilcrow">¶</a></p>
 <p id="section-6.2.1-4">If client authentication fails, including for a client assertion that is also the <code>actor_token</code>, the AS <span class="bcp14">MUST</span> reject the request with <code>invalid_client</code> (<span><a href="https://rfc-editor.org/rfc/rfc6749#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>).  After client authentication succeeds, the AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> if the <code>actor_token</code> fails validation or any check above.<a href="#section-6.2.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
