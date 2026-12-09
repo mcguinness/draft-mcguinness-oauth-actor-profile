@@ -2088,15 +2088,7 @@ act-object = {
           <h4 id="name-id-token">
 <a href="#section-6.1.3" class="section-number selfRef">6.1.3. </a><a href="#name-id-token" class="section-name selfRef">ID Token</a>
           </h4>
-<p id="section-6.1.3-1">An ID Token uses <code>subject_token_type=urn:ietf:params:oauth:token-type:id_token</code>, and the AS validates it per <span>[<a href="#OpenID.Core" class="cite xref">OpenID.Core</a>]</span>.  If client authentication is missing or fails, the AS <span class="bcp14">MUST</span> reject the request with <code>invalid_client</code> (<span><a href="https://rfc-editor.org/rfc/rfc6749#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>).  After client authentication succeeds, the AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> if:<a href="#section-6.1.3-1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-6.1.3-2.1">
-              <p id="section-6.1.3-2.1.1">no value of the ID Token's <code>aud</code> identifies the client under <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>; or<a href="#section-6.1.3-2.1.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-6.1.3-2.2">
-              <p id="section-6.1.3-2.2.1">the ID Token carries <code>act</code>.<a href="#section-6.1.3-2.2.1" class="pilcrow">¶</a></p>
-</li>
-          </ul>
+<p id="section-6.1.3-1">An ID Token uses <code>subject_token_type=urn:ietf:params:oauth:token-type:id_token</code>, and the AS validates it per <span>[<a href="#OpenID.Core" class="cite xref">OpenID.Core</a>]</span>.  If client authentication is missing or fails, the AS <span class="bcp14">MUST</span> reject the request with <code>invalid_client</code> (<span><a href="https://rfc-editor.org/rfc/rfc6749#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>).  After client authentication succeeds, the AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> if the ID Token carries <code>act</code> or if no value of its <code>aud</code> identifies the client under <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>.<a href="#section-6.1.3-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="refresh-tokens">
@@ -2104,8 +2096,8 @@ act-object = {
           <h4 id="name-refresh-token">
 <a href="#section-6.1.4" class="section-number selfRef">6.1.4. </a><a href="#name-refresh-token" class="section-name selfRef">Refresh Token</a>
           </h4>
-<p id="section-6.1.4-1">A refresh token uses <code>subject_token_type=urn:ietf:params:oauth:token-type:refresh_token</code>.  The AS <span class="bcp14">MUST NOT</span> treat a refresh token as a portable cross-domain delegation artifact: it <span class="bcp14">MUST NOT</span> accept a refresh token that another AS issued, and <span class="bcp14">MUST NOT</span> accept one as <code>actor_token</code>.<a href="#section-6.1.4-1" class="pilcrow">¶</a></p>
-<p id="section-6.1.4-2">The AS <span class="bcp14">MUST</span> validate the refresh token, and obtain its subject, authorized scope, and any chain recorded for its grant, from trusted grant state, including state that it integrity-protected for itself within the token.  The recorded chain is the inbound chain, and the AS <span class="bcp14">MUST</span> carry any omission marking recorded with it into the issued token, except as <span><a href="#omit-prior-actors" class="internal xref">Omitting Prior Actors</a> (<a href="#omit-prior-actors" class="auto internal xref">Section 4.5</a>)</span> permits.<a href="#section-6.1.4-2" class="pilcrow">¶</a></p>
+<p id="section-6.1.4-1">A refresh token uses <code>subject_token_type=urn:ietf:params:oauth:token-type:refresh_token</code>.  The AS <span class="bcp14">MUST NOT</span> accept a refresh token that another AS issued, or any refresh token as <code>actor_token</code>.<a href="#section-6.1.4-1" class="pilcrow">¶</a></p>
+<p id="section-6.1.4-2">The AS <span class="bcp14">MUST</span> validate the refresh token and obtain its subject, authorized scope, and any chain recorded for its grant from trusted grant state, including state that it integrity-protected for itself within the token.  The recorded chain is the inbound chain, and the AS <span class="bcp14">MUST</span> carry any omission marking recorded with it into the issued token, except as <span><a href="#omit-prior-actors" class="internal xref">Omitting Prior Actors</a> (<a href="#omit-prior-actors" class="auto internal xref">Section 4.5</a>)</span> permits.<a href="#section-6.1.4-2" class="pilcrow">¶</a></p>
 <p id="section-6.1.4-3">The AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> unless the requester may use the refresh token under its client binding, sender constraint, rotation, and cross-client presentation policy.<a href="#section-6.1.4-3" class="pilcrow">¶</a></p>
 </section>
 </div>
