@@ -1183,10 +1183,15 @@ Table of Contents
    may_act path (Identifying the Actor (Section 5.2)), the AS decides in
    this order:
 
-   1.  When continuation is available (Presenter Transitions
-       (Section 6.4)), the subject_token carries a validated chain, and
-       the request meets the continuation evidence, the AS MUST apply
-       continuation, even when may_act names the client.
+   1.  When the subject_token's type allows continuation (Subject Tokens
+       (Section 6.1)), the subject_token carries a validated chain, and
+       either the requester proves possession of the subject_token's
+       top-level binding or, for a subject_token without one, the
+       authenticated requester matches the outermost (act.iss, act.sub)
+       under Identifier Reconciliation (Section 4.3), the AS MUST apply
+       continuation, even when may_act names the client.  Presenter
+       Transitions (Section 6.4) then governs the output, including any
+       rejection.
 
    2.  Otherwise, when local policy requires the authenticated client to
        become a new actor, the AS MUST reject the request with
@@ -1780,9 +1785,8 @@ Table of Contents
      | type          | whether rebind is prohibited, requires proof  |
      |               | of the input's binding, or supersedes it      |
      +---------------+-----------------------------------------------+
-     | actor_token   | How exactly one credential type applies; and  |
-     | type          | how the validated credential yields (act.iss, |
-     |               | act.sub)                                      |
+     | actor_token   | How the validated credential yields (act.iss, |
+     | type          | act.sub)                                      |
      +---------------+-----------------------------------------------+
      | Grant type    | Its input-validation error; whether an        |
      |               | assertion that it uses may be redeemed more   |
