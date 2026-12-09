@@ -887,11 +887,12 @@ Table of Contents
 
    *  a method that a companion profile defines.
 
-   When the AS establishes the proposed key or certificate as the
-   outermost actor's, it binds the token to that key or certificate
-   (Binding by Proposed Key (Table 3)), even where Section 5 of
-   [RFC9449], Sections 9.11.1.2.1, 9.11.1.2.3, and 9.11.2.2 of [ID-JAG],
-   or Section 6 of [JWT-DPOP-GRANT] would permit a bearer access token.
+   For a request that Binding by Proposed Key (Table 3) covers, when the
+   AS establishes the proposed key or certificate as the outermost
+   actor's, it binds the token to that key or certificate, even where
+   Section 5 of [RFC9449], Sections 9.11.1.2.1, 9.11.1.2.3, and 9.11.2.2
+   of [ID-JAG], or Section 6 of [JWT-DPOP-GRANT] would permit a bearer
+   access token.
 
 5.6.  Token Contents
 
@@ -1243,10 +1244,10 @@ Table of Contents
       (Section 5.5), and for a sender-constrained output MUST verify the
       new presenter's proof under the output binding mechanism.  A DPoP
       proof whose key matches only the subject_token's binding does not
-      ask for binding.  A proof whose key the AS establishes as the new
-      actor's does, even when it also proves that binding.  The AS
-      constructs the issued chain as specified in Constructing the
-      Issued Chain (Section 5.4).
+      ask for binding.  A DPoP proof whose key the AS establishes as the
+      new actor's asks for binding, even when it also proves the
+      subject_token's binding.  The AS constructs the issued chain as
+      specified in Constructing the Issued Chain (Section 5.4).
 
    When a check on the actor, its proof, or the delegation fails, the AS
    MUST NOT issue a non-delegated token instead if the request does any
@@ -1291,10 +1292,10 @@ Table of Contents
 
    When the assertion carries act, the AS validates the chain with the
    assertion as the carrier token (Validating an Inbound Chain
-   (Section 5.1)).  The AS MUST reject the request with invalid_grant
-   unless local policy trusts the assertion's iss to assert this
-   delegation, from sub to the outermost actor, under the AS's trust
-   agreement with that issuer.
+   (Section 5.1)).  For such an assertion, the AS MUST reject the
+   request with invalid_grant unless local policy trusts the assertion's
+   iss to assert this delegation, from sub to the outermost actor, under
+   the AS's trust agreement with that issuer.
 
    The Delegation Check (Section 5.3) separately decides whether the AS
    itself permits the outermost actor to act for the subject; its denial
