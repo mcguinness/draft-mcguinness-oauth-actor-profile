@@ -1571,38 +1571,42 @@ Table of Contents
       that reason, for example because a delegation or policy rule on
       which the grant depends has been revoked or removed, or because a
       delegation requirement or chain policy covers every resource and
-      scope that the grant authorizes; or
+      scope that the grant authorizes;
 
-   *  invalid_scope or invalid_target, respectively, when the grant
-      remains usable but the requested scope or resource is the reason
-      for the rejection.
+   *  invalid_scope when the grant remains usable but the requested
+      scope is the reason for the rejection; or
+
+   *  invalid_target when the grant remains usable but the requested
+      resource is the reason for the rejection.
 
 10.1.  Input Validation
 
    When a rule calls a failure an input-validation failure, the grant
    type determines the error:
 
-     +===================+===========================================+
-     | Grant type        | Input-validation error                    |
-     +===================+===========================================+
-     | Token Exchange    | invalid_request (Section 2.2.2 of         |
-     |                   | [RFC8693])                                |
-     +-------------------+-------------------------------------------+
-     | jwt-bearer, jwt-  | invalid_grant (Section 3.1 of [RFC7523],  |
-     | dpop              | Section 5 of [JWT-DPOP-GRANT])            |
-     +-------------------+-------------------------------------------+
-     | Authorization     | invalid_grant for an invalid, expired, or |
-     | code              | revoked code; otherwise invalid_request   |
-     +-------------------+-------------------------------------------+
-     | refresh_token     | invalid_grant for an invalid, expired,    |
-     |                   | revoked, or unusable refresh token;       |
-     |                   | otherwise invalid_request, except for the |
-     |                   | chain-policy failures in the refresh      |
-     |                   | rejection codes (Section 10, Paragraph 4) |
-     +-------------------+-------------------------------------------+
-     | Companion-defined | The code that the companion profile       |
-     |                   | gives, otherwise invalid_request          |
-     +-------------------+-------------------------------------------+
+      +===================+=========================================+
+      | Grant type        | Input-validation error                  |
+      +===================+=========================================+
+      | Token Exchange    | invalid_request (Section 2.2.2 of       |
+      |                   | [RFC8693])                              |
+      +-------------------+-----------------------------------------+
+      | jwt-bearer, jwt-  | invalid_grant (Section 3.1 of           |
+      | dpop              | [RFC7523], Section 5 of                 |
+      |                   | [JWT-DPOP-GRANT])                       |
+      +-------------------+-----------------------------------------+
+      | Authorization     | invalid_grant for an invalid, expired,  |
+      | code              | or revoked code; otherwise              |
+      |                   | invalid_request                         |
+      +-------------------+-----------------------------------------+
+      | refresh_token     | invalid_grant for an invalid, expired,  |
+      |                   | revoked, or unusable refresh token; the |
+      |                   | refresh rejection codes (Section 10,    |
+      |                   | Paragraph 4) for a chain-policy         |
+      |                   | failure; otherwise invalid_request      |
+      +-------------------+-----------------------------------------+
+      | Companion-defined | The code that the companion profile     |
+      |                   | gives, otherwise invalid_request        |
+      +-------------------+-----------------------------------------+
 
                Table 5: Input-Validation Errors by Grant Type
 
@@ -1642,20 +1646,19 @@ Table of Contents
    *  the ID-JAG carries no cnf, and binding is required (Sections
       9.11.1.2.4 and 9.11.2.2 of [ID-JAG]).
 
-   Otherwise, when a DPoP proof is required and is missing, the AS uses
-   invalid_dpop_proof, or use_dpop_nonce with a DPoP-Nonce header when a
-   nonce is required, on every grant type, including jwt-dpop (Section 5
-   of [JWT-DPOP-GRANT]).  When binding is required without a particular
-   mechanism, and the request uses none of the mechanisms that the AS
-   accepts, the AS uses invalid_request.
+   Otherwise, when a required DPoP proof is missing, the AS uses
+   invalid_dpop_proof on every grant type, including jwt-dpop, or
+   use_dpop_nonce with a DPoP-Nonce header when a nonce is required
+   (Section 5 of [JWT-DPOP-GRANT]).  When binding is required without a
+   particular mechanism, and the request uses none of the mechanisms
+   that the AS accepts, the AS uses invalid_request.
 
    For any other missing required proof, and for a proof that is present
    but invalid, the AS uses the code that the proof's mechanism defines
-   for that failure, such as invalid_dpop_proof or, for a nonce
-   challenge, use_dpop_nonce (Sections 5 and 8 of [RFC9449]); if the
-   mechanism defines none, the failure is an input-validation failure.
-   A valid proof whose key does not match the binding that it is meant
-   to prove is an input-validation failure.
+   for that failure, such as those in Sections 5 and 8 of [RFC9449] for
+   DPoP.  If the mechanism defines none, the failure is an input-
+   validation failure.  A valid proof whose key does not match the
+   binding that it is meant to prove is an input-validation failure.
 
    [[ Note to the working group: Section 9.11.1.2.2 of ID-JAG and
    Section 5 of the JWT-DPoP grant draft require different errors for a
