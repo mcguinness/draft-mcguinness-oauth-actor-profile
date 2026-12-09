@@ -363,7 +363,7 @@ A pair that the AS derives from a `client_id` MUST identify one actor across eve
 
 When a request requires the client as actor, the AS MUST reject it with `actor_unauthorized` if the AS lacks a client-namespace identifier that the rules above require, or if the client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}) and so cannot be `act.sub`.  A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
 
-When the AS compares a newly established actor with the subject of a separate input, the actor identifies the subject in either of the following cases:
+The AS compares each newly established actor with the subject established by the input.  The actor identifies that subject in either of the following cases:
 
 *  its (`act.iss`, `act.sub`) equals the (`iss`, `sub`) of the input that establishes the subject, in a namespace in which that pair is unique; or
 *  [Identifier Reconciliation](#identifier-reconciliation), using any validated tenant context, establishes that the actor and the subject identify the same entity.
