@@ -96,15 +96,7 @@ When a service calls an API on behalf of a subject, the API needs to determine w
 
 OAuth 2.0 Token Exchange {{RFC8693}} defines the `act` claim, whose outermost object identifies the current actor, and permits nested `act` objects for prior actors.  Token Exchange also permits an actor object to omit `iss`.  This profile requires both `act.iss` and `act.sub` so that recipients can identify the actor in its namespace.  The top-level `sub` identifies the subject.  When a delegated token is sender-constrained, its top-level `cnf` identifies the current actor's key or certificate.
 
-Alice authorizes a travel assistant to book a trip.  The assistant presents Alice's ID Token and its own client assertion to her enterprise authorization server.  The server issues an Identity Assertion JWT Authorization Grant (ID-JAG) naming the assistant as actor.  The assistant redeems the grant at the travel provider's authorization server and uses the access token to call the booking tool.  To check inventory, the booking tool presents its own credential and exchanges that access token for one addressed to the inventory service.  Alice remains the subject throughout.  The booking tool becomes the current actor on the final exchange.
-
-| Token | Subject | Outermost actor | Prior actor | Presenter key |
-|-------|---------|-----------------|-------------|---------------|
-| ID Token | Alice | | | |
-| ID-JAG | Alice | Assistant | | AgentJKT |
-| Access token | Alice | Assistant | | AgentJKT |
-| Inventory access token | Alice | Booking tool | Assistant | ToolJKT |
-{: #illustrative-use-case title="Tokens in the Travel-Booking Flow"}
+Alice authorizes a travel assistant to book a trip.  Her enterprise authorization server issues an Identity Assertion JWT Authorization Grant (ID-JAG) naming the assistant as actor, and the assistant redeems the grant at the travel provider's authorization server for an access token to call the booking tool.  The booking tool then uses its own credential to exchange that token for one addressed to the inventory service.  Alice remains the subject, the tool becomes the current actor, and the assistant becomes a prior actor.
 
 The following excerpt shows the subject and actor claims in the inventory access token.
 
@@ -123,7 +115,7 @@ The following excerpt shows the subject and actor claims in the inventory access
 ~~~
 {: #travel-act-chain title="Delegation Chain in the Inventory Access Token"}
 
-The inventory service checks that Alice may check inventory and that the booking tool may do so for her.  The nested `act` records the assistant's earlier role.
+The inventory service checks that Alice may check inventory and that the booking tool may do so for her.
 
 {{RFC8693}} leaves open how an issuer establishes an actor from a credential, preserves that identity across token types, and binds the resulting token to the presenter.  Deployments also need a way to advertise support for those rules.
 
@@ -896,7 +888,7 @@ IANA is requested to register the following value in the "OAuth Token Introspect
 
 # Cross-Domain Delegation Example {#appendix-cross-domain}
 
-The examples show only the members relevant to this profile and omit others, such as `exp` and `iat`.  Request parameters are shown one per line without URL encoding, and long lines are wrapped as {{RFC8792}} specifies.  AgentJKT and ToolJKT, as in [the Introduction's table](#illustrative-use-case), name the assistant's and the booking tool's keys; `cnf.jkt` carries their thumbprints.
+The examples show only the members relevant to this profile and omit others, such as `exp` and `iat`.  Request parameters are shown one per line without URL encoding, and long lines are wrapped as {{RFC8792}} specifies.  AgentJKT and ToolJKT name the assistant's and the booking tool's keys; `cnf.jkt` carries their thumbprints.
 
 | Party | Identifier |
 |-------|------------|
