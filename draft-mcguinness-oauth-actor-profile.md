@@ -353,8 +353,10 @@ When a request neither establishes a new actor nor carries a chain, the AS MUST 
 The AS MUST derive the (`act.iss`, `act.sub`) of a new actor from its source as follows:
 
 *  The client, whether a JWT client assertion, the `may_act` path, or a delegation basis establishes it: `act.sub` is its `client_id`, and `act.iss` is the registering AS's issuer identifier, unless the client-namespace rules below require a different identifier.
-*  A JWT access token: `act.sub` is its `sub`, and `act.iss` is its `iss`, or a tenant-namespace identifier where its issuer scopes `sub` by tenant ([Actor Tokens](#actor-tokens)).
+*  A JWT access token: `act.sub` is its `sub`, and `act.iss` is its `iss`.
 *  A source that a companion profile defines: both values are as that profile specifies.
+
+When the issuer of an actor credential scopes `sub` by tenant, `act.sub` is the credential's `sub`, and `act.iss` is instead a stable identifier of the tenant namespace that validated tenant context identifies, such as a tenant-specific issuer identifier that the credential's issuer defines ([Actor Tokens](#actor-tokens)).
 
 A pair that the AS derives from a `client_id` MUST identify one actor across every tenant that the AS serves.  The AS uses a stable identifier of its client namespace as `act.iss`, for that client always and not only on a collision, when:
 
@@ -506,7 +508,7 @@ For every `actor_token` type, including one that a companion profile defines:
 3.  The AS MUST validate any proof that the credential's type or its top-level `cnf` requires, whether or not the issued token is sender-constrained.
 4.  When the `subject_token` carries a chain and local policy requires the new actor to identify the same entity as the inbound outermost actor, the AS MUST reject the request with `invalid_request` unless [Identifier Reconciliation](#identifier-reconciliation) establishes it.
 
-A credential whose issuer scopes `sub` by tenant establishes a new actor only when validated tenant context identifies the issuer's tenant namespace in which `sub` is unique; the AS then uses the credential's `sub` as `act.sub` and a stable identifier of that namespace as `act.iss`, such as a tenant-specific issuer identifier that the credential's issuer defines.  Without such context, the AS MUST reject the request with `invalid_request`.
+A credential whose issuer scopes `sub` by tenant establishes a new actor only when validated tenant context identifies the issuer's tenant namespace in which `sub` is unique ([Identifying the Actor](#identifying-actor) gives the resulting pair).  Without such context, the AS MUST reject the request with `invalid_request`.
 
 A JWT access token uses `actor_token_type=urn:ietf:params:oauth:token-type:access_token`.  A client assertion {{RFC7523}} uses `actor_token_type=urn:ietf:params:oauth:token-type:jwt`, which a companion profile can also use for another credential.  A JWT `actor_token` is a client assertion in either of these cases:
 
