@@ -165,32 +165,14 @@ Table of Contents
    constrained, its top-level cnf identifies the current actor's key or
    certificate.
 
-   Alice authorizes a travel assistant to book a trip.  The assistant
-   presents Alice's ID Token and its own client assertion to her
-   enterprise authorization server.  The server issues an Identity
-   Assertion JWT Authorization Grant (ID-JAG) naming the assistant as
-   actor.  The assistant redeems the grant at the travel provider's
-   authorization server and uses the access token to call the booking
-   tool.  To check inventory, the booking tool presents its own
-   credential and exchanges that access token for one addressed to the
-   inventory service.  Alice remains the subject throughout.  The
-   booking tool becomes the current actor on the final exchange.
-
-   +==============+=========+=================+===========+===========+
-   | Token        | Subject | Outermost actor | Prior     | Presenter |
-   |              |         |                 | actor     | key       |
-   +==============+=========+=================+===========+===========+
-   | ID Token     | Alice   |                 |           |           |
-   +--------------+---------+-----------------+-----------+-----------+
-   | ID-JAG       | Alice   | Assistant       |           | AgentJKT  |
-   +--------------+---------+-----------------+-----------+-----------+
-   | Access token | Alice   | Assistant       |           | AgentJKT  |
-   +--------------+---------+-----------------+-----------+-----------+
-   | Inventory    | Alice   | Booking tool    | Assistant | ToolJKT   |
-   | access token |         |                 |           |           |
-   +--------------+---------+-----------------+-----------+-----------+
-
-                Table 1: Tokens in the Travel-Booking Flow
+   Alice authorizes a travel assistant to book a trip.  Her enterprise
+   authorization server issues an Identity Assertion JWT Authorization
+   Grant (ID-JAG) naming the assistant as actor, and the assistant
+   redeems the grant at the travel provider's authorization server for
+   an access token to call the booking tool.  The booking tool then uses
+   its own credential to exchange that token for one addressed to the
+   inventory service.  Alice remains the subject, the tool becomes the
+   current actor, and the assistant becomes a prior actor.
 
    The following excerpt shows the subject and actor claims in the
    inventory access token.
@@ -210,8 +192,7 @@ Table of Contents
           Figure 1: Delegation Chain in the Inventory Access Token
 
    The inventory service checks that Alice may check inventory and that
-   the booking tool may do so for her.  The nested act records the
-   assistant's earlier role.
+   the booking tool may do so for her.
 
    [RFC8693] leaves open how an issuer establishes an actor from a
    credential, preserves that identity across token types, and binds the
@@ -343,7 +324,7 @@ Table of Contents
     |                              | token                           |
     +------------------------------+---------------------------------+
 
-              Table 2: Credentials Covered by This Document
+              Table 1: Credentials Covered by This Document
 
 4.  Actor Representation
 
@@ -409,7 +390,7 @@ Table of Contents
     |                              | certificate                     |
     +------------------------------+---------------------------------+
 
-                   Table 3: Roles of Delegation Claims
+                   Table 2: Roles of Delegation Claims
 
    The (act.iss, act.sub) pair is the actor's canonical identifier.  An
    actor identifier SHOULD remain stable across rotation of its
@@ -528,7 +509,7 @@ Table of Contents
    above fails for the existing omission, the issuer MUST reject a
    request to carry forward, extend, or refresh that chain.  The grant
    type determines the error (Input-Validation Errors by Grant Type
-   (Table 6)).  Token Exchange with a refresh token as subject_token
+   (Table 5)).  Token Exchange with a refresh token as subject_token
    follows this section like any other Token Exchange.
 
    An issuer that omits actors:
@@ -857,7 +838,7 @@ Table of Contents
    |                          | (Section 10.2))       | (below)       |
    +--------------------------+-----------------------+---------------+
 
-                     Table 4: Binding by Proposed Key
+                     Table 3: Binding by Proposed Key
 
    Where the table gives an unbound output, the AS MAY issue a bearer
    access token.  When the table gives an unbound output and token_type
@@ -915,7 +896,7 @@ Table of Contents
 
    *  a method that a companion profile defines.
 
-   The first row of Binding by Proposed Key (Table 4) narrows the rules
+   The first row of Binding by Proposed Key (Table 3) narrows the rules
    that let the AS issue a bearer access token in cases that the row
    covers: Section 5 of [RFC9449], Sections 9.11.1.2.1, 9.11.1.2.3, and
    9.11.2.2 of [ID-JAG], and Section 6 of [JWT-DPOP-GRANT].
@@ -1029,7 +1010,7 @@ Table of Contents
    |             |           |            |          | issuance        |
    +-------------+-----------+------------+----------+-----------------+
 
-                    Table 5: Subject Token Rules by Type
+                    Table 4: Subject Token Rules by Type
 
    The AS MUST establish each item in the "Establishes" column, when
    present, from the validated token or, for a refresh token, from its
@@ -1648,7 +1629,7 @@ Table of Contents
      |                   | gives, otherwise invalid_request          |
      +-------------------+-------------------------------------------+
 
-               Table 6: Input-Validation Errors by Grant Type
+               Table 5: Input-Validation Errors by Grant Type
 
    A refresh token is unusable when an issuer-trust or visible-depth
    recheck (Validating an Inbound Chain (Section 5.1)) fails, when the
@@ -1862,7 +1843,7 @@ Table of Contents
      | visible chain | hides part of the chain                       |
      +---------------+-----------------------------------------------+
 
-                   Table 7: Companion Profile Obligations
+                   Table 6: Companion Profile Obligations
 
    A companion profile MUST preserve the meanings of sub, the (act.iss,
    act.sub) pair, the order of the nested chain, and the top-level cnf
@@ -1932,7 +1913,7 @@ Table of Contents
    On the refresh_token grant, a refreshed access token can be a bearer
    token when binding is not required and the request carries no proof
    of the recorded outermost actor's key (Binding by Proposed Key
-   (Table 4), Refresh Token Grant (Section 8.2)).
+   (Table 3), Refresh Token Grant (Section 8.2)).
 
 13.6.  Delegation Revocation
 
@@ -2151,9 +2132,8 @@ Appendix A.  Cross-Domain Delegation Example
    The examples show only the members relevant to this profile and omit
    others, such as exp and iat.  Request parameters are shown one per
    line without URL encoding, and long lines are wrapped as [RFC8792]
-   specifies.  AgentJKT and ToolJKT, as in the Introduction's table
-   (Table 1), name the assistant's and the booking tool's keys; cnf.jkt
-   carries their thumbprints.
+   specifies.  AgentJKT and ToolJKT name the assistant's and the booking
+   tool's keys; cnf.jkt carries their thumbprints.
 
      +==================+============================================+
      | Party            | Identifier                                 |
@@ -2175,7 +2155,7 @@ Appendix A.  Cross-Domain Delegation Example
      | service          |                                            |
      +------------------+--------------------------------------------+
 
-                Table 8: Parties in the Cross-Domain Example
+                Table 7: Parties in the Cross-Domain Example
 
 A.1.  ID-JAG from the Enterprise AS
 
@@ -2353,7 +2333,7 @@ Appendix B.  Service-to-Service Delegation Example
    | Reports API           | https://reports.example.com               |
    +-----------------------+-------------------------------------------+
 
-             Table 9: Parties in the Service-to-Service Example
+             Table 8: Parties in the Service-to-Service Example
 
    The billing job hands its access token for the Reports API to the
    report worker.  The worker exchanges it at the AS, presenting its
@@ -2409,7 +2389,7 @@ Appendix B.  Service-to-Service Delegation Example
    Client authentication establishes that the requester is the recorded
    outermost actor, and the DPoP proof shows that it holds WorkerJKT, so
    the AS binds the refreshed token to that key (Binding by Proposed Key
-   (Table 4)).  The AS carries the recorded chain into the refreshed
+   (Table 3)).  The AS carries the recorded chain into the refreshed
    token:
 
    {
@@ -2463,7 +2443,7 @@ B.1.  Workers That Share a Client Registration
    |              |                         | actor_unauthorized      |
    +--------------+-------------------------+-------------------------+
 
-             Table 10: Workers Sharing a Client Registration
+              Table 9: Workers Sharing a Client Registration
 
    Had each worker presented the shared client's assertion as
    actor_token, both tokens would carry the same (act.iss, act.sub), and
