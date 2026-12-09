@@ -737,9 +737,9 @@ When a required proof is missing, the AS uses `invalid_grant` on direct redempti
 *  the ID-JAG carries `cnf.jkt` ({{Section 9.11.1.2.2 of ID-JAG}}); or
 *  the ID-JAG carries no `cnf`, and binding is required ({{Sections 9.11.1.2.4 and 9.11.2.2 of ID-JAG}}).
 
-Otherwise, when a DPoP proof is required and is missing, the AS uses `invalid_dpop_proof`, or `use_dpop_nonce` with a `DPoP-Nonce` header when a nonce is required, on every grant type, including `jwt-dpop` ({{Section 5 of JWT-DPOP-GRANT}}).  When binding is required without a particular mechanism, and the request uses none of the mechanisms that the AS accepts, the AS uses `invalid_request`.  Any other missing required proof, including one that [Presenter Binding](#delegated-pop-validation) identifies, uses the missing-proof code that its mechanism defines, if any, and is otherwise an input-validation failure.
+Otherwise, when a DPoP proof is required and is missing, the AS uses `invalid_dpop_proof`, or `use_dpop_nonce` with a `DPoP-Nonce` header when a nonce is required, on every grant type, including `jwt-dpop` ({{Section 5 of JWT-DPOP-GRANT}}).  When binding is required without a particular mechanism, and the request uses none of the mechanisms that the AS accepts, the AS uses `invalid_request`.
 
-When a proof is present but invalid, the AS uses its mechanism's code, such as `invalid_dpop_proof`, or `use_dpop_nonce` for a nonce challenge ({{Sections 5 and 8 of RFC9449}}); if the mechanism defines none, the failure is an input-validation failure.  A valid proof whose key does not match the binding that it is meant to prove is an input-validation failure.
+For any other missing required proof, and for a proof that is present but invalid, the AS uses the code that the proof's mechanism defines for that failure, such as `invalid_dpop_proof` or, for a nonce challenge, `use_dpop_nonce` ({{Sections 5 and 8 of RFC9449}}); if the mechanism defines none, the failure is an input-validation failure.  A valid proof whose key does not match the binding that it is meant to prove is an input-validation failure.
 
 [[ Note to the working group: Section 9.11.1.2.2 of ID-JAG and Section 5 of the JWT-DPoP grant draft require different errors for a missing proof on direct redemption of a DPoP-bound ID-JAG.  This document follows ID-JAG until the two align. ]]
 
