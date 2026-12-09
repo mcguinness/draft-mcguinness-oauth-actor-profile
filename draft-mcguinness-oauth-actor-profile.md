@@ -265,7 +265,7 @@ A hop is visible to a recipient when it appears in the chain as received, after 
 
 A recipient MUST NOT otherwise treat a chain as complete: an issuer that carries every actor it receives can still have received an incomplete chain, so neither a chain's shape nor the absence of an omission marking shows completeness.
 
-Implementations MUST set and enforce a local maximum on the number of visible hops (the depth limit), and can also require a complete chain or limit total depth.  For a chain that the AS recorded for a refresh token it issued, local policy determines whether the AS rechecks the chain's visible hops against its current depth limit ([Refresh Token Grant](#refresh-token-grant)); the other policies still apply.  A chain passes:
+Implementations MUST set and enforce a local maximum on the number of visible hops (the depth limit), and can also require a complete chain or limit total depth.  For a chain that the AS recorded for a refresh token it issued, [Validating an Inbound Chain](#validate-inbound-chain) says which of these policies apply.  A chain passes:
 
 *  the depth limit when its visible hops are within it, even when the chain is known to be incomplete;
 *  a complete-chain requirement only when it is established as complete; and
@@ -323,9 +323,9 @@ Before reading any actor claim, the AS MUST validate the carrier token under the
 *  The outermost actor object lacks `sub` or `iss` ([Actor Object](#actor-object-structure)).
 *  Local policy does not trust the carrier token's issuer to assert the outermost (`act.iss`, `act.sub`) pair.
 *  The outermost actor identifies the subject ([Actor Identity](#profile-invariants)).
-*  The chain exceeds the AS's depth limit ([Delegation Chains](#delegation-chains)).
+*  The chain fails the AS's depth limit, or a complete-chain requirement or total-depth limit that the AS applies ([Delegation Chains](#delegation-chains)).
 
-The AS validates a chain that it recorded for a refresh token it issued by validating that refresh token, and does not repeat the checks above for that chain, except for the rechecks that [Refresh Token Grant](#refresh-token-grant) leaves to local policy.
+The AS validates a chain that it recorded for a refresh token it issued by validating that refresh token, and does not repeat the checks above for that chain, except that any complete-chain requirement or total-depth limit still applies, and [Refresh Token Grant](#refresh-token-grant) leaves the issuer-trust and depth-limit rechecks to local policy.
 
 Inner actor objects are prior-actor context, kept for audit and downstream use.  The carrier token's signature is their only endorsement.  The AS MAY rely on the validated carrier token, and on its trust in that token's issuer, instead of validating each prior hop.  The AS MUST NOT treat prior-actor context as independently authenticated.  As {{Section 4.1 of RFC8693}} specifies, inner actor objects are informational only: no AS or RS uses them in an access-control decision, including scope determination.
 
@@ -711,6 +711,8 @@ When a rule calls a failure an input-validation failure, the grant type determin
 {: #iv-errors title="Input-Validation Errors by Grant Type"}
 
 A refresh token is unusable when a recheck of its recorded chain fails, when the AS cannot carry its recorded chain, or when a delegation denial or requirement means that no refresh under the grant can succeed.  For a denial limited to the requested scope or resource, see [Delegation Check](#delegation-check).
+
+On the `refresh_token` grant, a recorded chain that fails a complete-chain requirement or total-depth limit makes the refresh token unusable if no refresh under that grant can satisfy that policy.  If the grant remains usable and the failure is specific to the requested resource or scope, the AS returns `invalid_target` or `invalid_scope`, respectively.
 
 On Token Exchange, a JWT assertion grant failure for which this document or a grant profile gives `invalid_grant` uses `invalid_request` instead.
 
