@@ -424,7 +424,7 @@ The AS establishes a key or certificate as the outermost actor's only from one o
 *  on the `refresh_token` grant, trusted grant state that identifies it as the key or certificate that the AS established for the recorded outermost actor ([Token Contents](#common-issuance)), together with fresh proof of possession of it in the refresh request; or
 *  a method that a companion profile defines.
 
-When the AS establishes the proposed key or certificate as the outermost actor's, it binds the token to that key or certificate ([Binding by Proposed Key](#output-binding-rules)), even where {{Section 5 of RFC9449}}, {{Sections 9.11.1.2.1, 9.11.1.2.3, and 9.11.2.2 of ID-JAG}}, or {{Section 6 of JWT-DPOP-GRANT}} would permit a bearer access token.
+For a request that [Binding by Proposed Key](#output-binding-rules) covers, when the AS establishes the proposed key or certificate as the outermost actor's, it binds the token to that key or certificate, even where {{Section 5 of RFC9449}}, {{Sections 9.11.1.2.1, 9.11.1.2.3, and 9.11.2.2 of ID-JAG}}, or {{Section 6 of JWT-DPOP-GRANT}} would permit a bearer access token.
 
 ## Token Contents {#common-issuance}
 
