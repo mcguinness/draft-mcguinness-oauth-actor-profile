@@ -359,7 +359,7 @@ The AS MUST derive the (`act.iss`, `act.sub`) of a new actor from its source as 
 
 When the issuer of an actor credential scopes `sub` by tenant, `act.sub` is the credential's `sub`, and `act.iss` is instead a stable identifier of the tenant namespace that validated tenant context identifies, such as a tenant-specific issuer identifier that the credential's issuer defines ([Actor Tokens](#actor-tokens)).
 
-A pair that the AS derives from a `client_id` MUST identify one actor across every tenant that the AS serves.  The AS uses a stable identifier of its client namespace as `act.iss`, for that client always and not only on a collision, when:
+A pair that the AS derives from a `client_id` MUST identify one actor across every tenant that the AS serves.  When either of the following holds for a client, the AS uses a stable identifier of its client namespace as `act.iss` in every pair that it derives from that client's `client_id`, not only in a pair that would collide:
 
 *  its client identifiers are unique only within a tenant, in which case the namespace is that tenant's; or
 *  a pair using its issuer identifier could equal the (`iss`, `sub`) of a different entity in a token it issues.
