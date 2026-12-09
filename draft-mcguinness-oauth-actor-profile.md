@@ -363,6 +363,13 @@ A pair that the AS derives from a `client_id` MUST identify one actor across eve
 
 When a request requires the client as actor, the AS MUST reject it with `actor_unauthorized` if it lacks a client-namespace identifier that the rules above require, or if the client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}) and so cannot be `act.sub`.  A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
 
+A new actor identifies the subject in either of these cases:
+
+*  its (`act.iss`, `act.sub`) equals the (`iss`, `sub`) of the input that establishes the subject, in a namespace in which that pair is unique; or
+*  [Identifier Reconciliation](#identifier-reconciliation), using any validated tenant context, establishes that the actor and the subject identify the same entity.
+
+When a new actor identifies the subject, the AS MUST reject the request as an input-validation failure rather than issue a token with or without `act`.
+
 ## Delegation Check {#delegation-check}
 
 The check depends on what the request does with the actor ([Identifying the Actor](#identifying-actor)):
@@ -379,13 +386,6 @@ When the AS knows that policy requires delegation for a client and operation, it
 The AS determines the authority of the issued token under the applicable grant and input-token rules.  When issuing a delegated token, the AS MUST limit that authority to what the outermost actor is authorized to exercise for the subject.  Establishing a new actor or presenter key does not expand the authority available under the grant.
 
 An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse to issue a token that relies on it, including on continuation and refresh.  When AS policy requires a revocation check, the AS MUST make it wherever the delegation sits in the chain.
-
-A new actor identifies the subject in either of these cases:
-
-*  its (`act.iss`, `act.sub`) equals the (`iss`, `sub`) of the input that establishes the subject, in a namespace in which that pair is unique; or
-*  [Identifier Reconciliation](#identifier-reconciliation), using any validated tenant context, establishes that the actor and the subject identify the same entity.
-
-When a new actor identifies the subject, the AS MUST reject the request as an input-validation failure rather than issue a token with or without `act`.
 
 For a rejection because local policy prohibits the relationship, a required check does not establish it, or a delegation requirement is unmet, the AS uses `actor_unauthorized`, or a server error ([Token Endpoint Errors](#actor-profile-error-responses)) when a temporary failure prevented a required check from completing.  If the authority limit alone leaves none of the requested scope, the AS rejects the request with `invalid_scope` when the actor may act for the subject at the requested resource, and as a prohibited relationship when local policy bars the actor from acting for the subject at that resource altogether.  On the `refresh_token` grant, the following codes apply both to a delegation denial and to an unmet delegation requirement:
 
