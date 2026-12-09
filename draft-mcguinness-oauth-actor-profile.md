@@ -383,7 +383,7 @@ A grant, consent record, `may_act` claim, or policy rule that authorizes delegat
 
 When the AS knows that policy requires delegation for a client and operation (a delegation requirement), it MUST enforce that requirement across all grant types to which the policy applies.  The AS rejects a request that fails that requirement, including an otherwise valid JWT assertion grant without `act`.
 
-The AS determines the authority of the issued token under the applicable grant and input-token rules.  When issuing a delegated token, the AS MUST limit that authority to what the outermost actor is authorized to exercise for the subject.  Establishing a new actor or presenter key does not expand the authority available under the grant.
+The AS determines the authority of the issued token under the applicable grant and input-type rules.  When issuing a delegated token, the AS MUST limit that authority to what the outermost actor is authorized to exercise for the subject.  Establishing a new actor or presenter key does not expand the authority available under the grant.
 
 An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse to issue a token that relies on it, including on continuation and refresh.  When AS policy requires a revocation check, the AS MUST make it wherever the delegation sits in the chain.  A revocation check for a prior delegation uses the AS's own issuance records or independently verifiable evidence, not nested `act` objects.
 
