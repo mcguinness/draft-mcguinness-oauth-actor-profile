@@ -534,7 +534,7 @@ On the `may_act` path, the authenticated client becomes the new actor and presen
 
 Without an `actor_token` or a source of a new actor other than the `may_act` path ([Identifying the Actor](#identifying-actor)), the AS decides in this order:
 
-1.  When continuation is available ([Presenter Transitions](#token-exchange-presenter-model)), the `subject_token` carries a validated chain, and the request meets the conditions of bound or bearer continuation, the AS MUST apply continuation, even when `may_act` names the client.
+1.  When the `subject_token`'s type allows continuation ([Subject Tokens](#subject-token-rules)), the `subject_token` carries a validated chain, and either the requester proves possession of the `subject_token`'s top-level binding or, for a `subject_token` without one, the authenticated requester matches the outermost (`act.iss`, `act.sub`) under [Identifier Reconciliation](#identifier-reconciliation), the AS MUST apply continuation, even when `may_act` names the client.  [Presenter Transitions](#token-exchange-presenter-model) then governs the output, including any rejection.
 2.  Otherwise, when local policy requires the authenticated client to become a new actor, the AS MUST reject the request with `actor_unauthorized` unless it can use the `may_act` path.
 3.  Otherwise, the AS can use the `may_act` path, and does not reject the request merely because its `subject_token` carries `may_act`.
 
