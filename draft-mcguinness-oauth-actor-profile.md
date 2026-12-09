@@ -693,7 +693,7 @@ When a rule calls a failure an input-validation failure, the grant type determin
 | Token Exchange | `invalid_request` ({{Section 2.2.2 of RFC8693}}) |
 | `jwt-bearer`, `jwt-dpop` | `invalid_grant` ({{Section 3.1 of RFC7523}}, {{Section 5 of JWT-DPOP-GRANT}}) |
 | Authorization code | `invalid_grant` for an invalid, expired, or revoked code; otherwise `invalid_request` |
-| `refresh_token` | `invalid_grant` for an invalid, expired, revoked, or unusable refresh token; otherwise `invalid_request`, except for the chain-policy failures in the [refresh rejection codes](#refresh-denials) |
+| `refresh_token` | `invalid_grant` for an invalid, expired, revoked, or unusable refresh token; the [refresh rejection codes](#refresh-denials) for a chain-policy failure; otherwise `invalid_request` |
 | Companion-defined | The code that the companion profile gives, otherwise `invalid_request` |
 {: #iv-errors title="Input-Validation Errors by Grant Type"}
 
