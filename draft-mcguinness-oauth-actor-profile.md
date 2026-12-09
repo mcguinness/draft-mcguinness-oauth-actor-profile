@@ -417,7 +417,7 @@ A proof of possession shows that the requester holds a key, not whose key it is.
 | None proposed | Missing required proof ([Token Endpoint Errors](#actor-profile-error-responses)) | Unbound output (below) |
 {: #output-binding-rules title="Binding by Proposed Key"}
 
-Where the table gives an unbound output, the AS MAY issue a bearer access token; for a token whose `token_type` is `N_A` ({{Section 2.2.1 of RFC8693}}), it MUST reject the request with `invalid_request` unless the output's specification explicitly permits an unbound output, as ID-JAG does when neither DPoP nor mTLS binding applies ([Token Contents](#common-issuance)).
+Where the table gives an unbound output, the AS MAY issue a bearer access token.  For an output whose `token_type` is `N_A` ({{Section 2.2.1 of RFC8693}}), the AS MUST reject the request with `invalid_request` unless the output's specification explicitly permits an unbound output, as ID-JAG does when neither DPoP nor mTLS binding applies ([Token Contents](#common-issuance)).
 
 A request asks for a sender-constrained token in any of these ways:
 
