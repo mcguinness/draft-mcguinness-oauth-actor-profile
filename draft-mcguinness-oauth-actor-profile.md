@@ -573,8 +573,6 @@ The AS validates the assertion per {{Section 3 of RFC7523}}.  When the request e
 
 ## Delegation in the Assertion {#grant-delegation}
 
-For an assertion that carries `act`, the AS answers three separate questions: whether it trusts the assertion's issuer to assert the delegation, whether its own policy permits the outermost actor to act for the subject, and, on direct redemption, whether the requesting client may redeem the assertion.
-
 When the assertion carries `act`, the AS validates the chain with the assertion as the carrier token ([Validating an Inbound Chain](#validate-inbound-chain)).  The AS MUST also verify that local policy trusts the assertion's `iss` to assert this delegation, from `sub` to the outermost actor, within the scope of its trust agreement.  If local policy does not, the AS MUST reject the request with `invalid_grant`.
 
 The [Delegation Check](#delegation-check) separately decides whether the AS itself permits the outermost actor to act for the subject; its denial uses `actor_unauthorized`.  On direct redemption of an ID-JAG, the conditions for which {{Section 4.4.3 of ID-JAG}} gives `access_denied` (an end user or client that the AS does not authorize) keep that code.
