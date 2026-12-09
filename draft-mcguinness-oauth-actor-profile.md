@@ -350,7 +350,7 @@ When a request neither establishes a new actor nor carries a chain, the AS MUST 
 
 The AS MUST derive the (`act.iss`, `act.sub`) of a new actor from its source as follows:
 
-*  The client, whether a JWT client assertion, the `may_act` path, or a delegation basis establishes it: `act.sub` is its `client_id`, and `act.iss` is the registering AS's issuer identifier, unless the client-namespace rules below require a different identifier.
+*  The client, whether established by a JWT client assertion, the `may_act` path, or a delegation basis: `act.sub` is its `client_id`, and `act.iss` is the registering AS's issuer identifier, unless the client-namespace rules below require a different identifier.
 *  A JWT access token: `act.sub` is its `sub`, and `act.iss` is its `iss`.
 *  A source that a companion profile defines: both values are as that profile specifies.
 
