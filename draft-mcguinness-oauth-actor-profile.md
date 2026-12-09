@@ -328,7 +328,7 @@ Before reading any actor claim, the AS MUST validate the carrier token under the
 *  The outermost actor identifies the subject ([Actor Identity](#profile-invariants)).
 *  The chain fails the AS's depth limit, or a complete-chain requirement or total-depth limit that the AS applies ([Delegation Chains](#delegation-chains)).
 
-The AS validates a chain that it recorded for a refresh token it issued by validating that refresh token, and does not repeat the checks above for that chain, except that any complete-chain requirement or total-depth limit still applies, and [Refresh Token Grant](#refresh-token-grant) leaves the issuer-trust and depth-limit rechecks to local policy.
+The AS validates a chain that it recorded for a refresh token it issued by validating that refresh token.  Any complete-chain requirement or total-depth limit still applies to that chain, but the AS does not repeat the other checks above for it.  Local policy decides whether the AS rechecks issuer trust (that it still trusts the issuer that asserted the recorded outermost actor's pair) and visible depth (that the chain is within its current depth limit).  A failed recheck makes the refresh token unusable: the AS uses `invalid_grant` on the `refresh_token` grant and `invalid_request` on Token Exchange.  A temporary failure that prevents a recheck is a server error ([Token Endpoint Errors](#actor-profile-error-responses)).
 
 Inner actor objects are prior-actor context, kept for audit and downstream use.  The carrier token's signature is their only endorsement.  The AS MAY rely on the validated carrier token, and on its trust in that token's issuer, instead of validating each prior hop.  The AS MUST NOT treat prior-actor context as independently authenticated.  As {{Section 4.1 of RFC8693}} specifies, inner actor objects are informational only: no AS or RS uses them in an access-control decision, including scope determination.
 
@@ -642,7 +642,7 @@ On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the r
 
 On this grant, a DPoP proof asks for a DPoP-bound access token ({{Section 5 of RFC9449}}), including a proof that also proves the refresh token's binding.  The requirement to establish the actor's key ([Presenter Binding](#delegated-pop-validation)) concerns the delegated token's `cnf`, not a refresh token's binding to the client that holds it.
 
-Local policy decides whether the AS rechecks that it still trusts the issuer that asserted the recorded outermost actor's pair, and that the chain is within its current depth limit.  A failed recheck makes the refresh token unusable: the AS uses `invalid_grant` on the `refresh_token` grant and `invalid_request` on Token Exchange.  A temporary failure that prevents a recheck is a server error ([Token Endpoint Errors](#actor-profile-error-responses)).
+[Validating an Inbound Chain](#validate-inbound-chain) specifies the issuer-trust and visible-depth rechecks of the recorded chain and the errors for a failed recheck.
 
 # Resource Server Processing {#resource-server-processing}
 
@@ -714,7 +714,7 @@ When a rule calls a failure an input-validation failure, the grant type determin
 | Companion-defined | The code that the companion profile gives, otherwise `invalid_request` |
 {: #iv-errors title="Input-Validation Errors by Grant Type"}
 
-A refresh token is unusable when an issuer-trust or depth-limit recheck under [Refresh Token Grant](#refresh-token-grant) fails, when the AS cannot carry its recorded chain, or when a delegation denial or requirement means that no refresh under the grant can succeed.  For a denial limited to the requested scope or resource, see the [refresh delegation codes](#refresh-denials).
+A refresh token is unusable when an issuer-trust or visible-depth recheck ([Validating an Inbound Chain](#validate-inbound-chain)) fails, when the AS cannot carry its recorded chain, or when a delegation denial or requirement means that no refresh under the grant can succeed.  For a denial limited to the requested scope or resource, see the [refresh delegation codes](#refresh-denials).
 
 On the `refresh_token` grant, a recorded chain that fails a complete-chain requirement or total-depth limit makes the refresh token unusable if no refresh under that grant can satisfy that policy.  If the grant remains usable and the failure is specific to the requested resource or scope, the AS returns `invalid_target` or `invalid_scope`, respectively.
 
