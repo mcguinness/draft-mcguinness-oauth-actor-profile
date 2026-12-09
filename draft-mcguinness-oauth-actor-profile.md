@@ -632,7 +632,7 @@ On this grant, a DPoP proof asks for a DPoP-bound access token ({{Section 5 of R
 
 ## Validating a Delegated Request {#validating-delegated-requests}
 
-An RS evaluates a JWT access token as delegated when the token carries `act` or the request is subject to a delegated-access requirement.  A token without `act` can serve a request without such a requirement as a non-delegated request, even at a resource that advertises `actor_profile_required: true`.
+An RS evaluates a JWT access token as delegated when the token carries `act` or the request is subject to a delegated-access requirement.  Otherwise, the RS can serve the request as non-delegated, even at a resource that advertises `actor_profile_required: true`.
 
 When it evaluates a token as delegated, the RS MUST:
 
