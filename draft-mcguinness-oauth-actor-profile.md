@@ -133,7 +133,7 @@ This profile applies to human, service, workload, and AI agent delegation.  The 
 
 ## Related Work
 
-Identity Chaining {{I-D.ietf-oauth-identity-chaining}} propagates subject identity across trust domains and can be combined with this profile's actor representation.  ID-JAG {{ID-JAG}} defines how JWT authorization grants are issued and consumed.  It permits `actor_token` inputs but leaves their processing, and whether the issued grant carries `act`, to future profiles or extensions; this document is one such profile.
+Identity Chaining {{I-D.ietf-oauth-identity-chaining}} propagates subject identity across trust domains and can be combined with this profile's actor representation.  ID-JAG {{ID-JAG}} permits `actor_token` inputs but leaves their processing, and whether the issued grant carries `act`, to future profiles or extensions; this document is one such profile.
 
 # Conventions and Definitions {#conventions}
 
