@@ -1912,7 +1912,7 @@ act-object = {
 </li>
         </ul>
 <p id="section-5.2-11">When a request requires the client as actor, the AS <span class="bcp14">MUST</span> reject it with <code>actor_unauthorized</code> if the AS lacks a client-namespace identifier that the rules above require, or if the client's <code>client_id</code> is not a valid StringOrURI (<span><a href="https://rfc-editor.org/rfc/rfc7519#section-2" class="relref">Section 2</a> of [<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>) and so cannot be <code>act.sub</code>.  A pair derived from a client's <code>client_id</code> identifies that client under <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>.<a href="#section-5.2-11" class="pilcrow">¶</a></p>
-<p id="section-5.2-12">When the AS compares a newly established actor with the subject of a separate input, the actor identifies the subject in either of the following cases:<a href="#section-5.2-12" class="pilcrow">¶</a></p>
+<p id="section-5.2-12">The AS compares each newly established actor with the subject established by the input.  The actor identifies that subject in either of the following cases:<a href="#section-5.2-12" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.2-13.1">
             <p id="section-5.2-13.1.1">its (<code>act.iss</code>, <code>act.sub</code>) equals the (<code>iss</code>, <code>sub</code>) of the input that establishes the subject, in a namespace in which that pair is unique; or<a href="#section-5.2-13.1.1" class="pilcrow">¶</a></p>
@@ -2001,7 +2001,7 @@ act-object = {
           </tbody>
         </table>
 </div>
-<p id="section-5.5-4">Where the table gives an unbound output, the AS <span class="bcp14">MAY</span> issue a bearer access token.  For an output whose <code>token_type</code> is <code>N_A</code> (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-2.2.1" class="relref">Section 2.2.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>), the AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> unless the output's specification explicitly permits an unbound output, as ID-JAG does when neither DPoP nor mTLS binding applies (<span><a href="#common-issuance" class="internal xref">Token Contents</a> (<a href="#common-issuance" class="auto internal xref">Section 5.6</a>)</span>).<a href="#section-5.5-4" class="pilcrow">¶</a></p>
+<p id="section-5.5-4">Where the table gives an unbound output, the AS <span class="bcp14">MAY</span> issue a bearer access token.  When the table gives an unbound output and <code>token_type</code> is <code>N_A</code> (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-2.2.1" class="relref">Section 2.2.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>), the AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> unless the output's specification explicitly permits an unbound output, as ID-JAG does when neither DPoP nor mTLS binding applies (<span><a href="#common-issuance" class="internal xref">Token Contents</a> (<a href="#common-issuance" class="auto internal xref">Section 5.6</a>)</span>).<a href="#section-5.5-4" class="pilcrow">¶</a></p>
 <p id="section-5.5-5">A request asks for a sender-constrained token in any of these ways:<a href="#section-5.5-5" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.5-6.1">

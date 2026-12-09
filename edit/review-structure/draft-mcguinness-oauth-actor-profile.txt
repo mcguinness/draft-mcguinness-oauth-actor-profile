@@ -717,9 +717,9 @@ Table of Contents
    A pair derived from a client's client_id identifies that client under
    Identifier Reconciliation (Section 4.3).
 
-   When the AS compares a newly established actor with the subject of a
-   separate input, the actor identifies the subject in either of the
-   following cases:
+   The AS compares each newly established actor with the subject
+   established by the input.  The actor identifies that subject in
+   either of the following cases:
 
    *  its (act.iss, act.sub) equals the (iss, sub) of the input that
       establishes the subject, in a namespace in which that pair is
@@ -860,11 +860,11 @@ Table of Contents
                      Table 4: Binding by Proposed Key
 
    Where the table gives an unbound output, the AS MAY issue a bearer
-   access token.  For an output whose token_type is N_A (Section 2.2.1
-   of [RFC8693]), the AS MUST reject the request with invalid_request
-   unless the output's specification explicitly permits an unbound
-   output, as ID-JAG does when neither DPoP nor mTLS binding applies
-   (Token Contents (Section 5.6)).
+   access token.  When the table gives an unbound output and token_type
+   is N_A (Section 2.2.1 of [RFC8693]), the AS MUST reject the request
+   with invalid_request unless the output's specification explicitly
+   permits an unbound output, as ID-JAG does when neither DPoP nor mTLS
+   binding applies (Token Contents (Section 5.6)).
 
    A request asks for a sender-constrained token in any of these ways:
 
