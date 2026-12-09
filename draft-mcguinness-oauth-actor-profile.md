@@ -98,14 +98,6 @@ OAuth 2.0 Token Exchange {{RFC8693}} defines the `act` claim, whose outermost ob
 
 Alice authorizes a travel assistant to book a trip.  Her enterprise authorization server issues an Identity Assertion JWT Authorization Grant (ID-JAG) naming the assistant as actor, and the assistant redeems the grant at the travel provider's authorization server for an access token to call the booking tool.  When the booking tool exchanges that token, using its own credential, for one addressed to the inventory service, Alice remains the subject, the tool becomes the current actor, and the assistant becomes a prior actor.
 
-| Token | Subject | Outermost actor | Prior actor | Presenter key |
-|-------|---------|-----------------|-------------|---------------|
-| ID Token | Alice | | | |
-| ID-JAG | Alice | Assistant | | AgentJKT |
-| Access token | Alice | Assistant | | AgentJKT |
-| Inventory access token | Alice | Booking tool | Assistant | ToolJKT |
-{: #illustrative-use-case title="Tokens in the Travel-Booking Flow"}
-
 The following excerpt shows the subject and actor claims in the inventory access token.
 
 ~~~json
@@ -896,7 +888,7 @@ IANA is requested to register the following value in the "OAuth Token Introspect
 
 # Cross-Domain Delegation Example {#appendix-cross-domain}
 
-The examples show only the members relevant to this profile and omit others, such as `exp` and `iat`.  Request parameters are shown one per line without URL encoding, and long lines are wrapped as {{RFC8792}} specifies.  AgentJKT and ToolJKT, as in [the Introduction's table](#illustrative-use-case), name the assistant's and the booking tool's keys; `cnf.jkt` carries their thumbprints.
+The examples show only the members relevant to this profile and omit others, such as `exp` and `iat`.  Request parameters are shown one per line without URL encoding, and long lines are wrapped as {{RFC8792}} specifies.  AgentJKT and ToolJKT name the assistant's and the booking tool's keys; `cnf.jkt` carries their thumbprints.
 
 | Party | Identifier |
 |-------|------------|
