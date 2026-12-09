@@ -1536,34 +1536,29 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
           <p id="section-2-3.6.1">The party designated to present a token: for a delegated token, the outermost actor.  A sender constraint lets a recipient verify that the party presenting the token holds the presenter's key; a bearer token does not show who presents it.  The party requesting a Token Exchange can differ from the presenter of its <code>subject_token</code>.<a href="#section-2-3.6.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-3.7">Delegated Token Exchange:</dt>
+<dt id="section-2-3.7">Continuation:</dt>
         <dd style="margin-left: 1.5em" id="section-2-3.8">
-          <p id="section-2-3.8.1">A Token Exchange that establishes a new actor or carries an inbound chain forward (<span><a href="#identifying-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-actor" class="auto internal xref">Section 5.2</a>)</span>).<a href="#section-2-3.8.1" class="pilcrow">¶</a></p>
+          <p id="section-2-3.8.1">A Token Exchange that carries an inbound chain forward and establishes no new actor, so that the issued token keeps the <code>subject_token</code>'s presenter (<span><a href="#token-exchange-presenter-model" class="internal xref">Presenter Transitions</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 6.4</a>)</span>).<a href="#section-2-3.8.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-3.9">Continuation:</dt>
+<dt id="section-2-3.9">Rebind:</dt>
         <dd style="margin-left: 1.5em" id="section-2-3.10">
-          <p id="section-2-3.10.1">A delegated Token Exchange that establishes no new actor, so that the issued token keeps the <code>subject_token</code>'s presenter (<span><a href="#token-exchange-presenter-model" class="internal xref">Presenter Transitions</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 6.4</a>)</span>).<a href="#section-2-3.10.1" class="pilcrow">¶</a></p>
+          <p id="section-2-3.10.1">A Token Exchange that establishes a new actor as the issued token's presenter (<span><a href="#token-exchange-presenter-model" class="internal xref">Presenter Transitions</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 6.4</a>)</span>).  The new actor can have the same (<code>act.iss</code>, <code>act.sub</code>) as the inbound outermost actor.<a href="#section-2-3.10.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-3.11">Rebind:</dt>
+<dt id="section-2-3.11">Delegated-Access Requirement:</dt>
         <dd style="margin-left: 1.5em" id="section-2-3.12">
-          <p id="section-2-3.12.1">A Token Exchange that establishes a new actor as the issued token's presenter (<span><a href="#token-exchange-presenter-model" class="internal xref">Presenter Transitions</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 6.4</a>)</span>).  The new actor can have the same (<code>act.iss</code>, <code>act.sub</code>) as the inbound outermost actor.<a href="#section-2-3.12.1" class="pilcrow">¶</a></p>
+          <p id="section-2-3.12.1">A resource policy that permits a request on a path or for an operation only when the RS establishes that a distinct actor is authorized to act for the subject.<a href="#section-2-3.12.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-3.13">Delegated-Access Requirement:</dt>
+<dt id="section-2-3.13">Grant Profile:</dt>
         <dd style="margin-left: 1.5em" id="section-2-3.14">
-          <p id="section-2-3.14.1">A resource policy that permits a request on a path or for an operation only when the RS establishes that a distinct actor is authorized to act for the subject.<a href="#section-2-3.14.1" class="pilcrow">¶</a></p>
+          <p id="section-2-3.14.1">A specification that defines how a JWT assertion grant is issued and redeemed, such as ID-JAG <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>.<a href="#section-2-3.14.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-3.15">Grant Profile:</dt>
+<dt id="section-2-3.15">Omission Marking:</dt>
         <dd style="margin-left: 1.5em" id="section-2-3.16">
-          <p id="section-2-3.16.1">A specification that defines how a JWT assertion grant is issued and redeemed, such as ID-JAG <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>.<a href="#section-2-3.16.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-2-3.17">Omission Marking:</dt>
-        <dd style="margin-left: 1.5em" id="section-2-3.18">
-          <p id="section-2-3.18.1">An indication that an issuer omitted inner actor objects (<span><a href="#omit-prior-actors" class="internal xref">Omitting Prior Actors</a> (<a href="#omit-prior-actors" class="auto internal xref">Section 4.5</a>)</span>).<a href="#section-2-3.18.1" class="pilcrow">¶</a></p>
+          <p id="section-2-3.16.1">An indication that an issuer omitted inner actor objects (<span><a href="#omit-prior-actors" class="internal xref">Omitting Prior Actors</a> (<a href="#omit-prior-actors" class="auto internal xref">Section 4.5</a>)</span>).<a href="#section-2-3.16.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
@@ -2125,7 +2120,7 @@ act-object = {
           </tbody>
         </table>
 <p id="section-6.1-2">The AS <span class="bcp14">MUST</span> establish each item in the "Establishes" column, when present, from the validated token or, for a refresh token, from its trusted grant state.  <span><a href="#token-exchange-presenter-model" class="internal xref">Presenter Transitions</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 6.4</a>)</span> defines continuation and rebind.<a href="#section-6.1-2" class="pilcrow">¶</a></p>
-<p id="section-6.1-3">These scope rules apply unless the request and its input convey authority only through another mechanism.  The issued scope <span class="bcp14">MUST NOT</span> exceed any scope ceiling that the <code>subject_token</code> sets.  Across scope vocabularies on a delegated exchange, an issued scope is within the ceiling only when a mapping that local policy defines establishes that the permissions that the issued scope grants are contained in the authority that the ceiling conveys.  The AS <span class="bcp14">MUST</span> reject the request with <code>invalid_scope</code> if no scope remains before actor-based restrictions (<span><a href="#delegation-check" class="internal xref">Delegation Check</a> (<a href="#delegation-check" class="auto internal xref">Section 5.3</a>)</span>), or if the exchange is delegated, the <code>subject_token</code> sets a ceiling, and the AS completes its evaluation without establishing, in the output's scope vocabulary, that the issued scope is within that ceiling.<a href="#section-6.1-3" class="pilcrow">¶</a></p>
+<p id="section-6.1-3">These scope rules apply unless the request and its input convey authority only through another mechanism.  The issued scope <span class="bcp14">MUST NOT</span> exceed any scope ceiling that the <code>subject_token</code> sets.  Across scope vocabularies on a delegated exchange (<span><a href="#token-exchange-presenter-model" class="internal xref">Presenter Transitions</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 6.4</a>)</span>), an issued scope is within the ceiling only when a mapping that local policy defines establishes that the permissions that the issued scope grants are contained in the authority that the ceiling conveys.  The AS <span class="bcp14">MUST</span> reject the request with <code>invalid_scope</code> if no scope remains before actor-based restrictions (<span><a href="#delegation-check" class="internal xref">Delegation Check</a> (<a href="#delegation-check" class="auto internal xref">Section 5.3</a>)</span>), or if the exchange is delegated, the <code>subject_token</code> sets a ceiling, and the AS completes its evaluation without establishing, in the output's scope vocabulary, that the issued scope is within that ceiling.<a href="#section-6.1-3" class="pilcrow">¶</a></p>
 <div id="jwt-assertion-grant-as-subject-token">
 <section id="section-6.1.1">
           <h4 id="name-jwt-assertion-grant">
@@ -2275,31 +2270,32 @@ act-object = {
         <h3 id="name-presenter-transitions">
 <a href="#section-6.4" class="section-number selfRef">6.4. </a><a href="#name-presenter-transitions" class="section-name selfRef">Presenter Transitions</a>
         </h3>
-<p id="section-6.4-1">For a non-delegated exchange, the AS applies <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> and local policy, and <span class="bcp14">MUST</span> verify the requester's proof of possession of any top-level binding of the <code>subject_token</code>.<a href="#section-6.4-1" class="pilcrow">¶</a></p>
-<p id="section-6.4-2">For a delegated exchange, the AS <span class="bcp14">MUST</span> apply exactly one of the following transitions, and <span class="bcp14">MUST</span> reject a request that meets none with <code>invalid_request</code>, except a request that <span><a href="#may-act" class="internal xref">Authorized Actor Claim</a> (<a href="#may-act" class="auto internal xref">Section 6.3</a>)</span> rejects with <code>actor_unauthorized</code>.  Continuation requires a <code>subject_token</code> whose type allows it and applies only when no new actor is established; rebind requires one whose type allows rebind (<span><a href="#subject-token-rules" class="internal xref">Subject Tokens</a> (<a href="#subject-token-rules" class="auto internal xref">Section 6.1</a>)</span>).<a href="#section-6.4-2" class="pilcrow">¶</a></p>
+<p id="section-6.4-1">A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.<a href="#section-6.4-1" class="pilcrow">¶</a></p>
+<p id="section-6.4-2">For a non-delegated exchange, the AS applies <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> and local policy, and <span class="bcp14">MUST</span> verify the requester's proof of possession of any top-level binding of the <code>subject_token</code>.<a href="#section-6.4-2" class="pilcrow">¶</a></p>
+<p id="section-6.4-3">For a delegated exchange, the AS <span class="bcp14">MUST</span> apply exactly one of the following transitions, and <span class="bcp14">MUST</span> reject a request that meets none with <code>invalid_request</code>, except a request that <span><a href="#may-act" class="internal xref">Authorized Actor Claim</a> (<a href="#may-act" class="auto internal xref">Section 6.3</a>)</span> rejects with <code>actor_unauthorized</code>.  Continuation requires a <code>subject_token</code> whose type allows it and applies only when no new actor is established; rebind requires one whose type allows rebind (<span><a href="#subject-token-rules" class="internal xref">Subject Tokens</a> (<a href="#subject-token-rules" class="auto internal xref">Section 6.1</a>)</span>).<a href="#section-6.4-3" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-6.4-3.1">
-            <p id="section-6.4-3.1.1">Bound continuation: the AS <span class="bcp14">MUST</span> verify the requester's proof of possession of the <code>subject_token</code>'s top-level binding.  A sender-constrained output keeps that binding.  The AS <span class="bcp14">MAY</span> issue an unbound token only when local policy permits removing the binding and the grant, request, and output rules permit an unbound token.<a href="#section-6.4-3.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-6.4-4.1">
+            <p id="section-6.4-4.1.1">Bound continuation: the AS <span class="bcp14">MUST</span> verify the requester's proof of possession of the <code>subject_token</code>'s top-level binding.  A sender-constrained output keeps that binding.  The AS <span class="bcp14">MAY</span> issue an unbound token only when local policy permits removing the binding and the grant, request, and output rules permit an unbound token.<a href="#section-6.4-4.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-6.4-3.2">
-            <p id="section-6.4-3.2.1">Bearer continuation: the <code>subject_token</code> has no top-level binding, and the authenticated requester matches the outermost (<code>act.iss</code>, <code>act.sub</code>) under <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>.  The output is unbound.  If binding is required, or the output's <code>token_type</code> is <code>N_A</code> and its specification does not explicitly permit an unbound output, the AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code>.<a href="#section-6.4-3.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-6.4-4.2">
+            <p id="section-6.4-4.2.1">Bearer continuation: the <code>subject_token</code> has no top-level binding, and the authenticated requester matches the outermost (<code>act.iss</code>, <code>act.sub</code>) under <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>.  The output is unbound.  If binding is required, or the output's <code>token_type</code> is <code>N_A</code> and its specification does not explicitly permit an unbound output, the AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code>.<a href="#section-6.4-4.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-6.4-3.3">
-            <p id="section-6.4-3.3.1">Rebind: a source of a new actor (<span><a href="#identifying-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-actor" class="auto internal xref">Section 5.2</a>)</span>) establishes the new presenter.  If the <code>subject_token</code>'s type lets rebind supersede its binding, that binding needs no proof from the prior presenter; the AS still applies the type's conditions for using the token, such as a refresh token's sender constraint.<a href="#section-6.4-3.3.1" class="pilcrow">¶</a></p>
-<p id="section-6.4-3.3.2">
-The AS determines the output binding under <span><a href="#delegated-pop-validation" class="internal xref">Presenter Binding</a> (<a href="#delegated-pop-validation" class="auto internal xref">Section 5.5</a>)</span>, and for a sender-constrained output <span class="bcp14">MUST</span> verify the new presenter's proof under the output binding mechanism.  A DPoP proof whose key matches only the <code>subject_token</code>'s binding does not ask for binding, but a proof whose key the AS establishes as the new actor's does, even when it also proves that binding.  The AS constructs the issued chain as specified in <span><a href="#determine-output-chain" class="internal xref">Constructing the Issued Chain</a> (<a href="#determine-output-chain" class="auto internal xref">Section 5.4</a>)</span>.<a href="#section-6.4-3.3.2" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-6.4-4.3">
+            <p id="section-6.4-4.3.1">Rebind: a source of a new actor (<span><a href="#identifying-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-actor" class="auto internal xref">Section 5.2</a>)</span>) establishes the new presenter.  If the <code>subject_token</code>'s type lets rebind supersede its binding, that binding needs no proof from the prior presenter; the AS still applies the type's conditions for using the token, such as a refresh token's sender constraint.<a href="#section-6.4-4.3.1" class="pilcrow">¶</a></p>
+<p id="section-6.4-4.3.2">
+The AS determines the output binding under <span><a href="#delegated-pop-validation" class="internal xref">Presenter Binding</a> (<a href="#delegated-pop-validation" class="auto internal xref">Section 5.5</a>)</span>, and for a sender-constrained output <span class="bcp14">MUST</span> verify the new presenter's proof under the output binding mechanism.  A DPoP proof whose key matches only the <code>subject_token</code>'s binding does not ask for binding, but a proof whose key the AS establishes as the new actor's does, even when it also proves that binding.  The AS constructs the issued chain as specified in <span><a href="#determine-output-chain" class="internal xref">Constructing the Issued Chain</a> (<a href="#determine-output-chain" class="auto internal xref">Section 5.4</a>)</span>.<a href="#section-6.4-4.3.2" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-6.4-4">When a check on the actor, its proof, or the delegation fails, the AS <span class="bcp14">MUST NOT</span> issue a non-delegated token instead if the request does any of the following:<a href="#section-6.4-4" class="pilcrow">¶</a></p>
+<p id="section-6.4-5">When a check on the actor, its proof, or the delegation fails, the AS <span class="bcp14">MUST NOT</span> issue a non-delegated token instead if the request does any of the following:<a href="#section-6.4-5" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-6.4-5.1">
-            <p id="section-6.4-5.1.1">presents an <code>actor_token</code>, or another credential or parameter that a companion profile defines to establish a new actor;<a href="#section-6.4-5.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-6.4-6.1">
+            <p id="section-6.4-6.1.1">presents an <code>actor_token</code>, or another credential or parameter that a companion profile defines to establish a new actor;<a href="#section-6.4-6.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-6.4-5.2">
-            <p id="section-6.4-5.2.1">carries an inbound chain; or<a href="#section-6.4-5.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-6.4-6.2">
+            <p id="section-6.4-6.2.1">carries an inbound chain; or<a href="#section-6.4-6.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-6.4-5.3">
-            <p id="section-6.4-5.3.1">requires the client to become a new actor.<a href="#section-6.4-5.3.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-6.4-6.3">
+            <p id="section-6.4-6.3.1">requires the client to become a new actor.<a href="#section-6.4-6.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
@@ -2383,7 +2379,7 @@ The AS determines the output binding under <span><a href="#delegated-pop-validat
             <p id="section-7.4-2.2.1">it is self-issued, and the specification that enables it does not expressly permit repeated redemption.<a href="#section-7.4-2.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-7.4-3">This holds even for an ID-JAG that <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.4.4" class="relref">Section 4.4.4</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> would let a client re-submit.  Local policy that enables self-issued grants does not by itself permit repeated redemption.  In a non-delegated Token Exchange, the grant profile and local policy govern reuse of the assertion.<a href="#section-7.4-3" class="pilcrow">¶</a></p>
+<p id="section-7.4-3">This holds even for an ID-JAG that <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.4.4" class="relref">Section 4.4.4</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> would let a client re-submit.  Local policy that enables self-issued grants does not by itself permit repeated redemption.  In a non-delegated Token Exchange (<span><a href="#token-exchange-presenter-model" class="internal xref">Presenter Transitions</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 6.4</a>)</span>), the grant profile and local policy govern reuse of the assertion.<a href="#section-7.4-3" class="pilcrow">¶</a></p>
 <p id="section-7.4-4">A delegated use of an assertion is a request that succeeds in obtaining a delegated token for it.  While a single-use assertion remains acceptable, including any allowed clock skew, the AS <span class="bcp14">MUST</span> reject with <code>invalid_grant</code> a request that would be a further delegated use of its (<code>iss</code>, <code>jti</code>) pair.  Any stricter single-use rule in the grant profile also applies; a validated proof of possession does not by itself permit repeated redemption.<a href="#section-7.4-4" class="pilcrow">¶</a></p>
 </section>
 </div>

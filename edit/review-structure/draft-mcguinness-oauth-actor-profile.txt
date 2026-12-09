@@ -282,13 +282,9 @@ Table of Contents
       requesting a Token Exchange can differ from the presenter of its
       subject_token.
 
-   Delegated Token Exchange:  A Token Exchange that establishes a new
-      actor or carries an inbound chain forward (Identifying the Actor
-      (Section 5.2)).
-
-   Continuation:  A delegated Token Exchange that establishes no new
-      actor, so that the issued token keeps the subject_token's
-      presenter (Presenter Transitions (Section 6.4)).
+   Continuation:  A Token Exchange that carries an inbound chain forward
+      and establishes no new actor, so that the issued token keeps the
+      subject_token's presenter (Presenter Transitions (Section 6.4)).
 
    Rebind:  A Token Exchange that establishes a new actor as the issued
       token's presenter (Presenter Transitions (Section 6.4)).  The new
@@ -1043,15 +1039,16 @@ Table of Contents
    These scope rules apply unless the request and its input convey
    authority only through another mechanism.  The issued scope MUST NOT
    exceed any scope ceiling that the subject_token sets.  Across scope
-   vocabularies on a delegated exchange, an issued scope is within the
-   ceiling only when a mapping that local policy defines establishes
-   that the permissions that the issued scope grants are contained in
-   the authority that the ceiling conveys.  The AS MUST reject the
-   request with invalid_scope if no scope remains before actor-based
-   restrictions (Delegation Check (Section 5.3)), or if the exchange is
-   delegated, the subject_token sets a ceiling, and the AS completes its
-   evaluation without establishing, in the output's scope vocabulary,
-   that the issued scope is within that ceiling.
+   vocabularies on a delegated exchange (Presenter Transitions
+   (Section 6.4)), an issued scope is within the ceiling only when a
+   mapping that local policy defines establishes that the permissions
+   that the issued scope grants are contained in the authority that the
+   ceiling conveys.  The AS MUST reject the request with invalid_scope
+   if no scope remains before actor-based restrictions (Delegation Check
+   (Section 5.3)), or if the exchange is delegated, the subject_token
+   sets a ceiling, and the AS completes its evaluation without
+   establishing, in the output's scope vocabulary, that the issued scope
+   is within that ceiling.
 
 6.1.1.  JWT Assertion Grant
 
@@ -1244,6 +1241,9 @@ Table of Contents
 
 6.4.  Presenter Transitions
 
+   A Token Exchange is delegated when it establishes a new actor or
+   carries an inbound chain.
+
    For a non-delegated exchange, the AS applies [RFC8693] and local
    policy, and MUST verify the requester's proof of possession of any
    top-level binding of the subject_token.
@@ -1420,8 +1420,8 @@ Table of Contents
    This holds even for an ID-JAG that Section 4.4.4 of [ID-JAG] would
    let a client re-submit.  Local policy that enables self-issued grants
    does not by itself permit repeated redemption.  In a non-delegated
-   Token Exchange, the grant profile and local policy govern reuse of
-   the assertion.
+   Token Exchange (Presenter Transitions (Section 6.4)), the grant
+   profile and local policy govern reuse of the assertion.
 
    A delegated use of an assertion is a request that succeeds in
    obtaining a delegated token for it.  While a single-use assertion
