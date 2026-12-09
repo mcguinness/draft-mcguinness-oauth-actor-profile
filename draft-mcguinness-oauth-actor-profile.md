@@ -432,7 +432,7 @@ The AS establishes a key or certificate as the outermost actor's only from one o
 *  a confirmation key or certificate in the actor's validated credential;
 *  authentication of a client that is that actor under [Identifier Reconciliation](#identifier-reconciliation), for a key or certificate that the client proves possession of in the same request;
 *  on the authorization code grant, trusted authorization state that identifies the client as the actor, together with a code bound to the client's key through `dpop_jkt` or a DPoP proof on a pushed authorization request ({{Sections 10 and 10.1 of RFC9449}}), and a redemption proof for that key;
-*  on the `refresh_token` grant, trusted grant state that identifies it as the key or certificate that the AS established for the recorded outermost actor ([Refresh Token Grant](#refresh-token-grant)), together with fresh proof of possession of it in the refresh request; or
+*  on the `refresh_token` grant, trusted grant state that identifies it as the key or certificate that the AS established for the recorded outermost actor ([Token Contents](#common-issuance)), together with fresh proof of possession of it in the refresh request; or
 *  a method that a companion profile defines.
 
 The first row of [Binding by Proposed Key](#output-binding-rules) narrows the rules that let the AS issue a bearer access token in cases that the row covers: {{Section 5 of RFC9449}}, {{Sections 9.11.1.2.1, 9.11.1.2.3, and 9.11.2.2 of ID-JAG}}, and {{Section 6 of JWT-DPOP-GRANT}}.
@@ -446,6 +446,8 @@ The AS MUST NOT rewrite `client_id`, `azp`, or another client identifier to repr
 When issuing a token under this profile, an issuer MUST NOT copy an unrecognized top-level claim from an input token unless a specification or local policy that it applies identifies the claim as one that issuers carry unchanged.  For a claim carried this way, the issuer's signature attests only that an input contained the claim; a recipient that needs evidence of its origin or verification relies on the specification that defines it.  An unrecognized member of an inherited actor object is different: the issuer carries it as [Constructing the Issued Chain](#determine-output-chain) specifies.
 
 A delegated JWT access token is a JWT access token {{RFC9068}} that carries a conforming `act` claim.  A JWT assertion grant that the AS issues MUST be a JWT authorization grant {{RFC7523}} that carries a `jti`.  For ID-JAG issuance, a valid DPoP proof requires a bound ID-JAG; the ID-JAG profile also permits certificate binding, and an unbound ID-JAG when neither DPoP nor mTLS binding applies ({{Sections 9.11.1.1 and 9.11.2.1 of ID-JAG}}).
+
+An AS that issues a refresh token together with a token carrying `act` MUST record that chain, with any omission marking, as part of the grant.  When the accompanying delegated access token is sender-constrained, the AS MUST retain enough trusted grant state to recognize the key or certificate it established for the recorded outermost actor.
 
 # Token Exchange {#token-exchange-processing}
 
@@ -634,8 +636,6 @@ When an independent delegation basis ([Delegation Check](#delegation-check)) est
 A DPoP proof at code redemption asks for a DPoP-bound access token, including when it also proves the code's binding ({{Section 10 of RFC9449}}).  A proof first presented at redemption, even with PKCE, does not by itself establish that the key is the actor's ([Presenter Binding](#delegated-pop-validation)).
 
 ## Refresh Token Grant {#refresh-token-grant}
-
-An AS that issues a refresh token together with a token carrying `act` MUST record that chain, with any omission marking, as part of the grant.  When the accompanying delegated access token is sender-constrained, the AS MUST retain enough trusted grant state to recognize the key or certificate it established for the recorded outermost actor.
 
 On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the recorded chain and marking into the refreshed token unchanged, or reject the request.  It MUST NOT omit actors.  Expiry of a token that carried the chain does not affect the request.  The check that a carried outermost actor does not identify the issued token's subject ([Constructing the Issued Chain](#determine-output-chain)) still applies, as does the [Delegation Check](#delegation-check), with the [refresh delegation codes](#refresh-denials).
 
@@ -1081,7 +1081,7 @@ The billing job hands its access token for the Reports API to the report worker.
 
 The Reports API validates the token and the DPoP proof for WorkerJKT.  It then makes both checks of step 4 of [Validating a Delegated Request](#validating-delegated-requests): the billing job holds `reports:generate`, and local policy lets the report worker exercise it for the billing job.  If that policy names only the billing job, a token in which the same worker acts for another job fails the actor check.  The Reports API rejects that token with `actor_unauthorized`, although the worker's own credentials are valid.
 
-Local policy authorizes the report worker to run a long report job that can outlast the billing job's access token.  The AS therefore also returns a refresh token ({{Section 2.2.1 of RFC8693}}) and records the `act` chain for the grant ([Authorization Code and Refresh Token Grants](#delegated-token-issuance)).  The worker is a confidential client, so the refresh token is bound to that client, not to WorkerJKT ({{Section 5 of RFC9449}}).  To refresh, the worker authenticates with a new client assertion and presents a new DPoP proof for WorkerJKT:
+Local policy authorizes the report worker to run a long report job that can outlast the billing job's access token.  The AS therefore also returns a refresh token ({{Section 2.2.1 of RFC8693}}) and records the `act` chain for the grant ([Token Contents](#common-issuance)).  The worker is a confidential client, so the refresh token is bound to that client, not to WorkerJKT ({{Section 5 of RFC9449}}).  To refresh, the worker authenticates with a new client assertion and presents a new DPoP proof for WorkerJKT:
 
 ~~~
 NOTE: '\' line wrapping per RFC 8792
