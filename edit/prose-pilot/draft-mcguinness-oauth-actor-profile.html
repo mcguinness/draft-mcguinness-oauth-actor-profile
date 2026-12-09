@@ -1850,10 +1850,10 @@ act-object = {
 <p id="section-5.2-9">A pair derived from a <code>client_id</code> <span class="bcp14">MUST</span> identify one actor across every tenant that the AS serves.  For a client that meets either condition below, the AS uses a stable identifier of its client namespace as <code>act.iss</code> in every pair derived from that client's <code>client_id</code>, not only in a pair that would collide:<a href="#section-5.2-9" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.2-10.1">
-            <p id="section-5.2-10.1.1">its client identifiers are unique only within a tenant, in which case the namespace is that tenant's; or<a href="#section-5.2-10.1.1" class="pilcrow">¶</a></p>
+            <p id="section-5.2-10.1.1">the AS's client identifiers are unique only within a tenant, in which case the namespace is that tenant's; or<a href="#section-5.2-10.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.2-10.2">
-            <p id="section-5.2-10.2.1">a pair using its issuer identifier could equal the (<code>iss</code>, <code>sub</code>) of a different entity in a token it issues.<a href="#section-5.2-10.2.1" class="pilcrow">¶</a></p>
+            <p id="section-5.2-10.2.1">a pair using the AS's issuer identifier could equal the (<code>iss</code>, <code>sub</code>) of a different entity in a token that the AS issues.<a href="#section-5.2-10.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-5.2-11">When a request requires the client as actor, the AS <span class="bcp14">MUST</span> reject it with <code>actor_unauthorized</code> if the AS lacks a client-namespace identifier that the rules above require, or if the client's <code>client_id</code> is not a valid StringOrURI (<span><a href="https://rfc-editor.org/rfc/rfc7519#section-2" class="relref">Section 2</a> of [<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>).  A pair derived from a client's <code>client_id</code> identifies that client under <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>.<a href="#section-5.2-11" class="pilcrow">¶</a></p>
