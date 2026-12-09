@@ -169,10 +169,10 @@ Table of Contents
    authorization server issues an Identity Assertion JWT Authorization
    Grant (ID-JAG) naming the assistant as actor, and the assistant
    redeems the grant at the travel provider's authorization server for
-   an access token to call the booking tool.  When the booking tool
-   exchanges that token, using its own credential, for one addressed to
-   the inventory service, Alice remains the subject, the tool becomes
-   the current actor, and the assistant becomes a prior actor.
+   an access token to call the booking tool.  The booking tool then uses
+   its own credential to exchange that token for one addressed to the
+   inventory service.  Alice remains the subject, the tool becomes the
+   current actor, and the assistant becomes a prior actor.
 
    The following excerpt shows the subject and actor claims in the
    inventory access token.
