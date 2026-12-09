@@ -1212,12 +1212,11 @@ Table of Contents
    top-level binding of the subject_token.
 
    For a delegated exchange, the AS MUST apply exactly one of the
-   following transitions, and MUST reject a request that meets none with
+   following transitions that the subject_token's type allows (Subject
+   Tokens (Section 6.1)), and MUST reject a request that meets none with
    invalid_request, except a request that Authorized Actor Claim
-   (Section 6.3) rejects with actor_unauthorized.  Continuation requires
-   a subject_token whose type allows it and applies only when no new
-   actor is established; rebind requires one whose type allows rebind
-   (Subject Tokens (Section 6.1)).
+   (Section 6.3) rejects with actor_unauthorized.  Continuation applies
+   only when no new actor is established.
 
    *  Bound continuation: the AS MUST verify the requester's proof of
       possession of the subject_token's top-level binding.  A sender-
@@ -1244,8 +1243,8 @@ Table of Contents
       (Section 5.5), and for a sender-constrained output MUST verify the
       new presenter's proof under the output binding mechanism.  A DPoP
       proof whose key matches only the subject_token's binding does not
-      ask for binding, but a proof whose key the AS establishes as the
-      new actor's does, even when it also proves that binding.  The AS
+      ask for binding.  A proof whose key the AS establishes as the new
+      actor's does, even when it also proves that binding.  The AS
       constructs the issued chain as specified in Constructing the
       Issued Chain (Section 5.4).
 
