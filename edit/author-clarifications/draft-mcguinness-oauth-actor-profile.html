@@ -2188,7 +2188,7 @@ act-object = {
 <p id="section-6.3-4">Without an <code>actor_token</code> or a source of a new actor other than the <code>may_act</code> path (<span><a href="#identifying-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-actor" class="auto internal xref">Section 5.2</a>)</span>), the AS decides in this order:<a href="#section-6.3-4" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-6.3-5">
 <li id="section-6.3-5.1">
-            <p id="section-6.3-5.1.1">When continuation is available (<span><a href="#token-exchange-presenter-model" class="internal xref">Presenter Transitions</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 6.4</a>)</span>), the <code>subject_token</code> carries a validated chain, and the request meets the conditions of bound or bearer continuation, the AS <span class="bcp14">MUST</span> apply continuation, even when <code>may_act</code> names the client.<a href="#section-6.3-5.1.1" class="pilcrow">¶</a></p>
+            <p id="section-6.3-5.1.1">When the <code>subject_token</code>'s type allows continuation (<span><a href="#subject-token-rules" class="internal xref">Subject Tokens</a> (<a href="#subject-token-rules" class="auto internal xref">Section 6.1</a>)</span>), the <code>subject_token</code> carries a validated chain, and either the requester proves possession of the <code>subject_token</code>'s top-level binding or, for a <code>subject_token</code> without one, the authenticated requester matches the outermost (<code>act.iss</code>, <code>act.sub</code>) under <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>, the AS <span class="bcp14">MUST</span> apply continuation, even when <code>may_act</code> names the client.  <span><a href="#token-exchange-presenter-model" class="internal xref">Presenter Transitions</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 6.4</a>)</span> then governs the output, including any rejection.<a href="#section-6.3-5.1.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-6.3-5.2">
             <p id="section-6.3-5.2.1">Otherwise, when local policy requires the authenticated client to become a new actor, the AS <span class="bcp14">MUST</span> reject the request with <code>actor_unauthorized</code> unless it can use the <code>may_act</code> path.<a href="#section-6.3-5.2.1" class="pilcrow">¶</a></p>
@@ -2663,7 +2663,7 @@ The AS determines the output binding under <span><a href="#delegated-pop-validat
           <tr>
             <td class="text-left" rowspan="1" colspan="1">
               <code>actor_token</code> type</td>
-            <td class="text-left" rowspan="1" colspan="1">How the AS recognizes a credential of this type; and how the validated credential yields (<code>act.iss</code>, <code>act.sub</code>)</td>
+            <td class="text-left" rowspan="1" colspan="1">How the validated credential yields (<code>act.iss</code>, <code>act.sub</code>)</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Grant type</td>
