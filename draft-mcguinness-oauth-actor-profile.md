@@ -512,7 +512,7 @@ A JWT client assertion makes the OAuth client itself the actor.  The AS validate
 *  it is signed with the client's private key, and the signature verifies with a public key registered for that client; and
 *  local policy permits that client's assertion as an actor credential.
 
-A client can present one client assertion as both `client_assertion` and `actor_token`.  The AS MAY then derive the actor from the client authentication it already performed; the checks above still apply, and the AS MUST NOT reject the `actor_token` as a replay of the `client_assertion`.
+A client can present one client assertion as both `client_assertion` and `actor_token`.  The AS MAY then derive the actor from the client authentication it already performed.  The checks above still apply, and the AS MUST NOT reject the `actor_token` as a replay of the `client_assertion`.
 
 If client authentication fails, including for a client assertion that is also the `actor_token`, the AS MUST reject the request with `invalid_client` ({{Section 5.2 of RFC6749}}).  After client authentication succeeds, the AS MUST reject the request with `invalid_request` if the `actor_token` fails validation or any check above.
 
