@@ -336,10 +336,8 @@ Structural rules, such as the actor object requirements, the depth limit, and an
 A request establishes a new actor, carries a chain forward, or does neither.  Only the following establish a new actor:
 
 *  in Token Exchange, a validated actor credential presented as `actor_token` ([Actor Tokens](#actor-tokens)), or the authenticated client on the `may_act` path ([Authorized Actor Claim](#may-act));
-*  on the authorization code grant, an actor that an independent delegation basis identifies ([Authorization Code Grant](#authorization-code-grant)); or
+*  on the authorization code grant, the client, when an independent delegation basis ([Delegation Check](#delegation-check)) establishes it as a distinct actor ([Authorization Code Grant](#authorization-code-grant)); or
 *  a source that a companion profile defines ([Extension Points](#companion-profile-extensibility)).
-
-A grant, consent record, `may_act` claim, or policy rule that authorizes delegation is an independent delegation basis; a policy rule can cover a class of acting parties.  Outside Token Exchange, a client registration MAY serve as a basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone.
 
 The following carry the inbound chain forward and establish no new actor:
 
@@ -369,10 +367,12 @@ When a request requires the client as actor, the AS MUST reject it with `actor_u
 
 The check depends on what the request does with the actor ([Identifying the Actor](#identifying-actor)):
 
-*  When the request establishes a new actor, the AS MUST confirm under local policy that the actor is authorized to act for the subject.  In Token Exchange, a basis authorizes an actor only after a source of a new actor has established that actor.
+*  When the request establishes a new actor, the AS MUST confirm under local policy that the actor is authorized to act for the subject.
 *  When the request carries a chain forward, the AS SHOULD evaluate the preserved relationship.
 
 The AS MUST reject the request if local policy prohibits the relationship or a required check does not establish it.
+
+A grant, consent record, `may_act` claim, or policy rule that authorizes delegation is an independent delegation basis; a policy rule can cover a class of acting parties.  Outside Token Exchange, a client registration MAY serve as a basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone.  In Token Exchange, a basis authorizes an actor only after a source of a new actor has established that actor; on the `may_act` path, that source is the authenticated client ([Authorized Actor Claim](#may-act)).
 
 When the AS knows that policy requires delegation for a client and operation, it MUST enforce that requirement across all grant types to which the policy applies.  The AS rejects a request that fails that requirement, including an otherwise valid JWT assertion grant without `act`.
 
@@ -634,7 +634,7 @@ A delegated use of an assertion is a request that succeeds in obtaining a delega
 
 ## Authorization Code Grant {#authorization-code-grant}
 
-When an independent delegation basis ([Identifying the Actor](#identifying-actor)) establishes that the OAuth client acts as a distinct actor for the resource owner, the issued token represents delegation and carries `act` ([Issuing a Delegated Token](#issuance)), regardless of the requested scope.  That client is the actor, and its pair follows [Identifying the Actor](#identifying-actor).
+When an independent delegation basis ([Delegation Check](#delegation-check)) establishes that the OAuth client acts as a distinct actor for the resource owner, the issued token represents delegation and carries `act` ([Issuing a Delegated Token](#issuance)), regardless of the requested scope.  That client is the actor, and its pair follows [Identifying the Actor](#identifying-actor).
 
 A DPoP proof at code redemption asks for a DPoP-bound access token, including when it also proves the code's binding ({{Section 10 of RFC9449}}).  A proof first presented at redemption, even with PKCE, does not by itself establish that the key is the actor's ([Presenter Binding](#delegated-pop-validation)).
 
