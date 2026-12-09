@@ -320,7 +320,7 @@ An input that carries `act` is a carrier token.  The AS MUST reject an `act` cla
 
 Before reading any actor claim, the AS MUST validate the carrier token under the rules for its type.  It MUST then reject the input as an input-validation failure if any of the following holds:
 
-*  The outermost actor object lacks `sub` or `iss` ([Actor Object](#actor-object-structure)).
+*  A visible actor object fails the structural requirements in [Actor Object](#actor-object-structure).
 *  Local policy does not trust the carrier token's issuer to assert the outermost (`act.iss`, `act.sub`) pair.
 *  The outermost actor identifies the subject ([Actor Identity](#profile-invariants)).
 *  The chain fails the AS's depth limit, or a complete-chain requirement or total-depth limit that the AS applies ([Delegation Chains](#delegation-chains)).
@@ -329,7 +329,7 @@ The AS validates a chain that it recorded for a refresh token it issued by valid
 
 Inner actor objects are prior-actor context, kept for audit and downstream use.  The carrier token's signature is their only endorsement.  The AS MAY rely on the validated carrier token, and on its trust in that token's issuer, instead of validating each prior hop.  The AS MUST NOT treat prior-actor context as independently authenticated.  As {{Section 4.1 of RFC8693}} specifies, inner actor objects are informational only: no AS or RS uses them in an access-control decision, including scope determination.
 
-Structural rules, such as the actor object requirements, the depth limit, and any local limit on repeated identifiers, still apply to every actor object.  A revocation check for a prior delegation uses the AS's own issuance records or independently verifiable evidence, not nested `act` objects.
+Structural rules, such as the depth limit and any local limit on repeated identifiers, still apply to every actor object.  A revocation check for a prior delegation uses the AS's own issuance records or independently verifiable evidence, not nested `act` objects.
 
 ## Identifying the Actor {#identifying-actor}
 
