@@ -158,6 +158,9 @@ Subject:
 Presenter:
 : The party designated to present a token: for a delegated token, the outermost actor.  A sender constraint lets a recipient verify that the party presenting the token holds the presenter's key; a bearer token does not show who presents it.  The party requesting a Token Exchange can differ from the presenter of its `subject_token`.
 
+Delegated Token Exchange:
+: A Token Exchange that establishes a new actor or carries an inbound chain forward ([Identifying the Actor](#identifying-actor)).
+
 Continuation:
 : A delegated Token Exchange that establishes no new actor, so that the issued token keeps the `subject_token`'s presenter ([Presenter Transitions](#token-exchange-presenter-model)).
 
@@ -471,7 +474,7 @@ If a request requires DPoP proofs for two different keys, the AS MUST reject it 
 
 The AS MUST establish each item in the "Establishes" column, when present, from the validated token or, for a refresh token, from its trusted refresh-token state.  [Presenter Transitions](#token-exchange-presenter-model) defines continuation and rebind.
 
-These scope rules apply unless the request and its input convey authority only through another mechanism.  The issued scope MUST NOT exceed any scope ceiling that the `subject_token` sets.  Across scope vocabularies on a delegated exchange ([Presenter Transitions](#token-exchange-presenter-model)), an issued scope is within the ceiling only when a mapping that local policy defines establishes that the permissions it grants are contained in the authority that the ceiling conveys.  The AS MUST reject the request with `invalid_scope` if no scope remains before actor-based restrictions ([Delegation Check](#delegation-check)), or if the exchange is delegated, the `subject_token` sets a ceiling, and the AS completes its evaluation without establishing it in the output's scope vocabulary.
+These scope rules apply unless the request and its input convey authority only through another mechanism.  The issued scope MUST NOT exceed any scope ceiling that the `subject_token` sets.  Across scope vocabularies on a delegated exchange, an issued scope is within the ceiling only when a mapping that local policy defines establishes that the permissions it grants are contained in the authority that the ceiling conveys.  The AS MUST reject the request with `invalid_scope` if no scope remains before actor-based restrictions ([Delegation Check](#delegation-check)), or if the exchange is delegated, the `subject_token` sets a ceiling, and the AS completes its evaluation without establishing it in the output's scope vocabulary.
 
 ### JWT Assertion Grant {#jwt-assertion-grant-as-subject-token}
 
@@ -555,8 +558,6 @@ Without an `actor_token` or another source of a new actor ([Identifying the Acto
 
 ## Presenter Transitions {#token-exchange-presenter-model}
 
-A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.
-
 For a non-delegated exchange, the AS applies {{RFC8693}} and local policy, and MUST verify the requester's proof of possession of any top-level binding of the `subject_token`.
 
 For a delegated exchange, the AS MUST apply exactly one of the following transitions, and MUST reject a request that meets none with `invalid_request`, except a request that [Authorized Actor Claim](#may-act) rejects with `actor_unauthorized`.  Continuation requires a `subject_token` whose type allows it and applies only when no new actor is established; rebind requires one whose type permits rebind ([Subject Tokens](#subject-token-rules)).
@@ -623,7 +624,7 @@ An assertion is single-use if either of the following holds:
 *  the AS does not validate the request's proof against the assertion's top-level `cnf` (a proof used only for client authentication or to bind the issued token does not count); or
 *  it is self-issued, and the specification that enables it does not expressly permit repeated redemption; local policy that enables self-issued grants does not by itself permit it.
 
-This holds even for an ID-JAG that {{Section 4.4.4 of ID-JAG}} would let a client re-submit.  In a non-delegated Token Exchange ([Presenter Transitions](#token-exchange-presenter-model)), the grant profile and local policy govern reuse of the assertion.
+This holds even for an ID-JAG that {{Section 4.4.4 of ID-JAG}} would let a client re-submit.  In a non-delegated Token Exchange, the grant profile and local policy govern reuse of the assertion.
 
 A delegated use of an assertion is a request that succeeds in obtaining a delegated token for it.  While a single-use assertion remains acceptable, including any allowed clock skew, the AS MUST reject with `invalid_grant` a request that would be a further delegated use of its (`iss`, `jti`) pair.  Any stricter single-use rule in the grant profile also applies; a validated proof of possession does not by itself permit repeated redemption.
 
