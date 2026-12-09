@@ -322,7 +322,7 @@ Inner actor objects are prior-actor context, kept for audit and downstream use; 
 
 ## Identifying the Actor {#identifying-actor}
 
-A request establishes a new actor, carries a chain forward, or does neither.  Only the following establish a new actor:
+Only the following establish a new actor:
 
 *  in Token Exchange, a validated actor credential presented as `actor_token` ([Actor Tokens](#actor-tokens)), or the authenticated client on the `may_act` path ([Authorized Actor Claim](#may-act));
 *  on the authorization code grant, the client, when an independent delegation basis ([Delegation Check](#delegation-check)) establishes it as a distinct actor ([Authorization Code Grant](#authorization-code-grant)); or
