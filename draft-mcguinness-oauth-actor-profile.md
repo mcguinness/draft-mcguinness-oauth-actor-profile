@@ -115,7 +115,7 @@ The following excerpt shows the subject and actor claims in the inventory access
 ~~~
 {: #travel-act-chain title="Delegation Chain in the Inventory Access Token"}
 
-The inventory service checks that Alice may check inventory and that the booking tool may do so for her.  The nested `act` records the assistant's earlier role.
+The inventory service checks that Alice may check inventory and that the booking tool may do so for her.
 
 {{RFC8693}} leaves open how an issuer establishes an actor from a credential, preserves that identity across token types, and binds the resulting token to the presenter.  Deployments also need a way to advertise support for those rules.
 
