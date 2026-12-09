@@ -1918,8 +1918,8 @@ Table of Contents
 
    When a client that is not the actor redeems an unbound JWT assertion
    grant as its named redeemer (Delegation in the Assertion
-   (Section 7.2)), a bearer token that it receives names the grant's
-   actor, not that client, as presenter.
+   (Section 7.2)), that client holds any bearer token that it receives,
+   even though the token names the grant's actor as presenter.
 
    Rebind of a JWT access token needs no proof from the prior presenter,
    so a requester holding a leaked bound token can rebind it to an actor
