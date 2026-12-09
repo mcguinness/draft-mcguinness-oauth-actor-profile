@@ -303,7 +303,7 @@ This section applies to every token that an AS issues under this profile, whatev
 
 The AS MUST perform the following steps:
 
-1.  Validate the inputs and any inbound chain ([Validating an Inbound Chain](#validate-inbound-chain)).
+1.  Validate the inputs under the applicable grant and input-type rules ([Token Exchange](#token-exchange-processing), [JWT Assertion Grants](#jwt-assertion-grants), [Authorization Code and Refresh Token Grants](#delegated-token-issuance)) and any inbound chain ([Validating an Inbound Chain](#validate-inbound-chain)).
 2.  Determine whether the request establishes a new actor, carries a chain forward, or does neither ([Identifying the Actor](#identifying-actor)).
 3.  Check that the actor may act for the subject, and limit the token's authority accordingly ([Delegation Check](#delegation-check)).
 4.  Construct the issued `act` claim ([Constructing the Issued Chain](#determine-output-chain)).
