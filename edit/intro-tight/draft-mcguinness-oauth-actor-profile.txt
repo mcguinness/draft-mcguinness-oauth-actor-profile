@@ -1432,9 +1432,9 @@ Table of Contents
 
    An RS evaluates a JWT access token as delegated when the token
    carries act or the request is subject to a delegated-access
-   requirement.  A token without act can serve a request without such a
-   requirement as a non-delegated request, even at a resource that
-   advertises actor_profile_required: true.
+   requirement.  Otherwise, the RS can serve the request as non-
+   delegated, even at a resource that advertises actor_profile_required:
+   true.
 
    When it evaluates a token as delegated, the RS MUST:
 
@@ -1444,8 +1444,8 @@ Table of Contents
        of [RFC8705].  Verify that the issuer is trusted for the claims
        that the token carries.  For an outermost actor whose iss and sub
        are valid StringOrURI values, that includes its (act.iss,
-       act.sub) pair (Validating an Inbound Chain (Section 5.1)); for an
-       actor object processed under local rules, local policy decides
+       act.sub) pair (Validating an Inbound Chain (Section 5.1)).  For
+       an actor object processed under local rules, local policy decides
        that trust.
 
    2.  Reject a token without act or with more visible hops than the
@@ -1461,14 +1461,13 @@ Table of Contents
        (Section 4.2)).
 
    4.  For an outermost actor with that pair, establish that the subject
-       has authority for the operation and that the outermost actor,
-       identified by that pair, may exercise that authority for the
-       subject.  The RS can base the actor check on a delegation
-       authorizing that actor for that subject, or on the token's scope
-       when it trusts the issuer to grant that scope for the subject and
-       actor together.  When local policy expects client_id or azp to
-       identify the actor, the actor check includes Identifier
-       Reconciliation (Section 4.3).
+       has authority for the operation and that the actor may exercise
+       that authority for the subject.  The RS can base the actor check
+       on a delegation authorizing that actor for that subject, or on
+       the token's scope when it trusts the issuer to grant that scope
+       for the subject and actor together.  When local policy expects
+       client_id or azp to identify the actor, the actor check includes
+       Identifier Reconciliation (Section 4.3).
 
    A DPoP proof alone does not establish a sender constraint for a token
    without a top-level cnf.  When the request uses the DPoP
