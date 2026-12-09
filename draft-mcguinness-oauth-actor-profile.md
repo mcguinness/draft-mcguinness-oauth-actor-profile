@@ -824,7 +824,7 @@ On the `refresh_token` grant, a refreshed access token can be a bearer token whe
 
 ## Delegation Revocation {#delegation-revocation}
 
-A token or refresh grant issued in exchange for a delegated input can still carry the delegation after it is revoked upstream, because Token Exchange does not propagate revocation as a general property ({{Section 2.1 of RFC8693}}).  [Delegation Check](#delegation-check) specifies when the AS refuses to rely on a revoked delegation.
+Token Exchange does not propagate revocation as a general property ({{Section 2.1 of RFC8693}}), so a token or refresh grant issued for a delegated input can still carry the delegation after it is revoked upstream.  [Delegation Check](#delegation-check) specifies when the AS refuses to rely on a revoked delegation.
 
 # Privacy Considerations {#privacy}
 
