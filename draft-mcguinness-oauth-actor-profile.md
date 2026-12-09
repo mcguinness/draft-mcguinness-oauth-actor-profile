@@ -829,7 +829,7 @@ An RS that evaluates only `sub` when `act` is present can let an actor exercise 
 
 Trust to translate `sub` into another namespace is separate from trust to sign tokens.  A translated `sub` is authoritative only within the trust context of the issuer that translated it; equivalence to an upstream subject needs further evidence, such as a trust agreement or an identity-chaining mechanism.
 
-## Presenter Rebind {#presenter-binding}
+## Presenter Binding Limits {#presenter-binding}
 
 When a client that is not the actor redeems an unbound JWT assertion grant as its named redeemer ([Delegation in the Assertion](#grant-delegation)), a bearer token that it receives names the grant's actor as presenter, but that client holds it.
 
