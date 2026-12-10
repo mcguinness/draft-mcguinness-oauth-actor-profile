@@ -1182,10 +1182,11 @@ Table of Contents
       profile leaves this open, under the AS's agreement with the
       issuer; or
 
-   *  it has no top-level cnf, its sub does not identify the
-      authenticated client under Identifier Reconciliation
-      (Section 4.3), and its grant profile defines no other way to
-      establish that the requester is that party.
+   *  it has no top-level cnf, and the AS establishes neither that its
+      sub identifies the authenticated client under Identifier
+      Reconciliation (Section 4.3) nor, by a method that its grant
+      profile defines, that the requester is the party that its sub
+      identifies.
 
    A client that the grant names as its redeemer is not thereby the
    party that sub identifies.  An ID-JAG's sub identifies the end user,
