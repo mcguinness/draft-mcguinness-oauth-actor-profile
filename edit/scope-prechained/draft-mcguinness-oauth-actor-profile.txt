@@ -1012,8 +1012,9 @@ Table of Contents
    a delegated exchange (Presenter Transitions (Section 6.4)) whose
    subject_token sets a ceiling, its completed evaluation does not
    establish that the ceiling covers every permission in the issued
-   scope.  Across scope vocabularies, only a local policy mapping
-   establishes that coverage.
+   scope.  On a delegated exchange that crosses scope vocabularies, only
+   a local policy mapping can establish that the ceiling covers every
+   permission in the issued scope.
 
 6.1.1.  JWT Assertion Grant
 
