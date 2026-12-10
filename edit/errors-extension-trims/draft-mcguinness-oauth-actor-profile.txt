@@ -1665,8 +1665,8 @@ Table of Contents
    but invalid, the AS uses the code that the proof's mechanism defines
    for that failure, such as those in Sections 5 and 8 of [RFC9449] for
    DPoP.  If the mechanism defines none, the failure is an input-
-   validation failure, as is a valid proof whose key does not match the
-   binding that it is meant to prove.
+   validation failure.  A valid proof whose key does not match the
+   binding that it is meant to prove is an input-validation failure.
 
    [[ Note to the working group: Section 9.11.1.2.2 of ID-JAG and
    Section 5 of the JWT-DPoP grant draft require different errors for a
@@ -1793,8 +1793,9 @@ Table of Contents
      +===============+===============================================+
      | Extension     | The companion profile specifies               |
      +===============+===============================================+
-     | subject_token | Its row of Subject Tokens (Section 6.1)       |
-     | type          |                                               |
+     | subject_token | Its row of Subject Tokens (Section 6.1),      |
+     | type          | including whether an allowed rebind requires  |
+     |               | proof of the input's binding or supersedes it |
      +---------------+-----------------------------------------------+
      | actor_token   | How the validated credential yields (act.iss, |
      | type          | act.sub)                                      |

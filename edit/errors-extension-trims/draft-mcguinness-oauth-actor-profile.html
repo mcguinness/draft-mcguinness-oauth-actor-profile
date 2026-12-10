@@ -2532,7 +2532,7 @@ The AS determines the output binding under <span><a href="#delegated-pop-validat
 </li>
         </ul>
 <p id="section-10.2-4">Otherwise, when a required DPoP proof is missing, the AS uses <code>invalid_dpop_proof</code> on every grant type, including <code>jwt-dpop</code>, or <code>use_dpop_nonce</code> with a <code>DPoP-Nonce</code> header when a nonce is required (<span><a href="https://datatracker.ietf.org/doc/html/draft-parecki-oauth-jwt-dpop-grant-02#section-5" class="relref">Section 5</a> of [<a href="#JWT-DPOP-GRANT" class="cite xref">JWT-DPOP-GRANT</a>]</span>).  When binding is required without a particular mechanism, and the request uses none of the mechanisms that the AS accepts, the AS uses <code>invalid_request</code>.<a href="#section-10.2-4" class="pilcrow">¶</a></p>
-<p id="section-10.2-5">For any other missing required proof, and for a proof that is present but invalid, the AS uses the code that the proof's mechanism defines for that failure, such as those in Sections <a href="https://rfc-editor.org/rfc/rfc9449#section-5" class="relref">5</a> and <a href="https://rfc-editor.org/rfc/rfc9449#section-8" class="relref">8</a> of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> for DPoP.  If the mechanism defines none, the failure is an input-validation failure, as is a valid proof whose key does not match the binding that it is meant to prove.<a href="#section-10.2-5" class="pilcrow">¶</a></p>
+<p id="section-10.2-5">For any other missing required proof, and for a proof that is present but invalid, the AS uses the code that the proof's mechanism defines for that failure, such as those in Sections <a href="https://rfc-editor.org/rfc/rfc9449#section-5" class="relref">5</a> and <a href="https://rfc-editor.org/rfc/rfc9449#section-8" class="relref">8</a> of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> for DPoP.  If the mechanism defines none, the failure is an input-validation failure.  A valid proof whose key does not match the binding that it is meant to prove is an input-validation failure.<a href="#section-10.2-5" class="pilcrow">¶</a></p>
 <p id="section-10.2-6">[[ Note to the working group: Section 9.11.1.2.2 of ID-JAG and Section 5 of the JWT-DPoP grant draft require different errors for a missing proof on direct redemption of a DPoP-bound ID-JAG.  This document follows ID-JAG until the two align. ]]<a href="#section-10.2-6" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -2658,8 +2658,7 @@ The AS determines the output binding under <span><a href="#delegated-pop-validat
           <tr>
             <td class="text-left" rowspan="1" colspan="1">
               <code>subject_token</code> type</td>
-            <td class="text-left" rowspan="1" colspan="1">Its row of <span><a href="#subject-token-rules" class="internal xref">Subject Tokens</a> (<a href="#subject-token-rules" class="auto internal xref">Section 6.1</a>)</span>
-</td>
+            <td class="text-left" rowspan="1" colspan="1">Its row of <span><a href="#subject-token-rules" class="internal xref">Subject Tokens</a> (<a href="#subject-token-rules" class="auto internal xref">Section 6.1</a>)</span>, including whether an allowed rebind requires proof of the input's binding or supersedes it</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">
