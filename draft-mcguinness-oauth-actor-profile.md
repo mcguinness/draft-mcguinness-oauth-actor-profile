@@ -670,7 +670,7 @@ When a temporary failure prevents a required check from completing, such as when
 
 On the `refresh_token` grant, the following codes apply to a delegation denial, to an unmet delegation requirement ([Delegation Check](#delegation-check)), and to a recorded chain that fails a complete-chain requirement or total-depth limit ([Validating an Inbound Chain](#validate-inbound-chain)):
 
-*  `invalid_grant` when no refresh under that grant can succeed for that reason, for example because a delegation or policy rule on which the grant depends has been revoked or removed, or because a delegation requirement or chain policy covers every resource and scope that the grant authorizes;
+*  `invalid_grant` when no refresh under that grant can succeed for that reason;
 *  `invalid_scope` when the grant remains usable but the requested scope causes the rejection; or
 *  `invalid_target` ({{Section 2 of RFC8707}}) when the grant remains usable but the requested resource causes the rejection.
 {: #refresh-denials}
