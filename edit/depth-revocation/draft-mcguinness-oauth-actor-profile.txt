@@ -2517,8 +2517,10 @@ Document History
    *  Limited the profile's jti requirement for incoming assertions and
       its replay restriction to delegated uses.
 
-   *  Required positive evidence of chain completeness, and treated a
-      recorded refresh chain as grant state.
+   *  Required positive evidence of chain completeness, treated a
+      recorded refresh chain as grant state, and left total-depth
+      enforcement and the coverage of prior-hop revocation checks to
+      deployment or profile policy.
 
    *  Required the resource server to authorize the subject and
       outermost actor for delegated access, left ordinary scope and
