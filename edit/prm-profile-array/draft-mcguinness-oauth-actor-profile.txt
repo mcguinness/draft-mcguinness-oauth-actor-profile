@@ -294,7 +294,10 @@ Table of Contents
    conformance is required for it or the issuer elects the profile;
    otherwise, the issuer processes the request under the applicable
    grant and token specifications, even if an input carries act, with or
-   without iss (Section 4.1 of [RFC8693]).
+   without iss (Section 4.1 of [RFC8693]).  In either case, an AS
+   applies the rule for a resource's required profiles (Protected
+   Resource Metadata (Section 11.2)), including when the resource does
+   not list this profile.
 
    This document covers the following credentials; companion profiles
    can add others (Extension Points (Section 12)).  An AS need not
@@ -1721,23 +1724,29 @@ Table of Contents
       access to the resource requires every listed profile.  An absent
       parameter or an empty array makes no such claim.  The array
       applies to the whole resource; an RS whose requirement depends on
-      the path MAY list a profile that only some paths require.  An RS
-      that expects delegated requests to carry actor information
-      conforming to this profile SHOULD list
+      the path MAY list a profile that only some paths require.  An AS
+      then applies every listed profile to each delegated token that it
+      issues for the resource, whichever paths the token will be used
+      on.  A deployment that needs different requirements for different
+      paths can give them distinct resource identifiers (Section 3.1 of
+      [RFC9728]).  An RS that expects delegated requests to carry actor
+      information conforming to this profile SHOULD list
       urn:ietf:params:oauth:actor-profile:base, which identifies this
       profile.
 
    When an AS knows, from configuration or this metadata, that a
    resource requires one or more profiles, it MUST reject with
    invalid_target (Section 2 of [RFC8707]) a request that would produce
-   a delegated token for that resource that does not satisfy each of
-   them.  An AS cannot establish that a token satisfies a profile whose
-   identifier it does not recognize.  An opaque access token satisfies
-   this profile when a documented introspection path, not inferred from
-   this parameter, provides equivalent actor information (Token
-   Introspection (Section 9.2)).  When the applicable specifications
-   permit the AS to issue for a subset of the requested resources, this
-   requirement applies to each resource the issued token covers.
+   a delegated token for that resource unless it establishes that the
+   token satisfies each of them.  An AS cannot establish this for a
+   profile whose identifier it does not recognize, so it rejects such a
+   request when the resource lists one.  An opaque access token
+   satisfies this profile when a documented introspection path, not
+   inferred from this parameter, provides equivalent actor information
+   (Token Introspection (Section 9.2)).  When the applicable
+   specifications permit the AS to issue for a subset of the requested
+   resources, this requirement applies to each resource the issued token
+   covers.
 
    The following is an example of Protected Resource Metadata for a
    resource that requires conforming actor information:
