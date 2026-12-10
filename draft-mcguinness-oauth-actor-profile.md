@@ -38,6 +38,7 @@ normative:
   RFC7523:
   RFC7800:
   RFC8705:
+  RFC8707:
   RFC7662:
   RFC8414:
   RFC9728:
@@ -675,7 +676,7 @@ On the `refresh_token` grant, the following codes apply to a delegation denial, 
 
 *  `invalid_grant` when no refresh under that grant can succeed for that reason, for example because a delegation or policy rule on which the grant depends has been revoked or removed, or because a delegation requirement or chain policy covers every resource and scope that the grant authorizes;
 *  `invalid_scope` when the grant remains usable but the requested scope causes the rejection; or
-*  `invalid_target` when the grant remains usable but the requested resource causes the rejection.
+*  `invalid_target` ({{Section 2 of RFC8707}}) when the grant remains usable but the requested resource causes the rejection.
 {: #refresh-denials}
 
 ## Input Validation {#input-validation-errors}
@@ -750,7 +751,7 @@ Metadata does not guarantee that a particular request, or every combination of a
 `actor_profile_required`:
 : OPTIONAL.  A Protected Resource Metadata ({{RFC9728}}) boolean indicating that delegated access to the resource requires actor information conforming to this profile.  A value of `false`, or an absent parameter, makes no such claim.  The value applies to the whole resource; an RS whose requirement depends on the path MAY advertise `true`.  An RS that expects delegated requests to carry conforming actor information SHOULD advertise `true`.
 
-When an AS knows, from configuration or this metadata, that a resource requires conformance, it MUST reject with `invalid_target` a request that would produce a nonconforming delegated token for that resource.  The exception is an opaque access token for which a documented introspection path, not inferred from this parameter, provides equivalent actor information ([Token Introspection](#token-introspection)).  When the applicable specifications permit the AS to issue for a subset of the requested resources, this requirement applies to each resource the issued token covers.
+When an AS knows, from configuration or this metadata, that a resource requires conformance, it MUST reject with `invalid_target` ({{Section 2 of RFC8707}}) a request that would produce a nonconforming delegated token for that resource.  The exception is an opaque access token for which a documented introspection path, not inferred from this parameter, provides equivalent actor information ([Token Introspection](#token-introspection)).  When the applicable specifications permit the AS to issue for a subset of the requested resources, this requirement applies to each resource the issued token covers.
 
 The following is an example of Protected Resource Metadata for a resource that requires conforming actor information:
 
