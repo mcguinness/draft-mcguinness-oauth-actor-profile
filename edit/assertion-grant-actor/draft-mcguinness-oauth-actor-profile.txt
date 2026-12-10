@@ -1811,10 +1811,8 @@ Table of Contents
     +---------------+-------------------------------------------------+
     | Grant type    | Its input-validation error; whether an          |
     |               | assertion that it uses may be redeemed more     |
-    |               | than once; whether redemption carries the chain |
-    |               | forward or can establish a new actor; and       |
-    |               | whether its sub can identify the party that     |
-    |               | presents an assertion as an actor_token         |
+    |               | than once; and whether redemption carries the   |
+    |               | chain forward or can establish a new actor      |
     +---------------+-------------------------------------------------+
     | Output type   | That its issuers follow Issuing a Delegated     |
     |               | Token (Section 5); where act and the binding    |
@@ -1849,6 +1847,11 @@ Table of Contents
     +---------------+-------------------------------------------------+
 
                    Table 6: Companion Profile Obligations
+
+   A JWT assertion grant can serve as an actor_token under JWT Assertion
+   Grant as Actor Credential (Section 6.2.3) without a companion profile
+   when the AS can establish its presenter under the rules of that
+   section.
 
    A companion profile MUST preserve the meanings of sub, the (act.iss,
    act.sub) pair, the order of the nested chain, and the top-level cnf

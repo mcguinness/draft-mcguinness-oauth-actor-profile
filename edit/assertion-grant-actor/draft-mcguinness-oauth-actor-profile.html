@@ -2662,8 +2662,7 @@ The AS determines the output binding under <span><a href="#delegated-pop-validat
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Grant type</td>
-            <td class="text-left" rowspan="1" colspan="1">Its input-validation error; whether an assertion that it uses may be redeemed more than once; whether redemption carries the chain forward or can establish a new actor; and whether its <code>sub</code> can identify the party that presents an assertion as an <code>actor_token</code>
-</td>
+            <td class="text-left" rowspan="1" colspan="1">Its input-validation error; whether an assertion that it uses may be redeemed more than once; and whether redemption carries the chain forward or can establish a new actor</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Output type</td>
@@ -2691,8 +2690,9 @@ The AS determines the output binding under <span><a href="#delegated-pop-validat
           </tr>
         </tbody>
       </table>
-<p id="section-12-5">A companion profile <span class="bcp14">MUST</span> preserve the meanings of <code>sub</code>, the (<code>act.iss</code>, <code>act.sub</code>) pair, the order of the nested chain, and the top-level <code>cnf</code> claim.  It <span class="bcp14">MUST NOT</span> treat <code>act.iss</code>, nested <code>act</code> objects, or <code>cnf</code> as independently trusted evidence about prior hops.<a href="#section-12-5" class="pilcrow">¶</a></p>
-<p id="section-12-6">An implementation of this document alone <span class="bcp14">MUST</span> ignore claims, metadata parameters, and introspection response members that it does not recognize, unless another specification or local policy defines them.<a href="#section-12-6" class="pilcrow">¶</a></p>
+<p id="section-12-5">A JWT assertion grant can serve as an <code>actor_token</code> under <span><a href="#jwt-assertion-grant-as-actor-token" class="internal xref">JWT Assertion Grant as Actor Credential</a> (<a href="#jwt-assertion-grant-as-actor-token" class="auto internal xref">Section 6.2.3</a>)</span> without a companion profile when the AS can establish its presenter under the rules of that section.<a href="#section-12-5" class="pilcrow">¶</a></p>
+<p id="section-12-6">A companion profile <span class="bcp14">MUST</span> preserve the meanings of <code>sub</code>, the (<code>act.iss</code>, <code>act.sub</code>) pair, the order of the nested chain, and the top-level <code>cnf</code> claim.  It <span class="bcp14">MUST NOT</span> treat <code>act.iss</code>, nested <code>act</code> objects, or <code>cnf</code> as independently trusted evidence about prior hops.<a href="#section-12-6" class="pilcrow">¶</a></p>
+<p id="section-12-7">An implementation of this document alone <span class="bcp14">MUST</span> ignore claims, metadata parameters, and introspection response members that it does not recognize, unless another specification or local policy defines them.<a href="#section-12-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="security-considerations">
