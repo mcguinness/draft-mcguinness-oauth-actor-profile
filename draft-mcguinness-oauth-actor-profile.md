@@ -786,7 +786,7 @@ The following table gives the items for each kind of extension:
 | Top-level claim | Whether an issuer carries it unchanged, recomputes it, or omits it when issuing from an input that carries it; and how recipients process a token or introspection response without it |
 | Data aligned to the visible chain | The alignment, and the behavior when coverage is partial or when filtering or omission hides part of the chain |
 | Profile identifier | Its URI; what a delegated token or introspection response must carry to satisfy it, including whether that includes conformance to this profile; any other identifiers that it satisfies; and the conditions under which an AS that lists it in `actor_profiles_supported` can issue tokens that satisfy it |
-{: title="Companion Profile Obligations"}
+{: title="Requirements for Extensions"}
 
 A JWT assertion grant can serve as an `actor_token` under [JWT Assertion Grant as Actor Credential](#jwt-assertion-grant-as-actor-token) without a companion profile when the AS can establish its presenter under the rules of that section.
 
