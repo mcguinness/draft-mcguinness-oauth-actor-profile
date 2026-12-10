@@ -930,7 +930,12 @@ Table of Contents
    (Section 6.1).  It MUST reject the request with invalid_request if
    its subject_token or actor_token is of a type that the AS does not
    support under this section or a companion profile that it implements.
-   Other Token Exchange requests follow [RFC8693] and local policy.
+   For requested_token_type, an access token uses
+   urn:ietf:params:oauth:token-type:access_token, and a JWT assertion
+   grant uses urn:ietf:params:oauth:token-type:jwt or a type that its
+   grant profile defines, such as urn:ietf:params:oauth:token-type:id-
+   jag.  Other Token Exchange requests follow [RFC8693] and local
+   policy.
 
    For a JWT access token in either input role, the AS applies Section 4
    of [RFC9068] and checks nbf, when present, under [RFC7519].  It
