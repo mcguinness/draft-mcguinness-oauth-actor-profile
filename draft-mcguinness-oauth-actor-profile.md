@@ -718,9 +718,8 @@ For any other missing required proof, and for a proof that is present but invali
 
 ## Multiple Failures {#error-precedence}
 
-When several checks fail, the AS can return the error for any of them, except as follows or where the applicable specifications require an order:
+When several checks fail, the AS can return the error for any of them, except where another rule of this document or the applicable specifications require an order, and as follows:
 
-*  When a client assertion that is also the `actor_token` fails client authentication, the AS returns `invalid_client` ([JWT Client Assertion](#jwt-client-assertion-as-actor-token)).
 *  When a temporary failure prevents a required check from completing, the AS returns a server error ([Token Endpoint Errors](#actor-profile-error-responses)) even where another exception would apply, unless it has established that client authentication failed, in which case it returns the client-authentication error.
 *  On the `refresh_token` grant, an `invalid_grant` error for the refresh token takes precedence over an error establishing the output key.
 
