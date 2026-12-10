@@ -473,7 +473,11 @@ For an ID-JAG, the AS applies {{Section 4.4.1 of ID-JAG}}.  If the AS rejects th
 
 ### JWT Access Token {#jwt-access-token-as-subject-token}
 
-A JWT access token uses `subject_token_type=urn:ietf:params:oauth:token-type:access_token`.  On a rebind that supersedes the token's top-level binding without proof of possession of it ([Presenter Transitions](#token-exchange-presenter-model)), the AS MUST reject the request with `invalid_client` if client authentication is missing or fails ({{Section 5.2 of RFC6749}}).  After client authentication succeeds on such a rebind, the AS MUST NOT treat an audience as one that the requester may use in the following check unless trusted configuration establishes that the requester is the resource server that the audience identifies or is authorized to exchange tokens from the token's issuer for that resource server.  The AS MUST reject the request with `invalid_request` if the token lacks `sub` or if no value of `aud` identifies an audience that local policy permits the requester to use in a `subject_token` from the token's issuer.  [Validating an Inbound Chain](#validate-inbound-chain) gives the issuer-trust check for any chain that the token carries.
+A JWT access token uses `subject_token_type=urn:ietf:params:oauth:token-type:access_token`.  [Validating an Inbound Chain](#validate-inbound-chain) gives the issuer-trust check for any chain that the token carries.
+
+On a rebind that supersedes the token's top-level binding without proof of possession of it ([Presenter Transitions](#token-exchange-presenter-model)), the AS MUST reject the request with `invalid_client` if client authentication is missing or fails ({{Section 5.2 of RFC6749}}).  After client authentication succeeds on such a rebind, the AS MUST NOT treat an audience as one that the requester may use in the following check unless trusted configuration establishes that the requester is the resource server that the audience identifies or is authorized to exchange tokens from the token's issuer for that resource server.
+
+For every JWT access token `subject_token`, the AS MUST reject the request with `invalid_request` if the token lacks `sub` or if no value of `aud` identifies an audience that local policy permits the requester to use in a `subject_token` from the token's issuer.
 
 ### ID Token {#id-tokens}
 
