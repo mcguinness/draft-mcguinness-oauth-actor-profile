@@ -652,6 +652,8 @@ Outside its trust domain, the RS MUST NOT reveal actor-specific reasons for a re
 
 ## Token Introspection {#token-introspection}
 
+This section applies only to active introspection responses; {{Section 2.2 of RFC7662}} governs an inactive response.
+
 When an RS uses token introspection ({{RFC7662}}) for delegated tokens, the response for an active delegated token contains:
 
 *  `sub`: REQUIRED.  The subject.
