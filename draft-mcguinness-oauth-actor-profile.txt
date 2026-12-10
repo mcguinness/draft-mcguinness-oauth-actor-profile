@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                         9 December 2026
-Expires: 12 June 2027
+Intended status: Standards Track                        10 December 2026
+Expires: 13 June 2027
 
 
                    OAuth Actor Profile for Delegation
@@ -56,7 +56,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 12 June 2027.
+   This Internet-Draft will expire on 13 June 2027.
 
 Copyright Notice
 
@@ -515,8 +515,8 @@ Table of Contents
    *  MUST mark the omission in the issued token as the permitting
       profile or trust agreement defines.
 
-   That profile or agreement also defines how introspection responses
-   report the omission and how recipients process an incomplete chain.
+   The permitting profile or agreement also defines how recipients
+   process a chain marked incomplete.
 
    [[ Note to the working group: Should this profile define a top-level
    JWT claim, chain_complete, that an issuer can set to true when it has
@@ -1762,9 +1762,10 @@ Table of Contents
 
 12.  Extension Points
 
-   For each input type that it defines, including a subject_token type,
-   an actor_token type, and a grant type, a companion profile MUST
-   specify:
+   A companion profile MUST specify the items in every applicable row of
+   the table below for each extension that it defines, and the following
+   for each input type that it defines, including a subject_token type,
+   an actor_token type, and a grant type:
 
    *  how an issuer recognizes it unambiguously (Section 3.12 of
       [RFC8725]), including when other types share its token type URI;
@@ -1775,8 +1776,7 @@ Table of Contents
       requirements, and replay protection, each stated directly, by
       reference with any differences, or as not applicable.
 
-   For each extension it defines, a companion profile MUST also specify
-   the items in every applicable row of the following table:
+   The following table gives the items for each kind of extension:
 
      +===============+===============================================+
      | Extension     | The companion profile specifies               |
