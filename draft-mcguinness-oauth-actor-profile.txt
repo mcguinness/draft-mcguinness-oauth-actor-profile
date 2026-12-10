@@ -1567,9 +1567,7 @@ Table of Contents
 
    When a temporary failure prevents a required check from completing,
    such as when the revocation service is unavailable, the AS returns a
-   server error (HTTP 5xx), and the client can retry the request.  If
-   the AS has established that client authentication failed, it returns
-   the client-authentication error instead.
+   server error (HTTP 5xx), and the client can retry the request.
 
    On the refresh_token grant, the following codes apply to a delegation
    denial, to an unmet delegation requirement (Delegation Check
@@ -1686,9 +1684,10 @@ Table of Contents
       Assertion (Section 6.2.1)).
 
    *  When a temporary failure prevents a required check from
-      completing, the AS returns a server error even where another
-      exception would apply, unless it has established that client
-      authentication failed (Token Endpoint Errors (Section 10)).
+      completing, the AS returns a server error (Token Endpoint Errors
+      (Section 10)) even where another exception would apply, unless it
+      has established that client authentication failed, in which case
+      it returns the client-authentication error.
 
    *  On the refresh_token grant, an invalid_grant error for the refresh
       token takes precedence over an error establishing the output key.
@@ -1794,9 +1793,9 @@ Table of Contents
      +===============+===============================================+
      | Extension     | The companion profile specifies               |
      +===============+===============================================+
-     | subject_token | Its row of Subject Tokens (Section 6.1); and  |
-     | type          | whether rebind is prohibited, requires proof  |
-     |               | of the input's binding, or supersedes it      |
+     | subject_token | Its row of Subject Tokens (Section 6.1),      |
+     | type          | including whether an allowed rebind requires  |
+     |               | proof of the input's binding or supersedes it |
      +---------------+-----------------------------------------------+
      | actor_token   | How the validated credential yields (act.iss, |
      | type          | act.sub)                                      |

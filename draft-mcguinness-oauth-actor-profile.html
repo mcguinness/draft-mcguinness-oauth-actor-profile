@@ -2431,7 +2431,7 @@ The AS determines the output binding under <span><a href="#delegated-pop-validat
 <a href="#section-10" class="section-number selfRef">10. </a><a href="#name-token-endpoint-errors" class="section-name selfRef">Token Endpoint Errors</a>
       </h2>
 <p id="section-10-1">When this document specifies an OAuth error code for a failed check, the AS <span class="bcp14">MUST</span> return that code, as adjusted by this section for Token Exchange and for multiple failures, in an error response as specified in <span><a href="https://rfc-editor.org/rfc/rfc6749#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>.  An actor-authorization denial uses <code>actor_unauthorized</code>, an extension error that <span><a href="https://rfc-editor.org/rfc/rfc8693#section-2.2.2" class="relref">Section 2.2.2</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> permits.<a href="#section-10-1" class="pilcrow">¶</a></p>
-<p id="section-10-2">When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS returns a server error (HTTP 5xx), and the client can retry the request.  If the AS has established that client authentication failed, it returns the client-authentication error instead.<a href="#section-10-2" class="pilcrow">¶</a></p>
+<p id="section-10-2">When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS returns a server error (HTTP 5xx), and the client can retry the request.<a href="#section-10-2" class="pilcrow">¶</a></p>
 <p id="section-10-3">On the <code>refresh_token</code> grant, the following codes apply to a delegation denial, to an unmet delegation requirement (<span><a href="#delegation-check" class="internal xref">Delegation Check</a> (<a href="#delegation-check" class="auto internal xref">Section 5.3</a>)</span>), and to a recorded chain that fails a complete-chain requirement or total-depth limit (<span><a href="#validate-inbound-chain" class="internal xref">Validating an Inbound Chain</a> (<a href="#validate-inbound-chain" class="auto internal xref">Section 5.1</a>)</span>):<a href="#section-10-3" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-10-4.1">
@@ -2547,7 +2547,7 @@ The AS determines the output binding under <span><a href="#delegated-pop-validat
             <p id="section-10.3-2.1.1">When a client assertion that is also the <code>actor_token</code> fails client authentication, the AS returns <code>invalid_client</code> (<span><a href="#jwt-client-assertion-as-actor-token" class="internal xref">JWT Client Assertion</a> (<a href="#jwt-client-assertion-as-actor-token" class="auto internal xref">Section 6.2.1</a>)</span>).<a href="#section-10.3-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-10.3-2.2">
-            <p id="section-10.3-2.2.1">When a temporary failure prevents a required check from completing, the AS returns a server error even where another exception would apply, unless it has established that client authentication failed (<span><a href="#actor-profile-error-responses" class="internal xref">Token Endpoint Errors</a> (<a href="#actor-profile-error-responses" class="auto internal xref">Section 10</a>)</span>).<a href="#section-10.3-2.2.1" class="pilcrow">¶</a></p>
+            <p id="section-10.3-2.2.1">When a temporary failure prevents a required check from completing, the AS returns a server error (<span><a href="#actor-profile-error-responses" class="internal xref">Token Endpoint Errors</a> (<a href="#actor-profile-error-responses" class="auto internal xref">Section 10</a>)</span>) even where another exception would apply, unless it has established that client authentication failed, in which case it returns the client-authentication error.<a href="#section-10.3-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-10.3-2.3">
             <p id="section-10.3-2.3.1">On the <code>refresh_token</code> grant, an <code>invalid_grant</code> error for the refresh token takes precedence over an error establishing the output key.<a href="#section-10.3-2.3.1" class="pilcrow">¶</a></p>
@@ -2658,7 +2658,7 @@ The AS determines the output binding under <span><a href="#delegated-pop-validat
           <tr>
             <td class="text-left" rowspan="1" colspan="1">
               <code>subject_token</code> type</td>
-            <td class="text-left" rowspan="1" colspan="1">Its row of <span><a href="#subject-token-rules" class="internal xref">Subject Tokens</a> (<a href="#subject-token-rules" class="auto internal xref">Section 6.1</a>)</span>; and whether rebind is prohibited, requires proof of the input's binding, or supersedes it</td>
+            <td class="text-left" rowspan="1" colspan="1">Its row of <span><a href="#subject-token-rules" class="internal xref">Subject Tokens</a> (<a href="#subject-token-rules" class="auto internal xref">Section 6.1</a>)</span>, including whether an allowed rebind requires proof of the input's binding or supersedes it</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">
