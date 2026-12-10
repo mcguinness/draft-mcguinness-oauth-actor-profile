@@ -324,7 +324,7 @@ Inner actor objects are prior-actor context, kept for audit and downstream use; 
 
 Only the following establish a new actor:
 
-*  in Token Exchange, a validated actor credential presented as `actor_token` ([Actor Tokens](#actor-tokens)), or the authenticated client on the `may_act` path ([Authorized Actor Claim](#may-act));
+*  in Token Exchange, a validated actor credential presented as `actor_token` ([Actor Tokens](#actor-tokens));
 *  on the authorization code grant, the client, when an independent delegation basis ([Delegation Check](#delegation-check)) establishes it as a distinct actor ([Authorization Code Grant](#authorization-code-grant)); or
 *  a source that a companion profile defines ([Extension Points](#companion-profile-extensibility)).
 
@@ -339,7 +339,7 @@ When a request neither establishes a new actor nor carries a chain, the AS MUST 
 
 The AS MUST derive the (`act.iss`, `act.sub`) of a new actor from its source as follows:
 
-*  The client, whether established by a JWT client assertion, the `may_act` path, or a delegation basis: `act.sub` is its `client_id`, and `act.iss` is the registering AS's issuer identifier, unless the client-namespace rules below require a different identifier.
+*  The client, whether established by a JWT client assertion or a delegation basis: `act.sub` is its `client_id`, and `act.iss` is the registering AS's issuer identifier, unless the client-namespace rules below require a different identifier.
 *  A JWT access token: `act.sub` is its `sub`, and `act.iss` is its `iss`.
 *  A source that a companion profile defines: both values are as that profile specifies.
 
@@ -368,7 +368,7 @@ The check depends on what the request does with the actor ([Identifying the Acto
 
 The AS MUST reject the request if local policy prohibits the relationship or a required check does not establish it.
 
-A grant, consent record, `may_act` claim, or policy rule that authorizes delegation is an independent delegation basis.  A policy rule can cover a class of acting parties.  Outside Token Exchange, a client registration MAY serve as a basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone.  In Token Exchange, a basis authorizes an actor only after a source of a new actor has established that actor.  On the `may_act` path, that source is the authenticated client ([Authorized Actor Claim](#may-act)).
+A grant, consent record, `may_act` claim, or policy rule that authorizes delegation is an independent delegation basis.  A policy rule can cover a class of acting parties.  Outside Token Exchange, a client registration MAY serve as a basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone.  In Token Exchange, a basis authorizes an actor only after a source of a new actor has established that actor.
 
 When the AS knows that policy requires delegation for a client and operation (a delegation requirement), it MUST enforce that requirement on every grant type the policy covers.  The AS rejects a request that fails the requirement, including an otherwise valid JWT assertion grant without `act`.
 
@@ -501,7 +501,7 @@ For every `actor_token` type, including one that a companion profile defines, th
 
 [Identifying the Actor](#identifying-actor) gives the pair for a tenant-scoped `sub`.
 
-When several actors share one client registration, each actor SHOULD present an actor credential that names it, such as a JWT access token issued to it and bound to its key, so that each has a distinct (`act.iss`, `act.sub`).  A JWT client assertion or the `may_act` path names only the shared client.
+When several actors share one client registration, each actor SHOULD present an actor credential that names it, such as a JWT access token issued to it and bound to its key, so that each has a distinct (`act.iss`, `act.sub`).  A JWT client assertion names only the shared client.
 
 ### JWT Client Assertion {#jwt-client-assertion-as-actor-token}
 
@@ -530,21 +530,15 @@ A `may_act` claim ({{Section 4.4 of RFC8693}}) in a validated `subject_token` MA
 
 The claim's canonical identifier is (`may_act.iss`, `may_act.sub`), or (`subject_token.iss`, `may_act.sub`) when only the `subject_token` carries `iss`; without either `iss`, there is none.  If `may_act.iss` is present but not a valid StringOrURI, the AS MUST NOT use the claim and MUST NOT fall back to the `subject_token`'s `iss`.
 
-On the `may_act` path, the authenticated client becomes the new actor and presenter ([Identifying the Actor](#identifying-actor)).  The AS MUST NOT use that path unless the client is a confidential client and the `subject_token` carries a usable `may_act` claim.
-
-Without an `actor_token` or a source of a new actor other than the `may_act` path ([Identifying the Actor](#identifying-actor)), the AS decides in this order:
-
-1.  When the `subject_token`'s type allows continuation ([Subject Tokens](#subject-token-rules)), the `subject_token` carries a validated chain, and either the requester proves possession of the `subject_token`'s top-level binding or, for a `subject_token` without one, the authenticated requester matches the outermost (`act.iss`, `act.sub`) under [Identifier Reconciliation](#identifier-reconciliation), the AS MUST apply continuation, even when `may_act` names the client.  [Presenter Transitions](#token-exchange-presenter-model) then governs the output, including any rejection.
-2.  Otherwise, when local policy requires the authenticated client to become a new actor, the AS MUST reject the request with `actor_unauthorized` unless it can use the `may_act` path.
-3.  Otherwise, the AS can use the `may_act` path, and does not reject the request merely because its `subject_token` carries `may_act`.
+The claim does not establish an actor, including when it names the authenticated client; [Identifying the Actor](#identifying-actor) lists the sources of a new actor.
 
 ## Presenter Transitions {#token-exchange-presenter-model}
 
-A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.
+A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.  If local policy requires the client to become a new actor and no source of a new actor ([Identifying the Actor](#identifying-actor)) establishes the client as that actor, the AS MUST reject the request with `actor_unauthorized`, even when continuation would otherwise apply.
 
 For a non-delegated exchange, the AS applies {{RFC8693}} and local policy, and MUST verify the requester's proof of possession of any top-level binding of the `subject_token`.
 
-For a delegated exchange, the AS MUST apply exactly one of the following transitions that the `subject_token`'s type allows ([Subject Tokens](#subject-token-rules)), and MUST reject a request that meets none with `invalid_request`, except a request that [Authorized Actor Claim](#may-act) rejects with `actor_unauthorized`.  Continuation applies only when no new actor is established.
+For a delegated exchange, the AS MUST apply exactly one of the following transitions that the `subject_token`'s type allows ([Subject Tokens](#subject-token-rules)), and MUST reject a request that meets none with `invalid_request`.  Continuation applies only when no new actor is established.
 
 *  Bound continuation: the AS MUST verify the requester's proof of possession of the `subject_token`'s top-level binding.  A sender-constrained output keeps that binding.  The AS MAY issue an unbound token only when local policy permits removing the binding and the grant, request, and output rules permit an unbound token.
 *  Bearer continuation: the `subject_token` has no top-level binding, and the authenticated requester matches the outermost (`act.iss`, `act.sub`) under [Identifier Reconciliation](#identifier-reconciliation).  The output is unbound.  If binding is required, or the output's `token_type` is `N_A` and its specification does not explicitly permit an unbound output, the AS MUST reject the request with `invalid_request`.
@@ -1145,7 +1139,8 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Applied the profile only where it is required or elected, and only to inputs that have a validation profile.
 * Rejected an actor that identifies the subject, and made client-based actor identifiers stable, unique across tenants, and valid as `act.sub`.
 * Bound tokens only to a key established as the actor's, including on refresh from retained grant state, and required binding when it is requested and established.
-* Gave each subject token type its continuation, rebind, and scope-ceiling rules, with continuation before `may_act`.
+* Gave each subject token type its continuation, rebind, and scope-ceiling rules.
+* Removed the `may_act` path: in Token Exchange, only an `actor_token` or a companion-defined source establishes a new actor, and `may_act` can only authorize it.
 * Limited rebind of a sender-constrained JWT access token without proof of its binding to the resource servers in its `aud` and the clients authorized to exchange tokens for them.
 * Limited a delegated token's authority to what the outermost actor may exercise for the subject.
 * Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, and separated issuer authority from local actor policy.
