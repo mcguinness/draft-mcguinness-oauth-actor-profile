@@ -295,10 +295,10 @@ Table of Contents
    conformance is required for it or the issuer elects the profile;
    otherwise, the issuer processes the request under the applicable
    grant and token specifications, even if an input carries act, with or
-   without iss (Section 4.1 of [RFC8693]).  In either case, an AS
-   applies the rule for a resource's required profiles (Protected
-   Resource Metadata (Section 11.2)), including when the resource does
-   not list this profile.
+   without iss (Section 4.1 of [RFC8693]).  For a request that would
+   produce a delegated token, an AS applies each resource's required
+   profiles as Protected Resource Metadata (Section 11.2) specifies,
+   whether or not they include this profile.
 
    This document covers the following credentials; companion profiles
    can add others (Extension Points (Section 12)).  An AS need not
@@ -1944,7 +1944,8 @@ Table of Contents
 
    *  URN: urn:ietf:params:oauth:grant-profile:actor-profile
 
-   *  Common Name: OAuth Actor Profile for Delegation
+   *  Common Name: JWT assertion grant processing under the OAuth Actor
+      Profile
 
    *  Change Controller: IETF
 
@@ -1953,7 +1954,8 @@ Table of Contents
 
    *  URN: urn:ietf:params:oauth:actor-profile:base
 
-   *  Common Name: Conformance to the OAuth Actor Profile for Delegation
+   *  Common Name: Delegated token conformance to the OAuth Actor
+      Profile
 
    *  Change Controller: IETF
 
