@@ -374,7 +374,7 @@ When the AS knows that policy requires delegation for a client and operation (a 
 
 The applicable grant and input-type rules determine the authority available for the issued token.  The AS MUST limit a delegated token's authority to what the outermost actor is authorized to exercise for the subject.  A new actor or presenter key does not expand the grant's authority.
 
-An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse to issue a token that relies on it, including on continuation and refresh.  When AS policy requires a revocation check, the AS MUST make it wherever the delegation sits in the chain.  A revocation check for a prior delegation uses the AS's own issuance records or independently verifiable evidence, not nested `act` objects.
+An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse to issue a token that relies on it, wherever the delegation sits in the chain, including on continuation and refresh.
 
 The AS uses `actor_unauthorized` when local policy prohibits the relationship, a required check does not establish it, or a delegation requirement is unmet.  When the authority limit alone leaves none of the requested scope, the AS uses `invalid_scope` if the actor may act for the subject at the requested resource, and `actor_unauthorized` if local policy bars the actor from acting for the subject at that resource altogether.  On the `refresh_token` grant, these rejections use the [refresh rejection codes](#refresh-denials) instead.  A temporary failure that prevents a required check from completing is a server error ([Token Endpoint Errors](#actor-profile-error-responses)).
 
