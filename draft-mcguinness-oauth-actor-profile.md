@@ -772,13 +772,13 @@ The following is an example of Protected Resource Metadata for a resource that r
 
 # Extension Points {#companion-profile-extensibility}
 
-For each input type that it defines, including a `subject_token` type, an `actor_token` type, and a grant type, a companion profile MUST specify:
+A companion profile MUST specify the items in every applicable row of the table below for each extension that it defines, and the following for each input type that it defines, including a `subject_token` type, an `actor_token` type, and a grant type:
 
 *  how an issuer recognizes it unambiguously ({{Section 3.12 of RFC8725}}), including when other types share its token type URI;
 *  whether a proof of its binding also asks for a bound output; and
 *  its validation rules, including its issuer checks, proof requirements, and replay protection, each stated directly, by reference with any differences, or as not applicable.
 
-For each extension it defines, a companion profile MUST also specify the items in every applicable row of the following table:
+The following table gives the items for each kind of extension:
 
 | Extension | The companion profile specifies |
 |---|---|
