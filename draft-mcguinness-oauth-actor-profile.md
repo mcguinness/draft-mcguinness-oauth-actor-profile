@@ -172,7 +172,7 @@ Examples are illustrative and can omit claims, parameters, or validation steps u
 
 Conformance to this profile is required for a token or assertion on a path where the applicable grant profile or local policy requires it, and for a delegated token addressed to a resource that requires it ([Protected Resource Metadata](#protected-resource-metadata)).
 
-An issuer can also elect the profile from its configuration, for example for a grant profile, an endpoint, or a resource, before it validates the request.  This profile applies to a request when conformance is required for it or the issuer elects the profile; otherwise, the issuer processes the request under the applicable grant and token specifications, even if an input carries `act`, with or without `iss` ({{Section 4.1 of RFC8693}}).  In either case, an AS applies the rule for a resource's required profiles ([Protected Resource Metadata](#protected-resource-metadata)), including when the resource does not list this profile.
+An issuer can also elect the profile from its configuration, for example for a grant profile, an endpoint, or a resource, before it validates the request.  This profile applies to a request when conformance is required for it or the issuer elects the profile; otherwise, the issuer processes the request under the applicable grant and token specifications, even if an input carries `act`, with or without `iss` ({{Section 4.1 of RFC8693}}).  For a request that would produce a delegated token, an AS applies each resource's required profiles as [Protected Resource Metadata](#protected-resource-metadata) specifies, whether or not they include this profile.
 
 This document covers the following credentials; companion profiles can add others ([Extension Points](#companion-profile-extensibility)).  An AS need not support every combination, and opaque access tokens as Token Exchange inputs are outside the interoperable scope of this document.
 
@@ -831,13 +831,13 @@ A delegation chain can reveal user behavior, enterprise topology, software suppl
 IANA is requested to register the following values in the "OAuth URI" registry:
 
 *  URN: `urn:ietf:params:oauth:grant-profile:actor-profile`
-*  Common Name: OAuth Actor Profile for Delegation
+*  Common Name: JWT assertion grant processing under the OAuth Actor Profile
 *  Change Controller: IETF
 *  Reference: [Authorization Server Metadata](#authorization-server-metadata) of this document
 ^
 
 *  URN: `urn:ietf:params:oauth:actor-profile:base`
-*  Common Name: Conformance to the OAuth Actor Profile for Delegation
+*  Common Name: Delegated token conformance to the OAuth Actor Profile
 *  Change Controller: IETF
 *  Reference: [Protected Resource Metadata](#protected-resource-metadata) of this document
 
