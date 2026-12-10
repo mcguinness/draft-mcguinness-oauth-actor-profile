@@ -2080,7 +2080,7 @@ act-object = {
           <h4 id="name-jwt-access-token">
 <a href="#section-6.1.2" class="section-number selfRef">6.1.2. </a><a href="#name-jwt-access-token" class="section-name selfRef">JWT Access Token</a>
           </h4>
-<p id="section-6.1.2-1">A JWT access token uses <code>subject_token_type=urn:ietf:params:oauth:token-type:access_token</code>.  The AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> if the token lacks <code>sub</code> or if no value of <code>aud</code> identifies an audience that local policy permits the requester to use in a <code>subject_token</code> from the token's issuer.  <span><a href="#validate-inbound-chain" class="internal xref">Validating an Inbound Chain</a> (<a href="#validate-inbound-chain" class="auto internal xref">Section 5.1</a>)</span> gives the issuer-trust check for any chain that the token carries.<a href="#section-6.1.2-1" class="pilcrow">¶</a></p>
+<p id="section-6.1.2-1">A JWT access token uses <code>subject_token_type=urn:ietf:params:oauth:token-type:access_token</code>.  On a rebind that supersedes the token's top-level binding without proof of possession of it (<span><a href="#token-exchange-presenter-model" class="internal xref">Presenter Transitions</a> (<a href="#token-exchange-presenter-model" class="auto internal xref">Section 6.4</a>)</span>), the AS <span class="bcp14">MUST</span> reject the request with <code>invalid_client</code> if client authentication is missing or fails (<span><a href="https://rfc-editor.org/rfc/rfc6749#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>).  After client authentication succeeds on such a rebind, the AS <span class="bcp14">MUST NOT</span> treat an audience as one that the requester may use in the following check unless trusted configuration establishes that the requester is the resource server that the audience identifies or is authorized to exchange tokens from the token's issuer for that resource server.  The AS <span class="bcp14">MUST</span> reject the request with <code>invalid_request</code> if the token lacks <code>sub</code> or if no value of <code>aud</code> identifies an audience that local policy permits the requester to use in a <code>subject_token</code> from the token's issuer.  <span><a href="#validate-inbound-chain" class="internal xref">Validating an Inbound Chain</a> (<a href="#validate-inbound-chain" class="auto internal xref">Section 5.1</a>)</span> gives the issuer-trust check for any chain that the token carries.<a href="#section-6.1.2-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="id-tokens">
@@ -2738,7 +2738,7 @@ The AS determines the output binding under <span><a href="#delegated-pop-validat
 <a href="#section-13.5" class="section-number selfRef">13.5. </a><a href="#name-presenter-binding-limits" class="section-name selfRef">Presenter Binding Limits</a>
         </h3>
 <p id="section-13.5-1">When a client that is not the actor redeems an unbound JWT assertion grant as its named redeemer (<span><a href="#grant-delegation" class="internal xref">Delegation in the Assertion</a> (<a href="#grant-delegation" class="auto internal xref">Section 7.2</a>)</span>), that client holds any bearer token that it receives, even though the token names the grant's actor as presenter.<a href="#section-13.5-1" class="pilcrow">¶</a></p>
-<p id="section-13.5-2">Rebind of a JWT access token needs no proof from the prior presenter, so a requester holding a leaked bound token can rebind it to an actor that the requester establishes and that is authorized for the subject.  The requester check on a JWT access token <code>subject_token</code> (<span><a href="#jwt-access-token-as-subject-token" class="internal xref">JWT Access Token</a> (<a href="#jwt-access-token-as-subject-token" class="auto internal xref">Section 6.1.2</a>)</span>) limits this to requesters that local policy permits to exchange such tokens, but does not show that the prior presenter agreed to the handoff.<a href="#section-13.5-2" class="pilcrow">¶</a></p>
+<p id="section-13.5-2">Rebind of a JWT access token needs no proof from the prior presenter, so a requester holding a leaked bound token can rebind it to an actor that the requester establishes and that is authorized for the subject.  The requester check on a JWT access token <code>subject_token</code> (<span><a href="#jwt-access-token-as-subject-token" class="internal xref">JWT Access Token</a> (<a href="#jwt-access-token-as-subject-token" class="auto internal xref">Section 6.1.2</a>)</span>) limits this to the resource servers that the token's <code>aud</code> identifies and the clients that trusted configuration authorizes to exchange tokens for them, but does not show that the prior presenter agreed to the handoff.<a href="#section-13.5-2" class="pilcrow">¶</a></p>
 <p id="section-13.5-3">On the <code>refresh_token</code> grant, a refreshed access token can be a bearer token when binding is not required and the request carries no proof of the recorded outermost actor's key (<span><a href="#output-binding-rules" class="internal xref">Binding by Proposed Key</a> (<a href="#output-binding-rules" class="auto internal xref">Table 3</a>)</span>, <span><a href="#refresh-token-grant" class="internal xref">Refresh Token Grant</a> (<a href="#refresh-token-grant" class="auto internal xref">Section 8.2</a>)</span>).<a href="#section-13.5-3" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -3416,25 +3416,28 @@ Cache-Control: no-store
           <p id="appendix-D-3.7.1">Gave each subject token type its continuation, rebind, and scope-ceiling rules, with continuation before <code>may_act</code>.<a href="#appendix-D-3.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.8">
-          <p id="appendix-D-3.8.1">Limited a delegated token's authority to what the outermost actor may exercise for the subject.<a href="#appendix-D-3.8.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.8.1">Limited rebind of a sender-constrained JWT access token without proof of its binding to the resource servers in its <code>aud</code> and the clients authorized to exchange tokens for them.<a href="#appendix-D-3.8.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.9">
-          <p id="appendix-D-3.9.1">Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, and separated issuer authority from local actor policy.<a href="#appendix-D-3.9.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.9.1">Limited a delegated token's authority to what the outermost actor may exercise for the subject.<a href="#appendix-D-3.9.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.10">
-          <p id="appendix-D-3.10.1">Limited the profile's <code>jti</code> requirement for incoming assertions and its replay restriction to delegated uses.<a href="#appendix-D-3.10.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.10.1">Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, and separated issuer authority from local actor policy.<a href="#appendix-D-3.10.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.11">
-          <p id="appendix-D-3.11.1">Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.<a href="#appendix-D-3.11.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.11.1">Limited the profile's <code>jti</code> requirement for incoming assertions and its replay restriction to delegated uses.<a href="#appendix-D-3.11.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.12">
-          <p id="appendix-D-3.12.1">Required the resource server to authorize the subject and outermost actor for delegated access, left ordinary scope and subject denials to the resource's existing rules, and let it conceal an actor denial as a subject denial.<a href="#appendix-D-3.12.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.12.1">Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.<a href="#appendix-D-3.12.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.13">
-          <p id="appendix-D-3.13.1">Gave more rejections an error code, kept error precedence only where it changes the client's remedy, and specified how client-authentication failures and temporary failures affect error selection.<a href="#appendix-D-3.13.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.13.1">Required the resource server to authorize the subject and outermost actor for delegated access, left ordinary scope and subject denials to the resource's existing rules, and let it conceal an actor denial as a subject denial.<a href="#appendix-D-3.13.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.14">
-          <p id="appendix-D-3.14.1">Widened the companion extension points, and allowed copying an unrecognized claim into an issued token only under a defined propagation rule.<a href="#appendix-D-3.14.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.14.1">Gave more rejections an error code, kept error precedence only where it changes the client's remedy, and specified how client-authentication failures and temporary failures affect error selection.<a href="#appendix-D-3.14.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-D-3.15">
+          <p id="appendix-D-3.15.1">Widened the companion extension points, and allowed copying an unrecognized claim into an issued token only under a defined propagation rule.<a href="#appendix-D-3.15.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-D-4">-02<a href="#appendix-D-4" class="pilcrow">¶</a></p>

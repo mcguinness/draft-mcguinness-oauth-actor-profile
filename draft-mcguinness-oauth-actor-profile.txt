@@ -1034,7 +1034,16 @@ Table of Contents
 6.1.2.  JWT Access Token
 
    A JWT access token uses
-   subject_token_type=urn:ietf:params:oauth:token-type:access_token.
+   subject_token_type=urn:ietf:params:oauth:token-type:access_token.  On
+   a rebind that supersedes the token's top-level binding without proof
+   of possession of it (Presenter Transitions (Section 6.4)), the AS
+   MUST reject the request with invalid_client if client authentication
+   is missing or fails (Section 5.2 of [RFC6749]).  After client
+   authentication succeeds on such a rebind, the AS MUST NOT treat an
+   audience as one that the requester may use in the following check
+   unless trusted configuration establishes that the requester is the
+   resource server that the audience identifies or is authorized to
+   exchange tokens from the token's issuer for that resource server.
    The AS MUST reject the request with invalid_request if the token
    lacks sub or if no value of aud identifies an audience that local
    policy permits the requester to use in a subject_token from the
@@ -1884,9 +1893,10 @@ Table of Contents
    so a requester holding a leaked bound token can rebind it to an actor
    that the requester establishes and that is authorized for the
    subject.  The requester check on a JWT access token subject_token
-   (JWT Access Token (Section 6.1.2)) limits this to requesters that
-   local policy permits to exchange such tokens, but does not show that
-   the prior presenter agreed to the handoff.
+   (JWT Access Token (Section 6.1.2)) limits this to the resource
+   servers that the token's aud identifies and the clients that trusted
+   configuration authorizes to exchange tokens for them, but does not
+   show that the prior presenter agreed to the handoff.
 
    On the refresh_token grant, a refreshed access token can be a bearer
    token when binding is not required and the request carries no proof
@@ -2464,6 +2474,10 @@ Document History
 
    *  Gave each subject token type its continuation, rebind, and scope-
       ceiling rules, with continuation before may_act.
+
+   *  Limited rebind of a sender-constrained JWT access token without
+      proof of its binding to the resource servers in its aud and the
+      clients authorized to exchange tokens for them.
 
    *  Limited a delegated token's authority to what the outermost actor
       may exercise for the subject.
