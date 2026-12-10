@@ -131,9 +131,10 @@ Table of Contents
    14. Privacy Considerations
    15. IANA Considerations
      15.1.  OAuth URI Registration
-     15.2.  OAuth Protected Resource Metadata Registry
-     15.3.  OAuth Extensions Error Registry
-     15.4.  OAuth Token Introspection Response Registry
+     15.2.  OAuth Authorization Server Metadata Registry
+     15.3.  OAuth Protected Resource Metadata Registry
+     15.4.  OAuth Extensions Error Registry
+     15.5.  OAuth Token Introspection Response Registry
    16. References
      16.1.  Normative References
      16.2.  Informative References
@@ -513,6 +514,9 @@ Table of Contents
 
    *  MUST mark the omission in the issued token as the permitting
       profile or trust agreement defines.
+
+   The permitting profile or agreement also defines how recipients
+   process a chain marked incomplete.
 
    [[ Note to the working group: Should this profile define a top-level
    JWT claim, chain_complete, that an issuer can set to true when it has
@@ -1695,6 +1699,34 @@ Table of Contents
       urn:ietf:params:oauth:grant-type:jwt-dpop (Section 5.2 of
       [JWT-DPOP-GRANT]), or both.
 
+   actor_profile_token_exchange:  OPTIONAL.  A JSON object that
+      advertises the Token Exchange inputs and outputs that the AS
+      accepts in requests to which this profile can apply.  When the
+      parameter is absent, the AS makes no claim about Token Exchange
+      support under this profile.  Its members are OPTIONAL JSON arrays
+      of token type URIs.  An omitted member makes no claim about the
+      values that the AS accepts for its parameter, and an empty array
+      advertises that the AS accepts none.  The members are:
+
+      *  subject_token_types_supported: values of subject_token_type.
+         This document uses urn:ietf:params:oauth:token-type:jwt,
+         urn:ietf:params:oauth:token-type:id-jag,
+         urn:ietf:params:oauth:token-type:access_token,
+         urn:ietf:params:oauth:token-type:id_token, and
+         urn:ietf:params:oauth:token-type:refresh_token.
+
+      *  actor_token_types_supported: values of actor_token_type.  This
+         document uses urn:ietf:params:oauth:token-type:jwt and
+         urn:ietf:params:oauth:token-type:access_token.
+
+      *  requested_token_types_supported: values of
+         requested_token_type.  This document uses
+         urn:ietf:params:oauth:token-type:access_token,
+         urn:ietf:params:oauth:token-type:jwt, and
+         urn:ietf:params:oauth:token-type:id-jag.
+
+      Companion profiles can add values (Extension Points (Section 12)).
+
    Metadata does not guarantee that a particular request, or every
    combination of advertised capabilities, is accepted.
 
@@ -1730,8 +1762,10 @@ Table of Contents
 
 12.  Extension Points
 
-   For each input type that it defines, including a subject_token type,
-   an actor_token type, and a grant type, a companion profile specifies:
+   A companion profile MUST specify the items in every applicable row of
+   the table below for each extension that it defines, and the following
+   for each input type that it defines, including a subject_token type,
+   an actor_token type, and a grant type:
 
    *  how an issuer recognizes it unambiguously (Section 3.12 of
       [RFC8725]), including when other types share its token type URI;
@@ -1742,8 +1776,7 @@ Table of Contents
       requirements, and replay protection, each stated directly, by
       reference with any differences, or as not applicable.
 
-   For each extension it defines, a companion profile also specifies the
-   items in every applicable row of the following table:
+   The following table gives the items for each kind of extension:
 
      +===============+===============================================+
      | Extension     | The companion profile specifies               |
@@ -1892,7 +1925,23 @@ Table of Contents
    *  Reference: Authorization Server Metadata (Section 11.1) of this
       document
 
-15.2.  OAuth Protected Resource Metadata Registry
+15.2.  OAuth Authorization Server Metadata Registry
+
+   IANA is requested to register the following value in the "OAuth
+   Authorization Server Metadata" registry ([RFC8414]):
+
+   *  Metadata Name: actor_profile_token_exchange
+
+   *  Metadata Description: JSON object advertising the Token Exchange
+      inputs and outputs that the AS accepts in requests to which this
+      profile can apply
+
+   *  Change Controller: IETF
+
+   *  Reference: Authorization Server Metadata (Section 11.1) of this
+      document
+
+15.3.  OAuth Protected Resource Metadata Registry
 
    IANA is requested to register the following value in the "OAuth
    Protected Resource Metadata" registry ([RFC9728]):
@@ -1907,7 +1956,7 @@ Table of Contents
    *  Reference: Protected Resource Metadata (Section 11.2) of this
       document
 
-15.3.  OAuth Extensions Error Registry
+15.4.  OAuth Extensions Error Registry
 
    IANA is requested to register the following value in the "OAuth
    Extensions Error Registry" (Section 11.4 of [RFC6749]):
@@ -1924,7 +1973,7 @@ Table of Contents
    *  Reference: Token Endpoint Errors (Section 10) and Validating a
       Delegated Request (Section 9.1) of this document
 
-15.4.  OAuth Token Introspection Response Registry
+15.5.  OAuth Token Introspection Response Registry
 
    IANA is requested to register the following value in the "OAuth Token
    Introspection Response" registry (Section 3.1 of [RFC7662]):
@@ -2391,8 +2440,8 @@ Document History
       target Token Exchange requests to the underlying specifications.
 
    *  Removed the Transaction Token and TTS rules, workload credentials,
-      sub_profile, entity_profiles_supported, and
-      actor_profile_token_exchange.
+      sub_profile, and entity_profiles_supported, and updated the token-
+      type values of actor_profile_token_exchange to match.
 
    *  Rewrote the processing as one issuance procedure for every grant,
       with each grant section defining only its inputs, and removed the
