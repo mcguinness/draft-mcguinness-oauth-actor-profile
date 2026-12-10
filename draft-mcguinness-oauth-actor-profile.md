@@ -602,7 +602,7 @@ On direct redemption of an assertion without a top-level `cnf`, a request that a
 
 ## Replay {#grant-replay}
 
-A delegated use of an assertion is a request that obtains a delegated token for it.  In a non-delegated Token Exchange ([Presenter Transitions](#token-exchange-presenter-model)), the grant profile and local policy govern reuse of the assertion.
+A delegated use of an assertion is a request that obtains a delegated token for it, whether the request presents it for direct redemption, as a `subject_token`, or as an `actor_token`.  In a non-delegated Token Exchange ([Presenter Transitions](#token-exchange-presenter-model)), the grant profile and local policy govern reuse of the assertion.
 
 An assertion is single-use if either of the following holds:
 
@@ -1145,7 +1145,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Bound tokens only to a key established as the actor's, including on refresh from retained grant state, and required binding when it is requested and established.
 * Gave each subject token type its continuation, rebind, and scope-ceiling rules.
 * Removed the `may_act` path: in Token Exchange, only an `actor_token` or a companion-defined source establishes a new actor, and `may_act` can only authorize it.
-* Accepted a JWT assertion grant as an `actor_token` when its `sub` identifies the party that presents it.
+* Accepted a JWT assertion grant as an `actor_token` when its `sub` identifies the party that presents it, and counted an assertion's delegated uses across input roles.
 * Limited rebind of a sender-constrained JWT access token without proof of its binding to the resource servers in its `aud` and the clients authorized to exchange tokens for them.
 * Limited a delegated token's authority to what the outermost actor may exercise for the subject.
 * Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, and separated issuer authority from local actor policy.
