@@ -1316,19 +1316,16 @@ svg {
                 <p id="section-toc.1-1.13.2.1.1"><a href="#section-13.1" class="auto internal xref">13.1</a>.  <a href="#name-forged-actor-claims" class="internal xref">Forged Actor Claims</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.2">
-                <p id="section-toc.1-1.13.2.2.1"><a href="#section-13.2" class="auto internal xref">13.2</a>.  <a href="#name-self-issued-grants" class="internal xref">Self-Issued Grants</a></p>
+                <p id="section-toc.1-1.13.2.2.1"><a href="#section-13.2" class="auto internal xref">13.2</a>.  <a href="#name-confused-deputy-and-authori" class="internal xref">Confused Deputy and Authorization Bypass</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.3">
-                <p id="section-toc.1-1.13.2.3.1"><a href="#section-13.3" class="auto internal xref">13.3</a>.  <a href="#name-confused-deputy-and-authori" class="internal xref">Confused Deputy and Authorization Bypass</a></p>
+                <p id="section-toc.1-1.13.2.3.1"><a href="#section-13.3" class="auto internal xref">13.3</a>.  <a href="#name-subject-namespace-translati" class="internal xref">Subject Namespace Translation</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.4">
-                <p id="section-toc.1-1.13.2.4.1"><a href="#section-13.4" class="auto internal xref">13.4</a>.  <a href="#name-subject-namespace-translati" class="internal xref">Subject Namespace Translation</a></p>
+                <p id="section-toc.1-1.13.2.4.1"><a href="#section-13.4" class="auto internal xref">13.4</a>.  <a href="#name-presenter-binding-limits" class="internal xref">Presenter Binding Limits</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.5">
-                <p id="section-toc.1-1.13.2.5.1"><a href="#section-13.5" class="auto internal xref">13.5</a>.  <a href="#name-presenter-binding-limits" class="internal xref">Presenter Binding Limits</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.6">
-                <p id="section-toc.1-1.13.2.6.1"><a href="#section-13.6" class="auto internal xref">13.6</a>.  <a href="#name-delegation-revocation" class="internal xref">Delegation Revocation</a></p>
+                <p id="section-toc.1-1.13.2.5.1"><a href="#section-13.5" class="auto internal xref">13.5</a>.  <a href="#name-delegation-revocation" class="internal xref">Delegation Revocation</a></p>
 </li>
             </ul>
 </li>
@@ -2267,14 +2264,13 @@ The AS determines the output binding under <span><a href="#delegated-pop-validat
 <p id="section-7.2-6">An assertion is self-issued when trusted issuer and namespace information establishes that its <code>iss</code> identifies the same entity as its outermost (<code>act.iss</code>, <code>act.sub</code>); <code>iss</code> equal to <code>act.iss</code>, or string equality of <code>iss</code> and <code>act.sub</code>, is not enough.  The AS <span class="bcp14">MUST</span> reject a self-issued assertion with <code>invalid_grant</code> unless both of the following hold:<a href="#section-7.2-6" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-7.2-7.1">
-            <p id="section-7.2-7.1.1">another specification or local policy enables self-issued grants; and<a href="#section-7.2-7.1.1" class="pilcrow">¶</a></p>
+            <p id="section-7.2-7.1.1">a specification that the AS implements expressly enables self-issued grants, and the assertion falls within the trust boundaries that the specification defines; and<a href="#section-7.2-7.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-7.2-7.2">
             <p id="section-7.2-7.2.1">an independent delegation basis other than the assertion establishes that the outermost actor may act for <code>sub</code>.<a href="#section-7.2-7.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-7.2-8">An AS that accepts self-issued JWT assertion grants <span class="bcp14">MUST</span> accept them only within its own trust domain.  Accepting a self-issued assertion is outside the interoperable scope of this document (<span><a href="#security-self-issued-grants" class="internal xref">Self-Issued Grants</a> (<a href="#security-self-issued-grants" class="auto internal xref">Section 13.2</a>)</span>).<a href="#section-7.2-8" class="pilcrow">¶</a></p>
-<p id="section-7.2-9">An assertion is pre-chained when its actor object contains a nested <code>act</code>, or when an omission marking that the AS recognizes shows that prior actors were omitted.  An AS that does not accept pre-chained assertions <span class="bcp14">MUST</span> reject one with <code>invalid_grant</code>.<a href="#section-7.2-9" class="pilcrow">¶</a></p>
+<p id="section-7.2-8">An assertion is pre-chained when its actor object contains a nested <code>act</code>, or when an omission marking that the AS recognizes shows that prior actors were omitted.  An AS that does not accept pre-chained assertions <span class="bcp14">MUST</span> reject one with <code>invalid_grant</code>.<a href="#section-7.2-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="grant-binding">
@@ -2299,7 +2295,7 @@ The AS determines the output binding under <span><a href="#delegated-pop-validat
             <p id="section-7.4-3.1.1">the AS does not validate the request's proof against the assertion's top-level <code>cnf</code> (a proof used only for client authentication or to bind the issued token does not count); or<a href="#section-7.4-3.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-7.4-3.2">
-            <p id="section-7.4-3.2.1">it is self-issued, and the specification that enables it does not expressly permit repeated redemption; local policy that enables self-issued grants does not by itself permit it.<a href="#section-7.4-3.2.1" class="pilcrow">¶</a></p>
+            <p id="section-7.4-3.2.1">it is self-issued, and the specification that enables it does not expressly permit repeated redemption.<a href="#section-7.4-3.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-7.4-4">This holds even for an ID-JAG that <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.4.4" class="relref">Section 4.4.4</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> would let a client re-submit.  While a single-use assertion remains acceptable, including any allowed clock skew, the AS <span class="bcp14">MUST</span> reject with <code>invalid_grant</code> a request that would be a further delegated use of its (<code>iss</code>, <code>jti</code>) pair.  Any stricter single-use rule in the grant profile also applies; a validated proof of possession does not by itself permit repeated redemption.<a href="#section-7.4-4" class="pilcrow">¶</a></p>
@@ -2693,49 +2689,41 @@ The AS determines the output binding under <span><a href="#delegated-pop-validat
         <h3 id="name-forged-actor-claims">
 <a href="#section-13.1" class="section-number selfRef">13.1. </a><a href="#name-forged-actor-claims" class="section-name selfRef">Forged Actor Claims</a>
         </h3>
-<p id="section-13.1-1">An attacker who can inject or forge <code>act</code> claims can impersonate any actor and exercise a subject's authority.  Recipients therefore validate the token and trust its issuer before reading actor claims (<span><a href="#validate-inbound-chain" class="internal xref">Validating an Inbound Chain</a> (<a href="#validate-inbound-chain" class="auto internal xref">Section 5.1</a>)</span>, <span><a href="#validating-delegated-requests" class="internal xref">Validating a Delegated Request</a> (<a href="#validating-delegated-requests" class="auto internal xref">Section 9.1</a>)</span>).  An AS that grants actors from another domain the same rights as its own, without an explicit trust decision, extends the reach of a compromised upstream issuer.<a href="#section-13.1-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="security-self-issued-grants">
-<section id="section-13.2">
-        <h3 id="name-self-issued-grants">
-<a href="#section-13.2" class="section-number selfRef">13.2. </a><a href="#name-self-issued-grants" class="section-name selfRef">Self-Issued Grants</a>
-        </h3>
-<p id="section-13.2-1">In a self-issued JWT assertion grant, the actor is the grant's issuer and asserts its own delegation.  No upstream AS vouches for the actor or the delegation, so the grant alone would let an attacker assert any (subject, actor) pair; <span><a href="#grant-delegation" class="internal xref">Delegation in the Assertion</a> (<a href="#grant-delegation" class="auto internal xref">Section 7.2</a>)</span> requires an independent delegation basis, and <span><a href="#grant-replay" class="internal xref">Replay</a> (<a href="#grant-replay" class="auto internal xref">Section 7.4</a>)</span> governs repeated redemption.  The specification or policy enabling self-issued grants defines further controls, such as keys pinned for the self-issuing party.<a href="#section-13.2-1" class="pilcrow">¶</a></p>
+<p id="section-13.1-1">An attacker who can inject or forge <code>act</code> claims can impersonate any actor and exercise a subject's authority.  Recipients therefore validate the token and trust its issuer before reading actor claims (<span><a href="#validate-inbound-chain" class="internal xref">Validating an Inbound Chain</a> (<a href="#validate-inbound-chain" class="auto internal xref">Section 5.1</a>)</span>, <span><a href="#validating-delegated-requests" class="internal xref">Validating a Delegated Request</a> (<a href="#validating-delegated-requests" class="auto internal xref">Section 9.1</a>)</span>).  An AS that grants actors from another domain the same rights as its own, without an explicit trust decision, extends the reach of a compromised upstream issuer.  An actor that issues a JWT assertion grant naming itself as the outermost actor authenticates the grant with its signature but does not thereby establish that the subject delegated to it (<span><a href="#grant-delegation" class="internal xref">Delegation in the Assertion</a> (<a href="#grant-delegation" class="auto internal xref">Section 7.2</a>)</span>).<a href="#section-13.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="confused-deputy-and-authorization-bypass">
-<section id="section-13.3">
+<section id="section-13.2">
         <h3 id="name-confused-deputy-and-authori">
-<a href="#section-13.3" class="section-number selfRef">13.3. </a><a href="#name-confused-deputy-and-authori" class="section-name selfRef">Confused Deputy and Authorization Bypass</a>
+<a href="#section-13.2" class="section-number selfRef">13.2. </a><a href="#name-confused-deputy-and-authori" class="section-name selfRef">Confused Deputy and Authorization Bypass</a>
         </h3>
-<p id="section-13.3-1">An RS that evaluates only <code>sub</code> when <code>act</code> is present can let an actor exercise authority that it was never granted for that subject.  An RS that applies the actor check of <span><a href="#validating-delegated-requests" class="internal xref">Validating a Delegated Request</a> (<a href="#validating-delegated-requests" class="auto internal xref">Section 9.1</a>)</span> on some request paths but not others, including introspection-based paths, lets an attacker bypass its actor policy.  Clients can also overinterpret <code>actor_profile_required: true</code> when the paths a deployment documents differ from those it enforces.<a href="#section-13.3-1" class="pilcrow">¶</a></p>
+<p id="section-13.2-1">An RS that evaluates only <code>sub</code> when <code>act</code> is present can let an actor exercise authority that it was never granted for that subject.  An RS that applies the actor check of <span><a href="#validating-delegated-requests" class="internal xref">Validating a Delegated Request</a> (<a href="#validating-delegated-requests" class="auto internal xref">Section 9.1</a>)</span> on some request paths but not others, including introspection-based paths, lets an attacker bypass its actor policy.  Clients can also overinterpret <code>actor_profile_required: true</code> when the paths a deployment documents differ from those it enforces.<a href="#section-13.2-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="subject-namespace-translation">
-<section id="section-13.4">
+<section id="section-13.3">
         <h3 id="name-subject-namespace-translati">
-<a href="#section-13.4" class="section-number selfRef">13.4. </a><a href="#name-subject-namespace-translati" class="section-name selfRef">Subject Namespace Translation</a>
+<a href="#section-13.3" class="section-number selfRef">13.3. </a><a href="#name-subject-namespace-translati" class="section-name selfRef">Subject Namespace Translation</a>
         </h3>
-<p id="section-13.4-1">Trust to translate <code>sub</code> into another namespace is separate from trust to sign tokens.  A translated <code>sub</code> is authoritative only within the trust context of the issuer that translated it; equivalence to an upstream subject needs further evidence, such as a trust agreement or an identity-chaining mechanism.<a href="#section-13.4-1" class="pilcrow">¶</a></p>
+<p id="section-13.3-1">Trust to translate <code>sub</code> into another namespace is separate from trust to sign tokens.  A translated <code>sub</code> is authoritative only within the trust context of the issuer that translated it; equivalence to an upstream subject needs further evidence, such as a trust agreement or an identity-chaining mechanism.<a href="#section-13.3-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="presenter-binding">
-<section id="section-13.5">
+<section id="section-13.4">
         <h3 id="name-presenter-binding-limits">
-<a href="#section-13.5" class="section-number selfRef">13.5. </a><a href="#name-presenter-binding-limits" class="section-name selfRef">Presenter Binding Limits</a>
+<a href="#section-13.4" class="section-number selfRef">13.4. </a><a href="#name-presenter-binding-limits" class="section-name selfRef">Presenter Binding Limits</a>
         </h3>
-<p id="section-13.5-1">When a client that is not the actor redeems an unbound JWT assertion grant as its named redeemer (<span><a href="#grant-delegation" class="internal xref">Delegation in the Assertion</a> (<a href="#grant-delegation" class="auto internal xref">Section 7.2</a>)</span>), that client holds any bearer token that it receives, even though the token names the grant's actor as presenter.<a href="#section-13.5-1" class="pilcrow">¶</a></p>
-<p id="section-13.5-2">Rebind of a JWT access token needs no proof from the prior presenter, so a requester holding a leaked bound token can rebind it to an actor that the requester establishes and that is authorized for the subject.  The requester check on a JWT access token <code>subject_token</code> (<span><a href="#jwt-access-token-as-subject-token" class="internal xref">JWT Access Token</a> (<a href="#jwt-access-token-as-subject-token" class="auto internal xref">Section 6.1.2</a>)</span>) limits this to the resource servers that the token's <code>aud</code> identifies and the clients that trusted configuration authorizes to exchange tokens for them, but does not show that the prior presenter agreed to the handoff.<a href="#section-13.5-2" class="pilcrow">¶</a></p>
-<p id="section-13.5-3">On the <code>refresh_token</code> grant, a refreshed access token can be a bearer token when binding is not required and the request carries no proof of the recorded outermost actor's key (<span><a href="#output-binding-rules" class="internal xref">Binding by Proposed Key</a> (<a href="#output-binding-rules" class="auto internal xref">Table 3</a>)</span>, <span><a href="#refresh-token-grant" class="internal xref">Refresh Token Grant</a> (<a href="#refresh-token-grant" class="auto internal xref">Section 8.2</a>)</span>).<a href="#section-13.5-3" class="pilcrow">¶</a></p>
+<p id="section-13.4-1">When a client that is not the actor redeems an unbound JWT assertion grant as its named redeemer (<span><a href="#grant-delegation" class="internal xref">Delegation in the Assertion</a> (<a href="#grant-delegation" class="auto internal xref">Section 7.2</a>)</span>), that client holds any bearer token that it receives, even though the token names the grant's actor as presenter.<a href="#section-13.4-1" class="pilcrow">¶</a></p>
+<p id="section-13.4-2">Rebind of a JWT access token needs no proof from the prior presenter, so a requester holding a leaked bound token can rebind it to an actor that the requester establishes and that is authorized for the subject.  The requester check on a JWT access token <code>subject_token</code> (<span><a href="#jwt-access-token-as-subject-token" class="internal xref">JWT Access Token</a> (<a href="#jwt-access-token-as-subject-token" class="auto internal xref">Section 6.1.2</a>)</span>) limits this to the resource servers that the token's <code>aud</code> identifies and the clients that trusted configuration authorizes to exchange tokens for them, but does not show that the prior presenter agreed to the handoff.<a href="#section-13.4-2" class="pilcrow">¶</a></p>
+<p id="section-13.4-3">On the <code>refresh_token</code> grant, a refreshed access token can be a bearer token when binding is not required and the request carries no proof of the recorded outermost actor's key (<span><a href="#output-binding-rules" class="internal xref">Binding by Proposed Key</a> (<a href="#output-binding-rules" class="auto internal xref">Table 3</a>)</span>, <span><a href="#refresh-token-grant" class="internal xref">Refresh Token Grant</a> (<a href="#refresh-token-grant" class="auto internal xref">Section 8.2</a>)</span>).<a href="#section-13.4-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="delegation-revocation">
-<section id="section-13.6">
+<section id="section-13.5">
         <h3 id="name-delegation-revocation">
-<a href="#section-13.6" class="section-number selfRef">13.6. </a><a href="#name-delegation-revocation" class="section-name selfRef">Delegation Revocation</a>
+<a href="#section-13.5" class="section-number selfRef">13.5. </a><a href="#name-delegation-revocation" class="section-name selfRef">Delegation Revocation</a>
         </h3>
-<p id="section-13.6-1">Token Exchange does not propagate revocation as a general property (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>), so a token or refresh grant issued for a delegated input can still carry the delegation after it is revoked upstream.  <span><a href="#delegation-check" class="internal xref">Delegation Check</a> (<a href="#delegation-check" class="auto internal xref">Section 5.3</a>)</span> specifies when the AS refuses to rely on a revoked delegation.<a href="#section-13.6-1" class="pilcrow">¶</a></p>
+<p id="section-13.5-1">Token Exchange does not propagate revocation as a general property (<span><a href="https://rfc-editor.org/rfc/rfc8693#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>), so a token or refresh grant issued for a delegated input can still carry the delegation after it is revoked upstream.  <span><a href="#delegation-check" class="internal xref">Delegation Check</a> (<a href="#delegation-check" class="auto internal xref">Section 5.3</a>)</span> specifies when the AS refuses to rely on a revoked delegation.<a href="#section-13.5-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -3416,19 +3404,22 @@ Cache-Control: no-store
           <p id="appendix-D-3.11.1">Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, and separated issuer authority from local actor policy.<a href="#appendix-D-3.11.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.12">
-          <p id="appendix-D-3.12.1">Limited the profile's <code>jti</code> requirement for incoming assertions and its replay restriction to delegated uses.<a href="#appendix-D-3.12.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.12.1">Accepted self-issued assertion grants only under a specification that enables them, with an independent delegation basis.<a href="#appendix-D-3.12.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.13">
-          <p id="appendix-D-3.13.1">Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.<a href="#appendix-D-3.13.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.13.1">Limited the profile's <code>jti</code> requirement for incoming assertions and its replay restriction to delegated uses.<a href="#appendix-D-3.13.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.14">
-          <p id="appendix-D-3.14.1">Required the resource server to authorize the subject and outermost actor for delegated access, left ordinary scope and subject denials to the resource's existing rules, and let it conceal an actor denial as a subject denial.<a href="#appendix-D-3.14.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.14.1">Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.<a href="#appendix-D-3.14.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.15">
-          <p id="appendix-D-3.15.1">Gave more rejections an error code, kept error precedence only where it changes the client's remedy, and specified how client-authentication failures and temporary failures affect error selection.<a href="#appendix-D-3.15.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.15.1">Required the resource server to authorize the subject and outermost actor for delegated access, left ordinary scope and subject denials to the resource's existing rules, and let it conceal an actor denial as a subject denial.<a href="#appendix-D-3.15.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.16">
-          <p id="appendix-D-3.16.1">Widened the companion extension points, and allowed copying an unrecognized claim into an issued token only under a defined propagation rule.<a href="#appendix-D-3.16.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.16.1">Gave more rejections an error code, kept error precedence only where it changes the client's remedy, and specified how client-authentication failures and temporary failures affect error selection.<a href="#appendix-D-3.16.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-D-3.17">
+          <p id="appendix-D-3.17.1">Widened the companion extension points, and allowed copying an unrecognized claim into an issued token only under a defined propagation rule.<a href="#appendix-D-3.17.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-D-4">-02<a href="#appendix-D-4" class="pilcrow">¶</a></p>

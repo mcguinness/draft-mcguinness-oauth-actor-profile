@@ -123,11 +123,10 @@ Table of Contents
    12. Extension Points
    13. Security Considerations
      13.1.  Forged Actor Claims
-     13.2.  Self-Issued Grants
-     13.3.  Confused Deputy and Authorization Bypass
-     13.4.  Subject Namespace Translation
-     13.5.  Presenter Binding Limits
-     13.6.  Delegation Revocation
+     13.2.  Confused Deputy and Authorization Bypass
+     13.3.  Subject Namespace Translation
+     13.4.  Presenter Binding Limits
+     13.5.  Delegation Revocation
    14. Privacy Considerations
    15. IANA Considerations
      15.1.  OAuth URI Registration
@@ -1311,16 +1310,12 @@ Table of Contents
    self-issued assertion with invalid_grant unless both of the following
    hold:
 
-   *  another specification or local policy enables self-issued grants;
-      and
+   *  a specification that the AS implements expressly enables self-
+      issued grants, and the assertion falls within the trust boundaries
+      that the specification defines; and
 
    *  an independent delegation basis other than the assertion
       establishes that the outermost actor may act for sub.
-
-   An AS that accepts self-issued JWT assertion grants MUST accept them
-   only within its own trust domain.  Accepting a self-issued assertion
-   is outside the interoperable scope of this document (Self-Issued
-   Grants (Section 13.2)).
 
    An assertion is pre-chained when its actor object contains a nested
    act, or when an omission marking that the AS recognizes shows that
@@ -1362,8 +1357,7 @@ Table of Contents
       authentication or to bind the issued token does not count); or
 
    *  it is self-issued, and the specification that enables it does not
-      expressly permit repeated redemption; local policy that enables
-      self-issued grants does not by itself permit it.
+      expressly permit repeated redemption.
 
    This holds even for an ID-JAG that Section 4.4.4 of [ID-JAG] would
    let a client re-submit.  While a single-use assertion remains
@@ -1828,20 +1822,13 @@ Table of Contents
    (Validating an Inbound Chain (Section 5.1), Validating a Delegated
    Request (Section 9.1)).  An AS that grants actors from another domain
    the same rights as its own, without an explicit trust decision,
-   extends the reach of a compromised upstream issuer.
+   extends the reach of a compromised upstream issuer.  An actor that
+   issues a JWT assertion grant naming itself as the outermost actor
+   authenticates the grant with its signature but does not thereby
+   establish that the subject delegated to it (Delegation in the
+   Assertion (Section 7.2)).
 
-13.2.  Self-Issued Grants
-
-   In a self-issued JWT assertion grant, the actor is the grant's issuer
-   and asserts its own delegation.  No upstream AS vouches for the actor
-   or the delegation, so the grant alone would let an attacker assert
-   any (subject, actor) pair; Delegation in the Assertion (Section 7.2)
-   requires an independent delegation basis, and Replay (Section 7.4)
-   governs repeated redemption.  The specification or policy enabling
-   self-issued grants defines further controls, such as keys pinned for
-   the self-issuing party.
-
-13.3.  Confused Deputy and Authorization Bypass
+13.2.  Confused Deputy and Authorization Bypass
 
    An RS that evaluates only sub when act is present can let an actor
    exercise authority that it was never granted for that subject.  An RS
@@ -1851,7 +1838,7 @@ Table of Contents
    Clients can also overinterpret actor_profile_required: true when the
    paths a deployment documents differ from those it enforces.
 
-13.4.  Subject Namespace Translation
+13.3.  Subject Namespace Translation
 
    Trust to translate sub into another namespace is separate from trust
    to sign tokens.  A translated sub is authoritative only within the
@@ -1859,7 +1846,7 @@ Table of Contents
    upstream subject needs further evidence, such as a trust agreement or
    an identity-chaining mechanism.
 
-13.5.  Presenter Binding Limits
+13.4.  Presenter Binding Limits
 
    When a client that is not the actor redeems an unbound JWT assertion
    grant as its named redeemer (Delegation in the Assertion
@@ -1880,7 +1867,7 @@ Table of Contents
    of the recorded outermost actor's key (Binding by Proposed Key
    (Table 3), Refresh Token Grant (Section 8.2)).
 
-13.6.  Delegation Revocation
+13.5.  Delegation Revocation
 
    Token Exchange does not propagate revocation as a general property
    (Section 2.1 of [RFC8693]), so a token or refresh grant issued for a
@@ -2466,6 +2453,9 @@ Document History
    *  Added a redeemer check for unbound assertion grants and a proof
       requirement for bound ones, and separated issuer authority from
       local actor policy.
+
+   *  Accepted self-issued assertion grants only under a specification
+      that enables them, with an independent delegation basis.
 
    *  Limited the profile's jti requirement for incoming assertions and
       its replay restriction to delegated uses.
