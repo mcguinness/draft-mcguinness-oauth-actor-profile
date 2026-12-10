@@ -38,6 +38,7 @@ normative:
   RFC7523:
   RFC7800:
   RFC8705:
+  RFC8707:
   RFC7662:
   RFC8414:
   RFC9728:
@@ -618,7 +619,7 @@ On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the r
 
 On this grant, a DPoP proof asks for a DPoP-bound access token ({{Section 5 of RFC9449}}), including a proof that also proves the refresh token's binding.  The requirement to establish the actor's key ([Presenter Binding](#delegated-pop-validation)) concerns the delegated token's `cnf`, not a refresh token's binding to the client that holds it.
 
-[Validating an Inbound Chain](#validate-inbound-chain) specifies the issuer-trust and visible-depth rechecks of the recorded chain and the errors for a failed recheck.
+[Validating an Inbound Chain](#validate-inbound-chain) specifies the issuer-trust and visible-depth rechecks of the recorded chain and the errors for a failed recheck.  [Token Contents](#common-issuance) specifies what the AS records with the grant, and [Input Validation](#input-validation-errors) gives the errors for an unusable refresh token.
 
 # Resource Server Processing {#resource-server-processing}
 
@@ -639,7 +640,7 @@ The RS responds to a failed check as follows:
 
 *  For a token that fails step 1, 2, or 3, the RS MUST reject it with HTTP 401 and `invalid_token` ({{Section 3.1 of RFC6750}}), except that a DPoP proof failure follows {{Section 7 of RFC9449}}.
 *  If the token lacks a required scope or the subject lacks authority for the operation, the RS rejects the request as it would a non-delegated request.
-*  When the token meets the operation's scope requirements, if any, and the subject has the operation's authority, but the actor check of step 4 concludes without establishing that the actor may exercise that authority, the RS MUST respond with HTTP 403 and `actor_unauthorized`.  When local policy requires concealing which authorization check failed, the RS MUST instead respond as it does when the subject lacks authority for the same operation, so that the status code, challenge, and body do not distinguish the two denials.
+*  When the token meets the operation's scope requirements, if any, and the subject has the operation's authority, but the actor check of step 4 concludes without establishing that the actor may exercise that authority, the RS MUST respond with HTTP 403 and `actor_unauthorized` in the `error` attribute of the `WWW-Authenticate` challenge for the request's authentication scheme ({{Section 3 of RFC6750}} for Bearer, {{Section 7.1 of RFC9449}} for DPoP).  When local policy requires concealing which authorization check failed, the RS MUST instead respond as it does when the subject lacks authority for the same operation, so that the status code, challenge, and body do not distinguish the two denials.
 *  A temporary failure that prevents a check from reaching a decision is a server error (HTTP 5xx), so that the client can retry.
 
 Outside its trust domain, the RS MUST NOT reveal actor-specific reasons for a rejection beyond the error code, including in `error_description`.
@@ -675,7 +676,7 @@ On the `refresh_token` grant, the following codes apply to a delegation denial, 
 
 *  `invalid_grant` when no refresh under that grant can succeed for that reason, for example because a delegation or policy rule on which the grant depends has been revoked or removed, or because a delegation requirement or chain policy covers every resource and scope that the grant authorizes;
 *  `invalid_scope` when the grant remains usable but the requested scope causes the rejection; or
-*  `invalid_target` when the grant remains usable but the requested resource causes the rejection.
+*  `invalid_target` ({{Section 2 of RFC8707}}) when the grant remains usable but the requested resource causes the rejection.
 {: #refresh-denials}
 
 ## Input Validation {#input-validation-errors}
@@ -750,7 +751,7 @@ Metadata does not guarantee that a particular request, or every combination of a
 `actor_profile_required`:
 : OPTIONAL.  A Protected Resource Metadata ({{RFC9728}}) boolean indicating that delegated access to the resource requires actor information conforming to this profile.  A value of `false`, or an absent parameter, makes no such claim.  The value applies to the whole resource; an RS whose requirement depends on the path MAY advertise `true`.  An RS that expects delegated requests to carry conforming actor information SHOULD advertise `true`.
 
-When an AS knows, from configuration or this metadata, that a resource requires conformance, it MUST reject with `invalid_target` a request that would produce a nonconforming delegated token for that resource.  The exception is an opaque access token for which a documented introspection path, not inferred from this parameter, provides equivalent actor information ([Token Introspection](#token-introspection)).  When the applicable specifications permit the AS to issue for a subset of the requested resources, this requirement applies to each resource the issued token covers.
+When an AS knows, from configuration or this metadata, that a resource requires conformance, it MUST reject with `invalid_target` ({{Section 2 of RFC8707}}) a request that would produce a nonconforming delegated token for that resource.  The exception is an opaque access token for which a documented introspection path, not inferred from this parameter, provides equivalent actor information ([Token Introspection](#token-introspection)).  When the applicable specifications permit the AS to issue for a subset of the requested resources, this requirement applies to each resource the issued token covers.
 
 The following is an example of Protected Resource Metadata for a resource that requires conforming actor information:
 
