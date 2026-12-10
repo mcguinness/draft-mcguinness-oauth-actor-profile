@@ -930,7 +930,12 @@ Table of Contents
    (Section 6.1).  It MUST reject the request with invalid_request if
    its subject_token or actor_token is of a type that the AS does not
    support under this section or a companion profile that it implements.
-   Other Token Exchange requests follow [RFC8693] and local policy.
+   For requested_token_type, an access token uses
+   urn:ietf:params:oauth:token-type:access_token, and a JWT assertion
+   grant uses urn:ietf:params:oauth:token-type:jwt unless its grant
+   profile requires a different value, such as
+   urn:ietf:params:oauth:token-type:id-jag.  Other Token Exchange
+   requests follow [RFC8693] and local policy.
 
    For a JWT access token in either input role, the AS applies Section 4
    of [RFC9068] and checks nbf, when present, under [RFC7519].  It
@@ -1686,33 +1691,14 @@ Table of Contents
       urn:ietf:params:oauth:grant-type:jwt-dpop (Section 5.2 of
       [JWT-DPOP-GRANT]), or both.
 
-   actor_profile_token_exchange:  OPTIONAL.  A JSON object that
-      advertises the Token Exchange inputs and outputs that the AS
-      accepts in requests to which this profile can apply.  When the
-      parameter is absent, the AS makes no claim about Token Exchange
-      support under this profile.  Its members are OPTIONAL JSON arrays
-      of token type URIs.  An omitted member makes no claim about the
-      values that the AS accepts for its parameter, and an empty array
-      advertises that the AS accepts none.  The members are:
-
-      *  subject_token_types_supported: values of subject_token_type.
-         This document uses urn:ietf:params:oauth:token-type:jwt,
-         urn:ietf:params:oauth:token-type:id-jag,
-         urn:ietf:params:oauth:token-type:access_token,
-         urn:ietf:params:oauth:token-type:id_token, and
-         urn:ietf:params:oauth:token-type:refresh_token.
-
-      *  actor_token_types_supported: values of actor_token_type.  This
-         document uses urn:ietf:params:oauth:token-type:jwt and
-         urn:ietf:params:oauth:token-type:access_token.
-
-      *  requested_token_types_supported: values of
-         requested_token_type.  This document uses
-         urn:ietf:params:oauth:token-type:access_token,
-         urn:ietf:params:oauth:token-type:jwt, and
-         urn:ietf:params:oauth:token-type:id-jag.
-
-      Companion profiles can add values (Extension Points (Section 12)).
+   actor_profiles_supported:  OPTIONAL.  An AS metadata ([RFC8414]) JSON
+      array of the profile identifier URIs (Protected Resource Metadata
+      (Section 11.2)) whose profiles the AS can satisfy in the delegated
+      tokens that it issues, under the conditions that each profile
+      defines.  The array includes any identifier that another listed
+      identifier satisfies, so that a client can compare it with a
+      resource's actor_profiles_required without recognizing each
+      identifier.  An omitted parameter makes no claim about support.
 
    Metadata does not guarantee that a particular request, or every
    combination of advertised capabilities, is accepted.
@@ -1777,60 +1763,54 @@ Table of Contents
 
    The following table gives the items for each kind of extension:
 
-    +=========================+======================================+
-    | Extension               | The companion profile specifies      |
-    +=========================+======================================+
-    | subject_token type      | Its row of Subject Tokens            |
-    |                         | (Section 6.1), including whether an  |
-    |                         | allowed rebind requires proof of the |
-    |                         | input's binding or supersedes it     |
-    +-------------------------+--------------------------------------+
-    | actor_token type        | How the validated credential yields  |
-    |                         | (act.iss, act.sub)                   |
-    +-------------------------+--------------------------------------+
-    | Grant type              | Its input-validation error; whether  |
-    |                         | an assertion that it uses may be     |
-    |                         | redeemed more than once; and whether |
-    |                         | redemption carries the chain forward |
-    |                         | or can establish a new actor         |
-    +-------------------------+--------------------------------------+
-    | Output type             | That its issuers follow Issuing a    |
-    |                         | Delegated Token (Section 5); where   |
-    |                         | act and the binding appear; how      |
-    |                         | recipients identify its issuer and   |
-    |                         | validate its binding; and whether an |
-    |                         | unbound output is permitted          |
-    +-------------------------+--------------------------------------+
-    | Source of a new actor   | The requests to which it applies;    |
-    |                         | how it authenticates the actor, sets |
-    |                         | (act.iss, act.sub), and proves the   |
-    |                         | new presenter                        |
-    +-------------------------+--------------------------------------+
-    | Actor-key method        | The requests to which it applies,    |
-    |                         | and how the issuer establishes the   |
-    |                         | key as the actor's                   |
-    +-------------------------+--------------------------------------+
-    | Top-level claim         | Whether an issuer carries it         |
-    |                         | unchanged, recomputes it, or omits   |
-    |                         | it when issuing from an input that   |
-    |                         | carries it; and how recipients       |
-    |                         | process a token or introspection     |
-    |                         | response without it                  |
-    +-------------------------+--------------------------------------+
-    | Data aligned to the     | The alignment, and the behavior when |
-    | visible chain           | coverage is partial or when          |
-    |                         | filtering or omission hides part of  |
-    |                         | the chain                            |
-    +-------------------------+--------------------------------------+
-    | Profile identifier for  | Its URI; what a delegated token or   |
-    | actor_profiles_required | introspection response must carry to |
-    |                         | satisfy it, including whether that   |
-    |                         | includes conformance to this         |
-    |                         | profile; and any other identifiers   |
-    |                         | that it satisfies                    |
-    +-------------------------+--------------------------------------+
+    +===============+=================================================+
+    | Extension     | The companion profile specifies                 |
+    +===============+=================================================+
+    | subject_token | Its row of Subject Tokens (Section 6.1),        |
+    | type          | including whether an allowed rebind requires    |
+    |               | proof of the input's binding or supersedes it   |
+    +---------------+-------------------------------------------------+
+    | actor_token   | How the validated credential yields (act.iss,   |
+    | type          | act.sub)                                        |
+    +---------------+-------------------------------------------------+
+    | Grant type    | Its input-validation error; whether an          |
+    |               | assertion that it uses may be redeemed more     |
+    |               | than once; and whether redemption carries the   |
+    |               | chain forward or can establish a new actor      |
+    +---------------+-------------------------------------------------+
+    | Output type   | That its issuers follow Issuing a Delegated     |
+    |               | Token (Section 5); where act and the binding    |
+    |               | appear; how recipients identify its issuer and  |
+    |               | validate its binding; and whether an unbound    |
+    |               | output is permitted                             |
+    +---------------+-------------------------------------------------+
+    | Source of a   | The requests to which it applies; how it        |
+    | new actor     | authenticates the actor, sets (act.iss,         |
+    |               | act.sub), and proves the new presenter          |
+    +---------------+-------------------------------------------------+
+    | Actor-key     | The requests to which it applies, and how the   |
+    | method        | issuer establishes the key as the actor's       |
+    +---------------+-------------------------------------------------+
+    | Top-level     | Whether an issuer carries it unchanged,         |
+    | claim         | recomputes it, or omits it when issuing from an |
+    |               | input that carries it; and how recipients       |
+    |               | process a token or introspection response       |
+    |               | without it                                      |
+    +---------------+-------------------------------------------------+
+    | Data aligned  | The alignment, and the behavior when coverage   |
+    | to the        | is partial or when filtering or omission hides  |
+    | visible chain | part of the chain                               |
+    +---------------+-------------------------------------------------+
+    | Profile       | Its URI; what a delegated token or              |
+    | identifier    | introspection response must carry to satisfy    |
+    |               | it, including whether that includes conformance |
+    |               | to this profile; any other identifiers that it  |
+    |               | satisfies; and the conditions under which an AS |
+    |               | that lists it in actor_profiles_supported can   |
+    |               | issue tokens that satisfy it                    |
+    +---------------+-------------------------------------------------+
 
-                  Table 6: Companion Profile Obligations
+                   Table 6: Companion Profile Obligations
 
    A companion profile MUST preserve the meanings of sub, the (act.iss,
    act.sub) pair, the order of the nested chain, and the top-level cnf
@@ -1947,11 +1927,10 @@ Table of Contents
    IANA is requested to register the following value in the "OAuth
    Authorization Server Metadata" registry ([RFC8414]):
 
-   *  Metadata Name: actor_profile_token_exchange
+   *  Metadata Name: actor_profiles_supported
 
-   *  Metadata Description: JSON object advertising the Token Exchange
-      inputs and outputs that the AS accepts in requests to which this
-      profile can apply
+   *  Metadata Description: JSON array of profile identifier URIs whose
+      profiles the AS can satisfy in the delegated tokens that it issues
 
    *  Change Controller: IETF
 
@@ -2461,8 +2440,7 @@ Document History
       target Token Exchange requests to the underlying specifications.
 
    *  Removed the Transaction Token and TTS rules, workload credentials,
-      sub_profile, and entity_profiles_supported, and updated the token-
-      type values of actor_profile_token_exchange to match.
+      sub_profile, and entity_profiles_supported.
 
    *  Rewrote the processing as one issuance procedure for every grant,
       with each grant section defining only its inputs, and removed the
@@ -2518,8 +2496,10 @@ Document History
 
    *  Replaced the actor_profile_required boolean with
       actor_profiles_required, an array of required profile identifiers,
-      and registered urn:ietf:params:oauth:actor-profile:base for this
-      profile.
+      replaced actor_profile_token_exchange with
+      actor_profiles_supported, which lists the profiles an AS can
+      satisfy, and registered urn:ietf:params:oauth:actor-profile:base
+      for this profile.
 
    *  Widened the companion extension points, and allowed copying an
       unrecognized claim into an issued token only under a defined
