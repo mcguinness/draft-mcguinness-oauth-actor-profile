@@ -580,10 +580,8 @@ The grant profile's client-binding rules also apply.  Naming a client as a redee
 
 An assertion is self-issued when trusted issuer and namespace information establishes that its `iss` identifies the same entity as its outermost (`act.iss`, `act.sub`); `iss` equal to `act.iss`, or string equality of `iss` and `act.sub`, is not enough.  The AS MUST reject a self-issued assertion with `invalid_grant` unless both of the following hold:
 
-*  another specification or local policy enables self-issued grants; and
+*  a specification that the AS implements expressly enables self-issued grants, and the assertion falls within the trust boundaries that the specification defines; and
 *  an independent delegation basis other than the assertion establishes that the outermost actor may act for `sub`.
-
-An AS that accepts self-issued JWT assertion grants MUST accept them only within its own trust domain.  Accepting a self-issued assertion is outside the interoperable scope of this document ([Self-Issued Grants](#security-self-issued-grants)).
 
 An assertion is pre-chained when its actor object contains a nested `act`, or when an omission marking that the AS recognizes shows that prior actors were omitted.  An AS that does not accept pre-chained assertions MUST reject one with `invalid_grant`.
 
@@ -602,7 +600,7 @@ A delegated use of an assertion is a request that obtains a delegated token for 
 An assertion is single-use if either of the following holds:
 
 *  the AS does not validate the request's proof against the assertion's top-level `cnf` (a proof used only for client authentication or to bind the issued token does not count); or
-*  it is self-issued, and the specification that enables it does not expressly permit repeated redemption; local policy that enables self-issued grants does not by itself permit it.
+*  it is self-issued, and the specification that enables it does not expressly permit repeated redemption.
 
 This holds even for an ID-JAG that {{Section 4.4.4 of ID-JAG}} would let a client re-submit.  While a single-use assertion remains acceptable, including any allowed clock skew, the AS MUST reject with `invalid_grant` a request that would be a further delegated use of its (`iss`, `jti`) pair.  Any stricter single-use rule in the grant profile also applies; a validated proof of possession does not by itself permit repeated redemption.
 
@@ -794,11 +792,7 @@ An implementation of this document alone MUST ignore claims, metadata parameters
 
 ## Forged Actor Claims {#delegation-chain-integrity}
 
-An attacker who can inject or forge `act` claims can impersonate any actor and exercise a subject's authority.  Recipients therefore validate the token and trust its issuer before reading actor claims ([Validating an Inbound Chain](#validate-inbound-chain), [Validating a Delegated Request](#validating-delegated-requests)).  An AS that grants actors from another domain the same rights as its own, without an explicit trust decision, extends the reach of a compromised upstream issuer.
-
-## Self-Issued Grants {#security-self-issued-grants}
-
-In a self-issued JWT assertion grant, the actor is the grant's issuer and asserts its own delegation.  No upstream AS vouches for the actor or the delegation, so the grant alone would let an attacker assert any (subject, actor) pair; [Delegation in the Assertion](#grant-delegation) requires an independent delegation basis, and [Replay](#grant-replay) governs repeated redemption.  The specification or policy enabling self-issued grants defines further controls, such as keys pinned for the self-issuing party.
+An attacker who can inject or forge `act` claims can impersonate any actor and exercise a subject's authority.  Recipients therefore validate the token and trust its issuer before reading actor claims ([Validating an Inbound Chain](#validate-inbound-chain), [Validating a Delegated Request](#validating-delegated-requests)).  An AS that grants actors from another domain the same rights as its own, without an explicit trust decision, extends the reach of a compromised upstream issuer.  An actor that issues a JWT assertion grant naming itself as the outermost actor authenticates the grant with its signature but does not thereby establish that the subject delegated to it ([Delegation in the Assertion](#grant-delegation)).
 
 ## Confused Deputy and Authorization Bypass
 
@@ -1144,6 +1138,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Limited rebind of a sender-constrained JWT access token without proof of its binding to the resource servers in its `aud` and the clients authorized to exchange tokens for them.
 * Limited a delegated token's authority to what the outermost actor may exercise for the subject.
 * Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, and separated issuer authority from local actor policy.
+* Accepted self-issued assertion grants only under a specification that enables them, with an independent delegation basis.
 * Limited the profile's `jti` requirement for incoming assertions and its replay restriction to delegated uses.
 * Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.
 * Required the resource server to authorize the subject and outermost actor for delegated access, left ordinary scope and subject denials to the resource's existing rules, and let it conceal an actor denial as a subject denial.
