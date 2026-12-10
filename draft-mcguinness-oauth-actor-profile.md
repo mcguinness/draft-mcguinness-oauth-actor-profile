@@ -172,7 +172,7 @@ Examples are illustrative and can omit claims, parameters, or validation steps u
 
 Conformance to this profile is required for a token or assertion on a path where the applicable grant profile or local policy requires it, and for a delegated token addressed to a resource that requires it ([Protected Resource Metadata](#protected-resource-metadata)).
 
-An issuer can also elect the profile from its configuration, for example for a grant profile, an endpoint, or a resource, before it validates the request.  This profile applies to a request when conformance is required for it or the issuer elects the profile; otherwise, the issuer processes the request under the applicable grant and token specifications, even if an input carries `act`, with or without `iss` ({{Section 4.1 of RFC8693}}).
+An issuer can also elect the profile from its configuration, for example for a grant profile, an endpoint, or a resource, before it validates the request.  This profile applies to a request when conformance is required for it or the issuer elects the profile; otherwise, the issuer processes the request under the applicable grant and token specifications, even if an input carries `act`, with or without `iss` ({{Section 4.1 of RFC8693}}).  In either case, an AS applies the rule for a resource's required profiles ([Protected Resource Metadata](#protected-resource-metadata)), including when the resource does not list this profile.
 
 This document covers the following credentials; companion profiles can add others ([Extension Points](#companion-profile-extensibility)).  An AS need not support every combination, and opaque access tokens as Token Exchange inputs are outside the interoperable scope of this document.
 
@@ -623,7 +623,7 @@ On this grant, a DPoP proof asks for a DPoP-bound access token ({{Section 5 of R
 
 ## Validating a Delegated Request {#validating-delegated-requests}
 
-An RS evaluates a JWT access token as delegated when the token carries `act` or the request is subject to a delegated-access requirement.  Otherwise, the RS can serve the request as non-delegated, even at a resource that advertises `actor_profile_required: true`.
+An RS evaluates a JWT access token as delegated when the token carries `act` or the request is subject to a delegated-access requirement.  Otherwise, the RS can serve the request as non-delegated, even at a resource whose `actor_profiles_required` lists a profile.
 
 When it evaluates a token as delegated, the RS MUST:
 
@@ -746,10 +746,10 @@ Metadata does not guarantee that a particular request, or every combination of a
 
 ## Protected Resource Metadata {#protected-resource-metadata}
 
-`actor_profile_required`:
-: OPTIONAL.  A Protected Resource Metadata ({{RFC9728}}) boolean indicating that delegated access to the resource requires actor information conforming to this profile.  A value of `false`, or an absent parameter, makes no such claim.  The value applies to the whole resource; an RS whose requirement depends on the path MAY advertise `true`.  An RS that expects delegated requests to carry conforming actor information SHOULD advertise `true`.
+`actor_profiles_required`:
+: OPTIONAL.  A Protected Resource Metadata ({{RFC9728}}) JSON array of profile identifier URIs.  Delegated access to the resource requires every listed profile.  An absent parameter or an empty array makes no such claim.  The array applies to the whole resource; an RS whose requirement depends on the path MAY list a profile that only some paths require.  An AS then applies every listed profile to each delegated token that it issues for the resource, whichever paths the token will be used on.  A deployment that needs different requirements for different paths can give them distinct resource identifiers ({{Section 3.1 of RFC9728}}).  An RS that expects delegated requests to carry actor information conforming to this profile SHOULD list `urn:ietf:params:oauth:actor-profile:base`, which identifies this profile.
 
-When an AS knows, from configuration or this metadata, that a resource requires conformance, it MUST reject with `invalid_target` ({{Section 2 of RFC8707}}) a request that would produce a nonconforming delegated token for that resource.  The exception is an opaque access token for which a documented introspection path, not inferred from this parameter, provides equivalent actor information ([Token Introspection](#token-introspection)).  When the applicable specifications permit the AS to issue for a subset of the requested resources, this requirement applies to each resource the issued token covers.
+When an AS knows, from configuration or this metadata, that a resource requires one or more profiles, it MUST reject with `invalid_target` ({{Section 2 of RFC8707}}) a request that would produce a delegated token for that resource unless it establishes that the token satisfies each of them.  An AS cannot establish this for a profile whose identifier it does not recognize, so it rejects such a request when the resource lists one.  An opaque access token satisfies this profile when a documented introspection path, not inferred from this parameter, provides equivalent actor information ([Token Introspection](#token-introspection)).  When the applicable specifications permit the AS to issue for a subset of the requested resources, this requirement applies to each resource the issued token covers.
 
 The following is an example of Protected Resource Metadata for a resource that requires conforming actor information:
 
@@ -757,7 +757,9 @@ The following is an example of Protected Resource Metadata for a resource that r
 {
   "resource": "https://api.travel-provider.example",
   "authorization_servers": ["https://as.travel-provider.example"],
-  "actor_profile_required": true
+  "actor_profiles_required": [
+    "urn:ietf:params:oauth:actor-profile:base"
+  ]
 }
 ~~~
 
@@ -781,6 +783,7 @@ The following table gives the items for each kind of extension:
 | Actor-key method | The requests to which it applies, and how the issuer establishes the key as the actor's |
 | Top-level claim | Whether an issuer carries it unchanged, recomputes it, or omits it when issuing from an input that carries it; and how recipients process a token or introspection response without it |
 | Data aligned to the visible chain | The alignment, and the behavior when coverage is partial or when filtering or omission hides part of the chain |
+| Profile identifier for `actor_profiles_required` | Its URI; what a delegated token or introspection response must carry to satisfy it, including whether that includes conformance to this profile; and any other identifiers that it satisfies |
 {: title="Companion Profile Obligations"}
 
 A companion profile MUST preserve the meanings of `sub`, the (`act.iss`, `act.sub`) pair, the order of the nested chain, and the top-level `cnf` claim.  It MUST NOT treat `act.iss`, nested `act` objects, or `cnf` as independently trusted evidence about prior hops.
@@ -795,7 +798,7 @@ An attacker who can inject or forge `act` claims can impersonate any actor and e
 
 ## Confused Deputy and Authorization Bypass
 
-An RS that evaluates only `sub` when `act` is present can let an actor exercise authority that it was never granted for that subject.  An RS that applies the actor check of [Validating a Delegated Request](#validating-delegated-requests) on some request paths but not others, including introspection-based paths, lets an attacker bypass its actor policy.  Clients can also overinterpret `actor_profile_required: true` when the paths a deployment documents differ from those it enforces.
+An RS that evaluates only `sub` when `act` is present can let an actor exercise authority that it was never granted for that subject.  An RS that applies the actor check of [Validating a Delegated Request](#validating-delegated-requests) on some request paths but not others, including introspection-based paths, lets an attacker bypass its actor policy.  Clients can also overinterpret a profile listed in `actor_profiles_required` when the paths a deployment documents differ from those it enforces.
 
 ## Subject Namespace Translation {#subject-namespace-translation}
 
@@ -821,12 +824,18 @@ A delegation chain can reveal user behavior, enterprise topology, software suppl
 
 ## OAuth URI Registration {#iana-oauth-uri}
 
-IANA is requested to register the following value in the "OAuth URI" registry:
+IANA is requested to register the following values in the "OAuth URI" registry:
 
 *  URN: `urn:ietf:params:oauth:grant-profile:actor-profile`
 *  Common Name: OAuth Actor Profile for Delegation
 *  Change Controller: IETF
 *  Reference: [Authorization Server Metadata](#authorization-server-metadata) of this document
+^
+
+*  URN: `urn:ietf:params:oauth:actor-profile:base`
+*  Common Name: Conformance to the OAuth Actor Profile for Delegation
+*  Change Controller: IETF
+*  Reference: [Protected Resource Metadata](#protected-resource-metadata) of this document
 
 ## OAuth Authorization Server Metadata Registry
 
@@ -841,8 +850,8 @@ IANA is requested to register the following value in the "OAuth Authorization Se
 
 IANA is requested to register the following value in the "OAuth Protected Resource Metadata" registry ({{RFC9728}}):
 
-*  Metadata Name: `actor_profile_required`
-*  Metadata Description: Boolean indicating that delegated access to the resource requires actor information conforming to this profile
+*  Metadata Name: `actor_profiles_required`
+*  Metadata Description: JSON array of profile identifier URIs, each of which delegated access to the resource requires
 *  Change Controller: IETF
 *  Reference: [Protected Resource Metadata](#protected-resource-metadata) of this document
 
@@ -1142,6 +1151,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.
 * Required the resource server to authorize the subject and outermost actor for delegated access, left ordinary scope and subject denials to the resource's existing rules, and let it conceal an actor denial as a subject denial.
 * Gave more rejections an error code, kept error precedence only where it changes the client's remedy, and specified how client-authentication failures and temporary failures affect error selection.
+* Replaced the `actor_profile_required` boolean with `actor_profiles_required`, an array of required profile identifiers, and registered `urn:ietf:params:oauth:actor-profile:base` for this profile.
 * Widened the companion extension points, and allowed copying an unrecognized claim into an issued token only under a defined propagation rule.
 
 -02
