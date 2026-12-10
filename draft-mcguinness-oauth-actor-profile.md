@@ -782,7 +782,7 @@ The following table gives the items for each kind of extension:
 
 | Extension | The companion profile specifies |
 |---|---|
-| `subject_token` type | Its row of [Subject Tokens](#subject-token-rules); and whether rebind is prohibited, requires proof of the input's binding, or supersedes it |
+| `subject_token` type | Its row of [Subject Tokens](#subject-token-rules), including whether an allowed rebind requires proof of the input's binding or supersedes it |
 | `actor_token` type | How the validated credential yields (`act.iss`, `act.sub`) |
 | Grant type | Its input-validation error; whether an assertion that it uses may be redeemed more than once; and whether redemption carries the chain forward or can establish a new actor |
 | Output type | That its issuers follow [Issuing a Delegated Token](#issuance); where `act` and the binding appear; how recipients identify its issuer and validate its binding; and whether an unbound output is permitted |
