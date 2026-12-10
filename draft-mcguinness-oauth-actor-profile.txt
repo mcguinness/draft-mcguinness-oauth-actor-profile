@@ -393,9 +393,8 @@ Table of Contents
 
    *  its pair exactly equals the token's (iss, sub); or
 
-   *  Identifier Reconciliation (Section 4.3), using any validated
-      tenant context, establishes that the actor and the subject
-      identify the same entity.
+   *  Identifier Reconciliation (Section 4.3) establishes that the actor
+      and the subject identify the same entity.
 
    A token whose outermost actor identifies the subject cannot represent
    delegation.
@@ -407,7 +406,8 @@ Table of Contents
 
 4.3.  Identifier Reconciliation
 
-   Two identifiers identify the same entity in either of these cases:
+   Using any validated tenant context, two identifiers identify the same
+   entity in either of these cases:
 
    *  they are equal, and trusted context establishes that the same
       authority assigned both in one namespace in which they are unique;
@@ -692,9 +692,8 @@ Table of Contents
       establishes the subject, in a namespace in which that pair is
       unique; or
 
-   *  Identifier Reconciliation (Section 4.3), using any validated
-      tenant context, establishes that the actor and the subject
-      identify the same entity.
+   *  Identifier Reconciliation (Section 4.3) establishes that the actor
+      and the subject identify the same entity.
 
    When a new actor identifies the subject, the AS MUST reject the
    request as an input-validation failure rather than issue a token with
@@ -1109,10 +1108,7 @@ Table of Contents
 
    *  the credential's issuer scopes sub by tenant, and no validated
       tenant context identifies the issuer's tenant namespace in which
-      sub is unique.
-
-   Identifying the Actor (Section 5.2) gives the pair for a tenant-
-   scoped sub.
+      sub is unique (Identifying the Actor (Section 5.2)).
 
    When several actors share one client registration, each actor SHOULD
    present an actor credential that names it, such as a JWT access token

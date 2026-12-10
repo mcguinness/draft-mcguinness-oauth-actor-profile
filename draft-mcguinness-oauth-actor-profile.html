@@ -1650,7 +1650,7 @@ act-object = {
             <p id="section-4.2-5.1.1">its pair exactly equals the token's (<code>iss</code>, <code>sub</code>); or<a href="#section-4.2-5.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-4.2-5.2">
-            <p id="section-4.2-5.2.1"><span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>, using any validated tenant context, establishes that the actor and the subject identify the same entity.<a href="#section-4.2-5.2.1" class="pilcrow">¶</a></p>
+            <p id="section-4.2-5.2.1"><span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span> establishes that the actor and the subject identify the same entity.<a href="#section-4.2-5.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-4.2-6">A token whose outermost actor identifies the subject cannot represent delegation.<a href="#section-4.2-6" class="pilcrow">¶</a></p>
@@ -1662,7 +1662,7 @@ act-object = {
         <h3 id="name-identifier-reconciliation">
 <a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-identifier-reconciliation" class="section-name selfRef">Identifier Reconciliation</a>
         </h3>
-<p id="section-4.3-1">Two identifiers identify the same entity in either of these cases:<a href="#section-4.3-1" class="pilcrow">¶</a></p>
+<p id="section-4.3-1">Using any validated tenant context, two identifiers identify the same entity in either of these cases:<a href="#section-4.3-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.3-2.1">
             <p id="section-4.3-2.1.1">they are equal, and trusted context establishes that the same authority assigned both in one namespace in which they are unique; or<a href="#section-4.3-2.1.1" class="pilcrow">¶</a></p>
@@ -1860,7 +1860,7 @@ act-object = {
             <p id="section-5.2-13.1.1">its (<code>act.iss</code>, <code>act.sub</code>) equals the (<code>iss</code>, <code>sub</code>) of the input that establishes the subject, in a namespace in which that pair is unique; or<a href="#section-5.2-13.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.2-13.2">
-            <p id="section-5.2-13.2.1"><span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>, using any validated tenant context, establishes that the actor and the subject identify the same entity.<a href="#section-5.2-13.2.1" class="pilcrow">¶</a></p>
+            <p id="section-5.2-13.2.1"><span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span> establishes that the actor and the subject identify the same entity.<a href="#section-5.2-13.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-5.2-14">When a new actor identifies the subject, the AS <span class="bcp14">MUST</span> reject the request as an input-validation failure rather than issue a token with or without <code>act</code>.<a href="#section-5.2-14" class="pilcrow">¶</a></p>
@@ -2124,11 +2124,10 @@ act-object = {
             <p id="section-6.2-5.2.1">the <code>subject_token</code> carries a chain, local policy requires the new actor to identify the same entity as the inbound outermost actor, and <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span> does not establish it; or<a href="#section-6.2-5.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-6.2-5.3">
-            <p id="section-6.2-5.3.1">the credential's issuer scopes <code>sub</code> by tenant, and no validated tenant context identifies the issuer's tenant namespace in which <code>sub</code> is unique.<a href="#section-6.2-5.3.1" class="pilcrow">¶</a></p>
+            <p id="section-6.2-5.3.1">the credential's issuer scopes <code>sub</code> by tenant, and no validated tenant context identifies the issuer's tenant namespace in which <code>sub</code> is unique (<span><a href="#identifying-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-actor" class="auto internal xref">Section 5.2</a>)</span>).<a href="#section-6.2-5.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-6.2-6"><span><a href="#identifying-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-actor" class="auto internal xref">Section 5.2</a>)</span> gives the pair for a tenant-scoped <code>sub</code>.<a href="#section-6.2-6" class="pilcrow">¶</a></p>
-<p id="section-6.2-7">When several actors share one client registration, each actor <span class="bcp14">SHOULD</span> present an actor credential that names it, such as a JWT access token issued to it and bound to its key, so that each has a distinct (<code>act.iss</code>, <code>act.sub</code>).  A JWT client assertion names only the shared client.<a href="#section-6.2-7" class="pilcrow">¶</a></p>
+<p id="section-6.2-6">When several actors share one client registration, each actor <span class="bcp14">SHOULD</span> present an actor credential that names it, such as a JWT access token issued to it and bound to its key, so that each has a distinct (<code>act.iss</code>, <code>act.sub</code>).  A JWT client assertion names only the shared client.<a href="#section-6.2-6" class="pilcrow">¶</a></p>
 <div id="jwt-client-assertion-as-actor-token">
 <section id="section-6.2.1">
           <h4 id="name-jwt-client-assertion">
