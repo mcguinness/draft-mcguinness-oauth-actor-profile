@@ -352,10 +352,11 @@ Table of Contents
    [RFC8693]), and their names follow the claim-name rules of Section 4
    of [RFC7519].  A recipient whose policy depends on an extension
    member MUST NOT treat that member's absence, or an unrecognized
-   value, as satisfying the policy.  A per-actor confirmation member
-   such as act.cnf is extension data with no proof-of-possession
-   semantics under this profile, and an inherited one can differ from
-   the token's top-level cnf claim.
+   value, as satisfying the policy.
+
+   A per-actor confirmation member such as act.cnf is extension data
+   with no proof-of-possession semantics under this profile, and an
+   inherited one can differ from the token's top-level cnf claim.
 
    An actor object without iss conforms to [RFC8693] but not to this
    profile.  Implementations MUST NOT infer semantics for its absent
@@ -1041,11 +1042,11 @@ Table of Contents
    proof of possession of it (Presenter Transitions (Section 6.4)), the
    AS MUST reject the request with invalid_client if client
    authentication is missing or fails (Section 5.2 of [RFC6749]).  After
-   client authentication succeeds on such a rebind, the AS MUST NOT
-   treat an audience as one that the requester may use in the following
-   check unless trusted configuration establishes that the requester is
-   the resource server that the audience identifies or is authorized to
-   exchange tokens from the token's issuer for that resource server.
+   client authentication succeeds on such a rebind, an audience
+   qualifies for the check below only when trusted configuration
+   establishes that the requester is the resource server that the
+   audience identifies or is authorized to exchange tokens from the
+   token's issuer for that resource server.
 
    For every JWT access token subject_token, the AS MUST reject the
    request with invalid_request if the token lacks sub or if no value of
