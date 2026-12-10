@@ -733,15 +733,6 @@ When several checks fail, the AS can return the error for any of them, except as
 
   An AS that advertises `urn:ietf:params:oauth:grant-profile:actor-profile` MUST list in `grant_types_supported` each grant type it accepts for direct redemption of such grants: `urn:ietf:params:oauth:grant-type:jwt-bearer`, `urn:ietf:params:oauth:grant-type:jwt-dpop` ({{Section 5.2 of JWT-DPOP-GRANT}}), or both.
 
-`actor_profile_token_exchange`:
-: OPTIONAL.  A JSON object that advertises the Token Exchange inputs and outputs that the AS accepts in requests to which this profile can apply.  When the parameter is absent, the AS makes no claim about Token Exchange support under this profile.  Its members are OPTIONAL JSON arrays of token type URIs.  An omitted member makes no claim about the values that the AS accepts for its parameter, and an empty array advertises that the AS accepts none.  The members are:
-
-  *  `subject_token_types_supported`: values of `subject_token_type`.  This document uses `urn:ietf:params:oauth:token-type:jwt`, `urn:ietf:params:oauth:token-type:id-jag`, `urn:ietf:params:oauth:token-type:access_token`, `urn:ietf:params:oauth:token-type:id_token`, and `urn:ietf:params:oauth:token-type:refresh_token`.
-  *  `actor_token_types_supported`: values of `actor_token_type`.  This document uses `urn:ietf:params:oauth:token-type:jwt` and `urn:ietf:params:oauth:token-type:access_token`.
-  *  `requested_token_types_supported`: values of `requested_token_type`.  This document uses `urn:ietf:params:oauth:token-type:access_token`, `urn:ietf:params:oauth:token-type:jwt`, and `urn:ietf:params:oauth:token-type:id-jag`.
-
-  Companion profiles can add values ([Extension Points](#companion-profile-extensibility)).
-
 `actor_profiles_supported`:
 : OPTIONAL.  An AS metadata ({{RFC8414}}) JSON array of the profile identifier URIs ([Protected Resource Metadata](#protected-resource-metadata)) whose profiles the AS can satisfy in the delegated tokens that it issues, under the conditions that each profile defines.  The array includes any identifier that another listed identifier satisfies, so that a client can compare it with a resource's `actor_profiles_required` without recognizing each identifier.  An omitted parameter makes no claim about support.
 
@@ -842,13 +833,7 @@ IANA is requested to register the following values in the "OAuth URI" registry:
 
 ## OAuth Authorization Server Metadata Registry
 
-IANA is requested to register the following values in the "OAuth Authorization Server Metadata" registry ({{RFC8414}}):
-
-*  Metadata Name: `actor_profile_token_exchange`
-*  Metadata Description: JSON object advertising the Token Exchange inputs and outputs that the AS accepts in requests to which this profile can apply
-*  Change Controller: IETF
-*  Reference: [Authorization Server Metadata](#authorization-server-metadata) of this document
-^
+IANA is requested to register the following value in the "OAuth Authorization Server Metadata" registry ({{RFC8414}}):
 
 *  Metadata Name: `actor_profiles_supported`
 *  Metadata Description: JSON array of profile identifier URIs whose profiles the AS can satisfy in the delegated tokens that it issues
@@ -1145,7 +1130,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 -03
 
 * Narrowed the base to actor representation, chain propagation, presenter binding, and resource server validation, and left multi-target Token Exchange requests to the underlying specifications.
-* Removed the Transaction Token and TTS rules, workload credentials, `sub_profile`, and `entity_profiles_supported`, and updated the token-type values of `actor_profile_token_exchange` to match.
+* Removed the Transaction Token and TTS rules, workload credentials, `sub_profile`, and `entity_profiles_supported`.
 * Rewrote the processing as one issuance procedure for every grant, with each grant section defining only its inputs, and removed the deployment and capability-signaling guidance.
 * Applied the profile only where it is required or elected, and only to inputs that have a validation profile.
 * Rejected an actor that identifies the subject, and made client-based actor identifiers stable, unique across tenants, and valid as `act.sub`.
@@ -1160,7 +1145,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.
 * Required the resource server to authorize the subject and outermost actor for delegated access, left ordinary scope and subject denials to the resource's existing rules, and let it conceal an actor denial as a subject denial.
 * Gave more rejections an error code, kept error precedence only where it changes the client's remedy, and specified how client-authentication failures and temporary failures affect error selection.
-* Replaced the `actor_profile_required` boolean with `actor_profiles_required`, an array of required profile identifiers, added `actor_profiles_supported` for the profiles an AS can satisfy, and registered `urn:ietf:params:oauth:actor-profile:base` for this profile.
+* Replaced the `actor_profile_required` boolean with `actor_profiles_required`, an array of required profile identifiers, replaced `actor_profile_token_exchange` with `actor_profiles_supported`, which lists the profiles an AS can satisfy, and registered `urn:ietf:params:oauth:actor-profile:base` for this profile.
 * Widened the companion extension points, and allowed copying an unrecognized claim into an issued token only under a defined propagation rule.
 
 -02
