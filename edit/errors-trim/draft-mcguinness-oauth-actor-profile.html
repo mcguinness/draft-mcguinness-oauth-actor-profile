@@ -2524,13 +2524,16 @@ The AS determines the output binding under <span><a href="#delegated-pop-validat
         <h3 id="name-multiple-failures">
 <a href="#section-10.3" class="section-number selfRef">10.3. </a><a href="#name-multiple-failures" class="section-name selfRef">Multiple Failures</a>
         </h3>
-<p id="section-10.3-1">When several checks fail, the AS can return the error for any of them, except where another rule of this document or the applicable specifications require an order, and as follows:<a href="#section-10.3-1" class="pilcrow">¶</a></p>
+<p id="section-10.3-1">When several checks fail, the AS can return the error for any of them, except as follows or where the applicable specifications require an order:<a href="#section-10.3-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-10.3-2.1">
-            <p id="section-10.3-2.1.1">When a temporary failure prevents a required check from completing, the AS returns a server error (<span><a href="#actor-profile-error-responses" class="internal xref">Token Endpoint Errors</a> (<a href="#actor-profile-error-responses" class="auto internal xref">Section 10</a>)</span>) even where another exception would apply, unless it has established that client authentication failed, in which case it returns the client-authentication error.<a href="#section-10.3-2.1.1" class="pilcrow">¶</a></p>
+            <p id="section-10.3-2.1.1">When a client assertion that is also the <code>actor_token</code> fails client authentication, the AS returns <code>invalid_client</code> (<span><a href="#jwt-client-assertion-as-actor-token" class="internal xref">JWT Client Assertion</a> (<a href="#jwt-client-assertion-as-actor-token" class="auto internal xref">Section 6.2.1</a>)</span>).<a href="#section-10.3-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-10.3-2.2">
-            <p id="section-10.3-2.2.1">On the <code>refresh_token</code> grant, an <code>invalid_grant</code> error for the refresh token takes precedence over an error establishing the output key.<a href="#section-10.3-2.2.1" class="pilcrow">¶</a></p>
+            <p id="section-10.3-2.2.1">When a temporary failure prevents a required check from completing, the AS returns a server error (<span><a href="#actor-profile-error-responses" class="internal xref">Token Endpoint Errors</a> (<a href="#actor-profile-error-responses" class="auto internal xref">Section 10</a>)</span>) even where another exception would apply, unless it has established that client authentication failed, in which case it returns the client-authentication error.<a href="#section-10.3-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-10.3-2.3">
+            <p id="section-10.3-2.3.1">On the <code>refresh_token</code> grant, an <code>invalid_grant</code> error for the refresh token takes precedence over an error establishing the output key.<a href="#section-10.3-2.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>

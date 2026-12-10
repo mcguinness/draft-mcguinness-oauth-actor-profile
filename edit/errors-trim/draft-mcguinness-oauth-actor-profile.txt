@@ -1653,8 +1653,12 @@ Table of Contents
 10.3.  Multiple Failures
 
    When several checks fail, the AS can return the error for any of
-   them, except where another rule of this document or the applicable
-   specifications require an order, and as follows:
+   them, except as follows or where the applicable specifications
+   require an order:
+
+   *  When a client assertion that is also the actor_token fails client
+      authentication, the AS returns invalid_client (JWT Client
+      Assertion (Section 6.2.1)).
 
    *  When a temporary failure prevents a required check from
       completing, the AS returns a server error (Token Endpoint Errors
