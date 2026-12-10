@@ -580,7 +580,7 @@ The grant profile's client-binding rules also apply.  Naming a client as a redee
 
 An assertion is self-issued when trusted issuer and namespace information establishes that its `iss` identifies the same entity as its outermost (`act.iss`, `act.sub`); `iss` equal to `act.iss`, or string equality of `iss` and `act.sub`, is not enough.  The AS MUST reject a self-issued assertion with `invalid_grant` unless both of the following hold:
 
-*  a specification that the AS implements expressly enables self-issued grants and defines their trust boundaries; and
+*  a specification that the AS implements expressly enables self-issued grants, and the assertion falls within the trust boundaries that the specification defines; and
 *  an independent delegation basis other than the assertion establishes that the outermost actor may act for `sub`.
 
 An assertion is pre-chained when its actor object contains a nested `act`, or when an omission marking that the AS recognizes shows that prior actors were omitted.  An AS that does not accept pre-chained assertions MUST reject one with `invalid_grant`.
