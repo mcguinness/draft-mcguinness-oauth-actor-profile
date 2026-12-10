@@ -1176,7 +1176,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Added Omitting Prior Actors: chains stay complete by default, and a profile or trust agreement can permit omitting inner actors, never the outermost actor or `act`.
 * Consolidated processing: one table for the issued `act`, one presenter-transition table, Common Issuance Rules, one resource server procedure, and a four-step Token Exchange procedure.
 * Cited ID-JAG -06 and, as a normative reference, the JWT-DPoP grant draft for `jwt-dpop` redemption and its errors.
-* Rejected rebind of a bound assertion grant and of a refresh token issued by another AS, confirmed the actor's authorization on every rebind, bound a directly redeemed unbound grant's output only to the outermost actor's key, and prevented bearer fallback when the recipient cannot validate the token's confirmation method.
+* Rejected any refresh token issued by another AS as a Token Exchange input and prohibited rebind of DPoP- or mTLS-bound assertion grants, confirmed the actor's authorization on every rebind, limited output binding on direct redemption of an unbound grant to the outermost actor's key, and prevented bearer fallback when the recipient cannot validate the token's confirmation method.
 * Added requester checks on JWT access token and Transaction Token `subject_token`s and an accepted `aud` on a JWT access token `actor_token`, and classified self-issued grants from trusted issuer and namespace information.
 * Defined when profile conformance is required, required `act` on an authorization code token issued under an independent delegation basis, and stated resource server actor authorization as one conditional requirement.
 * Pinned error precedence and `invalid_target` for an unmet `actor_profile_required`, and consumed a grant's (`iss`, `jti`) only when a token is issued.
@@ -1187,7 +1187,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 
 * Restructured the text so that each rule has one home and dependencies are cited rather than restated, with tables for claim roles, token types, and error mappings and one processing algorithm for Token Exchange inputs, and removed the Conformance section.
 * Revised the Introduction to state what Token Exchange leaves open and the ID-JAG extension point this profile fills, and added hop and visible-hop terminology.
-* Reworked presenter transitions into bearer continuation and rebind, rejected delegated requests that fit neither, issued without `act` for requests that are not delegated, and kept a refresh token's recorded chain on Token Exchange and on the `refresh_token` grant.
+* Reworked continuation and rebind, rejected delegated requests that fit neither, issued without `act` for requests that are not delegated, and kept a refresh token's recorded chain on Token Exchange and on the `refresh_token` grant.
 * Kept nested `act` informational for access control, per {{Section 4.1 of RFC8693}}.
 * Tied grant replay protection to an enforced grant-level sender constraint and the (`iss`, `jti`) pair, and required `jti` in assertion grants.
 * Aligned error codes with {{Section 2.2.2 of RFC8693}} and {{Section 3.1 of RFC7523}}, with `actor_unauthorized` for actor-policy denials.
