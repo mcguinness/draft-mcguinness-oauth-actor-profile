@@ -1138,6 +1138,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Limited rebind of a sender-constrained JWT access token without proof of its binding to the resource servers in its `aud` and the clients authorized to exchange tokens for them.
 * Limited a delegated token's authority to what the outermost actor may exercise for the subject.
 * Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, and separated issuer authority from local actor policy.
+* Accepted self-issued assertion grants only under a specification that enables them, with an independent delegation basis.
 * Limited the profile's `jti` requirement for incoming assertions and its replay restriction to delegated uses.
 * Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.
 * Required the resource server to authorize the subject and outermost actor for delegated access, left ordinary scope and subject denials to the resource's existing rules, and let it conceal an actor denial as a subject denial.
