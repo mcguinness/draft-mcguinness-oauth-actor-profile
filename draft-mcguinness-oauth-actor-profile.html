@@ -3484,88 +3484,52 @@ Cache-Control: no-store
           <p id="appendix-D-5.3.1">Cited ID-JAG -06 and, as a normative reference, the JWT-DPoP grant draft for <code>jwt-dpop</code> redemption and its errors.<a href="#appendix-D-5.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-5.4">
-          <p id="appendix-D-5.4.1">Rejected rebind of a DPoP- or mTLS-bound assertion grant and refresh tokens issued by another AS.<a href="#appendix-D-5.4.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-5.4.1">Rejected any refresh token issued by another AS as a Token Exchange input and prohibited rebind of DPoP- or mTLS-bound assertion grants, confirmed the actor's authorization on every rebind, limited output binding on direct redemption of an unbound grant to the outermost actor's key, and prevented bearer fallback when the recipient cannot validate the token's confirmation method.<a href="#appendix-D-5.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-5.5">
-          <p id="appendix-D-5.5.1">Every rebind confirms the actor's authorization; one that names the current outermost actor keeps the chain unchanged.<a href="#appendix-D-5.5.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-5.5.1">Added requester checks on JWT access token and Transaction Token <code>subject_token</code>s and an accepted <code>aud</code> on a JWT access token <code>actor_token</code>, and classified self-issued grants from trusted issuer and namespace information.<a href="#appendix-D-5.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-5.6">
-          <p id="appendix-D-5.6.1">Made <code>sub_profile</code> optional, with policy rejection limited to the subject and outermost actor.<a href="#appendix-D-5.6.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-5.6.1">Defined when profile conformance is required, required <code>act</code> on an authorization code token issued under an independent delegation basis, and stated resource server actor authorization as one conditional requirement.<a href="#appendix-D-5.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-5.7">
-          <p id="appendix-D-5.7.1">Strengthened the TTS scope rule and the ban on inferring delegation from the requesting client.<a href="#appendix-D-5.7.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-5.7.1">Pinned error precedence and <code>invalid_target</code> for an unmet <code>actor_profile_required</code>, and consumed a grant's (<code>iss</code>, <code>jti</code>) only when a token is issued.<a href="#appendix-D-5.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-5.8">
-          <p id="appendix-D-5.8.1">Added requester checks on JWT access token and Transaction Token <code>subject_token</code>s, <code>may_act</code> rejection when the client must become the actor, and rules binding a directly redeemed unbound grant's output only to the outermost actor's key, with no bearer fallback when binding is requested or required.<a href="#appendix-D-5.8.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-5.8.1">Made <code>sub_profile</code> optional, and added companion-profile extension points for token types and sources of a new actor.<a href="#appendix-D-5.8.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-5.9">
-          <p id="appendix-D-5.9.1">Defined when profile conformance is required, and stated resource server actor authorization as one conditional requirement.<a href="#appendix-D-5.9.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-D-5.10">
-          <p id="appendix-D-5.10.1">Prevented bearer fallback when the recipient cannot validate the token's confirmation method, required introspection responses to carry a sender-constrained token's <code>cnf</code>, and allowed a bearer output on bound continuation only where local policy and the rules for that exchange permit it.<a href="#appendix-D-5.10.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-D-5.11">
-          <p id="appendix-D-5.11.1">Required <code>act</code> on an authorization code token issued under an independent delegation basis, and pointed <code>act</code> extension member naming to the JWT claim-name rules.<a href="#appendix-D-5.11.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-D-5.12">
-          <p id="appendix-D-5.12.1">Required an accepted <code>aud</code> on a JWT access token <code>actor_token</code>, the registering AS as <code>act.iss</code> on the <code>may_act</code> path, Identifier Reconciliation of a TTS's <code>req_wl</code> with the new actor, and top-level <code>cnf</code> for a sender-constrained Transaction Token; classified self-issued grants from trusted issuer and namespace information; applied the matching row's delegation check on direct redemption; and allowed the bearer-to-bound upgrade on any presenter rebind.<a href="#appendix-D-5.12.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-D-5.13">
-          <p id="appendix-D-5.13.1">Pinned error precedence and <code>invalid_target</code> for an unmet <code>actor_profile_required</code>; a grant's (<code>iss</code>, <code>jti</code>) is consumed only when a token is issued.<a href="#appendix-D-5.13.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-D-5.14">
-          <p id="appendix-D-5.14.1">Added companion-profile extension points for token types and sources of a new actor.<a href="#appendix-D-5.14.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-D-5.15">
-          <p id="appendix-D-5.15.1">Removed migration and token-lifetime guidance, made other operational and most privacy guidance descriptive, moved the full examples to the repository, and added concise cross-domain and service-to-service examples; the Introduction opens with the travel-booking token table.<a href="#appendix-D-5.15.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-5.9.1">Removed migration and token-lifetime guidance, made other operational and most privacy guidance descriptive, moved the full examples to the repository, and added concise examples.<a href="#appendix-D-5.9.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-D-6">-01<a href="#appendix-D-6" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-D-7.1">
-          <p id="appendix-D-7.1.1">Restructured and tightened the text: each rule has one home, dependencies are cited rather than restated, tables cover claim roles, token types, and error mappings, Token Exchange inputs share one processing algorithm, and Security Considerations point to the rules they rely on.  Removed the Conformance section, which restated those rules.<a href="#appendix-D-7.1.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-7.1.1">Restructured the text so that each rule has one home and dependencies are cited rather than restated, with tables for claim roles, token types, and error mappings and one processing algorithm for Token Exchange inputs, and removed the Conformance section.<a href="#appendix-D-7.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-7.2">
-          <p id="appendix-D-7.2.1">Revised the Introduction to state what Token Exchange leaves open and the ID-JAG extension point this profile fills.<a href="#appendix-D-7.2.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-7.2.1">Revised the Introduction to state what Token Exchange leaves open and the ID-JAG extension point this profile fills, and added hop and visible-hop terminology.<a href="#appendix-D-7.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-7.3">
-          <p id="appendix-D-7.3.1">Added hop and visible-hop terminology; only an introspection server filters the visible <code>act</code> chain.<a href="#appendix-D-7.3.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-7.3.1">Reworked continuation and rebind, rejected delegated requests that fit neither, issued without <code>act</code> for requests that are not delegated, and kept a refresh token's recorded chain on Token Exchange and on the <code>refresh_token</code> grant.<a href="#appendix-D-7.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-7.4">
-          <p id="appendix-D-7.4.1">Required <code>client_id</code> in JWT access tokens, per <span>[<a href="#RFC9068" class="cite xref">RFC9068</a>]</span>, and limited the JWT access token structure to JWT access token output.<a href="#appendix-D-7.4.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-7.4.1">Kept nested <code>act</code> informational for access control, per <span><a href="https://rfc-editor.org/rfc/rfc8693#section-4.1" class="relref">Section 4.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>.<a href="#appendix-D-7.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-7.5">
-          <p id="appendix-D-7.5.1">Reworked presenter transitions: bearer continuation by the authenticated outermost actor, rebind by a direct presenter credential or the <code>may_act</code> client, rejection of delegated requests that fit neither mode, a new Token Exchange actor only from an <code>actor_token</code> or the <code>may_act</code> path, issuance without <code>act</code> for requests that are not delegated, a refresh token's recorded <code>act</code> chain kept on Token Exchange and on the <code>refresh_token</code> grant, every requested audience and resource issued or <code>invalid_target</code> returned, and new-presenter proof only for sender-constrained output.<a href="#appendix-D-7.5.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-7.5.1">Tied grant replay protection to an enforced grant-level sender constraint and the (<code>iss</code>, <code>jti</code>) pair, and required <code>jti</code> in assertion grants.<a href="#appendix-D-7.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-7.6">
-          <p id="appendix-D-7.6.1">Kept nested <code>act</code> informational for access control, per <span><a href="https://rfc-editor.org/rfc/rfc8693#section-4.1" class="relref">Section 4.1</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>: inner actors are prior-actor context only.<a href="#appendix-D-7.6.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-7.6.1">Aligned error codes with <span><a href="https://rfc-editor.org/rfc/rfc8693#section-2.2.2" class="relref">Section 2.2.2</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> and <span><a href="https://rfc-editor.org/rfc/rfc7523#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC7523" class="cite xref">RFC7523</a>]</span>, with <code>actor_unauthorized</code> for actor-policy denials.<a href="#appendix-D-7.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-7.7">
-          <p id="appendix-D-7.7.1">Rebind now supersedes a sender-constrained assertion grant's binding and makes the grant single-use; grant replay protection depends on an enforced grant-level sender constraint and the (<code>iss</code>, <code>jti</code>) pair.<a href="#appendix-D-7.7.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-7.7.1">Set an ID-JAG's <code>aud</code> to the Resource Authorization Server's issuer identifier, capped the scope issued from an assertion-grant <code>subject_token</code>, and required an ID Token's <code>aud</code> to match the authenticated client.<a href="#appendix-D-7.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-7.8">
-          <p id="appendix-D-7.8.1">Aligned error codes with <span><a href="https://rfc-editor.org/rfc/rfc8693#section-2.2.2" class="relref">Section 2.2.2</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> and <span><a href="https://rfc-editor.org/rfc/rfc7523#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC7523" class="cite xref">RFC7523</a>]</span>: <code>invalid_request</code> on Token Exchange, <code>invalid_grant</code> on JWT bearer grants, and <code>actor_unauthorized</code> for actor-policy denials, with explicit error precedence.<a href="#appendix-D-7.8.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-7.8.1">Required resource servers to identify the outermost actor by its (<code>act.iss</code>, <code>act.sub</code>) pair, to require <code>iss</code> on every visible actor object when conformance is required, and to enforce the depth limit.<a href="#appendix-D-7.8.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-7.9">
-          <p id="appendix-D-7.9.1">Set an ID-JAG's <code>aud</code> to the Resource Authorization Server's issuer identifier, capped the scope issued from an assertion-grant or Transaction Token <code>subject_token</code>, required <code>jti</code> in assertion grants, and required an ID Token's <code>aud</code> to match the authenticated client.<a href="#appendix-D-7.9.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-D-7.10">
-          <p id="appendix-D-7.10.1">Aligned Transaction Token rules with the Transaction Tokens draft: <code>act</code> only for delegation, <code>sub</code> unchanged on replacement, scope within the <code>subject_token</code>'s authority, and presenter proof and rejection per the deployment profile.<a href="#appendix-D-7.10.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-D-7.11">
-          <p id="appendix-D-7.11.1">Used <code>may_act.iss</code> as the identifier context when present, and preserved inherited actor objects, their extension and confirmation members, and unrecognized <code>sub_profile</code> values unchanged.<a href="#appendix-D-7.11.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-D-7.12">
-          <p id="appendix-D-7.12.1">Resource servers validate mTLS-bound tokens, require <code>iss</code> on every visible actor object when conformance is required, identify the outermost actor by its (<code>act.iss</code>, <code>act.sub</code>) pair, treat a missing <code>act</code> in introspection as an error only when delegation is indicated, and enforce the depth limit.<a href="#appendix-D-7.12.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-D-7.13">
-          <p id="appendix-D-7.13.1">Clarified actor-token classification and validation for standalone JWT client assertions, JWT access tokens, and WIMSE workload credentials, including each type's <code>act.iss</code> and a client check for a bearer JWT access token.<a href="#appendix-D-7.13.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-D-7.14">
-          <p id="appendix-D-7.14.1">Tightened the metadata triggers and added the ID-JAG token type to <code>requested_token_types_supported</code>.<a href="#appendix-D-7.14.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-D-7.15">
-          <p id="appendix-D-7.15.1">Removed BCP 14 keywords from guidance no other party can observe, made RFC 6749, RFC 7800, OpenID Connect Core, and ID-JAG normative, corrected citations, and aligned the examples on one travel scenario.<a href="#appendix-D-7.15.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-7.9.1">Removed BCP 14 keywords from guidance no other party can observe, made <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>, <span>[<a href="#RFC7800" class="cite xref">RFC7800</a>]</span>, <span>[<a href="#OpenID.Core" class="cite xref">OpenID.Core</a>]</span>, and <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> normative, and aligned the examples on one travel scenario.<a href="#appendix-D-7.9.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-D-8">-00<a href="#appendix-D-8" class="pilcrow">¶</a></p>
