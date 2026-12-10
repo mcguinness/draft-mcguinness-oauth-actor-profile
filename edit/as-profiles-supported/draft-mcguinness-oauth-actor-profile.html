@@ -2559,27 +2559,9 @@ The AS determines the output binding under <span><a href="#delegated-pop-validat
 </dd>
           <dd class="break"></dd>
 <dt id="section-11.1-1.3">
-<code>actor_profile_token_exchange</code>:</dt>
-          <dd style="margin-left: 1.5em" id="section-11.1-1.4">
-            <p id="section-11.1-1.4.1"><span class="bcp14">OPTIONAL</span>.  A JSON object that advertises the Token Exchange inputs and outputs that the AS accepts in requests to which this profile can apply.  When the parameter is absent, the AS makes no claim about Token Exchange support under this profile.  Its members are <span class="bcp14">OPTIONAL</span> JSON arrays of token type URIs.  An omitted member makes no claim about the values that the AS accepts for its parameter, and an empty array advertises that the AS accepts none.  The members are:<a href="#section-11.1-1.4.1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-11.1-1.4.2.1">
-                <p id="section-11.1-1.4.2.1.1"><code>subject_token_types_supported</code>: values of <code>subject_token_type</code>.  This document uses <code>urn:ietf:params:oauth:token-type:jwt</code>, <code>urn:ietf:params:oauth:token-type:id-jag</code>, <code>urn:ietf:params:oauth:token-type:access_token</code>, <code>urn:ietf:params:oauth:token-type:id_token</code>, and <code>urn:ietf:params:oauth:token-type:refresh_token</code>.<a href="#section-11.1-1.4.2.1.1" class="pilcrow">¶</a></p>
-</li>
-              <li class="normal" id="section-11.1-1.4.2.2">
-                <p id="section-11.1-1.4.2.2.1"><code>actor_token_types_supported</code>: values of <code>actor_token_type</code>.  This document uses <code>urn:ietf:params:oauth:token-type:jwt</code> and <code>urn:ietf:params:oauth:token-type:access_token</code>.<a href="#section-11.1-1.4.2.2.1" class="pilcrow">¶</a></p>
-</li>
-              <li class="normal" id="section-11.1-1.4.2.3">
-                <p id="section-11.1-1.4.2.3.1"><code>requested_token_types_supported</code>: values of <code>requested_token_type</code>.  This document uses <code>urn:ietf:params:oauth:token-type:access_token</code>, <code>urn:ietf:params:oauth:token-type:jwt</code>, and <code>urn:ietf:params:oauth:token-type:id-jag</code>.<a href="#section-11.1-1.4.2.3.1" class="pilcrow">¶</a></p>
-</li>
-            </ul>
-<p id="section-11.1-1.4.3">Companion profiles can add values (<span><a href="#companion-profile-extensibility" class="internal xref">Extension Points</a> (<a href="#companion-profile-extensibility" class="auto internal xref">Section 12</a>)</span>).<a href="#section-11.1-1.4.3" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-11.1-1.5">
 <code>actor_profiles_supported</code>:</dt>
-          <dd style="margin-left: 1.5em" id="section-11.1-1.6">
-            <p id="section-11.1-1.6.1"><span class="bcp14">OPTIONAL</span>.  An AS metadata (<span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>) JSON array of the profile identifier URIs (<span><a href="#protected-resource-metadata" class="internal xref">Protected Resource Metadata</a> (<a href="#protected-resource-metadata" class="auto internal xref">Section 11.2</a>)</span>) whose profiles the AS can satisfy in the delegated tokens that it issues, under the conditions that each profile defines.  The array includes any identifier that another listed identifier satisfies, so that a client can compare it with a resource's <code>actor_profiles_required</code> without recognizing each identifier.  An omitted parameter makes no claim about support.<a href="#section-11.1-1.6.1" class="pilcrow">¶</a></p>
+          <dd style="margin-left: 1.5em" id="section-11.1-1.4">
+            <p id="section-11.1-1.4.1"><span class="bcp14">OPTIONAL</span>.  An AS metadata (<span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>) JSON array of the profile identifier URIs (<span><a href="#protected-resource-metadata" class="internal xref">Protected Resource Metadata</a> (<a href="#protected-resource-metadata" class="auto internal xref">Section 11.2</a>)</span>) whose profiles the AS can satisfy in the delegated tokens that it issues, under the conditions that each profile defines.  The array includes any identifier that another listed identifier satisfies, so that a client can compare it with a resource's <code>actor_profiles_required</code> without recognizing each identifier.  An omitted parameter makes no claim about support.<a href="#section-11.1-1.4.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
@@ -2793,33 +2775,19 @@ The AS determines the output binding under <span><a href="#delegated-pop-validat
         <h3 id="name-oauth-authorization-server-">
 <a href="#section-15.2" class="section-number selfRef">15.2. </a><a href="#name-oauth-authorization-server-" class="section-name selfRef">OAuth Authorization Server Metadata Registry</a>
         </h3>
-<p id="section-15.2-1">IANA is requested to register the following values in the "OAuth Authorization Server Metadata" registry (<span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>):<a href="#section-15.2-1" class="pilcrow">¶</a></p>
+<p id="section-15.2-1">IANA is requested to register the following value in the "OAuth Authorization Server Metadata" registry (<span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>):<a href="#section-15.2-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-15.2-2.1">
-            <p id="section-15.2-2.1.1">Metadata Name: <code>actor_profile_token_exchange</code><a href="#section-15.2-2.1.1" class="pilcrow">¶</a></p>
+            <p id="section-15.2-2.1.1">Metadata Name: <code>actor_profiles_supported</code><a href="#section-15.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-15.2-2.2">
-            <p id="section-15.2-2.2.1">Metadata Description: JSON object advertising the Token Exchange inputs and outputs that the AS accepts in requests to which this profile can apply<a href="#section-15.2-2.2.1" class="pilcrow">¶</a></p>
+            <p id="section-15.2-2.2.1">Metadata Description: JSON array of profile identifier URIs whose profiles the AS can satisfy in the delegated tokens that it issues<a href="#section-15.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-15.2-2.3">
             <p id="section-15.2-2.3.1">Change Controller: IETF<a href="#section-15.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-15.2-2.4">
             <p id="section-15.2-2.4.1">Reference: <span><a href="#authorization-server-metadata" class="internal xref">Authorization Server Metadata</a> (<a href="#authorization-server-metadata" class="auto internal xref">Section 11.1</a>)</span> of this document<a href="#section-15.2-2.4.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
-<ul class="normal">
-<li class="normal" id="section-15.2-3.1">
-            <p id="section-15.2-3.1.1">Metadata Name: <code>actor_profiles_supported</code><a href="#section-15.2-3.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-15.2-3.2">
-            <p id="section-15.2-3.2.1">Metadata Description: JSON array of profile identifier URIs whose profiles the AS can satisfy in the delegated tokens that it issues<a href="#section-15.2-3.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-15.2-3.3">
-            <p id="section-15.2-3.3.1">Change Controller: IETF<a href="#section-15.2-3.3.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-15.2-3.4">
-            <p id="section-15.2-3.4.1">Reference: <span><a href="#authorization-server-metadata" class="internal xref">Authorization Server Metadata</a> (<a href="#authorization-server-metadata" class="auto internal xref">Section 11.1</a>)</span> of this document<a href="#section-15.2-3.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
@@ -3417,7 +3385,7 @@ Cache-Control: no-store
           <p id="appendix-D-3.1.1">Narrowed the base to actor representation, chain propagation, presenter binding, and resource server validation, and left multi-target Token Exchange requests to the underlying specifications.<a href="#appendix-D-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.2">
-          <p id="appendix-D-3.2.1">Removed the Transaction Token and TTS rules, workload credentials, <code>sub_profile</code>, and <code>entity_profiles_supported</code>, and updated the token-type values of <code>actor_profile_token_exchange</code> to match.<a href="#appendix-D-3.2.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.2.1">Removed the Transaction Token and TTS rules, workload credentials, <code>sub_profile</code>, and <code>entity_profiles_supported</code>.<a href="#appendix-D-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.3">
           <p id="appendix-D-3.3.1">Rewrote the processing as one issuance procedure for every grant, with each grant section defining only its inputs, and removed the deployment and capability-signaling guidance.<a href="#appendix-D-3.3.1" class="pilcrow">¶</a></p>
@@ -3462,7 +3430,7 @@ Cache-Control: no-store
           <p id="appendix-D-3.16.1">Gave more rejections an error code, kept error precedence only where it changes the client's remedy, and specified how client-authentication failures and temporary failures affect error selection.<a href="#appendix-D-3.16.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.17">
-          <p id="appendix-D-3.17.1">Replaced the <code>actor_profile_required</code> boolean with <code>actor_profiles_required</code>, an array of required profile identifiers, added <code>actor_profiles_supported</code> for the profiles an AS can satisfy, and registered <code>urn:ietf:params:oauth:actor-profile:base</code> for this profile.<a href="#appendix-D-3.17.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.17.1">Replaced the <code>actor_profile_required</code> boolean with <code>actor_profiles_required</code>, an array of required profile identifiers, replaced <code>actor_profile_token_exchange</code> with <code>actor_profiles_supported</code>, which lists the profiles an AS can satisfy, and registered <code>urn:ietf:params:oauth:actor-profile:base</code> for this profile.<a href="#appendix-D-3.17.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.18">
           <p id="appendix-D-3.18.1">Widened the companion extension points, and allowed copying an unrecognized claim into an issued token only under a defined propagation rule.<a href="#appendix-D-3.18.1" class="pilcrow">¶</a></p>

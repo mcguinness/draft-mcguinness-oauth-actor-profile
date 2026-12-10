@@ -1686,34 +1686,6 @@ Table of Contents
       urn:ietf:params:oauth:grant-type:jwt-dpop (Section 5.2 of
       [JWT-DPOP-GRANT]), or both.
 
-   actor_profile_token_exchange:  OPTIONAL.  A JSON object that
-      advertises the Token Exchange inputs and outputs that the AS
-      accepts in requests to which this profile can apply.  When the
-      parameter is absent, the AS makes no claim about Token Exchange
-      support under this profile.  Its members are OPTIONAL JSON arrays
-      of token type URIs.  An omitted member makes no claim about the
-      values that the AS accepts for its parameter, and an empty array
-      advertises that the AS accepts none.  The members are:
-
-      *  subject_token_types_supported: values of subject_token_type.
-         This document uses urn:ietf:params:oauth:token-type:jwt,
-         urn:ietf:params:oauth:token-type:id-jag,
-         urn:ietf:params:oauth:token-type:access_token,
-         urn:ietf:params:oauth:token-type:id_token, and
-         urn:ietf:params:oauth:token-type:refresh_token.
-
-      *  actor_token_types_supported: values of actor_token_type.  This
-         document uses urn:ietf:params:oauth:token-type:jwt and
-         urn:ietf:params:oauth:token-type:access_token.
-
-      *  requested_token_types_supported: values of
-         requested_token_type.  This document uses
-         urn:ietf:params:oauth:token-type:access_token,
-         urn:ietf:params:oauth:token-type:jwt, and
-         urn:ietf:params:oauth:token-type:id-jag.
-
-      Companion profiles can add values (Extension Points (Section 12)).
-
    actor_profiles_supported:  OPTIONAL.  An AS metadata ([RFC8414]) JSON
       array of the profile identifier URIs (Protected Resource Metadata
       (Section 11.2)) whose profiles the AS can satisfy in the delegated
@@ -1947,19 +1919,8 @@ Table of Contents
 
 15.2.  OAuth Authorization Server Metadata Registry
 
-   IANA is requested to register the following values in the "OAuth
+   IANA is requested to register the following value in the "OAuth
    Authorization Server Metadata" registry ([RFC8414]):
-
-   *  Metadata Name: actor_profile_token_exchange
-
-   *  Metadata Description: JSON object advertising the Token Exchange
-      inputs and outputs that the AS accepts in requests to which this
-      profile can apply
-
-   *  Change Controller: IETF
-
-   *  Reference: Authorization Server Metadata (Section 11.1) of this
-      document
 
    *  Metadata Name: actor_profiles_supported
 
@@ -2474,8 +2435,7 @@ Document History
       target Token Exchange requests to the underlying specifications.
 
    *  Removed the Transaction Token and TTS rules, workload credentials,
-      sub_profile, and entity_profiles_supported, and updated the token-
-      type values of actor_profile_token_exchange to match.
+      sub_profile, and entity_profiles_supported.
 
    *  Rewrote the processing as one issuance procedure for every grant,
       with each grant section defining only its inputs, and removed the
@@ -2531,9 +2491,10 @@ Document History
 
    *  Replaced the actor_profile_required boolean with
       actor_profiles_required, an array of required profile identifiers,
-      added actor_profiles_supported for the profiles an AS can satisfy,
-      and registered urn:ietf:params:oauth:actor-profile:base for this
-      profile.
+      replaced actor_profile_token_exchange with
+      actor_profiles_supported, which lists the profiles an AS can
+      satisfy, and registered urn:ietf:params:oauth:actor-profile:base
+      for this profile.
 
    *  Widened the companion extension points, and allowed copying an
       unrecognized claim into an issued token only under a defined
