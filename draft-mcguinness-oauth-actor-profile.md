@@ -590,7 +590,7 @@ An assertion is self-issued when trusted issuer and namespace information establ
 *  a specification that the AS implements expressly enables self-issued grants, and the assertion falls within the trust boundaries that the specification defines; and
 *  an independent delegation basis other than the assertion establishes that the outermost actor may act for `sub`.
 
-An assertion is pre-chained when its actor object contains a nested `act`, or when an omission marking that the AS recognizes shows that prior actors were omitted.  An AS that does not accept pre-chained assertions MUST reject one with `invalid_grant`.
+An AS that does not accept assertions with prior actors MUST reject one with `invalid_grant` when its actor object contains a nested `act` or when an omission marking that the AS recognizes shows that prior actors were omitted.
 
 ## Binding {#grant-binding}
 
