@@ -633,9 +633,10 @@ Table of Contents
    *  Token Exchange presenter continuation (Presenter Transitions
       (Section 6.4));
 
-   *  direct redemption of a JWT assertion grant that carries act;
+   *  direct redemption of a JWT assertion grant that carries act
+      (Delegation in the Assertion (Section 7.2));
 
-   *  the refresh_token grant; and
+   *  the refresh_token grant (Refresh Token Grant (Section 8.2)); and
 
    *  a grant type whose companion profile says so.
 
