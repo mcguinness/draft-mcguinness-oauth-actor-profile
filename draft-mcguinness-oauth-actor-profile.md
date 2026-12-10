@@ -470,7 +470,7 @@ For an ID-JAG, the AS applies {{Section 4.4.1 of ID-JAG}}.  If the AS rejects th
 
 ### JWT Access Token {#jwt-access-token-as-subject-token}
 
-A JWT access token uses `subject_token_type=urn:ietf:params:oauth:token-type:access_token`.  The AS MUST reject the request with `invalid_request` if the token lacks `sub` or if no value of `aud` identifies an audience that local policy permits the requester to use in a `subject_token` from the token's issuer.  [Validating an Inbound Chain](#validate-inbound-chain) gives the issuer-trust check for any chain that the token carries.
+A JWT access token uses `subject_token_type=urn:ietf:params:oauth:token-type:access_token`.  The AS MUST reject the request with `invalid_request` if the token lacks `sub` or if no value of `aud` identifies an audience that local policy permits the requester to use in a `subject_token` from the token's issuer.  On a rebind that supersedes the token's top-level binding without proof of possession of it ([Presenter Transitions](#token-exchange-presenter-model)), the AS MUST NOT treat an audience as one that the requester may use unless trusted configuration establishes that the authenticated requester is the resource server that the audience identifies or is authorized to exchange that issuer's tokens for that resource server.  If client authentication is missing or fails on such a request, the AS MUST reject it with `invalid_client` ({{Section 5.2 of RFC6749}}).  [Validating an Inbound Chain](#validate-inbound-chain) gives the issuer-trust check for any chain that the token carries.
 
 ### ID Token {#id-tokens}
 
@@ -818,7 +818,7 @@ Trust to translate `sub` into another namespace is separate from trust to sign t
 
 When a client that is not the actor redeems an unbound JWT assertion grant as its named redeemer ([Delegation in the Assertion](#grant-delegation)), that client holds any bearer token that it receives, even though the token names the grant's actor as presenter.
 
-Rebind of a JWT access token needs no proof from the prior presenter, so a requester holding a leaked bound token can rebind it to an actor that the requester establishes and that is authorized for the subject.  The requester check on a JWT access token `subject_token` ([JWT Access Token](#jwt-access-token-as-subject-token)) limits this to requesters that local policy permits to exchange such tokens, but does not show that the prior presenter agreed to the handoff.
+Rebind of a JWT access token needs no proof from the prior presenter, so a requester holding a leaked bound token can rebind it to an actor that the requester establishes and that is authorized for the subject.  The requester check on a JWT access token `subject_token` ([JWT Access Token](#jwt-access-token-as-subject-token)) limits this to the resource servers that the token's `aud` identifies and the clients that trusted configuration authorizes to exchange tokens for them, but does not show that the prior presenter agreed to the handoff.
 
 On the `refresh_token` grant, a refreshed access token can be a bearer token when binding is not required and the request carries no proof of the recorded outermost actor's key ([Binding by Proposed Key](#output-binding-rules), [Refresh Token Grant](#refresh-token-grant)).
 
