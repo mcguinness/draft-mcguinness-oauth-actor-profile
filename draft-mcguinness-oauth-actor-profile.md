@@ -678,7 +678,7 @@ The AS MUST return `"chain_complete": false` when it filters actors or knows tha
 
 A `chain_complete` value of `false` leaves the subject and the outermost actor available for authorization.  If an active introspection response omits `act`, the RS MUST reject the token with HTTP 401 and `invalid_token` when either the response contains `chain_complete` or trusted token-specific context establishes that the token was issued as delegated.
 
-An introspecting RS MUST process the response as [Validating a Delegated Request](#validating-delegated-requests) specifies, except that an active response from the trusted introspection endpoint for this RS's query ({{Sections 2.2 and 4 of RFC7662}}) takes the place of step 1's validation of the token under {{Section 4 of RFC9068}} and {{RFC7519}}.
+An introspecting RS MUST process the response as [Validating a Delegated Request](#validating-delegated-requests) specifies.  An active response from the trusted introspection endpoint for this RS's query ({{Sections 2.2 and 4 of RFC7662}}) takes the place only of step 1's validation of the token under {{Section 4 of RFC9068}} and {{RFC7519}}; the rest of step 1, including binding validation, and steps 2 to 4 still apply.
 
 # Token Endpoint Errors {#actor-profile-error-responses}
 
