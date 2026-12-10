@@ -498,9 +498,7 @@ For every `actor_token` type, including one that a companion profile defines, th
 
 *  the `actor_token` carries `act`;
 *  the `subject_token` carries a chain, local policy requires the new actor to identify the same entity as the inbound outermost actor, and [Identifier Reconciliation](#identifier-reconciliation) does not establish it; or
-*  the credential's issuer scopes `sub` by tenant, and no validated tenant context identifies the issuer's tenant namespace in which `sub` is unique.
-
-[Identifying the Actor](#identifying-actor) gives the pair for a tenant-scoped `sub`.
+*  the credential's issuer scopes `sub` by tenant, and no validated tenant context identifies the issuer's tenant namespace in which `sub` is unique ([Identifying the Actor](#identifying-actor)).
 
 When several actors share one client registration, each actor SHOULD present an actor credential that names it, such as a JWT access token issued to it and bound to its key, so that each has a distinct (`act.iss`, `act.sub`).  A JWT client assertion names only the shared client.
 
