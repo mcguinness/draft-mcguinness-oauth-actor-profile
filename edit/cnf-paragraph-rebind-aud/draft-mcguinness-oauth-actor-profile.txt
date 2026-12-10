@@ -1042,11 +1042,11 @@ Table of Contents
    proof of possession of it (Presenter Transitions (Section 6.4)), the
    AS MUST reject the request with invalid_client if client
    authentication is missing or fails (Section 5.2 of [RFC6749]).  After
-   client authentication succeeds on such a rebind, an audience is one
-   that the requester may use in the following check only when trusted
-   configuration establishes that the requester is the resource server
-   that the audience identifies or is authorized to exchange tokens from
-   the token's issuer for that resource server.
+   client authentication succeeds on such a rebind, an audience
+   qualifies for the check below only when trusted configuration
+   establishes that the requester is the resource server that the
+   audience identifies or is authorized to exchange tokens from the
+   token's issuer for that resource server.
 
    For every JWT access token subject_token, the AS MUST reject the
    request with invalid_request if the token lacks sub or if no value of
