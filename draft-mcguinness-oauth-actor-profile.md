@@ -783,6 +783,7 @@ The following table gives the items for each kind of extension:
 | Actor-key method | The requests to which it applies, and how the issuer establishes the key as the actor's |
 | Top-level claim | Whether an issuer carries it unchanged, recomputes it, or omits it when issuing from an input that carries it; and how recipients process a token or introspection response without it |
 | Data aligned to the visible chain | The alignment, and the behavior when coverage is partial or when filtering or omission hides part of the chain |
+| Profile identifier for `actor_profiles_required` | Its URI; what a delegated token or introspection response must carry to satisfy it, including whether that includes conformance to this profile; and any other identifiers that it satisfies |
 {: title="Companion Profile Obligations"}
 
 A companion profile MUST preserve the meanings of `sub`, the (`act.iss`, `act.sub`) pair, the order of the nested chain, and the top-level `cnf` claim.  It MUST NOT treat `act.iss`, nested `act` objects, or `cnf` as independently trusted evidence about prior hops.
