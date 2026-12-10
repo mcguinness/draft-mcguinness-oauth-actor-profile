@@ -282,7 +282,7 @@ An issuer that omits actors:
 *  MUST NOT omit the outermost actor object or the `act` claim; and
 *  MUST mark the omission in the issued token as the permitting profile or trust agreement defines.
 
-That profile or agreement also defines how introspection responses report the omission and how recipients process an incomplete chain.
+The permitting profile or agreement also defines how recipients process a chain marked incomplete.
 
 [[ Note to the working group: Should this profile define a top-level JWT claim, `chain_complete`, that an issuer can set to `true` when it has established that the token contains the complete delegation chain?  The claim would take only the value `true`, and its absence would make no assertion.  Separately, should an issuer be permitted to omit prior actors without a marking recipients can detect?  The current rules require a marking at issuance and `chain_complete: false` in an introspection response when the AS filters actors or knows the chain omits actors. ]]
 
@@ -772,13 +772,13 @@ The following is an example of Protected Resource Metadata for a resource that r
 
 # Extension Points {#companion-profile-extensibility}
 
-For each input type that it defines, including a `subject_token` type, an `actor_token` type, and a grant type, a companion profile MUST specify:
+A companion profile MUST specify the items in every applicable row of the table below for each extension that it defines, and the following for each input type that it defines, including a `subject_token` type, an `actor_token` type, and a grant type:
 
 *  how an issuer recognizes it unambiguously ({{Section 3.12 of RFC8725}}), including when other types share its token type URI;
 *  whether a proof of its binding also asks for a bound output; and
 *  its validation rules, including its issuer checks, proof requirements, and replay protection, each stated directly, by reference with any differences, or as not applicable.
 
-For each extension it defines, a companion profile MUST also specify the items in every applicable row of the following table:
+The following table gives the items for each kind of extension:
 
 | Extension | The companion profile specifies |
 |---|---|
