@@ -229,7 +229,7 @@ The (`act.iss`, `act.sub`) pair is the actor's canonical identifier.  An actor i
 An outermost actor identifies the subject in either of these cases:
 
 *  its pair exactly equals the token's (`iss`, `sub`); or
-*  [Identifier Reconciliation](#identifier-reconciliation), using any validated tenant context, establishes that the actor and the subject identify the same entity.
+*  [Identifier Reconciliation](#identifier-reconciliation) establishes that the actor and the subject identify the same entity.
 
 A token whose outermost actor identifies the subject cannot represent delegation.
 
@@ -237,7 +237,7 @@ A recipient MUST NOT infer delegation from `client_id`, `azp`, or other client i
 
 ## Identifier Reconciliation {#identifier-reconciliation}
 
-Two identifiers identify the same entity in either of these cases:
+Using any validated tenant context, two identifiers identify the same entity in either of these cases:
 
 *  they are equal, and trusted context establishes that the same authority assigned both in one namespace in which they are unique; or
 *  configured mapping rules establish that they identify the same entity.
@@ -356,7 +356,7 @@ When a request requires the client as actor, the AS MUST reject it with `actor_u
 The AS compares each newly established actor with the subject established by the input.  The actor identifies that subject in either of the following cases:
 
 *  its (`act.iss`, `act.sub`) equals the (`iss`, `sub`) of the input that establishes the subject, in a namespace in which that pair is unique; or
-*  [Identifier Reconciliation](#identifier-reconciliation), using any validated tenant context, establishes that the actor and the subject identify the same entity.
+*  [Identifier Reconciliation](#identifier-reconciliation) establishes that the actor and the subject identify the same entity.
 
 When a new actor identifies the subject, the AS MUST reject the request as an input-validation failure rather than issue a token with or without `act`.
 
