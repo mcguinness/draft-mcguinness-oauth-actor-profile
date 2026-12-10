@@ -395,7 +395,7 @@ The AS MUST reject the request ([Input Validation](#input-validation-errors)) if
 
 In a delegated token, the top-level `cnf` claim ({{RFC7800}}) identifies the outermost actor's key or certificate.  With DPoP or mTLS, `cnf.jkt` or `cnf.x5t#S256`, respectively, MUST identify it.  A recipient MUST NOT treat a token that carries a top-level `cnf` claim as a bearer token solely because the recipient does not support the confirmation method.
 
-A proof of possession shows that the requester holds a key, not whose key it is.  The AS MUST NOT bind a delegated token to a key or certificate that it has not established as the outermost actor's.  The proposed key is the key or certificate requested for the output.  Except on Token Exchange continuation, which follows [Presenter Transitions](#token-exchange-presenter-model), the AS applies the following table after validating any required proof:
+A proof of possession shows that the requester holds a key, not whose key it is.  The AS MUST NOT bind a delegated token to a key or certificate that it has not established as the outermost actor's.  The proposed key is the key or certificate requested for the output.  Except on Token Exchange continuation, which follows [Presenter Transitions](#token-exchange-presenter-model), the AS applies the following table after validating any required proof.  Under the table, a proposed key or certificate that the AS establishes as the outermost actor's binds the token, even where {{Section 5 of RFC9449}}, {{Sections 9.11.1.2.1, 9.11.1.2.3, and 9.11.2.2 of ID-JAG}}, or {{Section 6 of JWT-DPOP-GRANT}} would permit a bearer access token; otherwise, the result depends on whether binding is required:
 
 | Proposed key or certificate | Binding required | Binding not required |
 |---|---|---|
@@ -424,8 +424,6 @@ The AS establishes a key or certificate as the outermost actor's only from one o
 *  on the authorization code grant, trusted authorization state that identifies the client as the actor, together with a code bound to the client's key through `dpop_jkt` or a DPoP proof on a pushed authorization request ({{Sections 10 and 10.1 of RFC9449}}), and a redemption proof for that key;
 *  on the `refresh_token` grant, trusted grant state that identifies it as the key or certificate that the AS established for the recorded outermost actor ([Token Contents](#common-issuance)), together with fresh proof of possession of it in the refresh request; or
 *  a method that a companion profile defines.
-
-For a request that [Binding by Proposed Key](#output-binding-rules) covers, when the AS establishes the proposed key or certificate as the outermost actor's, it binds the token to that key or certificate, even where {{Section 5 of RFC9449}}, {{Sections 9.11.1.2.1, 9.11.1.2.3, and 9.11.2.2 of ID-JAG}}, or {{Section 6 of JWT-DPOP-GRANT}} would permit a bearer access token.
 
 ## Token Contents {#common-issuance}
 
