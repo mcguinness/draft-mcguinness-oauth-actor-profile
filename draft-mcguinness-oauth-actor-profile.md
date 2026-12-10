@@ -527,7 +527,7 @@ The AS validates a JWT assertion grant presented as `actor_token` as [JWT Assert
 
 *  local policy does not trust its issuer for the actor's identity;
 *  its `sub` does not identify the party that presents the assertion, under its grant profile or, absent a grant profile or where the profile leaves this open, under the AS's agreement with the issuer; or
-*  it has no top-level `cnf`, its `sub` does not identify the authenticated client under [Identifier Reconciliation](#identifier-reconciliation), and its grant profile defines no other way to establish that the requester is that party.
+*  it has no top-level `cnf`, and the AS establishes neither that its `sub` identifies the authenticated client under [Identifier Reconciliation](#identifier-reconciliation) nor, by a method that its grant profile defines, that the requester is the party that its `sub` identifies.
 
 A client that the grant names as its redeemer is not thereby the party that `sub` identifies.  An ID-JAG's `sub` identifies the end user, and its `client_id` identifies the client that acts for that user ({{Section 3.1 of ID-JAG}}), so an ID-JAG does not identify its presenter in `sub`.  The assertion establishes only the actor's identity; it is not a delegation basis for that actor ([Delegation Check](#delegation-check)).
 
