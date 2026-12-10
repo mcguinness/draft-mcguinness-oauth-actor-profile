@@ -459,7 +459,7 @@ If a request requires DPoP proofs for two different keys, the AS MUST reject it 
 
 The AS MUST establish each item in the "Establishes" column, when present, from the validated token or, for a refresh token, from its trusted grant state.  [Presenter Transitions](#token-exchange-presenter-model) defines continuation and rebind.
 
-These scope rules apply unless the request and its input convey authority only through another mechanism.  The issued scope MUST NOT exceed any scope ceiling that the `subject_token` sets.  Across scope vocabularies on a delegated exchange ([Presenter Transitions](#token-exchange-presenter-model)), an issued scope is within the ceiling only when a local policy mapping establishes that the ceiling covers every permission that the issued scope grants.  The AS MUST reject the request with `invalid_scope` if no scope remains before actor-based restrictions ([Delegation Check](#delegation-check)), or if the exchange is delegated, the `subject_token` sets a ceiling, and the AS completes its evaluation without establishing, in the output's scope vocabulary, that the issued scope is within that ceiling.
+These scope rules apply unless the request and its input convey authority only through another mechanism.  The issued scope MUST NOT exceed any scope ceiling that the `subject_token` sets.  The AS MUST reject the request with `invalid_scope` if no scope remains before actor-based restrictions ([Delegation Check](#delegation-check)), or if, on a delegated exchange ([Presenter Transitions](#token-exchange-presenter-model)) whose `subject_token` sets a ceiling, its completed evaluation does not establish that the ceiling covers every permission in the issued scope.  On a delegated exchange that crosses scope vocabularies, only a local policy mapping can establish that the ceiling covers every permission in the issued scope.
 
 ### JWT Assertion Grant {#jwt-assertion-grant-as-subject-token}
 
@@ -590,7 +590,7 @@ An assertion is self-issued when trusted issuer and namespace information establ
 *  a specification that the AS implements expressly enables self-issued grants, and the assertion falls within the trust boundaries that the specification defines; and
 *  an independent delegation basis other than the assertion establishes that the outermost actor may act for `sub`.
 
-An assertion is pre-chained when its actor object contains a nested `act`, or when an omission marking that the AS recognizes shows that prior actors were omitted.  An AS that does not accept pre-chained assertions MUST reject one with `invalid_grant`.
+An AS that does not accept assertions with prior actors MUST reject one with `invalid_grant` when its actor object contains a nested `act` or when an omission marking that the AS recognizes shows that prior actors were omitted.
 
 ## Binding {#grant-binding}
 
