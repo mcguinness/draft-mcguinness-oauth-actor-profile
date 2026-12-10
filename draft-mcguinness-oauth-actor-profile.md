@@ -331,8 +331,8 @@ Only the following establish a new actor:
 The following carry the inbound chain forward and establish no new actor:
 
 *  Token Exchange presenter continuation ([Presenter Transitions](#token-exchange-presenter-model));
-*  direct redemption of a JWT assertion grant that carries `act`;
-*  the `refresh_token` grant; and
+*  direct redemption of a JWT assertion grant that carries `act` ([Delegation in the Assertion](#grant-delegation));
+*  the `refresh_token` grant ([Refresh Token Grant](#refresh-token-grant)); and
 *  a grant type whose companion profile says so.
 
 When a request neither establishes a new actor nor carries a chain, the AS MUST NOT include `act`.  The AS MUST NOT treat a request as delegated, or make the OAuth client the actor, solely because `sub` differs from `client_id` or because no actor credential is present.
