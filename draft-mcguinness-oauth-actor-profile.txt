@@ -1055,12 +1055,14 @@ Table of Contents
 6.1.3.  ID Token
 
    An ID Token uses subject_token_type=urn:ietf:params:oauth:token-
-   type:id_token, and the AS validates it per [OpenID.Core].  If client
-   authentication is missing or fails, the AS MUST reject the request
-   with invalid_client (Section 5.2 of [RFC6749]).  After client
-   authentication succeeds, the AS MUST reject the request with
-   invalid_request if the ID Token carries act or if no value of its aud
-   identifies the client under Identifier Reconciliation (Section 4.3).
+   type:id_token, and the AS validates it per [OpenID.Core].  For
+   audience validation, the AS treats the authenticated client as the
+   Relying Party.  If client authentication is missing or fails, the AS
+   MUST reject the request with invalid_client (Section 5.2 of
+   [RFC6749]).  After client authentication succeeds, the AS MUST reject
+   the request with invalid_request if the ID Token carries act or if no
+   value of its aud identifies the authenticated client under Identifier
+   Reconciliation (Section 4.3).
 
 6.1.4.  Refresh Token
 
