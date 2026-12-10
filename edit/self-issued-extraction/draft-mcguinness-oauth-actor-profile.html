@@ -2264,7 +2264,7 @@ The AS determines the output binding under <span><a href="#delegated-pop-validat
 <p id="section-7.2-6">An assertion is self-issued when trusted issuer and namespace information establishes that its <code>iss</code> identifies the same entity as its outermost (<code>act.iss</code>, <code>act.sub</code>); <code>iss</code> equal to <code>act.iss</code>, or string equality of <code>iss</code> and <code>act.sub</code>, is not enough.  The AS <span class="bcp14">MUST</span> reject a self-issued assertion with <code>invalid_grant</code> unless both of the following hold:<a href="#section-7.2-6" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-7.2-7.1">
-            <p id="section-7.2-7.1.1">a specification that the AS implements expressly enables self-issued grants and defines their trust boundaries; and<a href="#section-7.2-7.1.1" class="pilcrow">¶</a></p>
+            <p id="section-7.2-7.1.1">a specification that the AS implements expressly enables self-issued grants, and the assertion falls within the trust boundaries that the specification defines; and<a href="#section-7.2-7.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-7.2-7.2">
             <p id="section-7.2-7.2.1">an independent delegation basis other than the assertion establishes that the outermost actor may act for <code>sub</code>.<a href="#section-7.2-7.2.1" class="pilcrow">¶</a></p>
