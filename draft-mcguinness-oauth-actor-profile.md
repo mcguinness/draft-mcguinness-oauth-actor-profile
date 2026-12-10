@@ -742,6 +742,9 @@ When several checks fail, the AS can return the error for any of them, except as
 
   Companion profiles can add values ([Extension Points](#companion-profile-extensibility)).
 
+`actor_profiles_supported`:
+: OPTIONAL.  An AS metadata ({{RFC8414}}) JSON array of the profile identifier URIs ([Protected Resource Metadata](#protected-resource-metadata)) whose profiles the AS can satisfy in the delegated tokens that it issues, under the conditions that each profile defines.  The array includes any identifier that another listed identifier satisfies, so that a client can compare it with a resource's `actor_profiles_required` without recognizing each identifier.  An omitted parameter makes no claim about support.
+
 Metadata does not guarantee that a particular request, or every combination of advertised capabilities, is accepted.
 
 ## Protected Resource Metadata {#protected-resource-metadata}
@@ -839,10 +842,16 @@ IANA is requested to register the following values in the "OAuth URI" registry:
 
 ## OAuth Authorization Server Metadata Registry
 
-IANA is requested to register the following value in the "OAuth Authorization Server Metadata" registry ({{RFC8414}}):
+IANA is requested to register the following values in the "OAuth Authorization Server Metadata" registry ({{RFC8414}}):
 
 *  Metadata Name: `actor_profile_token_exchange`
 *  Metadata Description: JSON object advertising the Token Exchange inputs and outputs that the AS accepts in requests to which this profile can apply
+*  Change Controller: IETF
+*  Reference: [Authorization Server Metadata](#authorization-server-metadata) of this document
+^
+
+*  Metadata Name: `actor_profiles_supported`
+*  Metadata Description: JSON array of profile identifier URIs whose profiles the AS can satisfy in the delegated tokens that it issues
 *  Change Controller: IETF
 *  Reference: [Authorization Server Metadata](#authorization-server-metadata) of this document
 
@@ -1151,7 +1160,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.
 * Required the resource server to authorize the subject and outermost actor for delegated access, left ordinary scope and subject denials to the resource's existing rules, and let it conceal an actor denial as a subject denial.
 * Gave more rejections an error code, kept error precedence only where it changes the client's remedy, and specified how client-authentication failures and temporary failures affect error selection.
-* Replaced the `actor_profile_required` boolean with `actor_profiles_required`, an array of required profile identifiers, and registered `urn:ietf:params:oauth:actor-profile:base` for this profile.
+* Replaced the `actor_profile_required` boolean with `actor_profiles_required`, an array of required profile identifiers, added `actor_profiles_supported` for the profiles an AS can satisfy, and registered `urn:ietf:params:oauth:actor-profile:base` for this profile.
 * Widened the companion extension points, and allowed copying an unrecognized claim into an issued token only under a defined propagation rule.
 
 -02
