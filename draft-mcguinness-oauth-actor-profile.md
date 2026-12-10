@@ -179,7 +179,7 @@ This document covers the following credentials; companion profiles can add other
 | Role | Credentials |
 |------|-------------|
 | Token Exchange `subject_token` | JWT assertion grant, JWT access token, ID Token, refresh token |
-| Token Exchange `actor_token` | JWT client assertion, JWT access token without `act` |
+| Token Exchange `actor_token` | JWT client assertion, JWT access token without `act`, JWT assertion grant without `act` |
 | Issued token | JWT assertion grant, JWT access token |
 {: title="Credentials Covered by This Document"}
 
@@ -341,7 +341,7 @@ When a request neither establishes a new actor nor carries a chain, the AS MUST 
 The AS MUST derive the (`act.iss`, `act.sub`) of a new actor from its source as follows:
 
 *  The client, whether established by a JWT client assertion or a delegation basis: `act.sub` is its `client_id`, and `act.iss` is the registering AS's issuer identifier, unless the client-namespace rules below require a different identifier.
-*  A JWT access token: `act.sub` is its `sub`, and `act.iss` is its `iss`.
+*  A JWT access token or a JWT assertion grant: `act.sub` is its `sub`, and `act.iss` is its `iss`.
 *  A source that a companion profile defines: both values are as that profile specifies.
 
 When the issuer of an actor credential scopes `sub` by tenant, `act.sub` is the credential's `sub`, and `act.iss` is instead a stable identifier of the tenant namespace identified by validated tenant context, such as a tenant-specific issuer identifier that the credential's issuer defines ([Actor Tokens](#actor-tokens)).
@@ -485,7 +485,7 @@ The AS MUST reject the request with `invalid_request` unless the requester may u
 
 ## Actor Tokens {#actor-tokens}
 
-A JWT access token uses `actor_token_type=urn:ietf:params:oauth:token-type:access_token`.  A client assertion {{RFC7523}} uses `actor_token_type=urn:ietf:params:oauth:token-type:jwt`, which a companion profile can also use for another credential.  A JWT `actor_token` is a client assertion in either of these cases:
+A JWT access token uses `actor_token_type=urn:ietf:params:oauth:token-type:access_token`.  A client assertion {{RFC7523}} uses `actor_token_type=urn:ietf:params:oauth:token-type:jwt`, which a companion profile can also use for another credential.  A JWT assertion grant uses that type or one that its grant profile defines, and the AS distinguishes it from other JWTs as [Validating the Assertion](#jwt-assertion-grants-processing) specifies.  A JWT `actor_token` is a client assertion in either of these cases:
 
 *  it is also the request's `client_assertion`, the request's `client_assertion_type` is `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`, and its `sub` equals the authenticating client's `client_id`; or
 *  its `iss` and `sub` both equal the authenticated client's `client_id` ({{Section 5.2 of RFC7521}}).
@@ -521,6 +521,16 @@ For a JWT access token without `act`, the AS MUST reject the request with `inval
 *  no value of its `aud` identifies an audience that the AS accepts for actor credentials; or
 *  it has no top-level `cnf`, and its `sub` does not identify the authenticated client under [Identifier Reconciliation](#identifier-reconciliation).
 
+### JWT Assertion Grant as Actor Credential {#jwt-assertion-grant-as-actor-token}
+
+The AS validates a JWT assertion grant presented as `actor_token` as [JWT Assertion Grants](#jwt-assertion-grants) specifies, and the grant profile's rules also apply.  The AS MUST reject the request with `invalid_request` when:
+
+*  local policy does not trust its issuer for the actor's identity;
+*  its `sub` does not identify the party that presents the assertion, under its grant profile or, absent a grant profile or where the profile leaves this open, under the AS's agreement with the issuer; or
+*  it has no top-level `cnf`, its `sub` does not identify the authenticated client under [Identifier Reconciliation](#identifier-reconciliation), and its grant profile defines no other way to establish that the requester is that party.
+
+A client that the grant names as its redeemer is not thereby the party that `sub` identifies.  An ID-JAG's `sub` identifies the end user, and its `client_id` identifies the client that acts for that user ({{Section 3.1 of ID-JAG}}), so an ID-JAG does not identify its presenter in `sub`.  The assertion establishes only the actor's identity; it is not a delegation basis for that actor ([Delegation Check](#delegation-check)).
+
 ## Authorized Actor Claim {#may-act}
 
 A `may_act` claim ({{Section 4.4 of RFC8693}}) in a validated `subject_token` MAY satisfy the [Delegation Check](#delegation-check) for an actor established by other means.  The AS MUST NOT copy `may_act` into any issued token.  The claim is usable only when local policy trusts the `subject_token`'s issuer to assert `may_act` for the subject and the claim's canonical identifier matches the actor under [Identifier Reconciliation](#identifier-reconciliation), using the `subject_token`'s validated tenant context, if any.
@@ -554,13 +564,13 @@ When a check on the actor, its proof, or the delegation fails, the AS MUST NOT i
 A JWT assertion grant is a JWT authorization grant ({{RFC7521}}, {{RFC7523}}), such as an ID-JAG {{ID-JAG}}.  When this profile applies ([Applicability](#applicability)), this section applies to:
 
 *  a JWT assertion grant that carries `act` and that an AS redeems directly; and
-*  any JWT assertion grant that an AS receives as a Token Exchange `subject_token`.
+*  any JWT assertion grant that an AS receives as a Token Exchange `subject_token` or `actor_token`.
 
 Direct redemption uses the `jwt-bearer` grant type ({{RFC7523}}) or, for a DPoP-bound grant, the `jwt-dpop` grant type ({{JWT-DPOP-GRANT}}).  Actor claims in client authentication assertions are outside the scope of this document.
 
 ## Validating the Assertion {#jwt-assertion-grants-processing}
 
-The AS validates the assertion per {{Section 3 of RFC7523}}.  When the request establishes a new actor or carries a chain forward ([Identifying the Actor](#identifying-actor)), the `jti` claim is REQUIRED, although {{RFC7523}} makes it optional.  The AS MUST distinguish a JWT assertion grant from other JWTs ({{Section 3.12 of RFC8725}}) by the grant profile's rules or, absent a grant profile, by the AS's agreement with the issuer.  An ID-JAG, for example, uses the `typ` value `oauth-id-jag+jwt`.
+The AS validates the assertion per {{Section 3 of RFC7523}}.  When the request establishes a new actor or carries a chain forward ([Identifying the Actor](#identifying-actor)), the `jti` claim is REQUIRED in each JWT assertion grant that the request presents, although {{RFC7523}} makes it optional.  The AS MUST distinguish a JWT assertion grant from other JWTs ({{Section 3.12 of RFC8725}}) by the grant profile's rules or, absent a grant profile, by the AS's agreement with the issuer.  An ID-JAG, for example, uses the `typ` value `oauth-id-jag+jwt`.
 
 ## Delegation in the Assertion {#grant-delegation}
 
@@ -769,7 +779,7 @@ The following table gives the items for each kind of extension:
 |---|---|
 | `subject_token` type | Its row of [Subject Tokens](#subject-token-rules), including whether an allowed rebind requires proof of the input's binding or supersedes it |
 | `actor_token` type | How the validated credential yields (`act.iss`, `act.sub`) |
-| Grant type | Its input-validation error; whether an assertion that it uses may be redeemed more than once; and whether redemption carries the chain forward or can establish a new actor |
+| Grant type | Its input-validation error; whether an assertion that it uses may be redeemed more than once; whether redemption carries the chain forward or can establish a new actor; and whether its `sub` can identify the party that presents an assertion as an `actor_token` |
 | Output type | That its issuers follow [Issuing a Delegated Token](#issuance); where `act` and the binding appear; how recipients identify its issuer and validate its binding; and whether an unbound output is permitted |
 | Source of a new actor | The requests to which it applies; how it authenticates the actor, sets (`act.iss`, `act.sub`), and proves the new presenter |
 | Actor-key method | The requests to which it applies, and how the issuer establishes the key as the actor's |
@@ -1135,6 +1145,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Bound tokens only to a key established as the actor's, including on refresh from retained grant state, and required binding when it is requested and established.
 * Gave each subject token type its continuation, rebind, and scope-ceiling rules.
 * Removed the `may_act` path: in Token Exchange, only an `actor_token` or a companion-defined source establishes a new actor, and `may_act` can only authorize it.
+* Accepted a JWT assertion grant as an `actor_token` when its `sub` identifies the party that presents it.
 * Limited rebind of a sender-constrained JWT access token without proof of its binding to the resource servers in its `aud` and the clients authorized to exchange tokens for them.
 * Limited a delegated token's authority to what the outermost actor may exercise for the subject.
 * Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, and separated issuer authority from local actor policy.
