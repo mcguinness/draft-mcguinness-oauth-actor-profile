@@ -2381,7 +2381,7 @@ The AS determines the output binding under <span><a href="#delegated-pop-validat
             <p id="section-9.1-6.2.1">If the token lacks a required scope or the subject lacks authority for the operation, the RS rejects the request as it would a non-delegated request.<a href="#section-9.1-6.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-9.1-6.3">
-            <p id="section-9.1-6.3.1">When the token meets the operation's scope requirements, if any, and the subject has the operation's authority, but the actor check of step 4 concludes without establishing that the actor may exercise that authority, the RS <span class="bcp14">MUST</span> respond with HTTP 403 and <code>actor_unauthorized</code>.<a href="#section-9.1-6.3.1" class="pilcrow">¶</a></p>
+            <p id="section-9.1-6.3.1">When the token meets the operation's scope requirements, if any, and the subject has the operation's authority, but the actor check of step 4 concludes without establishing that the actor may exercise that authority, the RS <span class="bcp14">MUST</span> respond with HTTP 403 and <code>actor_unauthorized</code>.  When local policy requires concealing which authorization check failed, the RS <span class="bcp14">MUST</span> instead respond as it does when the subject lacks authority for the same operation, so that the status code, challenge, and body do not distinguish the two denials.<a href="#section-9.1-6.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-9.1-6.4">
             <p id="section-9.1-6.4.1">A temporary failure that prevents a check from reaching a decision is a server error (HTTP 5xx), so that the client can retry.<a href="#section-9.1-6.4.1" class="pilcrow">¶</a></p>
@@ -3428,7 +3428,7 @@ Cache-Control: no-store
           <p id="appendix-D-3.11.1">Required positive evidence of chain completeness, and treated a recorded refresh chain as grant state.<a href="#appendix-D-3.11.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.12">
-          <p id="appendix-D-3.12.1">Required the resource server to authorize the subject and outermost actor for delegated access, and left ordinary scope and subject denials to the resource's existing rules.<a href="#appendix-D-3.12.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.12.1">Required the resource server to authorize the subject and outermost actor for delegated access, left ordinary scope and subject denials to the resource's existing rules, and let it conceal an actor denial as a subject denial.<a href="#appendix-D-3.12.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.13">
           <p id="appendix-D-3.13.1">Gave more rejections an error code, kept error precedence only where it changes the client's remedy, and specified how client-authentication failures and temporary failures affect error selection.<a href="#appendix-D-3.13.1" class="pilcrow">¶</a></p>

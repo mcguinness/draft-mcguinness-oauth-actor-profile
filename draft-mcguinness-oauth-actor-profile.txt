@@ -1486,7 +1486,11 @@ Table of Contents
       and the subject has the operation's authority, but the actor check
       of step 4 concludes without establishing that the actor may
       exercise that authority, the RS MUST respond with HTTP 403 and
-      actor_unauthorized.
+      actor_unauthorized.  When local policy requires concealing which
+      authorization check failed, the RS MUST instead respond as it does
+      when the subject lacks authority for the same operation, so that
+      the status code, challenge, and body do not distinguish the two
+      denials.
 
    *  A temporary failure that prevents a check from reaching a decision
       is a server error (HTTP 5xx), so that the client can retry.
@@ -2475,8 +2479,9 @@ Document History
       recorded refresh chain as grant state.
 
    *  Required the resource server to authorize the subject and
-      outermost actor for delegated access, and left ordinary scope and
-      subject denials to the resource's existing rules.
+      outermost actor for delegated access, left ordinary scope and
+      subject denials to the resource's existing rules, and let it
+      conceal an actor denial as a subject denial.
 
    *  Gave more rejections an error code, kept error precedence only
       where it changes the client's remedy, and specified how client-
