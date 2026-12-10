@@ -831,13 +831,13 @@ A delegation chain can reveal user behavior, enterprise topology, software suppl
 IANA is requested to register the following values in the "OAuth URI" registry:
 
 *  URN: `urn:ietf:params:oauth:grant-profile:actor-profile`
-*  Common Name: OAuth Actor Profile for Delegation
+*  Common Name: JWT assertion grant processing under the OAuth Actor Profile
 *  Change Controller: IETF
 *  Reference: [Authorization Server Metadata](#authorization-server-metadata) of this document
 ^
 
 *  URN: `urn:ietf:params:oauth:actor-profile:base`
-*  Common Name: Conformance to the OAuth Actor Profile for Delegation
+*  Common Name: Delegated token conformance to the OAuth Actor Profile
 *  Change Controller: IETF
 *  Reference: [Protected Resource Metadata](#protected-resource-metadata) of this document
 
