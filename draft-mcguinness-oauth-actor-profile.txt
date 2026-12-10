@@ -621,8 +621,7 @@ Table of Contents
    Only the following establish a new actor:
 
    *  in Token Exchange, a validated actor credential presented as
-      actor_token (Actor Tokens (Section 6.2)), or the authenticated
-      client on the may_act path (Authorized Actor Claim (Section 6.3));
+      actor_token (Actor Tokens (Section 6.2));
 
    *  on the authorization code grant, the client, when an independent
       delegation basis (Delegation Check (Section 5.3)) establishes it
@@ -651,10 +650,10 @@ Table of Contents
    The AS MUST derive the (act.iss, act.sub) of a new actor from its
    source as follows:
 
-   *  The client, whether established by a JWT client assertion, the
-      may_act path, or a delegation basis: act.sub is its client_id, and
-      act.iss is the registering AS's issuer identifier, unless the
-      client-namespace rules below require a different identifier.
+   *  The client, whether established by a JWT client assertion or a
+      delegation basis: act.sub is its client_id, and act.iss is the
+      registering AS's issuer identifier, unless the client-namespace
+      rules below require a different identifier.
 
    *  A JWT access token: act.sub is its sub, and act.iss is its iss.
 
@@ -723,9 +722,7 @@ Table of Contents
    client registration MAY serve as a basis only if it identifies one
    acting entity and the AS can derive the actor's identifier from the
    registration alone.  In Token Exchange, a basis authorizes an actor
-   only after a source of a new actor has established that actor.  On
-   the may_act path, that source is the authenticated client (Authorized
-   Actor Claim (Section 6.3)).
+   only after a source of a new actor has established that actor.
 
    When the AS knows that policy requires delegation for a client and
    operation (a delegation requirement), it MUST enforce that
@@ -1121,8 +1118,8 @@ Table of Contents
    When several actors share one client registration, each actor SHOULD
    present an actor credential that names it, such as a JWT access token
    issued to it and bound to its key, so that each has a distinct
-   (act.iss, act.sub).  A JWT client assertion or the may_act path names
-   only the shared client.
+   (act.iss, act.sub).  A JWT client assertion names only the shared
+   client.
 
 6.2.1.  JWT Client Assertion
 
@@ -1183,36 +1180,18 @@ Table of Contents
    but not a valid StringOrURI, the AS MUST NOT use the claim and MUST
    NOT fall back to the subject_token's iss.
 
-   On the may_act path, the authenticated client becomes the new actor
-   and presenter (Identifying the Actor (Section 5.2)).  The AS MUST NOT
-   use that path unless the client is a confidential client and the
-   subject_token carries a usable may_act claim.
-
-   Without an actor_token or a source of a new actor other than the
-   may_act path (Identifying the Actor (Section 5.2)), the AS decides in
-   this order:
-
-   1.  When the subject_token's type allows continuation (Subject Tokens
-       (Section 6.1)), the subject_token carries a validated chain, and
-       either the requester proves possession of the subject_token's
-       top-level binding or, for a subject_token without one, the
-       authenticated requester matches the outermost (act.iss, act.sub)
-       under Identifier Reconciliation (Section 4.3), the AS MUST apply
-       continuation, even when may_act names the client.  Presenter
-       Transitions (Section 6.4) then governs the output, including any
-       rejection.
-
-   2.  Otherwise, when local policy requires the authenticated client to
-       become a new actor, the AS MUST reject the request with
-       actor_unauthorized unless it can use the may_act path.
-
-   3.  Otherwise, the AS can use the may_act path, and does not reject
-       the request merely because its subject_token carries may_act.
+   The claim does not establish an actor, including when it names the
+   authenticated client; Identifying the Actor (Section 5.2) lists the
+   sources of a new actor.
 
 6.4.  Presenter Transitions
 
    A Token Exchange is delegated when it establishes a new actor or
-   carries an inbound chain.
+   carries an inbound chain.  If local policy requires the client to
+   become a new actor and no source of a new actor (Identifying the
+   Actor (Section 5.2)) establishes the client as that actor, the AS
+   MUST reject the request with actor_unauthorized, even when
+   continuation would otherwise apply.
 
    For a non-delegated exchange, the AS applies [RFC8693] and local
    policy, and MUST verify the requester's proof of possession of any
@@ -1221,9 +1200,8 @@ Table of Contents
    For a delegated exchange, the AS MUST apply exactly one of the
    following transitions that the subject_token's type allows (Subject
    Tokens (Section 6.1)), and MUST reject a request that meets none with
-   invalid_request, except a request that Authorized Actor Claim
-   (Section 6.3) rejects with actor_unauthorized.  Continuation applies
-   only when no new actor is established.
+   invalid_request.  Continuation applies only when no new actor is
+   established.
 
    *  Bound continuation: the AS MUST verify the requester's proof of
       possession of the subject_token's top-level binding.  A sender-
@@ -2472,7 +2450,11 @@ Document History
       is requested and established.
 
    *  Gave each subject token type its continuation, rebind, and scope-
-      ceiling rules, with continuation before may_act.
+      ceiling rules.
+
+   *  Removed the may_act path: in Token Exchange, only an actor_token
+      or a companion-defined source establishes a new actor, and may_act
+      can only authorize it.
 
    *  Limited rebind of a sender-constrained JWT access token without
       proof of its binding to the resource servers in its aud and the
