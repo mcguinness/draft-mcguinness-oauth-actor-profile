@@ -534,11 +534,11 @@ The claim does not establish an actor, including when it names the authenticated
 
 ## Presenter Transitions {#token-exchange-presenter-model}
 
-A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.
+A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.  If local policy requires the client to become a new actor and no source of a new actor ([Identifying the Actor](#identifying-actor)) establishes the client as that actor, the AS MUST reject the request with `actor_unauthorized`, even when continuation would otherwise apply.
 
 For a non-delegated exchange, the AS applies {{RFC8693}} and local policy, and MUST verify the requester's proof of possession of any top-level binding of the `subject_token`.
 
-For a delegated exchange, the AS MUST apply exactly one of the following transitions that the `subject_token`'s type allows ([Subject Tokens](#subject-token-rules)), and MUST reject a request that meets none with `invalid_request`, except that a request that fails a delegation requirement, including one that requires the client to become a new actor ([Delegation Check](#delegation-check)), is rejected with `actor_unauthorized`.  Continuation applies only when no new actor is established.
+For a delegated exchange, the AS MUST apply exactly one of the following transitions that the `subject_token`'s type allows ([Subject Tokens](#subject-token-rules)), and MUST reject a request that meets none with `invalid_request`.  Continuation applies only when no new actor is established.
 
 *  Bound continuation: the AS MUST verify the requester's proof of possession of the `subject_token`'s top-level binding.  A sender-constrained output keeps that binding.  The AS MAY issue an unbound token only when local policy permits removing the binding and the grant, request, and output rules permit an unbound token.
 *  Bearer continuation: the `subject_token` has no top-level binding, and the authenticated requester matches the outermost (`act.iss`, `act.sub`) under [Identifier Reconciliation](#identifier-reconciliation).  The output is unbound.  If binding is required, or the output's `token_type` is `N_A` and its specification does not explicitly permit an unbound output, the AS MUST reject the request with `invalid_request`.
