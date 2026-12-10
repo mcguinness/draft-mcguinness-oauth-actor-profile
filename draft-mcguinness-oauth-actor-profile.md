@@ -395,7 +395,7 @@ The AS MUST reject the request ([Input Validation](#input-validation-errors)) if
 
 In a delegated token, the top-level `cnf` claim ({{RFC7800}}) identifies the outermost actor's key or certificate.  With DPoP or mTLS, `cnf.jkt` or `cnf.x5t#S256`, respectively, MUST identify it.  A recipient MUST NOT treat a token that carries a top-level `cnf` claim as a bearer token solely because the recipient does not support the confirmation method.
 
-A proof of possession shows that the requester holds a key, not whose key it is.  The AS MUST NOT bind a delegated token to a key or certificate that it has not established as the outermost actor's.  The proposed key is the key or certificate requested for the output.  Except on Token Exchange continuation, which follows [Presenter Transitions](#token-exchange-presenter-model), the AS applies the following table after validating any required proof.  Under the table, a proposed key or certificate that the AS establishes as the outermost actor's binds the token, even where {{Section 5 of RFC9449}}, {{Sections 9.11.1.2.1, 9.11.1.2.3, and 9.11.2.2 of ID-JAG}}, or {{Section 6 of JWT-DPOP-GRANT}} would permit a bearer access token; otherwise, the result depends on whether binding is required:
+A proof of possession shows that the requester holds a key, not whose key it is.  The AS MUST NOT bind a delegated token to a key or certificate that it has not established as the outermost actor's.  The proposed key is the key or certificate requested for the output.  Except on Token Exchange continuation, which follows [Presenter Transitions](#token-exchange-presenter-model), the AS applies the following table after validating any required proof.  Under the table, the AS binds the token to a proposed key or certificate that it establishes as the outermost actor's; otherwise, the outcome depends on whether binding is required:
 
 | Proposed key or certificate | Binding required | Binding not required |
 |---|---|---|
@@ -404,7 +404,7 @@ A proof of possession shows that the requester holds a key, not whose key it is.
 | None proposed | Missing required proof ([Proof Failures](#proof-errors)) | Unbound output (below) |
 {: #output-binding-rules title="Binding by Proposed Key"}
 
-Where the table gives an unbound output, the AS MAY issue a bearer access token.  When the table gives an unbound output and `token_type` is `N_A` ({{Section 2.2.1 of RFC8693}}), the AS MUST reject the request with `invalid_request` unless the output's specification explicitly permits an unbound output, as ID-JAG does when neither DPoP nor mTLS binding applies ([Token Contents](#common-issuance)).
+The first row applies even where {{Section 5 of RFC9449}}, {{Sections 9.11.1.2.1, 9.11.1.2.3, and 9.11.2.2 of ID-JAG}}, or {{Section 6 of JWT-DPOP-GRANT}} would permit a bearer access token.  Where the table gives an unbound output, the AS MAY issue a bearer access token.  When the table gives an unbound output and `token_type` is `N_A` ({{Section 2.2.1 of RFC8693}}), the AS MUST reject the request with `invalid_request` unless the output's specification explicitly permits an unbound output, as ID-JAG does when neither DPoP nor mTLS binding applies ([Token Contents](#common-issuance)).
 
 A request asks for a sender-constrained token in any of these ways:
 
