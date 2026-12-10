@@ -282,7 +282,7 @@ An issuer that omits actors:
 *  MUST NOT omit the outermost actor object or the `act` claim; and
 *  MUST mark the omission in the issued token as the permitting profile or trust agreement defines.
 
-That profile or agreement also defines how introspection responses report the omission and how recipients process an incomplete chain.
+The permitting profile or agreement also defines how recipients process a chain marked incomplete.
 
 [[ Note to the working group: Should this profile define a top-level JWT claim, `chain_complete`, that an issuer can set to `true` when it has established that the token contains the complete delegation chain?  The claim would take only the value `true`, and its absence would make no assertion.  Separately, should an issuer be permitted to omit prior actors without a marking recipients can detect?  The current rules require a marking at issuance and `chain_complete: false` in an introspection response when the AS filters actors or knows the chain omits actors. ]]
 
