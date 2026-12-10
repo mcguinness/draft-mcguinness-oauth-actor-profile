@@ -677,7 +677,7 @@ An introspecting RS MUST process the response as [Validating a Delegated Request
 
 When this document specifies an OAuth error code for a failed check, the AS MUST return that code, as adjusted by this section for Token Exchange and for multiple failures, in an error response as specified in {{Section 5.2 of RFC6749}}.  An actor-authorization denial uses `actor_unauthorized`, an extension error that {{Section 2.2.2 of RFC8693}} permits.
 
-When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS returns a server error (HTTP 5xx), and the client can retry the request.  If the AS has established that client authentication failed, it returns the client-authentication error instead.
+When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS returns a server error (HTTP 5xx), and the client can retry the request.
 
 On the `refresh_token` grant, the following codes apply to a delegation denial, to an unmet delegation requirement ([Delegation Check](#delegation-check)), and to a recorded chain that fails a complete-chain requirement or total-depth limit ([Validating an Inbound Chain](#validate-inbound-chain)):
 
@@ -730,7 +730,7 @@ For any other missing required proof, and for a proof that is present but invali
 When several checks fail, the AS can return the error for any of them, except as follows or where the applicable specifications require an order:
 
 *  When a client assertion that is also the `actor_token` fails client authentication, the AS returns `invalid_client` ([JWT Client Assertion](#jwt-client-assertion-as-actor-token)).
-*  When a temporary failure prevents a required check from completing, the AS returns a server error even where another exception would apply, unless it has established that client authentication failed ([Token Endpoint Errors](#actor-profile-error-responses)).
+*  When a temporary failure prevents a required check from completing, the AS returns a server error ([Token Endpoint Errors](#actor-profile-error-responses)) even where another exception would apply, unless it has established that client authentication failed, in which case it returns the client-authentication error.
 *  On the `refresh_token` grant, an `invalid_grant` error for the refresh token takes precedence over an error establishing the output key.
 
 # Metadata {#metadata-and-discovery}
