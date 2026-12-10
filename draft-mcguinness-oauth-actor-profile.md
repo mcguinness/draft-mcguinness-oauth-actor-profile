@@ -172,7 +172,7 @@ Examples are illustrative and can omit claims, parameters, or validation steps u
 
 Conformance to this profile is required for a token or assertion on a path where the applicable grant profile or local policy requires it, and for a delegated token addressed to a resource that requires it ([Protected Resource Metadata](#protected-resource-metadata)).
 
-An issuer can also elect the profile from its configuration, for example for a grant profile, an endpoint, or a resource, before it validates the request.  This profile applies to a request when conformance is required for it or the issuer elects the profile; otherwise, the issuer processes the request under the applicable grant and token specifications, even if an input carries `act`, with or without `iss` ({{Section 4.1 of RFC8693}}).  For a request that would produce a delegated token, an AS applies each resource's required profiles as [Protected Resource Metadata](#protected-resource-metadata) specifies, whether or not they include this profile.
+An issuer can also elect the profile from its configuration, for example for a grant profile, an endpoint, or a resource, before it validates the request.  This profile applies to a request when conformance is required for it or the issuer elects the profile.  Otherwise, the issuer processes the request under the applicable grant and token specifications, even if an input carries `act`, with or without `iss` ({{Section 4.1 of RFC8693}}).  For a request that would produce a delegated token, an AS applies each resource's required profiles as [Protected Resource Metadata](#protected-resource-metadata) specifies, whether or not they include this profile.
 
 This document covers the following credentials; companion profiles can add others ([Extension Points](#companion-profile-extensibility)).  An AS need not support every combination, and opaque access tokens as Token Exchange inputs are outside the interoperable scope of this document.
 
@@ -343,7 +343,7 @@ The AS MUST derive the (`act.iss`, `act.sub`) of a new actor from its source as 
 *  A JWT access token or a JWT assertion grant: `act.sub` is its `sub`, and `act.iss` is its `iss`.
 *  A source that a companion profile defines: both values are as that profile specifies.
 
-When the issuer of an actor credential scopes `sub` by tenant, `act.sub` is the credential's `sub`, and `act.iss` is instead a stable identifier of the tenant namespace identified by validated tenant context, such as a tenant-specific issuer identifier that the credential's issuer defines ([Actor Tokens](#actor-tokens)).
+When an actor credential's issuer scopes `sub` by tenant, `act.sub` is the credential's `sub`.  For `act.iss`, the AS uses validated tenant context to select a stable identifier for that issuer's tenant namespace, such as a tenant-specific issuer identifier that the credential's issuer defines ([Actor Tokens](#actor-tokens)).
 
 A pair derived from a `client_id` MUST identify one actor across every tenant that the AS serves.  For a client that meets either condition below, the AS uses a stable identifier of its client namespace as `act.iss` in every pair derived from that client's `client_id`, not only in a pair that would collide:
 
@@ -458,7 +458,12 @@ If a request requires DPoP proofs for two different keys, the AS MUST reject it 
 
 The AS MUST establish each item in the "Establishes" column, when present, from the validated token or, for a refresh token, from its trusted grant state.  [Presenter Transitions](#token-exchange-presenter-model) defines continuation and rebind.
 
-These scope rules apply unless the request and its input convey authority only through another mechanism.  The issued scope MUST NOT exceed any scope ceiling that the `subject_token` sets.  The AS MUST reject the request with `invalid_scope` if no scope remains before actor-based restrictions ([Delegation Check](#delegation-check)), or if, on a delegated exchange ([Presenter Transitions](#token-exchange-presenter-model)) whose `subject_token` sets a ceiling, its completed evaluation does not establish that the ceiling covers every permission in the issued scope.  On a delegated exchange that crosses scope vocabularies, only a local policy mapping can establish that the ceiling covers every permission in the issued scope.
+These scope rules apply unless the request and its input convey authority only through another mechanism.  The issued scope MUST NOT exceed any scope ceiling that the `subject_token` sets.  The AS MUST reject the request with `invalid_scope` when:
+
+*  no scope remains before actor-based restrictions ([Delegation Check](#delegation-check)); or
+*  on a delegated exchange ([Presenter Transitions](#token-exchange-presenter-model)) whose `subject_token` sets a ceiling, the AS completes its evaluation without establishing that the ceiling covers every permission in the issued scope.
+
+On a delegated exchange that crosses scope vocabularies, only a local policy mapping can establish that the ceiling covers every permission in the issued scope.
 
 ### JWT Assertion Grant {#jwt-assertion-grant-as-subject-token}
 
@@ -468,7 +473,11 @@ For an ID-JAG, the AS applies {{Section 4.4.1 of ID-JAG}}.  If the AS rejects th
 
 ### JWT Access Token {#jwt-access-token-as-subject-token}
 
-A JWT access token uses `subject_token_type=urn:ietf:params:oauth:token-type:access_token`.  On a rebind that supersedes the token's top-level binding without proof of possession of it ([Presenter Transitions](#token-exchange-presenter-model)), the AS MUST reject the request with `invalid_client` if client authentication is missing or fails ({{Section 5.2 of RFC6749}}).  After client authentication succeeds on such a rebind, the AS MUST NOT treat an audience as one that the requester may use in the following check unless trusted configuration establishes that the requester is the resource server that the audience identifies or is authorized to exchange tokens from the token's issuer for that resource server.  The AS MUST reject the request with `invalid_request` if the token lacks `sub` or if no value of `aud` identifies an audience that local policy permits the requester to use in a `subject_token` from the token's issuer.  [Validating an Inbound Chain](#validate-inbound-chain) gives the issuer-trust check for any chain that the token carries.
+A JWT access token uses `subject_token_type=urn:ietf:params:oauth:token-type:access_token`.  [Validating an Inbound Chain](#validate-inbound-chain) gives the issuer-trust check for any chain that the token carries.
+
+On a rebind that supersedes the token's top-level binding without proof of possession of it ([Presenter Transitions](#token-exchange-presenter-model)), the AS MUST reject the request with `invalid_client` if client authentication is missing or fails ({{Section 5.2 of RFC6749}}).  After client authentication succeeds on such a rebind, the AS MUST NOT treat an audience as one that the requester may use in the following check unless trusted configuration establishes that the requester is the resource server that the audience identifies or is authorized to exchange tokens from the token's issuer for that resource server.
+
+For every JWT access token `subject_token`, the AS MUST reject the request with `invalid_request` if the token lacks `sub` or if no value of `aud` identifies an audience that local policy permits the requester to use in a `subject_token` from the token's issuer.
 
 ### ID Token {#id-tokens}
 
@@ -645,7 +654,7 @@ The RS responds to a failed check as follows:
 
 *  For a token that fails step 1, 2, or 3, the RS MUST reject it with HTTP 401 and `invalid_token` ({{Section 3.1 of RFC6750}}), except that a DPoP proof failure follows {{Section 7 of RFC9449}}.
 *  If the token lacks a required scope or the subject lacks authority for the operation, the RS rejects the request as it would a non-delegated request.
-*  When the token meets the operation's scope requirements, if any, and the subject has the operation's authority, but the actor check of step 4 concludes without establishing that the actor may exercise that authority, the RS MUST respond with HTTP 403 and `actor_unauthorized` in the `error` attribute of the `WWW-Authenticate` challenge for the request's authentication scheme ({{Section 3 of RFC6750}} for Bearer, {{Section 7.1 of RFC9449}} for DPoP).  When local policy requires concealing which authorization check failed, the RS MUST instead respond as it does when the subject lacks authority for the same operation, so that the status code, challenge, and body do not distinguish the two denials.
+*  If the token meets the operation's scope requirements, if any, and the subject has the operation's authority, a step 4 actor check that concludes without establishing that the actor may exercise that authority is an actor denial.  For an actor denial, the RS MUST respond with HTTP 403 and `actor_unauthorized` in the `error` attribute of the `WWW-Authenticate` challenge for the request's authentication scheme ({{Section 3 of RFC6750}} for Bearer, {{Section 7.1 of RFC9449}} for DPoP).  When local policy requires concealing which authorization check failed, the RS MUST instead respond to an actor denial as it does when the subject lacks authority for the same operation, so that the status code, challenge, and body do not distinguish the two denials.
 *  A temporary failure that prevents a check from reaching a decision is a server error (HTTP 5xx), so that the client can retry.
 
 Outside its trust domain, the RS MUST NOT reveal actor-specific reasons for a rejection beyond the error code, including in `error_description`.
@@ -667,10 +676,9 @@ The AS MUST return the chain as issued, except that it MAY filter inner actors u
 
 The AS MUST return `"chain_complete": false` when it filters actors or knows that the chain omits actors ([Omitting Prior Actors](#omit-prior-actors)).  When it knows of an omission, the AS MUST also return the marking that the permitting profile or agreement defines.  The AS MAY return `"chain_complete": true` only when it has established that the chain was complete when issued and that the response includes every actor in it.  In every other case, it MUST omit the member.
 
-
 A `chain_complete` value of `false` leaves the subject and the outermost actor available for authorization.  If an active introspection response omits `act`, the RS MUST reject the token with HTTP 401 and `invalid_token` when either the response contains `chain_complete` or trusted token-specific context establishes that the token was issued as delegated.
 
-An introspecting RS MUST process the response as [Validating a Delegated Request](#validating-delegated-requests) specifies, except that an active response from the trusted introspection endpoint for this RS's query ({{Sections 2.2 and 4 of RFC7662}}) takes the place of step 1's validation of the token under {{Section 4 of RFC9068}} and {{RFC7519}}.
+An introspecting RS MUST process the response as [Validating a Delegated Request](#validating-delegated-requests) specifies.  An active response from the trusted introspection endpoint for this RS's query ({{Sections 2.2 and 4 of RFC7662}}) takes the place only of step 1's validation of the token under {{Section 4 of RFC9068}} and {{RFC7519}}; the rest of step 1, including binding validation, and steps 2 to 4 still apply.
 
 # Token Endpoint Errors {#actor-profile-error-responses}
 
@@ -749,9 +757,13 @@ Metadata does not guarantee that a particular request, or every combination of a
 ## Protected Resource Metadata {#protected-resource-metadata}
 
 `actor_profiles_required`:
-: OPTIONAL.  A Protected Resource Metadata ({{RFC9728}}) JSON array of profile identifier URIs ([Extension Points](#companion-profile-extensibility)).  Delegated access to the resource requires every listed profile.  An absent parameter or an empty array makes no such claim.  The array applies to the whole resource; an RS whose requirement depends on the path MAY list a profile that only some paths require.  An AS then applies every listed profile to each delegated token that it issues for the resource, whichever paths the token will be used on.  A deployment that needs different requirements for different paths can give them distinct resource identifiers ({{Section 3.1 of RFC9728}}).  An RS that expects delegated requests to carry actor information conforming to this profile SHOULD list `urn:ietf:params:oauth:actor-profile:base`, which identifies this profile.
+: OPTIONAL.  A Protected Resource Metadata ({{RFC9728}}) JSON array of profile identifier URIs ([Extension Points](#companion-profile-extensibility)).  Delegated access to the resource requires every listed profile.  An absent parameter or an empty array makes no such claim.  An RS that expects delegated requests to carry actor information conforming to this profile SHOULD list `urn:ietf:params:oauth:actor-profile:base`, which identifies this profile.
 
-When an AS knows, from configuration or this metadata, that a resource requires one or more profiles, it MUST reject with `invalid_target` ({{Section 2 of RFC8707}}) a request that would produce a delegated token for that resource unless it establishes that the token satisfies each of them.  An AS cannot establish this for a profile whose identifier it does not recognize, so it rejects such a request when the resource lists one.  An opaque access token satisfies this profile when a documented introspection path, not inferred from this parameter, provides equivalent actor information ([Token Introspection](#token-introspection)).  When the applicable specifications permit the AS to issue for a subset of the requested resources, this requirement applies to each resource the issued token covers.
+  The array applies to the whole resource; an RS whose requirement depends on the path MAY list a profile that only some paths require.  An AS then applies every listed profile to each delegated token that it issues for the resource, whichever paths the token will be used on.  A deployment that needs different requirements for different paths can give them distinct resource identifiers ({{Section 3.1 of RFC9728}}).
+
+When an AS knows, from configuration or this metadata, that a resource requires one or more profiles, it MUST reject with `invalid_target` ({{Section 2 of RFC8707}}) a request that would produce a delegated token for that resource unless it establishes that the token satisfies each of them.  When the applicable specifications permit the AS to issue for a subset of the requested resources, this requirement applies to each resource the issued token covers.
+
+An AS cannot establish that a token satisfies a profile whose identifier it does not recognize, so it rejects a request that would produce a delegated token for a resource that lists one.  An opaque access token satisfies this profile when a documented introspection path, not inferred from this parameter, provides equivalent actor information ([Token Introspection](#token-introspection)).
 
 The following is an example of Protected Resource Metadata for a resource that requires conforming actor information:
 
