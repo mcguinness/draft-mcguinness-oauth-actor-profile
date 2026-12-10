@@ -619,7 +619,7 @@ On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the r
 
 On this grant, a DPoP proof asks for a DPoP-bound access token ({{Section 5 of RFC9449}}), including a proof that also proves the refresh token's binding.  The requirement to establish the actor's key ([Presenter Binding](#delegated-pop-validation)) concerns the delegated token's `cnf`, not a refresh token's binding to the client that holds it.
 
-[Validating an Inbound Chain](#validate-inbound-chain) specifies the issuer-trust and visible-depth rechecks of the recorded chain and the errors for a failed recheck.
+[Validating an Inbound Chain](#validate-inbound-chain) specifies the issuer-trust and visible-depth rechecks of the recorded chain and the errors for a failed recheck.  [Token Contents](#common-issuance) specifies what the AS records with the grant, and [Input Validation](#input-validation-errors) gives the errors for an unusable refresh token.
 
 # Resource Server Processing {#resource-server-processing}
 
