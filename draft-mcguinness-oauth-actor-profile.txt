@@ -1740,19 +1740,19 @@ Table of Contents
 11.2.  Protected Resource Metadata
 
    actor_profiles_required:  OPTIONAL.  A Protected Resource Metadata
-      ([RFC9728]) JSON array of profile identifier URIs.  Delegated
-      access to the resource requires every listed profile.  An absent
-      parameter or an empty array makes no such claim.  The array
-      applies to the whole resource; an RS whose requirement depends on
-      the path MAY list a profile that only some paths require.  An AS
-      then applies every listed profile to each delegated token that it
-      issues for the resource, whichever paths the token will be used
-      on.  A deployment that needs different requirements for different
-      paths can give them distinct resource identifiers (Section 3.1 of
-      [RFC9728]).  An RS that expects delegated requests to carry actor
-      information conforming to this profile SHOULD list
-      urn:ietf:params:oauth:actor-profile:base, which identifies this
-      profile.
+      ([RFC9728]) JSON array of profile identifier URIs (Extension
+      Points (Section 12)).  Delegated access to the resource requires
+      every listed profile.  An absent parameter or an empty array makes
+      no such claim.  The array applies to the whole resource; an RS
+      whose requirement depends on the path MAY list a profile that only
+      some paths require.  An AS then applies every listed profile to
+      each delegated token that it issues for the resource, whichever
+      paths the token will be used on.  A deployment that needs
+      different requirements for different paths can give them distinct
+      resource identifiers (Section 3.1 of [RFC9728]).  An RS that
+      expects delegated requests to carry actor information conforming
+      to this profile SHOULD list urn:ietf:params:oauth:actor-
+      profile:base, which identifies this profile.
 
    When an AS knows, from configuration or this metadata, that a
    resource requires one or more profiles, it MUST reject with
@@ -1844,7 +1844,7 @@ Table of Contents
     |               | issue tokens that satisfy it                    |
     +---------------+-------------------------------------------------+
 
-                   Table 6: Companion Profile Obligations
+                    Table 6: Requirements for Extensions
 
    A JWT assertion grant can serve as an actor_token under JWT Assertion
    Grant as Actor Credential (Section 6.2.3) without a companion profile

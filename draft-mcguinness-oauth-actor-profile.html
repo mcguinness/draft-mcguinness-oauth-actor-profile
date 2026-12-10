@@ -2599,7 +2599,7 @@ The AS determines the output binding under <span><a href="#delegated-pop-validat
           <dt id="section-11.2-1.1">
 <code>actor_profiles_required</code>:</dt>
           <dd style="margin-left: 1.5em" id="section-11.2-1.2">
-            <p id="section-11.2-1.2.1"><span class="bcp14">OPTIONAL</span>.  A Protected Resource Metadata (<span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</span>) JSON array of profile identifier URIs.  Delegated access to the resource requires every listed profile.  An absent parameter or an empty array makes no such claim.  The array applies to the whole resource; an RS whose requirement depends on the path <span class="bcp14">MAY</span> list a profile that only some paths require.  An AS then applies every listed profile to each delegated token that it issues for the resource, whichever paths the token will be used on.  A deployment that needs different requirements for different paths can give them distinct resource identifiers (<span><a href="https://rfc-editor.org/rfc/rfc9728#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC9728" class="cite xref">RFC9728</a>]</span>).  An RS that expects delegated requests to carry actor information conforming to this profile <span class="bcp14">SHOULD</span> list <code>urn:ietf:params:oauth:actor-profile:base</code>, which identifies this profile.<a href="#section-11.2-1.2.1" class="pilcrow">¶</a></p>
+            <p id="section-11.2-1.2.1"><span class="bcp14">OPTIONAL</span>.  A Protected Resource Metadata (<span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</span>) JSON array of profile identifier URIs (<span><a href="#companion-profile-extensibility" class="internal xref">Extension Points</a> (<a href="#companion-profile-extensibility" class="auto internal xref">Section 12</a>)</span>).  Delegated access to the resource requires every listed profile.  An absent parameter or an empty array makes no such claim.  The array applies to the whole resource; an RS whose requirement depends on the path <span class="bcp14">MAY</span> list a profile that only some paths require.  An AS then applies every listed profile to each delegated token that it issues for the resource, whichever paths the token will be used on.  A deployment that needs different requirements for different paths can give them distinct resource identifiers (<span><a href="https://rfc-editor.org/rfc/rfc9728#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC9728" class="cite xref">RFC9728</a>]</span>).  An RS that expects delegated requests to carry actor information conforming to this profile <span class="bcp14">SHOULD</span> list <code>urn:ietf:params:oauth:actor-profile:base</code>, which identifies this profile.<a href="#section-11.2-1.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
@@ -2638,10 +2638,10 @@ The AS determines the output binding under <span><a href="#delegated-pop-validat
 </li>
       </ul>
 <p id="section-12-3">The following table gives the items for each kind of extension:<a href="#section-12-3" class="pilcrow">¶</a></p>
-<span id="name-companion-profile-obligatio"></span><table class="center" id="table-6">
+<span id="name-requirements-for-extensions"></span><table class="center" id="table-6">
         <caption>
 <a href="#table-6" class="selfRef">Table 6</a>:
-<a href="#name-companion-profile-obligatio" class="selfRef">Companion Profile Obligations</a>
+<a href="#name-requirements-for-extensions" class="selfRef">Requirements for Extensions</a>
         </caption>
 <thead>
           <tr>
