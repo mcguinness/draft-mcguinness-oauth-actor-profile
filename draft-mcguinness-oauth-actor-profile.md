@@ -255,11 +255,10 @@ Visible hops are those that a recipient receives after any omission ([Omitting P
 
 A recipient MUST NOT otherwise treat a chain as complete: an issuer that carries every actor it receives can still have received an incomplete chain, so neither a chain's shape nor the absence of an omission marking shows completeness.
 
-Implementations MUST set and enforce a local maximum on visible hops (the depth limit), and can also require a complete chain or limit total depth.  [Validating an Inbound Chain](#validate-inbound-chain) says which of these policies apply to a chain that the AS recorded for a refresh token it issued.  A chain passes:
+Implementations MUST set and enforce a local maximum on visible hops (the depth limit), and can also require a complete chain.  [Validating an Inbound Chain](#validate-inbound-chain) says which of these policies apply to a chain that the AS recorded for a refresh token it issued.  A chain passes:
 
-*  the depth limit when its visible hops are within it, even when the chain is known to be incomplete;
-*  a complete-chain requirement only when it is established as complete; and
-*  a total-depth limit only when it is established as complete and within the limit, or when trusted evidence shows that its total depth, including every hidden actor, is within the limit.
+*  the depth limit when its visible hops are within it, even when the chain is known to be incomplete; and
+*  a complete-chain requirement only when it is established as complete.
 
 An implementation MUST reject a chain that fails any of these policies that it applies.
 
@@ -313,9 +312,9 @@ Before reading any actor claim, the AS MUST validate the carrier token under the
 *  A visible actor object fails the structural requirements in [Actor Object](#actor-object-structure).
 *  Local policy does not trust the carrier token's issuer to assert the outermost (`act.iss`, `act.sub`) pair.
 *  The outermost actor identifies the subject ([Actor Identity](#profile-invariants)).
-*  The chain fails the AS's depth limit, or a complete-chain requirement or total-depth limit that the AS applies ([Delegation Chains](#delegation-chains)).
+*  The chain fails the AS's depth limit, or a complete-chain requirement that the AS applies ([Delegation Chains](#delegation-chains)).
 
-For a chain that the AS recorded for a refresh token it issued, validating the refresh token validates the chain.  Any complete-chain requirement or total-depth limit still applies, but the AS does not repeat the other checks above.  Local policy decides whether the AS rechecks its trust in the issuer that asserted the recorded outermost (`act.iss`, `act.sub`) pair, and whether it rechecks the chain against its current depth limit.
+For a chain that the AS recorded for a refresh token it issued, validating the refresh token validates the chain.  Any complete-chain requirement still applies, but the AS does not repeat the other checks above.  Local policy decides whether the AS rechecks its trust in the issuer that asserted the recorded outermost (`act.iss`, `act.sub`) pair, and whether it rechecks the chain against its current depth limit.
 
 If a recheck fails, the refresh token is unusable: the AS returns `invalid_grant` on the `refresh_token` grant and `invalid_request` on Token Exchange.  A temporary failure that prevents a recheck is a server error ([Token Endpoint Errors](#actor-profile-error-responses)).
 
@@ -387,7 +386,7 @@ The AS MUST carry every inherited actor object and member unchanged, except as [
 
 The AS MUST NOT give a new outermost actor object a pair equal to the issued token's (`iss`, `sub`) when the two pairs identify different entities.  When the actor's source supplies no namespace that distinguishes the actor, the AS rejects the request with `actor_unauthorized`.
 
-If adding a new outermost actor would make the issued chain fail the AS's depth limit, or a total-depth limit that it applies ([Delegation Chains](#delegation-chains)), the AS MUST reject the request with `invalid_request` rather than truncate the chain.
+If adding a new outermost actor would make the issued chain fail the AS's depth limit ([Delegation Chains](#delegation-chains)), the AS MUST reject the request with `invalid_request` rather than truncate the chain.
 
 The AS MUST reject the request ([Input Validation](#input-validation-errors)) if it cannot produce the required chain for any other reason, including when a carried outermost actor would identify the issued token's subject.  This can happen, for example, when the AS translates `sub` or issues under a different `iss`.
 
@@ -636,7 +635,7 @@ An RS evaluates a JWT access token as delegated when the token carries `act` or 
 When it evaluates a token as delegated, the RS MUST:
 
 1.  Validate the token under {{Section 4 of RFC9068}}, and `nbf`, when present, under {{RFC7519}}.  Validate a `cnf.jkt` binding under {{Section 7 of RFC9449}} and a `cnf.x5t#S256` binding under {{Section 3 of RFC8705}}.  Verify that the issuer is trusted for the claims that the token carries.  For an outermost actor whose `iss` and `sub` are valid StringOrURI values, that includes its (`act.iss`, `act.sub`) pair ([Validating an Inbound Chain](#validate-inbound-chain)).  For an actor object processed under local rules, local policy decides that trust.
-2.  Reject a token without `act` or with more visible hops than the RS's depth limit, and apply any complete-chain requirement or total-depth limit of [Delegation Chains](#delegation-chains) that the RS's policy sets.  Where conformance is required ([Applicability](#applicability)), apply [Actor Object](#actor-object-structure) to every visible actor object; otherwise, the RS MAY process a nonconforming `act` under local rules without inferring semantics for absent claims.
+2.  Reject a token without `act` or with more visible hops than the RS's depth limit, and apply any complete-chain requirement of [Delegation Chains](#delegation-chains) that the RS's policy sets.  Where conformance is required ([Applicability](#applicability)), apply [Actor Object](#actor-object-structure) to every visible actor object; otherwise, the RS MAY process a nonconforming `act` under local rules without inferring semantics for absent claims.
 3.  Reject the token if an outermost actor with the (`act.iss`, `act.sub`) pair from step 1 identifies the subject ([Actor Identity](#profile-invariants)).
 4.  For an outermost actor with that pair, establish that the subject has authority for the operation and that the actor may exercise that authority for the subject.  The RS can base the actor check on a delegation authorizing that actor for that subject, or on the token's `scope` when it trusts the issuer to grant that scope for the subject and actor together.  When local policy expects `client_id` or `azp` to identify the actor, the actor check includes [Identifier Reconciliation](#identifier-reconciliation).
 
@@ -678,7 +677,7 @@ When this document specifies an OAuth error code for a failed check, the AS MUST
 
 When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS returns a server error (HTTP 5xx), and the client can retry the request.
 
-On the `refresh_token` grant, the following codes apply to a delegation denial, to an unmet delegation requirement ([Delegation Check](#delegation-check)), and to a recorded chain that fails a complete-chain requirement or total-depth limit ([Validating an Inbound Chain](#validate-inbound-chain)):
+On the `refresh_token` grant, the following codes apply to a delegation denial, to an unmet delegation requirement ([Delegation Check](#delegation-check)), and to a recorded chain that fails a complete-chain requirement ([Validating an Inbound Chain](#validate-inbound-chain)):
 
 *  `invalid_grant` when no refresh under that grant can succeed for that reason;
 *  `invalid_scope` when the grant remains usable but the requested scope causes the rejection; or
