@@ -322,6 +322,10 @@ Table of Contents
 
               Table 1: Credentials Covered by This Document
 
+   [[ Note to the working group: Should the issued-token row list opaque
+   access tokens that satisfy this profile through documented
+   introspection, as Protected Resource Metadata permits? ]]
+
 4.  Actor Representation
 
 4.1.  Actor Object
@@ -436,6 +440,12 @@ Table of Contents
    tokens.  In a complete chain, the innermost actor is the first actor
    that the subject authorized.  The inbound chain is an inbound token's
    entire act structure.
+
+   [[ Note to the working group: The Delegation Check (Section 5.3)
+   accepts a policy rule as an independent delegation basis.  Can a
+   chain be complete when a policy rule alone authorized its first actor
+   to act for the subject?  If so, should the definition say "the first
+   actor authorized to act for the subject"? ]]
 
    Visible hops are those that a recipient receives after any omission
    (Omitting Prior Actors (Section 4.5)) or introspection filtering.  A
@@ -795,39 +805,6 @@ Table of Contents
    key it is.  The AS MUST NOT bind a delegated token to a key or
    certificate that it has not established as the outermost actor's.
    The proposed key is the key or certificate requested for the output.
-   Except on Token Exchange continuation, which follows Presenter
-   Transitions (Section 6.4), the AS applies the following table after
-   validating any required proof.  Under the table, the AS binds the
-   token to a proposed key or certificate that it establishes as the
-   outermost actor's; otherwise, the outcome depends on whether binding
-   is required:
-
-   +==========================+=======================+===============+
-   | Proposed key or          | Binding required      | Binding not   |
-   | certificate              |                       | required      |
-   +==========================+=======================+===============+
-   | Proposed and established | MUST bind the token   | MUST bind the |
-   | as the outermost actor's | to it                 | token to it   |
-   +--------------------------+-----------------------+---------------+
-   | Proposed but not         | MUST reject the       | Unbound       |
-   | established              | request with          | output        |
-   |                          | invalid_request       | (below)       |
-   +--------------------------+-----------------------+---------------+
-   | None proposed            | Missing required      | Unbound       |
-   |                          | proof (Proof Failures | output        |
-   |                          | (Section 10.3))       | (below)       |
-   +--------------------------+-----------------------+---------------+
-
-                     Table 3: Binding by Proposed Key
-
-   The first row applies even where the grant or proof specification
-   would permit a bearer access token, as Section 5 of [RFC9449] does.
-   Where the table gives an unbound output, the AS MAY issue a bearer
-   access token.  When the table gives an unbound output and token_type
-   is N_A (Section 2.2.1 of [RFC8693]), the AS MUST reject the request
-   with invalid_request unless the output's specification explicitly
-   permits an unbound output, as ID-JAG does when neither DPoP nor mTLS
-   binding applies (Token Contents (Section 5.6)).
 
    A request asks for a sender-constrained token in any of these ways:
 
@@ -877,6 +854,40 @@ Table of Contents
       fresh proof of possession of it in the refresh request; or
 
    *  a method that a companion profile defines.
+
+   Except on Token Exchange continuation, which follows Presenter
+   Transitions (Section 6.4), the AS applies the following table after
+   validating any required proof.  Under the table, the AS binds the
+   token to a proposed key or certificate that it establishes as the
+   outermost actor's; otherwise, the outcome depends on whether binding
+   is required:
+
+   +==========================+=======================+===============+
+   | Proposed key or          | Binding required      | Binding not   |
+   | certificate              |                       | required      |
+   +==========================+=======================+===============+
+   | Proposed and established | MUST bind the token   | MUST bind the |
+   | as the outermost actor's | to it                 | token to it   |
+   +--------------------------+-----------------------+---------------+
+   | Proposed but not         | MUST reject the       | Unbound       |
+   | established              | request with          | output        |
+   |                          | invalid_request       | (below)       |
+   +--------------------------+-----------------------+---------------+
+   | None proposed            | Missing required      | Unbound       |
+   |                          | proof (Proof Failures | output        |
+   |                          | (Section 10.3))       | (below)       |
+   +--------------------------+-----------------------+---------------+
+
+                     Table 3: Binding by Proposed Key
+
+   The first row applies even where the grant or proof specification
+   would permit a bearer access token, as Section 5 of [RFC9449] does.
+   Where the table gives an unbound output, the AS MAY issue a bearer
+   access token.  When the table gives an unbound output and token_type
+   is N_A (Section 2.2.1 of [RFC8693]), the AS MUST reject the request
+   with invalid_request unless the output's specification explicitly
+   permits an unbound output, as ID-JAG does when neither DPoP nor mTLS
+   binding applies (Token Contents (Section 5.6)).
 
 5.6.  Token Contents
 
@@ -949,6 +960,11 @@ Table of Contents
    If a request requires DPoP proofs for two different keys, the AS MUST
    reject it with invalid_request unless a companion profile that it
    implements defines how to convey and validate both.
+
+   [[ Note to the working group: Do deployments use different DPoP keys
+   for a client's refresh token and a workload's JWT assertion grant
+   (actor_token) in the same exchange?  If so, should the base profile
+   support both proofs? ]]
 
 6.1.  Subject Tokens
 
@@ -1282,13 +1298,19 @@ Table of Contents
 
    A JWT assertion grant is a JWT authorization grant ([RFC7521],
    [RFC7523]), such as an ID-JAG [ID-JAG].  When this profile applies
-   (Section 3), this section applies to:
+   (Section 3), this section covers the following uses:
 
-   *  a JWT assertion grant that carries act and that an AS redeems
-      directly; and
+   *  Direct redemption of a grant carrying act, or Token Exchange with
+      any grant as subject_token.  Delegation in the Assertion
+      (Section 7.2) covers issuer trust for any delegation that the
+      grant carries.
 
-   *  any JWT assertion grant that an AS receives as a Token Exchange
-      subject_token or actor_token.
+   *  Token Exchange with a grant as actor_token (Section 6.2.3).  The
+      grant establishes only the actor's identity.
+
+   For a delegated request, the Delegation Check (Section 5.3)
+   separately decides whether the outermost actor may act for the
+   subject.
 
    Direct redemption uses the jwt-bearer grant type ([RFC7523]) or, for
    a DPoP-bound grant, the jwt-dpop grant type ([JWT-DPOP-GRANT]).
