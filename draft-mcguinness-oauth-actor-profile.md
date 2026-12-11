@@ -694,23 +694,22 @@ The following table gives the error for each operation and failed decision.  [In
 | Token Exchange | Input validation fails, including an unusable subject or actor token | `invalid_request` ({{Section 2.2.2 of RFC8693}}) |
 | Direct JWT assertion redemption | Input validation fails | `invalid_grant` ({{Section 3.1 of RFC7523}}, {{Section 5 of JWT-DPOP-GRANT}}) |
 | Authorization code | Input validation fails | `invalid_grant` for an invalid, expired, or revoked code. Otherwise `invalid_request`. |
-| Refresh grant | Input validation fails | `invalid_grant` for an invalid, expired, revoked, or unusable refresh token. Apply the refresh denial rows below to chain-policy failures. Otherwise `invalid_request`. |
+| Refresh grant | Input validation fails | `invalid_grant` for an invalid, expired, revoked, or unusable refresh token; the [refresh denial](#refresh-denials) row for a chain-policy failure; otherwise `invalid_request` |
 | Companion-defined grant | Input validation fails | The companion's error, otherwise `invalid_request` |
-| Delegated issuance | Policy bars the actor for this subject at the resource, a required check concludes without establishing delegation, or required delegation is absent | `actor_unauthorized`, subject to the refresh and direct redemption exceptions below |
-| Delegated issuance | The actor may act for the subject at the resource but the authority limit leaves none of the requested scope | `invalid_scope` |
-| Token Exchange | No scope remains before actor restrictions, or a delegated exchange has a `subject_token` scope ceiling and the AS cannot establish that it covers the issued permissions | `invalid_scope` under [Subject Tokens](#subject-token-rules) |
-| Delegated issuance | The AS cannot establish that the output satisfies every profile required for the target | `invalid_target` |
-| Refresh grant | A [refresh denial](#refresh-denials) prevents every refresh under the grant | `invalid_grant` |
-| Refresh grant | A refresh denial depends on scope or resource and the grant remains usable | `invalid_scope` for scope or `invalid_target` for resource ({{Section 2 of RFC8707}}) |
+| Delegated issuance, except on the refresh grant | The [Delegation Check](#delegation-check) denies delegation, or a delegation requirement is unmet | `actor_unauthorized`, or `access_denied` for an end-user or client denial on direct redemption of an ID-JAG |
+| Delegated issuance, except on the refresh grant | The authority limit alone leaves none of the requested scope | `invalid_scope`, or `actor_unauthorized` if local policy bars the actor from acting for the subject at the requested resource |
+| Token Exchange | A scope check of [Subject Tokens](#subject-token-rules) fails | `invalid_scope` |
+| Delegated issuance | A required profile is not established ([Protected Resource Metadata](#protected-resource-metadata)) | `invalid_target` |
+| Refresh grant | A [refresh denial](#refresh-denials) | `invalid_grant` if no refresh under the grant can succeed for that reason; otherwise `invalid_scope` when the requested scope causes it, or `invalid_target` ({{Section 2 of RFC8707}}) when the requested resource causes it |
 | Direct ID-JAG redemption | Required proof is missing for a grant carrying `cnf.jkt`, or for a grant with no `cnf` when binding is required | `invalid_grant` ({{Section 9.11.1.2.2 of ID-JAG}}, {{Sections 9.11.1.2.4 and 9.11.2.2 of ID-JAG}}) |
-| Requests using DPoP (subject to the preceding exception) | Required proof is missing or invalid, or a nonce is required | `invalid_dpop_proof`, or `use_dpop_nonce` with a `DPoP-Nonce` header when a nonce is required. See [Proof Failures](#proof-errors). |
+| DPoP proof required | Missing proof, except as in the preceding row; invalid proof; or required nonce | `invalid_dpop_proof`, or `use_dpop_nonce` with a `DPoP-Nonce` header for a required nonce ([Proof Failures](#proof-errors)) |
 {: #iv-errors title="Token Endpoint Errors by Operation"}
 
 `actor_unauthorized` is an extension error permitted by {{Section 2.2.2 of RFC8693}}.
 
 ## Refresh Grant Denials {#refresh-denials}
 
-The refresh denial rows apply on the `refresh_token` grant when the AS denies delegation, a delegation requirement is unmet, or the recorded chain fails a complete-chain requirement.  A refresh token is unusable when an issuer-trust or visible-depth recheck ([Validating an Inbound Chain](#validate-inbound-chain)) fails, when the AS cannot carry its recorded chain, or when the refresh denial rows give `invalid_grant`.
+The refresh denial row applies on the `refresh_token` grant when the AS denies delegation, a delegation requirement is unmet, the authority limit alone leaves none of the requested scope, or the recorded chain fails a complete-chain requirement.  A refresh token is unusable when an issuer-trust or visible-depth recheck ([Validating an Inbound Chain](#validate-inbound-chain)) fails, when the AS cannot carry its recorded chain, or when the refresh denial row gives `invalid_grant`.
 
 ## Input Validation and Grant-Specific Errors {#input-validation-errors}
 
