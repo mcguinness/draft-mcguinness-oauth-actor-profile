@@ -599,7 +599,7 @@ In a `jwt-dpop` grant request, a DPoP proof that the AS validates against the as
 
 When a JWT assertion grant request asks for binding as described in [Presenter Binding](#delegated-pop-validation) and the assertion has no top-level `cnf`, binding is required.  The AS then rejects the request with `invalid_request` unless it establishes the proposed key as the outermost actor's.
 
-## Replay {#grant-replay}
+## Assertion Replay {#grant-replay}
 
 A delegated use of an assertion is a request for which the AS issues a delegated token, whether the request presents the assertion as the authorization grant, as a `subject_token`, or as an `actor_token`.  In a non-delegated Token Exchange ([Presenter Transitions](#token-exchange-presenter-model)), the grant profile and local policy govern reuse of the assertion.
 
