@@ -1138,7 +1138,7 @@ Had each worker presented the shared client's assertion as `actor_token`, both t
 4.  Should an issuer be permitted to omit prior actors without a detectable marking?  [Omitting Prior Actors](#omit-prior-actors) currently requires a marking at issuance.  [Token Introspection](#token-introspection) requires `chain_complete: false` for known omissions, including response filtering.
 5.  Which [Token Exchange](#token-exchange-processing) type URI should a client use for another AS's JWT access token?  This draft uses `urn:ietf:params:oauth:token-type:access_token` for both input roles.  {{Section 3 of RFC8693}} also describes syntax-based identifiers such as `urn:ietf:params:oauth:token-type:jwt`.
 6.  Do deployments use different DPoP keys for a client's refresh token and a workload's JWT assertion grant (`actor_token`) in the same [exchange](#token-exchange-processing)?  If so, should the base profile support both proofs?
-7.  Which error applies to a missing DPoP proof when the client presents a DPoP-bound ID-JAG as the authorization grant?  {{Section 9.11.1.2.2 of ID-JAG}} specifies `invalid_grant` and {{Section 5 of JWT-DPOP-GRANT}} specifies `invalid_dpop_proof`.  [Token Endpoint Errors by Operation](#iv-errors) follows ID-JAG pending alignment.
+7.  Which error applies to a missing DPoP proof when the client presents a DPoP-bound ID-JAG as the authorization grant?  {{Section 9.11.1.2.2 of ID-JAG}} specifies `invalid_grant` and {{Section 5 of JWT-DPOP-GRANT}} specifies `invalid_dpop_proof`, or `use_dpop_nonce` if a nonce is required.  [Token Endpoint Errors by Operation](#iv-errors) follows ID-JAG pending alignment.
 
 # Acknowledgments
 {:numbered="false"}
