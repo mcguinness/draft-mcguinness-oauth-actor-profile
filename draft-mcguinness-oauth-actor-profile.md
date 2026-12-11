@@ -294,7 +294,7 @@ The AS MUST perform the following steps:
 
 1.  Validate the inputs under the applicable grant and input-type rules ([Token Exchange](#token-exchange-processing), [JWT Assertion Grants](#jwt-assertion-grants), [Authorization Code and Refresh Token Grants](#delegated-token-issuance)) and any inbound chain ([Validating an Inbound Chain](#validate-inbound-chain)).
 2.  Determine whether the request establishes a new actor, carries a chain forward, or does neither ([Identifying the Actor](#identifying-actor)).
-3.  Check that the actor may act for the subject, and limit the token's authority accordingly ([Delegation Check](#delegation-check)).
+3.  Apply the [Delegation Check](#delegation-check), including its limit on the token's authority.
 4.  Construct the issued `act` claim ([Constructing the Issued Chain](#determine-output-chain)).
 5.  Bind the token to the outermost actor's key where binding applies ([Presenter Binding](#delegated-pop-validation)).
 6.  Issue the token ([Token Contents](#common-issuance)).
@@ -350,7 +350,7 @@ A pair derived from a `client_id` MUST identify one actor across all tenants the
 *  the AS's client identifiers are unique only within a tenant, in which case the namespace is that tenant's; or
 *  a pair using the AS's issuer identifier could equal the (`iss`, `sub`) of a different entity in a token that the AS issues.
 
-When a request requires the client as actor, the AS MUST reject it with `actor_unauthorized` if the AS lacks a client-namespace identifier that the rules above require, or if the client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}).  A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
+When a request requires the client as actor and any actor credential that it presents is valid ([Actor Tokens](#actor-tokens)), the AS MUST reject it with `actor_unauthorized` if the AS lacks a client-namespace identifier that the rules above require, or if the client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}).  A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
 
 The AS MUST reject the request as an input-validation failure if the new actor's pair equals the subject input's (`iss`, `sub`) in a namespace where that pair is unique, or if [Identifier Reconciliation](#identifier-reconciliation) otherwise establishes that the actor identifies the input's subject.
 
@@ -369,7 +369,7 @@ When the AS knows that policy requires delegation for a client and operation (a 
 
 The applicable grant and input-type rules determine the authority available for the issued token.  The AS MUST limit a delegated token's authority to what the outermost actor is authorized to exercise for the subject.  A new actor or presenter key does not expand the grant's authority.
 
-An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse to issue a token that relies on it, wherever the delegation sits in the chain, including on continuation and refresh.
+An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse to issue a token that relies on it, wherever the delegation sits in the chain, including on continuation and refresh.  The AS establishes that reliance from trusted state, such as the delegation basis that it recorded for a grant, and not from nested `act` claims.
 
 For delegation denials and scope restrictions, including on refresh, see [Token Endpoint Errors by Operation](#iv-errors).
 
@@ -379,7 +379,7 @@ When the request carries an inbound chain forward, or establishes a new actor wh
 
 The AS MUST carry every inherited actor object and member unchanged, except as [Omitting Prior Actors](#omit-prior-actors) permits.  A chain, object, or member is unchanged when its parsed JSON value equals the original's, including every nested actor object and extension member; member order and whitespace can differ.
 
-The AS MUST NOT give a new outermost actor object a pair equal to the issued token's (`iss`, `sub`) when the two pairs identify different entities.  When the actor's source supplies no namespace that distinguishes the actor, the AS rejects the request with `actor_unauthorized`.
+When a request establishes a new actor, the AS MUST NOT issue a token whose (`iss`, `sub`) equals that actor's (`act.iss`, `act.sub`).  Unless [Identifying the Actor](#identifying-actor) has already rejected the request because the actor identifies the subject, the AS rejects such a request with `actor_unauthorized`.
 
 If adding a new outermost actor would make the issued chain fail the AS's depth limit ([Delegation Chains](#delegation-chains)), the AS MUST reject the request with `invalid_request` rather than truncate the chain.
 
@@ -399,7 +399,7 @@ A request asks for a sender-constrained token in any of these ways:
 
 A DPoP proof whose key matches only an input's binding asks for binding only where the rules for that grant or input type say so.
 
-Binding is required when the grant, a grant profile, or local policy requires it, as when a JWT assertion grant request asks for binding and the assertion has no top-level `cnf` ([Binding](#grant-binding)).  Registration for certificate-bound access tokens ({{Section 3.4 of RFC8705}}) or with `dpop_bound_access_tokens` ({{Section 5.2 of RFC9449}}) does not by itself require output binding.  With `dpop_bound_access_tokens` set to `true`, the token request still requires a DPoP header.
+Binding is required when the grant type's specification, a grant profile, or local policy requires it, as when a JWT assertion grant request asks for binding and the assertion has no top-level `cnf` ([Binding](#grant-binding)).  A binding on an input, such as a DPoP-bound refresh token, does not by itself require output binding ({{Section 5 of RFC9449}}).  Registration for certificate-bound access tokens ({{Section 3.4 of RFC8705}}) or with `dpop_bound_access_tokens` ({{Section 5.2 of RFC9449}}) does not by itself require output binding.  With `dpop_bound_access_tokens` set to `true`, the token request still requires a DPoP header.
 
 The AS establishes a key or certificate as the outermost actor's only from one of the following:
 
@@ -455,7 +455,7 @@ If a request requires DPoP proofs for two different keys, the AS MUST reject it 
 
 The AS MUST establish each item in the "Establishes" column, when present, from the validated token or, for a refresh token, from its trusted grant state.  [Presenter Transitions](#token-exchange-presenter-model) defines continuation and rebind.
 
-These scope rules apply unless the request and its input convey authority only through another mechanism.  The issued scope MUST NOT exceed any scope ceiling that the `subject_token` sets.  The AS MUST reject the request with `invalid_scope` when:
+These scope rules apply unless the request and its input convey authority only through another mechanism.  That mechanism's specification then determines the authority available, and for a delegated exchange the [Delegation Check](#delegation-check) still limits it to what the outermost actor may exercise for the subject.  The issued scope MUST NOT exceed any scope ceiling that the `subject_token` sets.  The AS MUST reject the request with `invalid_scope` when:
 
 *  no scope remains before actor-based restrictions ([Delegation Check](#delegation-check)); or
 *  on a delegated exchange ([Presenter Transitions](#token-exchange-presenter-model)) whose `subject_token` sets a ceiling, the AS completes its evaluation without establishing that the ceiling covers every permission in the issued scope.
@@ -544,7 +544,7 @@ The canonical identifier is (`may_act.iss`, `may_act.sub`).  If `may_act.iss` is
 
 ## Presenter Transitions {#token-exchange-presenter-model}
 
-A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.  If local policy requires the client to become a new actor and no source of a new actor ([Identifying the Actor](#identifying-actor)) establishes the client as that actor, the AS MUST reject the request with `actor_unauthorized`, even when continuation would otherwise apply.
+A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.  If local policy requires the client to become a new actor, any actor credential that the request presents is valid ([Actor Tokens](#actor-tokens)), and no source of a new actor ([Identifying the Actor](#identifying-actor)) establishes the client as that actor, the AS MUST reject the request with `actor_unauthorized`, even when continuation would otherwise apply.
 
 For a non-delegated exchange, the AS applies {{RFC8693}} and local policy, and MUST verify the requester's proof of possession of any top-level binding of the `subject_token`.
 
@@ -566,7 +566,7 @@ When a check on the actor, its proof, or the delegation fails, the AS MUST NOT i
 
 A JWT assertion grant is a JWT authorization grant ({{RFC7521}}, {{RFC7523}}), such as an ID-JAG {{ID-JAG}}.  When [this profile applies](#applicability), this section covers requests that present a JWT assertion carrying `act` as the authorization grant, and Token Exchange requests that present a JWT assertion grant as [`subject_token`](#jwt-assertion-grant-as-subject-token) or [`actor_token`](#jwt-assertion-grant-as-actor-token).
 
-A JWT assertion grant request is an access token request that presents a JWT assertion grant in the `assertion` parameter ({{Section 2.1 of RFC7523}}), using the `jwt-bearer` grant type or, for a DPoP-bound grant, the `jwt-dpop` grant type ({{JWT-DPOP-GRANT}}).  Actor claims in client authentication assertions are outside this profile.
+A JWT assertion grant request is an access token request that presents a JWT assertion grant in the `assertion` parameter ({{Section 2.1 of RFC7523}}), using the `jwt-bearer` grant type or, for a DPoP-bound grant, the `jwt-dpop` grant type ({{JWT-DPOP-GRANT}}).  Actor claims in client authentication assertions are outside this profile, except that an assertion also presented as `actor_token` remains subject to [Actor Tokens](#actor-tokens).
 
 ## Validating the Assertion {#jwt-assertion-grants-processing}
 
