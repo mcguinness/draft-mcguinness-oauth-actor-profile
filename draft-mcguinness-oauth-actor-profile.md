@@ -699,7 +699,7 @@ The following table gives the error for each operation and failed decision.  [In
 | Delegated issuance | A required profile is not established ([Protected Resource Metadata](#protected-resource-metadata)) | `invalid_target` |
 | Refresh grant | A [refresh denial](#refresh-denials) | `invalid_grant` if no refresh under the grant can succeed for that reason; otherwise `invalid_scope` when the requested scope causes it, or `invalid_target` ({{Section 2 of RFC8707}}) when the requested resource causes it |
 | [JWT assertion grant request](#jwt-assertion-grants) using an ID-JAG | Required proof is missing for a grant carrying `cnf.jkt`, or for a grant with no `cnf` when binding is required | `invalid_grant` ({{Section 9.11.1.2.2 of ID-JAG}}, {{Sections 9.11.1.2.4 and 9.11.2.2 of ID-JAG}}) |
-| DPoP proof required | Missing proof, except as in the preceding row; invalid proof; or required nonce | `invalid_dpop_proof`, or `use_dpop_nonce` with a `DPoP-Nonce` header for a required nonce ({{Section 5 of JWT-DPOP-GRANT}}, [Proof Failures](#proof-errors)) |
+| DPoP proof required | Missing proof, except as in the preceding row; invalid proof; or required nonce | `invalid_dpop_proof`, or `use_dpop_nonce` with a `DPoP-Nonce` header for a required nonce ({{Section 5 of JWT-DPOP-GRANT}} for `jwt-dpop`, [Proof Failures](#proof-errors)) |
 {: #iv-errors title="Token Endpoint Errors by Operation"}
 
 `actor_unauthorized` is an extension error permitted by {{Section 2.2.2 of RFC8693}}.
