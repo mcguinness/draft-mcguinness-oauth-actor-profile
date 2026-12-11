@@ -1130,6 +1130,8 @@ Had each worker presented the shared client's assertion as `actor_token`, both t
 
 # Open Questions for the Working Group {#open-wg-questions}
 
+[[ To be removed from the final specification ]]
+
 1.  Should the [issued-token row](#applicability) list opaque access tokens that satisfy the profile through documented introspection, as [Protected Resource Metadata](#protected-resource-metadata) permits?
 2.  Can a [chain be complete](#delegation-chains) when a [policy rule](#delegation-check) alone authorized its first actor to act for the subject?  If so, should the definition say "the first actor authorized to act for the subject"?
 3.  Should a top-level JWT `chain_complete` claim with the sole value `true` assert that the issuer established completeness, with absence making no assertion?  See [Delegation Chains](#delegation-chains).
