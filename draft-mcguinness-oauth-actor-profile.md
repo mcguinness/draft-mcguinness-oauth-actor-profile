@@ -399,7 +399,7 @@ A request asks for a sender-constrained token in any of these ways:
 
 A DPoP proof whose key matches only an input's binding asks for binding only where the rules for that grant or input type say so.
 
-Binding is required when the grant type's specification, a grant profile, or local policy requires it, as when a JWT assertion grant request asks for binding and the assertion has no top-level `cnf` ([Binding](#grant-binding)).  A binding on an input, such as a DPoP-bound refresh token, does not by itself require output binding ({{Section 5 of RFC9449}}).  Registration for certificate-bound access tokens ({{Section 3.4 of RFC8705}}) or with `dpop_bound_access_tokens` ({{Section 5.2 of RFC9449}}) does not by itself require output binding.  With `dpop_bound_access_tokens` set to `true`, the token request still requires a DPoP header.
+Binding is required when the grant type's specification, a grant profile, or local policy requires it, as when a JWT assertion grant request asks for binding and the assertion has no top-level `cnf` ([Assertion Binding](#grant-binding)).  A binding on an input, such as a DPoP-bound refresh token, does not by itself require output binding ({{Section 5 of RFC9449}}).  Registration for certificate-bound access tokens ({{Section 3.4 of RFC8705}}) or with `dpop_bound_access_tokens` ({{Section 5.2 of RFC9449}}) does not by itself require output binding.  With `dpop_bound_access_tokens` set to `true`, the token request still requires a DPoP header.
 
 The AS establishes a key or certificate as the outermost actor's only from one of the following:
 
@@ -589,7 +589,7 @@ The base profile excludes self-issued delegated grants.  If trusted issuer and n
 
 An AS that does not accept assertions with prior actors MUST reject one with `invalid_grant` when its actor object contains a nested `act` or when an omission signal that the AS recognizes shows that prior actors were omitted.
 
-## Binding {#grant-binding}
+## Assertion Binding {#grant-binding}
 
 When the grant profile or local policy requires a bound assertion, the AS MUST reject the assertion as an input-validation failure if its top-level `cnf` is absent or lacks the required confirmation method.
 
