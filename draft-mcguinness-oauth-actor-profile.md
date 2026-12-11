@@ -709,7 +709,7 @@ On the `refresh_token` grant, refresh denials cover denied delegation, an unmet 
 
 ## Input Validation and Grant-Specific Errors {#input-validation-errors}
 
-On Token Exchange, a JWT assertion grant failure for which this document or a grant profile gives `invalid_grant` uses `invalid_request` instead.  For an ID-JAG `subject_token`, if the AS declines a requested `resource` that the ID-JAG permits, it returns `invalid_target`.  For other conditions that {{Section 4.4.3 of ID-JAG}} maps to `invalid_grant` or `access_denied`, it returns `invalid_request`.
+On Token Exchange, a JWT assertion grant failure for which this document or a grant profile gives `invalid_grant` uses `invalid_request` instead.  For an ID-JAG `subject_token`, if the AS declines a requested `resource` that the ID-JAG permits, it returns `invalid_target`.  For other conditions that {{Section 4.4.3 of ID-JAG}} maps to `invalid_grant` or `access_denied`, it returns `invalid_request`.  When the client presents an ID-JAG as the authorization grant, an end-user or client denial for which that section specifies `access_denied` retains that code.
 
 Invalid or policy-unacceptable inputs, missing required claims, invalid actor objects, and failed required identifier reconciliation (except the `may_act` match) are input-validation failures.  An inbound chain that cannot be carried forward is also an input-validation failure, except for a recorded chain on the `refresh_token` grant ([refresh denials](#refresh-denials)).
 
