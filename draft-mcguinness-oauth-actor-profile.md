@@ -67,6 +67,8 @@ normative:
       org: OpenID Foundation
     date: 2014-11-08
     target: https://openid.net/specs/openid-connect-core-1_0.html
+
+informative:
   JWT-DPOP-GRANT:
     title: "OAuth 2.0 JWT Authorization Grant with DPoP Binding"
     author:
@@ -78,7 +80,6 @@ normative:
       Internet-Draft: draft-parecki-oauth-jwt-dpop-grant-02
     target: https://www.ietf.org/archive/id/draft-parecki-oauth-jwt-dpop-grant-02.txt
 
-informative:
   RFC8725:
   RFC8792:
   I-D.ietf-oauth-identity-chaining:
@@ -566,7 +567,7 @@ When a check on the actor, its proof, or the delegation fails, the AS MUST NOT i
 
 A JWT assertion grant is a JWT authorization grant ({{RFC7521}}, {{RFC7523}}), such as an ID-JAG {{ID-JAG}}.  When [this profile applies](#applicability), this section covers requests that present a JWT assertion carrying `act` as the authorization grant, and Token Exchange requests that present a JWT assertion grant as `subject_token` or [`actor_token`](#jwt-assertion-grant-as-actor-token).
 
-A JWT assertion grant request is an access token request that presents a JWT assertion grant in the `assertion` parameter ({{Section 2.1 of RFC7523}}), using the `jwt-bearer` grant type or, for a DPoP-bound grant, the `jwt-dpop` grant type ({{JWT-DPOP-GRANT}}).  Actor claims in client authentication assertions are outside the scope of this document.
+A JWT assertion grant request presents the grant in the `assertion` parameter ({{Section 2.1 of RFC7523}}).  The client uses a grant type permitted for that assertion and its binding.  Actor claims in client authentication assertions are outside this profile.
 
 ## Validating the Assertion {#jwt-assertion-grants-processing}
 
@@ -596,7 +597,7 @@ An AS that does not accept assertions with prior actors MUST reject one with `in
 
 When an assertion carries a top-level `cnf`, the AS MUST verify the request's proof of possession against that `cnf` as the issuer set it, using a confirmation method identified by `cnf` that applies to the grant type in use.  The AS MUST NOT substitute a locally registered key or certificate for that `cnf`.  If no such method applies, the AS MUST reject the assertion as an input-validation failure.  [Proof Failures](#proof-errors) gives the error for a missing or mismatched proof.
 
-In a `jwt-dpop` grant request, a DPoP proof that the AS validates against the assertion's `cnf.jkt` also asks for an access token bound to that key ([Presenter Binding](#delegated-pop-validation)).
+When the grant type uses the same DPoP proof for the assertion and the output access token, validating that proof also requests binding to its key.
 
 When a JWT assertion grant request asks for binding as described in [Presenter Binding](#delegated-pop-validation) and the assertion has no top-level `cnf`, binding is required.  The AS then rejects the request with `invalid_request` unless it has independent evidence that the proposed key is the actor's.
 
@@ -677,55 +678,29 @@ The RS applies [Validating a Delegated Request](#validating-delegated-requests) 
 
 # Token Endpoint Errors {#actor-profile-error-responses}
 
-When this document specifies an OAuth error code for a failed check, the AS MUST return that code, as adjusted by this section for Token Exchange and for multiple failures, in an error response as specified in {{Section 5.2 of RFC6749}}.
+The AS MUST return the applicable OAuth error under {{Section 5.2 of RFC6749}}.  The table covers the grant types profiled here.  Extensions specify their grant-specific errors.
 
-When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS returns a server error (HTTP 5xx), and the client can retry the request.
-
-The following table gives the error for each operation and failed decision.  [Input Validation and Grant-Specific Errors](#input-validation-errors) and [Proof Failures](#proof-errors) give the grant and mechanism exceptions, and [Multiple Failures](#error-precedence) applies when several checks fail.  Resource access errors are specified in [Validating a Delegated Request](#validating-delegated-requests).
-
-| Operation | Failed decision | Error |
+| Operation | Failure | Error |
 |---|---|---|
-| Any token request | Required client authentication is missing or fails | `invalid_client` |
-| Token Exchange | Input validation fails, including an unusable subject or actor token | `invalid_request` ({{Section 2.2.2 of RFC8693}}) |
-| [JWT assertion grant request](#jwt-assertion-grants) | Input validation fails | `invalid_grant` ({{Section 3.1 of RFC7523}}, {{Section 5 of JWT-DPOP-GRANT}}) |
-| Authorization code | Input validation fails | `invalid_grant` for an invalid, expired, or revoked code. Otherwise `invalid_request`. |
-| Refresh grant | Input validation fails | `invalid_grant` for an invalid, expired, revoked, or unusable refresh token; the [refresh denial](#refresh-denials) row for a chain-policy failure; otherwise `invalid_request` |
-| Companion-defined grant | Input validation fails | The companion's error, otherwise `invalid_request` |
-| Any grant except refresh | The [Delegation Check](#delegation-check) denies delegation, or a delegation requirement is unmet | `actor_unauthorized`, or `access_denied` for an end-user or client denial when the client presents an ID-JAG as the authorization grant ({{Section 4.4.3 of ID-JAG}}) |
-| Delegated issuance, except on the refresh grant | The authority limit alone leaves none of the requested scope | `invalid_scope`, or `actor_unauthorized` if local policy bars the actor from acting for the subject at the requested resource |
-| Token Exchange | A scope check of [Subject Tokens](#subject-token-rules) fails | `invalid_scope` |
-| Delegated issuance | A required profile is not established ([Protected Resource Metadata](#protected-resource-metadata)) | `invalid_target` |
-| Refresh grant | A [refresh denial](#refresh-denials) | `invalid_grant` if no refresh under the grant can succeed for that reason; otherwise `invalid_scope` when the requested scope causes it, or `invalid_target` ({{Section 2 of RFC8707}}) when the requested resource causes it |
-| [JWT assertion grant request](#jwt-assertion-grants) using an ID-JAG | Required proof is missing for a grant carrying `cnf.jkt`, or for a grant with no `cnf` when binding is required | `invalid_grant` ({{Section 9.11.1.2.2 of ID-JAG}}, {{Sections 9.11.1.2.4 and 9.11.2.2 of ID-JAG}}) |
-| DPoP proof required | Missing proof, except as in the preceding row; invalid proof; or required nonce | `invalid_dpop_proof`, or `use_dpop_nonce` with a `DPoP-Nonce` header for a required nonce ({{Section 5 of JWT-DPOP-GRANT}} for `jwt-dpop`, [Proof Failures](#proof-errors)) |
+| Any | Required client authentication fails or is missing | `invalid_client` |
+| Token Exchange | Invalid or unusable input, including an unusable refresh token | `invalid_request` ({{Section 2.2.2 of RFC8693}}) |
+| JWT assertion grant request | Invalid or unusable grant | `invalid_grant` ({{Section 3.1 of RFC7523}}) |
+| Refresh | Invalid, expired, revoked or unusable refresh token | `invalid_grant`; other invalid input uses `invalid_request` |
+| Delegated issuance | Delegation denied or required delegation unmet | `actor_unauthorized`, subject to the grant exceptions below |
+| Delegated issuance | Scope ceiling fails or actor's permitted scope excludes all requested scope | `invalid_scope`; denial of the relationship uses the delegation error |
+| Delegated issuance | Unsupported target or unmet resource profile | `invalid_target` |
+| Any | Required proof missing or invalid, or nonce required | Apply the assertion profile's explicit error first, then the applicable grant and proof specifications ({{Sections 5 and 8 of RFC9449}} for DPoP). |
 {: #iv-errors title="Token Endpoint Errors by Operation"}
 
-`actor_unauthorized` is an extension error permitted by {{Section 2.2.2 of RFC8693}}.
+Input validation includes required identity matches other than `may_act`, invalid claims and chains that cannot be carried forward.  In Token Exchange, assertion errors of `invalid_grant` become `invalid_request`.  For an ID-JAG subject input, refusing a permitted resource gives `invalid_target`; other {{Section 4.4.3 of ID-JAG}} denials give `invalid_request`.  In assertion grant requests that section's `access_denied` stands.
 
-On the `refresh_token` grant, refresh denials cover denied delegation, an unmet delegation requirement, an authority limit that alone excludes all requested scope, or a recorded chain that fails a complete-chain requirement.  A refresh token is unusable if an [issuer-trust or depth recheck](#validate-inbound-chain) fails, the AS cannot carry its recorded chain, or the refresh denial row gives `invalid_grant`.
+On refresh, a delegation or scope denial gives `invalid_grant` when no refresh can succeed for that reason.  Otherwise use `invalid_scope` or `invalid_target` according to the requested scope or resource.  Failed issuer-trust or depth rechecks and a lost recorded chain make the token unusable.
 {: #refresh-denials}
 
-## Input Validation and Grant-Specific Errors {#input-validation-errors}
+For a missing proof on a DPoP-bound ID-JAG in an assertion grant request, the ID-JAG profile takes precedence ({{Section 9.11.1.2.2 of ID-JAG}}).  A valid proof for the wrong input key is an input-validation failure.  If a required mechanism is unspecified and none is used, return `invalid_request`; otherwise a proof failure without a specified error is an input-validation failure.
+{: #proof-errors}
 
-On Token Exchange, a JWT assertion grant failure for which this document or a grant profile gives `invalid_grant` uses `invalid_request` instead.  For an ID-JAG `subject_token`, if the AS declines a requested `resource` that the ID-JAG permits, it returns `invalid_target`.  For other conditions that {{Section 4.4.3 of ID-JAG}} maps to `invalid_grant` or `access_denied`, it returns `invalid_request`.  When the client presents an ID-JAG as the authorization grant, an end-user or client denial for which that section specifies `access_denied` retains that code.
-
-Invalid or policy-unacceptable inputs, missing required claims, invalid actor objects, and failed required identifier reconciliation (except the `may_act` match) are input-validation failures.  An inbound chain that cannot be carried forward is also an input-validation failure, except for a recorded chain on the `refresh_token` grant ([refresh denials](#refresh-denials)).
-
-## Proof Failures {#proof-errors}
-
-If a DPoP-bound JWT assertion grant is presented with the `jwt-bearer` grant type, an AS that supports `jwt-dpop` rejects the request with `invalid_grant`, whether or not the request carries a DPoP proof ({{Section 5.2 of JWT-DPOP-GRANT}}).
-
-For a missing required DPoP proof, see [Token Endpoint Errors by Operation](#iv-errors).  When binding is required without a particular mechanism, and the request uses none of the mechanisms that the AS accepts, the AS uses `invalid_request`.
-
-For a missing required non-DPoP proof or an invalid proof, the AS uses the code that the proof's mechanism defines for that failure, such as those in {{Sections 5 and 8 of RFC9449}} for DPoP.  If the mechanism defines none, the failure is an input-validation failure.  A valid proof whose key does not match the binding that it is meant to prove is an input-validation failure.
-
-## Multiple Failures {#error-precedence}
-
-When several checks fail, the AS can return the error for any of them, except as follows or where the applicable specifications require an order:
-
-*  When a client assertion that is also the `actor_token` fails client authentication, the AS returns `invalid_client` ([JWT Client Assertion](#jwt-client-assertion-as-actor-token)).
-*  When a temporary failure prevents a required check from completing, the AS returns a server error ([Token Endpoint Errors](#actor-profile-error-responses)) even where another exception would apply, unless it has established that client authentication failed, in which case it returns the client-authentication error.
-*  On the `refresh_token` grant, an `invalid_grant` error for the refresh token takes precedence over an error establishing the output key.
+A temporary failure preventing a decision gives HTTP 5xx, unless client authentication has failed.  Client-authentication failure takes precedence for a dual-use assertion.  On refresh, an unusable token takes precedence over an output-key error.  Otherwise follow applicable error precedence, or return any established failure.
 
 # Metadata {#metadata-and-discovery}
 
@@ -737,20 +712,22 @@ When several checks fail, the AS can return the error for any of them, except as
 `authorization_grant_profiles_supported`:
 : OPTIONAL.  The AS metadata ({{RFC8414}}) array that {{ID-JAG}} defines.  An AS that processes JWT assertion grants carrying `act` under this profile SHOULD include `urn:ietf:params:oauth:grant-profile:actor-profile`.  The value advertises the processing of [JWT Assertion Grants](#jwt-assertion-grants) on the paths where the AS applies this profile, not the grant types that the AS accepts.
 
-  An AS that advertises `urn:ietf:params:oauth:grant-profile:actor-profile` MUST list in `grant_types_supported` each grant type it accepts for requests that present such assertions as the authorization grant: `urn:ietf:params:oauth:grant-type:jwt-bearer`, `urn:ietf:params:oauth:grant-type:jwt-dpop` ({{Section 5.2 of JWT-DPOP-GRANT}}), or both.
+  An AS advertising this grant profile MUST list the grant types it accepts for assertion grant requests in `grant_types_supported`.
 
 Metadata does not guarantee that a particular request, or every combination of advertised capabilities, is accepted.
 
 ## Protected Resource Metadata {#protected-resource-metadata}
 
 `actor_profiles_required`:
-: OPTIONAL.  A Protected Resource Metadata ({{RFC9728}}) JSON array of profile identifier URIs ([Extension Points](#companion-profile-extensibility)).  Delegated access to the resource requires every listed profile.  An absent parameter or an empty array makes no such claim.  An RS that expects delegated requests to carry actor information conforming to this profile SHOULD list `urn:ietf:params:oauth:actor-profile:base`, which identifies this profile.
+: OPTIONAL.  A Protected Resource Metadata ({{RFC9728}}) JSON array of profile identifier URIs.  Delegated access to the resource requires every listed profile.  An absent parameter or an empty array makes no such claim.  An RS that expects delegated requests to carry actor information conforming to this profile SHOULD list `urn:ietf:params:oauth:actor-profile:base`, which identifies this profile.
 
   The array applies to the whole resource; an RS whose requirement depends on the path MAY list a profile that only some paths require.  An AS then applies every listed profile to each delegated token that it issues for the resource, whichever paths the token will be used on.  A deployment that needs different requirements for different paths can give them distinct resource identifiers ({{Section 3.1 of RFC9728}}).
 
 When an AS knows, from configuration or this metadata, that a resource requires one or more profiles, it MUST reject with `invalid_target` ({{Section 2 of RFC8707}}) a request that would produce a delegated token for that resource unless it establishes that the token satisfies each of them.  When the applicable specifications permit the AS to issue for a subset of the requested resources, this requirement applies to each resource the issued token covers.
 
 An AS cannot establish that a token satisfies a profile whose identifier it does not recognize, so it rejects a request that would produce a delegated token for a resource that lists one.  An opaque access token satisfies this profile when a documented introspection path, not inferred from this parameter, provides equivalent actor information ([Token Introspection](#token-introspection)).
+
+A profile identifier specification MUST define its URI, the token or introspection evidence that satisfies it, any implied profiles, and when an AS may advertise support.
 
 The following is an example of Protected Resource Metadata for a resource that requires conforming actor information:
 
@@ -766,32 +743,9 @@ The following is an example of Protected Resource Metadata for a resource that r
 
 # Extension Points {#companion-profile-extensibility}
 
-A companion profile MUST specify the items in every applicable row of the table below for each extension that it defines, and the following for each input type that it defines, including a `subject_token` type, an `actor_token` type, and a grant type:
+An extension MUST preserve the subject, the meaning of the outermost (`act.iss`, `act.sub`), the order of retained actors, and the association of top-level `cnf` with the presenter.  Neither nested `act` nor `cnf` independently endorses prior hops.  A credential or grant extension MUST define recognition, issuer trust, actor derivation, authority, binding, replay and propagation wherever applicable.
 
-*  how an issuer recognizes it unambiguously ({{Section 3.12 of RFC8725}}), including when other types share its token type URI;
-*  whether a proof of its binding also asks for a bound output; and
-*  its validation rules, including its issuer checks, proof requirements, and replay protection, each stated directly, by reference with any differences, or as not applicable.
-
-The following table gives the items for each kind of extension:
-
-| Extension | The companion profile specifies |
-|---|---|
-| `subject_token` type | Its row of [Subject Tokens](#subject-token-rules), including whether an allowed rebind requires proof of the input's binding or supersedes it |
-| `actor_token` type | How the validated credential yields (`act.iss`, `act.sub`) |
-| Grant type | Its input-validation error; whether an assertion that it uses may be redeemed more than once; and whether redemption carries the chain forward or can establish a new actor |
-| Output type | That its issuers follow [Issuing a Delegated Token](#issuance); where `act` and the binding appear; how recipients identify its issuer and validate its binding; and whether an unbound output is permitted |
-| Source of a new actor | The requests to which it applies; how it authenticates the actor, sets (`act.iss`, `act.sub`), and proves the new presenter |
-| Actor-key method | The requests to which it applies, and how the issuer establishes the key as the actor's |
-| Top-level claim | Whether an issuer carries it unchanged, recomputes it, or omits it when issuing from an input that carries it; and how recipients process a token or introspection response without it |
-| Data aligned to the visible chain | The alignment, and the behavior when coverage is partial or when filtering or omission hides part of the chain |
-| Profile identifier | Its URI; what a delegated token or introspection response must carry to satisfy it, including whether that includes conformance to this profile; any other identifiers that it satisfies; and the conditions under which an AS that lists it in `actor_profiles_supported` can issue tokens that satisfy it |
-{: title="Requirements for Extensions"}
-
-A JWT assertion grant can serve as an `actor_token` under [JWT Assertion Grant as Actor Credential](#jwt-assertion-grant-as-actor-token) without a companion profile when the AS can establish its presenter under the rules of that section.
-
-A companion profile MUST preserve the meanings of `sub`, the (`act.iss`, `act.sub`) pair, the order of the nested chain, and the top-level `cnf` claim.  It MUST NOT treat `act.iss`, nested `act` objects, or `cnf` as independently trusted evidence about prior hops.
-
-An implementation of this document alone MUST ignore claims, metadata parameters, and introspection response members that it does not recognize, unless another specification or local policy defines them.
+Implementations MUST ignore unrecognized claims, metadata parameters and introspection members unless an applicable specification or policy defines them.  Extensions carrying evidence aligned with actors MUST define its treatment under omission and introspection filtering.  A supported JWT assertion grant can already serve as an [actor credential](#jwt-assertion-grant-as-actor-token).
 
 # Security Considerations
 
@@ -942,7 +896,7 @@ As ID-JAG requires, `client_id` names the assistant's client registration at the
 
 ## Access Token from the Travel Provider AS {#example-access-token}
 
-The assistant redeems the ID-JAG with the `jwt-dpop` grant type and a DPoP proof for AgentJKT, and authenticates with its client registration at the travel provider:
+In this example the assistant redeems the ID-JAG with the `jwt-dpop` grant type ({{JWT-DPOP-GRANT}}) and a DPoP proof for AgentJKT, and authenticates with its client registration at the travel provider:
 
 ~~~
 NOTE: '\' line wrapping per RFC 8792
