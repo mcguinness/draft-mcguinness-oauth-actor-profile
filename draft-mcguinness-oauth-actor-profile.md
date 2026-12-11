@@ -337,7 +337,7 @@ Only the following establish a new actor:
 The following carry the inbound chain forward and establish no new actor:
 
 *  Token Exchange presenter continuation ([Presenter Transitions](#token-exchange-presenter-model));
-*  direct redemption of a JWT assertion grant that carries `act` ([Delegation in the Assertion](#grant-delegation));
+*  a JWT assertion grant request in which the assertion carries `act` ([Delegation in the Assertion](#grant-delegation));
 *  the `refresh_token` grant ([Refresh Token Grant](#refresh-token-grant)); and
 *  a grant type whose companion profile says so.
 
@@ -382,7 +382,7 @@ The applicable grant and input-type rules determine the authority available for 
 
 An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse to issue a token that relies on it, wherever the delegation sits in the chain, including on continuation and refresh.
 
-[Token Endpoint Errors by Operation](#iv-errors) gives the errors for a delegation denial and for a scope restriction, including on refresh, and the `access_denied` exception for an end-user or client denial on direct redemption of an ID-JAG.
+[Token Endpoint Errors by Operation](#iv-errors) gives the errors for a delegation denial and for a scope restriction, including on refresh, and the `access_denied` exception for an end-user or client denial when the client presents an ID-JAG as the authorization grant.
 
 ## Constructing the Issued Chain {#determine-output-chain}
 
@@ -410,7 +410,7 @@ A request asks for a sender-constrained token in any of these ways:
 
 A DPoP proof whose key matches only an input's binding asks for binding only where the rules for that grant or input type say so.
 
-Binding is required when the grant, a grant profile, or local policy requires it, as for a request that asks for binding on direct redemption of a JWT assertion grant without a top-level `cnf` ([Binding](#grant-binding)).  Registration for certificate-bound access tokens ({{Section 3.4 of RFC8705}}) or with `dpop_bound_access_tokens` ({{Section 5.2 of RFC9449}}) does not by itself require output binding.  With `dpop_bound_access_tokens` set to `true`, the token request still requires a DPoP header.
+Binding is required when the grant, a grant profile, or local policy requires it, as when a JWT assertion grant request asks for binding and the assertion has no top-level `cnf` ([Binding](#grant-binding)).  Registration for certificate-bound access tokens ({{Section 3.4 of RFC8705}}) or with `dpop_bound_access_tokens` ({{Section 5.2 of RFC9449}}) does not by itself require output binding.  With `dpop_bound_access_tokens` set to `true`, the token request still requires a DPoP header.
 
 The AS establishes a key or certificate as the outermost actor's only from one of the following:
 
@@ -460,7 +460,7 @@ If a request requires DPoP proofs for two different keys, the AS MUST reject it 
 
 | `subject_token` | Establishes | Continuation | Rebind | Scope ceiling |
 |---|---|---|---|---|
-| [JWT assertion grant](#jwt-assertion-grant-as-subject-token) | `sub`, top-level `cnf`, `act` | Allowed | Prohibited if bound; otherwise allowed | Its `scope` claim when present, otherwise what its direct redemption would authorize |
+| [JWT assertion grant](#jwt-assertion-grant-as-subject-token) | `sub`, top-level `cnf`, `act` | Allowed | Prohibited if bound; otherwise allowed | Its `scope` claim when present, otherwise the scope it would authorize if presented as the authorization grant |
 | [JWT access token](#jwt-access-token-as-subject-token) | `sub`, top-level `cnf`, `act` | Allowed | Supersedes its binding | Its effective scope |
 | [ID Token](#id-tokens) | `sub` only | Prohibited | Allowed; the ID Token has no binding | The subject's authority under local policy, further limited to the `actor_token`'s scope when that token carries one |
 | [Refresh token](#refresh-tokens) | `sub`, recorded chain | Prohibited | Requires proof of its binding | Set by the applicable specification, if any, such as {{Section 4.3.3 of ID-JAG}} for ID-JAG issuance |
@@ -477,7 +477,7 @@ On a delegated exchange that crosses scope vocabularies, only a local policy map
 
 ### JWT Assertion Grant {#jwt-assertion-grant-as-subject-token}
 
-A JWT assertion grant uses `subject_token_type=urn:ietf:params:oauth:token-type:jwt` or a type that its grant profile defines, such as `urn:ietf:params:oauth:token-type:id-jag`.  The AS validates it as [JWT Assertion Grants](#jwt-assertion-grants) specifies, including its issuer check, with the Token Exchange error codes ([Token Endpoint Errors](#actor-profile-error-responses)).  The grant profile's redemption rules also apply, including on rebind.
+A JWT assertion grant uses `subject_token_type=urn:ietf:params:oauth:token-type:jwt` or a type that its grant profile defines, such as `urn:ietf:params:oauth:token-type:id-jag`.  The AS validates it as [JWT Assertion Grants](#jwt-assertion-grants) specifies, including its issuer check, with the Token Exchange error codes ([Token Endpoint Errors](#actor-profile-error-responses)).  The grant profile's rules for JWT assertion grant requests also apply, including on rebind.
 
 For an ID-JAG, the AS applies {{Section 4.4.1 of ID-JAG}}.
 
@@ -541,7 +541,7 @@ For a JWT access token without `act`, the AS MUST reject the request with `inval
 
 ### JWT Assertion Grant as Actor Credential {#jwt-assertion-grant-as-actor-token}
 
-The AS validates a JWT assertion grant presented as `actor_token` as [JWT Assertion Grants](#jwt-assertion-grants) specifies, together with its grant profile's rules for validating the assertion.  The grant profile's rules for direct redemption, such as limits on the tokens that redemption issues, apply to the exchange only where the grant profile says so.  The AS MUST reject the request with `invalid_request` when:
+The AS validates a JWT assertion grant presented as `actor_token` as [JWT Assertion Grants](#jwt-assertion-grants) specifies, together with its grant profile's rules for validating the assertion.  The grant profile's rules for JWT assertion grant requests, such as limits on the tokens that those requests yield, apply to the exchange only where the grant profile says so.  The AS MUST reject the request with `invalid_request` when:
 
 *  local policy does not trust its issuer for the actor's identity;
 *  its `sub` does not identify the party that presents the assertion, under its grant profile or, absent a grant profile or where the profile leaves this open, under the AS's agreement with the issuer; or
@@ -579,14 +579,13 @@ When a check on the actor, its proof, or the delegation fails, the AS MUST NOT i
 
 # JWT Assertion Grants {#jwt-assertion-grants}
 
-A JWT assertion grant is a JWT authorization grant ({{RFC7521}}, {{RFC7523}}), such as an ID-JAG {{ID-JAG}}.  When [this profile applies](#applicability), this section covers the following uses:
+A JWT assertion grant is a JWT authorization grant ({{RFC7521}}, {{RFC7523}}), such as an ID-JAG {{ID-JAG}}.  When [this profile applies](#applicability), this section covers requests that present a JWT assertion carrying `act` as the authorization grant, and Token Exchange requests that present a JWT assertion grant as `subject_token` or `actor_token`.
 
-*  Direct redemption of a grant carrying `act`, or Token Exchange with any grant as `subject_token`.  [Delegation in the Assertion](#grant-delegation) covers issuer trust for any delegation that the grant carries.
-*  Token Exchange with a grant as [`actor_token`](#jwt-assertion-grant-as-actor-token).  The grant establishes only the actor's identity.
+[Delegation in the Assertion](#grant-delegation) covers issuer trust for any delegation the grant carries.  As an [`actor_token`](#jwt-assertion-grant-as-actor-token), the grant establishes only the actor's identity.
 
 For a delegated request, the [Delegation Check](#delegation-check) separately decides whether the outermost actor may act for the subject.
 
-Direct redemption uses the `jwt-bearer` grant type ({{RFC7523}}) or, for a DPoP-bound grant, the `jwt-dpop` grant type ({{JWT-DPOP-GRANT}}).  Actor claims in client authentication assertions are outside the scope of this document.
+A JWT assertion grant request is an access token request that presents a JWT assertion grant in the `assertion` parameter ({{Section 2.1 of RFC7523}}), using the `jwt-bearer` grant type or, for a DPoP-bound grant, the `jwt-dpop` grant type ({{JWT-DPOP-GRANT}}).  Actor claims in client authentication assertions are outside the scope of this document.
 
 ## Validating the Assertion {#jwt-assertion-grants-processing}
 
@@ -596,9 +595,9 @@ The AS validates each input assertion under {{Section 3 of RFC7523}} and any app
 
 When the assertion carries `act`, the AS validates the chain with the assertion as the carrier token ([Validating an Inbound Chain](#validate-inbound-chain)).  For such an assertion, the AS MUST reject the request with `invalid_grant` unless local policy trusts the assertion's `iss` to assert this delegation, from `sub` to the outermost actor, under the AS's trust agreement with that issuer.
 
-The [Delegation Check](#delegation-check) separately decides whether the AS itself permits the outermost actor to act for the subject; its denial uses `actor_unauthorized`, except that on direct redemption of an ID-JAG, an end-user or client denial keeps `access_denied` ([Input Validation and Grant-Specific Errors](#input-validation-errors)).
+The [Delegation Check](#delegation-check) separately decides whether the AS itself permits the outermost actor to act for the subject; its denial uses `actor_unauthorized`, except that when the client presents an ID-JAG as the authorization grant, an end-user or client denial keeps `access_denied` ([Input Validation and Grant-Specific Errors](#input-validation-errors)).
 
-Direct redemption carries the assertion's chain forward ([Identifying the Actor](#identifying-actor)).  If the assertion carries no top-level `cnf`, the AS MUST reject a direct redemption as an input-validation failure unless one of the following holds:
+In a JWT assertion grant request, the AS carries the assertion's chain forward ([Identifying the Actor](#identifying-actor)).  If the assertion carries no top-level `cnf`, the AS MUST reject that request as an input-validation failure unless one of the following holds:
 
 *  the authenticated client matches the outermost (`act.iss`, `act.sub`) under [Identifier Reconciliation](#identifier-reconciliation); or
 *  the assertion names that client as an authorized redeemer under its grant profile, as an ID-JAG's `client_id` claim does ({{Section 4.4.1 of ID-JAG}}).
@@ -616,13 +615,13 @@ An AS that does not accept assertions with prior actors MUST reject one with `in
 
 When an assertion carries a top-level `cnf`, the AS MUST verify the request's proof of possession against that `cnf` as the issuer set it, using a confirmation method that it identifies and that applies to the grant type in use.  The AS MUST NOT substitute a locally registered key or certificate for that `cnf`.  If no such method applies, the AS MUST reject the assertion as an input-validation failure.  [Proof Failures](#proof-errors) gives the error for a missing or mismatched proof.
 
-On direct `jwt-dpop` redemption, a DPoP proof that the AS validates against the assertion's `cnf.jkt` also asks for an access token bound to that key ([Presenter Binding](#delegated-pop-validation)).
+In a `jwt-dpop` grant request, a DPoP proof that the AS validates against the assertion's `cnf.jkt` also asks for an access token bound to that key ([Presenter Binding](#delegated-pop-validation)).
 
-On direct redemption of an assertion without a top-level `cnf`, a request that asks for binding in any of the ways that [Presenter Binding](#delegated-pop-validation) lists makes binding required.  The AS then rejects the request with `invalid_request` unless it has independent evidence that the proposed key is the actor's.
+When a JWT assertion grant request asks for binding as described in [Presenter Binding](#delegated-pop-validation) and the assertion has no top-level `cnf`, binding is required.  The AS then rejects the request with `invalid_request` unless it has independent evidence that the proposed key is the actor's.
 
 ## Replay {#grant-replay}
 
-A delegated use of an assertion is a request that obtains a delegated token for it, whether the request presents it for direct redemption, as a `subject_token`, or as an `actor_token`.  In a non-delegated Token Exchange ([Presenter Transitions](#token-exchange-presenter-model)), the grant profile and local policy govern reuse of the assertion.
+A delegated use of an assertion is a request that obtains a delegated token for it, whether the request presents it as the authorization grant, as a `subject_token`, or as an `actor_token`.  In a non-delegated Token Exchange ([Presenter Transitions](#token-exchange-presenter-model)), the grant profile and local policy govern reuse of the assertion.
 
 An assertion is single-use if either of the following holds:
 
@@ -707,16 +706,16 @@ The following table gives the error for each operation and failed decision.  [In
 |---|---|---|
 | Any token request | Required client authentication is missing or fails | `invalid_client` |
 | Token Exchange | Input validation fails, including an unusable subject or actor token | `invalid_request` ({{Section 2.2.2 of RFC8693}}) |
-| Direct JWT assertion redemption | Input validation fails | `invalid_grant` ({{Section 3.1 of RFC7523}}, {{Section 5 of JWT-DPOP-GRANT}}) |
+| [JWT assertion grant request](#jwt-assertion-grants) | Input validation fails | `invalid_grant` ({{Section 3.1 of RFC7523}}, {{Section 5 of JWT-DPOP-GRANT}}) |
 | Authorization code | Input validation fails | `invalid_grant` for an invalid, expired, or revoked code. Otherwise `invalid_request`. |
 | Refresh grant | Input validation fails | `invalid_grant` for an invalid, expired, revoked, or unusable refresh token; the [refresh denial](#refresh-denials) row for a chain-policy failure; otherwise `invalid_request` |
 | Companion-defined grant | Input validation fails | The companion's error, otherwise `invalid_request` |
-| Any grant except refresh | The [Delegation Check](#delegation-check) denies delegation, or a delegation requirement is unmet | `actor_unauthorized`, or `access_denied` for an end-user or client denial on direct redemption of an ID-JAG |
+| Any grant except refresh | The [Delegation Check](#delegation-check) denies delegation, or a delegation requirement is unmet | `actor_unauthorized`, or `access_denied` for an end-user or client denial when the client presents an ID-JAG as the authorization grant |
 | Delegated issuance, except on the refresh grant | The authority limit alone leaves none of the requested scope | `invalid_scope`, or `actor_unauthorized` if local policy bars the actor from acting for the subject at the requested resource |
 | Token Exchange | A scope check of [Subject Tokens](#subject-token-rules) fails | `invalid_scope` |
 | Delegated issuance | A required profile is not established ([Protected Resource Metadata](#protected-resource-metadata)) | `invalid_target` |
 | Refresh grant | A [refresh denial](#refresh-denials) | `invalid_grant` if no refresh under the grant can succeed for that reason; otherwise `invalid_scope` when the requested scope causes it, or `invalid_target` ({{Section 2 of RFC8707}}) when the requested resource causes it |
-| Direct ID-JAG redemption | Required proof is missing for a grant carrying `cnf.jkt`, or for a grant with no `cnf` when binding is required | `invalid_grant` ({{Section 9.11.1.2.2 of ID-JAG}}, {{Sections 9.11.1.2.4 and 9.11.2.2 of ID-JAG}}) |
+| [JWT assertion grant request](#jwt-assertion-grants) using an ID-JAG | Required proof is missing for a grant carrying `cnf.jkt`, or for a grant with no `cnf` when binding is required | `invalid_grant` ({{Section 9.11.1.2.2 of ID-JAG}}, {{Sections 9.11.1.2.4 and 9.11.2.2 of ID-JAG}}) |
 | DPoP proof required | Missing proof, except as in the preceding row; invalid proof; or required nonce | `invalid_dpop_proof`, or `use_dpop_nonce` with a `DPoP-Nonce` header for a required nonce ([Proof Failures](#proof-errors)) |
 {: #iv-errors title="Token Endpoint Errors by Operation"}
 
@@ -730,7 +729,7 @@ The refresh denial row applies on the `refresh_token` grant when the AS denies d
 
 When a rule calls a failure an input-validation failure, the grant type determines the error ([Token Endpoint Errors by Operation](#iv-errors)).
 
-On Token Exchange, a JWT assertion grant failure for which this document or a grant profile gives `invalid_grant` uses `invalid_request` instead.  For an ID-JAG `subject_token`, if the AS declines a requested `resource` that the ID-JAG permits, it returns `invalid_target`.  For other conditions that {{Section 4.4.3 of ID-JAG}} maps to `invalid_grant` or `access_denied`, it returns `invalid_request`.  On direct redemption of an ID-JAG, an end-user or client denial for which that section specifies `access_denied` retains that code.
+On Token Exchange, a JWT assertion grant failure for which this document or a grant profile gives `invalid_grant` uses `invalid_request` instead.  For an ID-JAG `subject_token`, if the AS declines a requested `resource` that the ID-JAG permits, it returns `invalid_target`.  For other conditions that {{Section 4.4.3 of ID-JAG}} maps to `invalid_grant` or `access_denied`, it returns `invalid_request`.  When the client presents an ID-JAG as the authorization grant, an end-user or client denial for which that section specifies `access_denied` retains that code.
 
 Input-validation failures include:
 
@@ -747,7 +746,7 @@ For a missing required DPoP proof, [Token Endpoint Errors by Operation](#iv-erro
 
 For any other missing required proof, and for a proof that is present but invalid, the AS uses the code that the proof's mechanism defines for that failure, such as those in {{Sections 5 and 8 of RFC9449}} for DPoP.  If the mechanism defines none, the failure is an input-validation failure.  A valid proof whose key does not match the binding that it is meant to prove is an input-validation failure.
 
-[[ Note to the working group: Section 9.11.1.2.2 of ID-JAG and Section 5 of the JWT-DPoP grant draft require different errors for a missing proof on direct redemption of a DPoP-bound ID-JAG.  This document follows ID-JAG until the two align. ]]
+[[ Note to the working group: Section 9.11.1.2.2 of ID-JAG and Section 5 of the JWT-DPoP grant draft require different errors for a missing proof when the client presents a DPoP-bound ID-JAG as the authorization grant.  This document follows ID-JAG until the two align. ]]
 
 ## Multiple Failures {#error-precedence}
 
@@ -767,7 +766,7 @@ When several checks fail, the AS can return the error for any of them, except as
 `authorization_grant_profiles_supported`:
 : OPTIONAL.  The AS metadata ({{RFC8414}}) array that {{ID-JAG}} defines.  An AS that processes JWT assertion grants carrying `act` under this profile SHOULD include `urn:ietf:params:oauth:grant-profile:actor-profile`.  The value advertises the processing of [JWT Assertion Grants](#jwt-assertion-grants) on the paths where the AS applies this profile, not the grant types that the AS accepts.
 
-  An AS that advertises `urn:ietf:params:oauth:grant-profile:actor-profile` MUST list in `grant_types_supported` each grant type it accepts for direct redemption of such grants: `urn:ietf:params:oauth:grant-type:jwt-bearer`, `urn:ietf:params:oauth:grant-type:jwt-dpop` ({{Section 5.2 of JWT-DPOP-GRANT}}), or both.
+  An AS that advertises `urn:ietf:params:oauth:grant-profile:actor-profile` MUST list in `grant_types_supported` each grant type it accepts for requests that present such assertions as the authorization grant: `urn:ietf:params:oauth:grant-type:jwt-bearer`, `urn:ietf:params:oauth:grant-type:jwt-dpop` ({{Section 5.2 of JWT-DPOP-GRANT}}), or both.
 
 Metadata does not guarantee that a particular request, or every combination of advertised capabilities, is accepted.
 
@@ -1193,7 +1192,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Added Omitting Prior Actors: chains stay complete by default, and a profile or trust agreement can permit omitting inner actors, never the outermost actor or `act`.
 * Consolidated processing: one table for the issued `act`, one presenter-transition table, Common Issuance Rules, one resource server procedure, and a four-step Token Exchange procedure.
 * Cited ID-JAG -06 and, as a normative reference, the JWT-DPoP grant draft for `jwt-dpop` redemption and its errors.
-* Rejected any refresh token issued by another AS as a Token Exchange input and prohibited rebind of DPoP- or mTLS-bound assertion grants, confirmed the actor's authorization on every rebind, limited output binding on direct redemption of an unbound grant to the outermost actor's key, and prevented bearer fallback when the recipient cannot validate the token's confirmation method.
+* Rejected any refresh token issued by another AS as a Token Exchange input and prohibited rebind of DPoP- or mTLS-bound assertion grants, confirmed the actor's authorization on every rebind, limited output binding in a JWT assertion grant request with an unbound assertion to the outermost actor's key, and prevented bearer fallback when the recipient cannot validate the token's confirmation method.
 * Added requester checks on JWT access token and Transaction Token `subject_token`s and an accepted `aud` on a JWT access token `actor_token`, and classified self-issued grants from trusted issuer and namespace information.
 * Defined when profile conformance is required, required `act` on an authorization code token issued under an independent delegation basis, and stated resource server actor authorization as one conditional requirement.
 * Pinned error precedence and `invalid_target` for an unmet `actor_profile_required`, and consumed a grant's (`iss`, `jti`) only when a token is issued.
