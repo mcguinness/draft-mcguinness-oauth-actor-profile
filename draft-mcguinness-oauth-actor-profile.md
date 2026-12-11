@@ -131,7 +131,7 @@ This document defines:
 
 This profile applies to human, service, workload, and AI agent delegation.  The requirements of the underlying specifications, including {{RFC8693}}, {{RFC9068}}, and {{RFC9449}}, continue to apply unless this document states otherwise.
 
-[Cross-Domain Delegation Example](#appendix-cross-domain) gives the requests for the travel-booking flow, and [Service-to-Service Delegation Example](#appendix-service-to-service) gives a shorter flow with a resource server decision and a refresh.
+[Cross-Domain Delegation Example](#cross-domain-delegation-example) gives the requests for the travel-booking flow, and [Service-to-Service Delegation Example](#service-to-service-delegation-example) gives a shorter flow with a resource server decision and a refresh.
 
 ## Related Work
 
@@ -775,7 +775,7 @@ Rebind of a JWT access token needs no proof from the prior presenter, so a reque
 
 On the `refresh_token` grant, a refreshed access token can be a bearer token when binding is not required and the request carries no proof of the recorded outermost actor's key ([Binding by Proposed Key](#binding-by-proposed-key), [Refresh Token Grant](#refresh-token-grant)).
 
-A valid proof shows that the presenter can use the bound key, not that only the outermost actor can.  When several actors can use one private key, or can obtain proofs from a signer that does not restrict them to the actor that a token names, any of them holding the token can satisfy its sender constraint.  This profile does not establish exclusive use of a key.  Deployment policy determines whether to require it, for example by giving each actor its own key, as in [Workers That Share a Client Registration](#example-shared-client), or by using a signer that restricts key use to the actor that the token names.
+A valid proof shows that the presenter can use the bound key, not that only the outermost actor can.  When several actors can use one private key, or can obtain proofs from a signer that does not restrict them to the actor that a token names, any of them holding the token can satisfy its sender constraint.  This profile does not establish exclusive use of a key.  Deployment policy determines whether to require it, for example by giving each actor its own key, as in [Workers That Share a Client Registration](#workers-that-share-a-client-registration), or by using a signer that restricts key use to the actor that the token names.
 
 ## Delegation Revocation {#delegation-revocation}
 
@@ -841,7 +841,7 @@ IANA is requested to register the following value in the "OAuth Token Introspect
 
 --- back
 
-# Cross-Domain Delegation Example {#appendix-cross-domain}
+# Cross-Domain Delegation Example {#cross-domain-delegation-example}
 
 The examples show only the members relevant to this profile and omit others, such as `exp` and `iat`.  Request parameters are shown one per line without URL encoding, and long lines are wrapped as {{RFC8792}} specifies.  AgentJKT and ToolJKT name the assistant's and the booking tool's keys; `cnf.jkt` carries their thumbprints.
 
@@ -855,7 +855,7 @@ The examples show only the members relevant to this profile and omit others, suc
 | Inventory service | `https://inventory.travel-provider.example` |
 {: title="Parties in the Cross-Domain Example"}
 
-## ID-JAG from the Enterprise AS {#example-id-jag}
+## ID-JAG from the Enterprise AS {#id-jag-from-the-enterprise-as}
 
 The assistant presents Alice's ID Token as `subject_token`.  The assistant's client assertion serves as both `client_assertion` and `actor_token` ([JWT Client Assertion](#jwt-client-assertion)), and its DPoP proof is for AgentJKT, the key to which the enterprise AS binds the ID-JAG:
 
@@ -902,7 +902,7 @@ The enterprise AS issues the following ID-JAG:
 
 As ID-JAG requires, `client_id` names the assistant's client registration at the travel provider.  `act.sub` is the `sub` of the assistant's client assertion (its `client_id` at the enterprise AS), and `act.iss` is the enterprise AS ([Identifying the Actor](#identifying-the-actor)).
 
-## Access Token for the Booking Tool {#example-access-token}
+## Access Token for the Booking Tool {#access-token-for-the-booking-tool}
 
 In this example the assistant redeems the ID-JAG with the `jwt-dpop` grant type ({{JWT-DPOP-GRANT}}) and a DPoP proof for AgentJKT, and authenticates with its client registration at the travel provider:
 
@@ -941,7 +941,7 @@ Under [JWT Assertion Grants](#jwt-assertion-grants), the travel provider AS carr
 
 The assistant calls the booking tool's API with this token and a DPoP proof for AgentJKT.
 
-## Access Token for the Inventory Service {#example-inventory-token}
+## Access Token for the Inventory Service {#access-token-for-the-inventory-service}
 
 The booking tool cannot present the access token to the inventory service, because that token is bound to AgentJKT.  It exchanges the access token at the travel provider AS, presenting its client assertion as both `client_assertion` and `actor_token`, and a DPoP proof for its own key, ToolJKT:
 
@@ -994,7 +994,7 @@ The access token's `booking:create` scope sets the ceiling.  For the inventory s
 
 `act.sub` is the tool's `client_id`, and `act.iss` is the AS at which it is registered ([Identifying the Actor](#identifying-the-actor)).  The inventory service authorizes Alice and the booking tool; the assistant is prior-actor context, kept for audit ([Validating an Inbound Chain](#validating-an-inbound-chain)).
 
-# Service-to-Service Delegation Example {#appendix-service-to-service}
+# Service-to-Service Delegation Example {#service-to-service-delegation-example}
 
 A billing job runs as a workload, and a report worker acts for it.  Both the subject and the actor are workloads, and the resource authorizes them as a pair.
 
@@ -1073,7 +1073,7 @@ Cache-Control: no-store
 }
 ~~~
 
-## Workers That Share a Client Registration {#example-shared-client}
+## Workers That Share a Client Registration {#workers-that-share-a-client-registration}
 
 In a variation of this flow, two report workers run under one client registration, `report-service`, and each authenticates as that client.  Each worker presents as `actor_token` a JWT access token that `https://idp.example.com` issued to it, addressed to the AS and bound to the worker's own key ([JWT Access Token as Actor Credential](#jwt-access-token-as-actor-credential)), and sends a DPoP proof for that key.  The Reports API's policy lets only worker A act for the billing job:
 
@@ -1088,7 +1088,7 @@ In a variation of this flow, two report workers run under one client registratio
 
 Had each worker presented the shared client's assertion as `actor_token`, both tokens would carry the same (`act.iss`, `act.sub`), and the Reports API could not tell the workers apart ([Actor Tokens](#actor-tokens)).
 
-# Open Questions for the Working Group {#open-wg-questions}
+# Open Questions for the Working Group {#open-questions-for-the-working-group}
 
 [[ To be removed from the final specification ]]
 
