@@ -226,7 +226,7 @@ The claims of a delegated token have these roles:
 
 The (`act.iss`, `act.sub`) pair is the actor's canonical identifier.  An actor identifier SHOULD remain stable across rotation of its presenter key.  Using a key thumbprint as `act.sub` changes the actor's identifier on each rotation.  Reassigning a pair to a different actor can give that actor authority under any delegation keyed to the pair.
 
-An identifier change alone neither invalidates previously issued tokens nor transfers delegations or policy entries keyed to the old identifier.  A deployment that intends them to apply to the new identifier must establish that association explicitly.
+An identifier change alone neither invalidates previously issued tokens nor transfers delegations or policy entries keyed to the old identifier.  Delegations and policy entries apply to the new identifier only when the deployment explicitly associates them with it.
 
 An outermost actor identifies the subject in either of these cases:
 
