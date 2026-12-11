@@ -1460,15 +1460,20 @@ Table of Contents
    When evaluating a delegated request, the RS MUST perform these
    checks:
 
-   1.  Obtain validated claims.  For a JWT, validate the token under
-       Section 4 of [RFC9068] and nbf, when present, under [RFC7519].
-       For introspection, use the active response from the trusted
-       endpoint for this RS's query (Sections 2.2 and 4 of [RFC7662]).
-       In both cases, verify the token's sender constraint when present.
-       Validate cnf.jkt under Section 7 of [RFC9449] and cnf.x5t#S256
-       under Section 3 of [RFC8705].  Verify issuer trust for the
-       claims, including the outermost (act.iss, act.sub) pair when both
-       members are valid StringOrURI values.
+   1.  Obtain validated claims by one of the following methods:
+
+       *  local JWT validation of the token under Section 4 of
+          [RFC9068], and of nbf, when present, under [RFC7519]; or
+
+       *  token introspection, using the active response from the
+          trusted introspection endpoint for this RS's query (Sections
+          2.2 and 4 of [RFC7662]) in place of local JWT validation.
+
+       With either method, verify the token's sender constraint when
+       present.  Validate cnf.jkt under Section 7 of [RFC9449] and
+       cnf.x5t#S256 under Section 3 of [RFC8705].  Verify issuer trust
+       for the claims, including the outermost (act.iss, act.sub) pair
+       when both members are valid StringOrURI values.
 
    2.  Reject a token without act or with more visible hops than the
        RS's depth limit, and apply any complete-chain requirement of
@@ -1624,10 +1629,10 @@ Table of Contents
    | grant             | validation     | otherwise invalid_request    |
    |                   | fails          |                              |
    +-------------------+----------------+------------------------------+
-   | Delegated         | The Delegation | actor_unauthorized, or       |
-   | issuance, except  | Check          | access_denied for an end-    |
-   | on the refresh    | (Section 5.3)  | user or client denial on     |
-   | grant             | denies         | direct redemption of an ID-  |
+   | Any grant except  | The Delegation | actor_unauthorized, or       |
+   | refresh           | Check          | access_denied for an end-    |
+   |                   | (Section 5.3)  | user or client denial on     |
+   |                   | denies         | direct redemption of an ID-  |
    |                   | delegation, or | JAG                          |
    |                   | a delegation   |                              |
    |                   | requirement is |                              |
