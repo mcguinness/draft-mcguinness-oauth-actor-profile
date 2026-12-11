@@ -224,7 +224,9 @@ The claims of a delegated token have these roles:
 | Top-level `cnf` | The current presenter's key or certificate |
 {: title="Roles of Delegation Claims"}
 
-The (`act.iss`, `act.sub`) pair is the actor's canonical identifier.  An actor identifier SHOULD remain stable across rotation of its presenter key.  An identifier change alone neither invalidates previously issued tokens nor transfers delegations or policy entries keyed to the old identifier.  A deployment that intends them to apply to the new identifier must establish that association explicitly.
+The (`act.iss`, `act.sub`) pair is the actor's canonical identifier.  An actor identifier SHOULD remain stable across rotation of its presenter key.  Using a key thumbprint as `act.sub` changes the actor's identifier on each rotation.  Reassigning the pair to another actor can give that actor the benefit of existing delegations.
+
+An identifier change alone neither invalidates previously issued tokens nor transfers delegations or policy entries keyed to the old identifier.  A deployment that intends them to apply to the new identifier must establish that association explicitly.
 
 An outermost actor identifies the subject in either of these cases:
 
@@ -762,6 +764,8 @@ An RS that evaluates only `sub` when `act` is present can let an actor exercise 
 Trust to translate `sub` into another namespace is separate from trust to sign tokens.  A translated `sub` is authoritative only within the trust context of the issuer that translated it; equivalence to an upstream subject needs further evidence, such as a trust agreement or an identity-chaining mechanism.
 
 ## Presenter Binding Limits {#presenter-binding}
+
+If several actors can use the same private key without restriction, any of them can produce a valid proof for a token bound to that key.  The proof alone cannot establish which actor used the key.  Deployment policy determines whether to require exclusive use or a signer that restricts key use to the named actor.
 
 When a client that is not the actor redeems an unbound JWT assertion grant as its named redeemer ([Delegation in the Assertion](#grant-delegation)), that client holds any bearer token that it receives, even though the token names the grant's actor as presenter.
 
