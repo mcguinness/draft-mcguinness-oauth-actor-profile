@@ -448,7 +448,7 @@ If a request requires DPoP proofs for two different keys, the AS MUST reject it 
 | `subject_token` | Establishes | Continuation | Rebind | Scope ceiling |
 |---|---|---|---|---|
 | [JWT assertion grant](#jwt-assertion-grant-as-subject-token) | `sub`, top-level `cnf`, `act` | Allowed | Prohibited if bound; otherwise allowed | Its `scope` claim when present, otherwise the scope it would authorize if presented as the authorization grant |
-| [JWT access token](#jwt-access-token-as-subject-token) | `sub`, top-level `cnf`, `act` | Allowed | Allowed; supersedes its binding | Its effective scope |
+| [JWT access token](#jwt-access-token-as-subject-token) | `sub`, top-level `cnf`, `act` | Allowed | Allowed; supersedes its binding | The scope it grants |
 | [ID Token](#id-tokens) | `sub` only | Prohibited | Allowed; the ID Token has no binding | The subject's authority under local policy, further limited to the `actor_token`'s scope when that token carries one |
 | [Refresh token](#refresh-tokens) | `sub`, recorded chain | Prohibited | Allowed with proof of its binding | The grant's authorized scope unless an applicable specification defines how to determine authority for the requested target, as {{Section 4.3.3 of ID-JAG}} does for ID-JAG issuance |
 {: title="Subject Token Rules by Type"}
@@ -662,7 +662,7 @@ An active introspection response for a delegated token contains:
 
 *  `sub`: REQUIRED.  The subject.
 *  `act`: REQUIRED.  The actor object, structured as in the JWT form ([Actor Object](#actor-object-structure)).
-*  `scope`: REQUIRED when the token has a scope.  The token's effective scope.
+*  `scope`: REQUIRED when the token has a scope.  The scope that the token grants.
 *  `iss`: REQUIRED when the AS has a stable issuer identifier.
 *  `cnf`: REQUIRED for a sender-constrained token, as {{Section 6.2 of RFC9449}} and {{Section 3.2 of RFC8705}} specify.
 *  `chain_complete`: OPTIONAL.  Whether the returned chain is complete.
