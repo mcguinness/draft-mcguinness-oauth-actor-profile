@@ -536,7 +536,7 @@ The AS validates a JWT assertion grant presented as `actor_token` as [JWT Assert
 
 A client that the grant names as its redeemer is not thereby the party that `sub` identifies.  An ID-JAG's `sub` identifies the end user, and its `client_id` identifies the client that acts for that user ({{Section 3.1 of ID-JAG}}), so an ID-JAG does not identify its presenter in `sub`.  The assertion establishes only the actor's identity; it is not a delegation basis for that actor ([Delegation Check](#delegation-check)).
 
-## Authorized Actor Claim {#may-act}
+## "may_act" (Authorized Actor) Claim {#may-act}
 
 A `may_act` claim ({{Section 4.4 of RFC8693}}) in a validated `subject_token` MAY satisfy the [Delegation Check](#delegation-check) for an [independently established actor](#identifying-actor).  This requires that local policy trust the `subject_token`'s issuer to assert `may_act` for the subject, and that the claim's canonical identifier match the actor under [Identifier Reconciliation](#identifier-reconciliation), using any validated tenant context from the `subject_token`.  Naming the authenticated client does not establish it as the actor.  The AS MUST NOT copy `may_act` into an issued token.
 
