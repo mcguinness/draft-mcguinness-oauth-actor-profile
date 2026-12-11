@@ -296,7 +296,7 @@ The AS MUST perform the following steps:
 2.  Determine whether the request establishes a new actor, carries a chain forward, or does neither ([Identifying the Actor](#identifying-the-actor)).
 3.  Apply the [Delegation Check](#delegation-check), including its limit on the token's authority.
 4.  Construct the issued `act` claim ([Constructing the Issued Chain](#constructing-the-issued-chain)).
-5.  Bind the token to the outermost actor's key where binding applies ([Presenter Binding](#delegated-pop-validation)).
+5.  Bind the token to the outermost actor's key where binding applies ([Presenter Binding](#presenter-binding)).
 6.  Issue the token ([Token Contents](#token-contents)).
 
 When the request neither establishes a new actor nor carries a chain, the AS rejects it if delegation is required ([Delegation Check](#delegation-check)).  Otherwise, the AS applies the grant rules and this profile's rules for non-delegated requests ([Identifying the Actor](#identifying-the-actor) and, for Token Exchange, [Presenter Transitions](#presenter-transitions)).
@@ -385,7 +385,7 @@ If adding a new outermost actor would make the issued chain fail the AS's depth 
 
 The AS MUST reject the request as an input-validation failure ([Token Endpoint Errors by Operation](#token-endpoint-errors-by-operation)) if it cannot produce the required chain for any other reason, including when a carried outermost actor would identify the issued token's subject.  This can happen, for example, when the AS translates `sub` or issues under a different `iss`.
 
-## Presenter Binding {#delegated-pop-validation}
+## Presenter Binding {#presenter-binding}
 
 In a delegated token, the top-level `cnf` claim ({{RFC7800}}) identifies the outermost actor's key or certificate.  With DPoP or mTLS, `cnf.jkt` or `cnf.x5t#S256`, respectively, MUST identify it.  A recipient MUST NOT treat a token that carries a top-level `cnf` claim as a bearer token solely because the recipient does not support the confirmation method.
 
@@ -554,7 +554,7 @@ For a delegated exchange, the AS MUST apply exactly one of the following transit
 *  Bearer continuation: the `subject_token` has no top-level binding, and the authenticated requester matches the outermost (`act.iss`, `act.sub`) under [Identifier Reconciliation](#identifier-reconciliation).  The output is unbound.  If binding is required, or the output's `token_type` is `N_A` and its specification does not explicitly permit an unbound output, the AS MUST reject the request with `invalid_request`.
 *  Rebind: a source of a new actor ([Identifying the Actor](#identifying-the-actor)) establishes the new presenter.  If the `subject_token`'s type lets rebind supersede its binding, that binding needs no proof from the prior presenter.  On every rebind, the AS applies the type's conditions for using the `subject_token`, such as a refresh token's sender constraint.
 
-   The AS determines the output binding under [Presenter Binding](#delegated-pop-validation), and for a sender-constrained output MUST verify the new presenter's proof under the output binding mechanism.  A DPoP proof whose key matches only the `subject_token`'s binding does not ask for binding.  A DPoP proof whose key the AS establishes as the new actor's asks for binding, even when it also proves the `subject_token`'s binding.  The AS constructs the issued chain as specified in [Constructing the Issued Chain](#constructing-the-issued-chain).
+   The AS determines the output binding under [Presenter Binding](#presenter-binding), and for a sender-constrained output MUST verify the new presenter's proof under the output binding mechanism.  A DPoP proof whose key matches only the `subject_token`'s binding does not ask for binding.  A DPoP proof whose key the AS establishes as the new actor's asks for binding, even when it also proves the `subject_token`'s binding.  The AS constructs the issued chain as specified in [Constructing the Issued Chain](#constructing-the-issued-chain).
 
 When a check on the actor, its proof, or the delegation fails, the AS MUST NOT issue a non-delegated token instead if the request does any of the following:
 
@@ -595,9 +595,9 @@ When the grant profile or local policy requires a bound assertion, the AS MUST r
 
 When an assertion carries a top-level `cnf`, the AS MUST verify the request's proof of possession against that `cnf` as the issuer set it, using a confirmation method identified by `cnf` that applies to the grant type in use.  The AS MUST NOT substitute a locally registered key or certificate for that `cnf`.  If no such method applies, the AS MUST reject the assertion as an input-validation failure.  The [proof-error rules](#proof-errors) give the error for a missing or mismatched proof.
 
-In a `jwt-dpop` grant request, a DPoP proof that the AS validates against the assertion's `cnf.jkt` also asks for binding to that key ([Presenter Binding](#delegated-pop-validation)).
+In a `jwt-dpop` grant request, a DPoP proof that the AS validates against the assertion's `cnf.jkt` also asks for binding to that key ([Presenter Binding](#presenter-binding)).
 
-When a JWT assertion grant request asks for binding as described in [Presenter Binding](#delegated-pop-validation) and the assertion has no top-level `cnf`, binding is required.  The AS then rejects the request with `invalid_request` unless it establishes the proposed key as the outermost actor's.
+When a JWT assertion grant request asks for binding as described in [Presenter Binding](#presenter-binding) and the assertion has no top-level `cnf`, binding is required.  The AS then rejects the request with `invalid_request` unless it establishes the proposed key as the outermost actor's.
 
 ## Assertion Replay {#assertion-replay}
 
@@ -615,13 +615,13 @@ Any stricter single-use rule in the grant profile also applies.  A validated pro
 
 When an independent delegation basis ([Delegation Check](#delegation-check)) establishes that the OAuth client acts as a distinct actor for the resource owner, the issued token carries `act` ([Issuing a Delegated Token](#issuing-a-delegated-token)), regardless of the requested scope.  That client is the actor, and [Identifying the Actor](#identifying-the-actor) gives its pair.
 
-A DPoP proof at code redemption asks for a DPoP-bound access token, including when it also proves the code's binding ({{Section 10 of RFC9449}}).  A proof first presented at redemption, even with PKCE, does not by itself establish that its key is the actor's ([Presenter Binding](#delegated-pop-validation)).
+A DPoP proof at code redemption asks for a DPoP-bound access token, including when it also proves the code's binding ({{Section 10 of RFC9449}}).  A proof first presented at redemption, even with PKCE, does not by itself establish that its key is the actor's ([Presenter Binding](#presenter-binding)).
 
 ## Refresh Token Grant {#refresh-token-grant}
 
 On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the recorded chain and any recorded omission signal into the refreshed token unchanged, or reject the request.  It MUST NOT omit actors.  Expiry of a token that carried the chain does not affect the request.  The check that a carried outermost actor does not identify the issued token's subject ([Constructing the Issued Chain](#constructing-the-issued-chain)) still applies, as does the [Delegation Check](#delegation-check), with the [refresh denial](#refresh-denials) codes.
 
-On this grant, a DPoP proof asks for a DPoP-bound access token ({{Section 5 of RFC9449}}), including a proof that also proves the refresh token's binding.  The requirement to establish the actor's key ([Presenter Binding](#delegated-pop-validation)) concerns the delegated token's `cnf`, not a refresh token's binding to the client that holds it.
+On this grant, a DPoP proof asks for a DPoP-bound access token ({{Section 5 of RFC9449}}), including a proof that also proves the refresh token's binding.  The requirement to establish the actor's key ([Presenter Binding](#presenter-binding)) concerns the delegated token's `cnf`, not a refresh token's binding to the client that holds it.
 
 [Validating an Inbound Chain](#validating-an-inbound-chain) specifies the issuer-trust and visible-depth rechecks of the recorded chain.  [Token Contents](#token-contents) specifies what the AS records with the grant, and [Token Endpoint Errors by Operation](#token-endpoint-errors-by-operation) gives the errors for an unusable refresh token.
 
@@ -968,7 +968,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 The access token's `aud` names the booking tool's API, an audience that the tool may use in a subject token ([JWT Access Token](#jwt-access-token)).
 
-The exchange is a presenter rebind ([Presenter Transitions](#presenter-transitions)).  The AS confirms that the tool may act for Alice, adds it as the outermost actor over the inbound chain, and binds the token to ToolJKT, which the tool's client authentication and DPoP proof establish as its key ([Presenter Binding](#delegated-pop-validation)).
+The exchange is a presenter rebind ([Presenter Transitions](#presenter-transitions)).  The AS confirms that the tool may act for Alice, adds it as the outermost actor over the inbound chain, and binds the token to ToolJKT, which the tool's client authentication and DPoP proof establish as its key ([Presenter Binding](#presenter-binding)).
 
 The access token's `booking:create` scope sets the ceiling.  For the inventory service, this AS's policy maps `booking:create` to `inventory:check`, because checking inventory there is within the authority to create a booking ([Subject Tokens](#subject-tokens)):
 
