@@ -682,9 +682,13 @@ The RS applies [Validating a Delegated Request](#validating-delegated-requests) 
 
 # Token Endpoint Errors {#actor-profile-error-responses}
 
-The AS MUST return the OAuth error specified for a failed check in the response defined by {{Section 5.2 of RFC6749}}.  The table gives the responses by operation and failed decision.  [Proof Failures](#proof-errors) specifies mechanism and grant exceptions, and [Multiple Failures](#error-precedence) applies when several checks fail.  Resource access errors are specified in [Validating a Delegated Request](#validating-delegated-requests).
+When this document specifies an OAuth error code for a failed check, the AS MUST return that code, as adjusted by this section for Token Exchange and for multiple failures, in an error response as specified in {{Section 5.2 of RFC6749}}.
 
-| Operation | Failed decision | Response |
+When a temporary failure prevents a required check from completing, such as when the revocation service is unavailable, the AS returns a server error (HTTP 5xx), and the client can retry the request.
+
+The following table gives the error for each operation and failed decision.  [Input Validation and Grant-Specific Errors](#input-validation-errors) and [Proof Failures](#proof-errors) give the grant and mechanism exceptions, and [Multiple Failures](#error-precedence) applies when several checks fail.  Resource access errors are specified in [Validating a Delegated Request](#validating-delegated-requests).
+
+| Operation | Failed decision | Error |
 |---|---|---|
 | Any token request | Required client authentication is missing or fails | `invalid_client` |
 | Token Exchange | Input validation fails, including an unusable subject or actor token | `invalid_request` ({{Section 2.2.2 of RFC8693}}) |
@@ -700,14 +704,13 @@ The AS MUST return the OAuth error specified for a failed check in the response 
 | Refresh grant | A refresh denial depends on scope or resource and the grant remains usable | `invalid_scope` for scope or `invalid_target` for resource ({{Section 2 of RFC8707}}) |
 | Direct ID-JAG redemption | Required proof is missing for a grant carrying `cnf.jkt`, or for a grant with no `cnf` when binding is required | `invalid_grant` ({{Section 9.11.1.2.2 of ID-JAG}}, {{Sections 9.11.1.2.4 and 9.11.2.2 of ID-JAG}}) |
 | Requests using DPoP (subject to the preceding exception) | Required proof is missing or invalid, or a nonce is required | `invalid_dpop_proof`, or `use_dpop_nonce` with a `DPoP-Nonce` header when a nonce is required. See [Proof Failures](#proof-errors). |
-| Any token request | A temporary failure prevents a required check from completing | HTTP 5xx. The client can retry. |
 {: #iv-errors title="Token Endpoint Errors by Operation"}
 
 `actor_unauthorized` is an extension error permitted by {{Section 2.2.2 of RFC8693}}.
 
 ## Refresh Grant Denials {#refresh-denials}
 
-The refresh denial rows apply on the `refresh_token` grant when the AS denies delegation, a delegation requirement is unmet, or the recorded chain fails a complete-chain requirement.  A failed issuer-trust or visible-depth recheck, or inability to carry the recorded chain, makes the refresh token unusable.  Temporary inability to complete a required check follows the HTTP 5xx row.
+The refresh denial rows apply on the `refresh_token` grant when the AS denies delegation, a delegation requirement is unmet, or the recorded chain fails a complete-chain requirement.  A failed issuer-trust or visible-depth recheck, or inability to carry the recorded chain, makes the refresh token unusable.
 
 ## Input Validation and Grant-Specific Errors {#input-validation-errors}
 
