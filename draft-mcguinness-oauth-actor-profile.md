@@ -416,7 +416,7 @@ Except on Token Exchange continuation, which follows [Presenter Transitions](#to
 |---|---|---|
 | Proposed and established as the outermost actor's | MUST bind the token to it | MUST bind the token to it |
 | Proposed but not established | MUST reject the request with `invalid_request` | Unbound output (below) |
-| None proposed | Missing required proof ([Proof Failures](#proof-errors)) | Unbound output (below) |
+| None proposed | Missing required proof ([proof errors](#proof-errors)) | Unbound output (below) |
 {: #output-binding-rules title="Binding by Proposed Key"}
 
 The first row applies even where the grant or proof specification would permit a bearer access token, as {{Section 5 of RFC9449}} does.
@@ -593,7 +593,7 @@ An AS that does not accept assertions with prior actors MUST reject one with `in
 
 When the grant profile or local policy requires a bound assertion, the AS MUST reject the assertion as an input-validation failure if its top-level `cnf` is absent or lacks the required confirmation method.
 
-When an assertion carries a top-level `cnf`, the AS MUST verify the request's proof of possession against that `cnf` as the issuer set it, using a confirmation method identified by `cnf` that applies to the grant type in use.  The AS MUST NOT substitute a locally registered key or certificate for that `cnf`.  If no such method applies, the AS MUST reject the assertion as an input-validation failure.  [Proof Failures](#proof-errors) gives the error for a missing or mismatched proof.
+When an assertion carries a top-level `cnf`, the AS MUST verify the request's proof of possession against that `cnf` as the issuer set it, using a confirmation method identified by `cnf` that applies to the grant type in use.  The AS MUST NOT substitute a locally registered key or certificate for that `cnf`.  If no such method applies, the AS MUST reject the assertion as an input-validation failure.  The [proof-error rules](#proof-errors) give the error for a missing or mismatched proof.
 
 In a `jwt-dpop` grant request, a DPoP proof that the AS validates against the assertion's `cnf.jkt` also requests an access token bound to that key ([Presenter Binding](#delegated-pop-validation)).
 
