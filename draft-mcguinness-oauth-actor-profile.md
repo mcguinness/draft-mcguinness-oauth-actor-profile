@@ -902,7 +902,7 @@ The enterprise AS issues the following ID-JAG:
 
 As ID-JAG requires, `client_id` names the assistant's client registration at the travel provider.  `act.sub` is the `sub` of the assistant's client assertion (its `client_id` at the enterprise AS), and `act.iss` is the enterprise AS ([Identifying the Actor](#identifying-actor)).
 
-## Access Token from the Travel Provider AS {#example-access-token}
+## Access Token for the Booking Tool {#example-access-token}
 
 In this example the assistant redeems the ID-JAG with the `jwt-dpop` grant type ({{JWT-DPOP-GRANT}}) and a DPoP proof for AgentJKT, and authenticates with its client registration at the travel provider:
 
