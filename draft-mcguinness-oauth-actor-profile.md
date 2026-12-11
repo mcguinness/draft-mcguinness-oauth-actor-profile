@@ -343,9 +343,9 @@ The AS MUST derive the (`act.iss`, `act.sub`) of a new actor from its source as 
 *  A JWT access token or a JWT assertion grant: `act.sub` is its `sub`, and `act.iss` is its `iss`.
 *  A source that a companion profile defines: both values are as that profile specifies.
 
-When an actor credential's issuer scopes `sub` by tenant, `act.sub` is the credential's `sub`.  For `act.iss`, the AS uses validated tenant context to select a stable identifier for that issuer's tenant namespace, such as a tenant-specific issuer identifier that the credential's issuer defines ([Actor Tokens](#actor-tokens)).
+When an actor credential's issuer scopes `sub` by tenant, `act.sub` is the credential's `sub`.  For `act.iss`, the AS selects a stable identifier for that issuer's tenant namespace using [validated tenant context](#actor-tokens).
 
-A pair derived from a `client_id` MUST identify one actor across every tenant that the AS serves.  For a client that meets either condition below, the AS uses a stable identifier of its client namespace as `act.iss` in every pair derived from that client's `client_id`, not only in a pair that would collide:
+A pair derived from a `client_id` MUST identify one actor across all tenants the AS serves.  For each client, the AS uses a stable identifier of its client namespace as `act.iss` in every pair derived from its `client_id` if:
 
 *  the AS's client identifiers are unique only within a tenant, in which case the namespace is that tenant's; or
 *  a pair using the AS's issuer identifier could equal the (`iss`, `sub`) of a different entity in a token that the AS issues.
@@ -538,11 +538,9 @@ A client that the grant names as its redeemer is not thereby the party that `sub
 
 ## Authorized Actor Claim {#may-act}
 
-A `may_act` claim ({{Section 4.4 of RFC8693}}) in a validated `subject_token` MAY satisfy the [Delegation Check](#delegation-check) for an actor established by other means.  The AS MUST NOT copy `may_act` into any issued token.  The claim is usable only when local policy trusts the `subject_token`'s issuer to assert `may_act` for the subject and the claim's canonical identifier matches the actor under [Identifier Reconciliation](#identifier-reconciliation), using the `subject_token`'s validated tenant context, if any.
+A `may_act` claim ({{Section 4.4 of RFC8693}}) in a validated `subject_token` MAY satisfy the [Delegation Check](#delegation-check) for an [independently established actor](#identifying-actor).  This requires local policy to trust the issuer to assert `may_act` for the subject and the claim's canonical identifier to [match the actor](#identifier-reconciliation) using any validated tenant context from the `subject_token`.  Naming the authenticated client does not establish it as the actor.  The AS MUST NOT copy `may_act` into an issued token.
 
-The claim's canonical identifier is (`may_act.iss`, `may_act.sub`), or (`subject_token.iss`, `may_act.sub`) when only the `subject_token` carries `iss`; without either `iss`, there is none.  If `may_act.iss` is present but not a valid StringOrURI, the AS MUST NOT use the claim and MUST NOT fall back to the `subject_token`'s `iss`.
-
-The claim does not establish an actor, including when it names the authenticated client; [Identifying the Actor](#identifying-actor) lists the sources of a new actor.
+The canonical identifier is (`may_act.iss`, `may_act.sub`).  If `may_act.iss` is absent, use `subject_token.iss`; if both are absent, there is no canonical identifier.  If `may_act.iss` is present but not a valid StringOrURI, the AS MUST NOT use the claim and MUST NOT fall back to `subject_token.iss`.
 
 ## Presenter Transitions {#token-exchange-presenter-model}
 
