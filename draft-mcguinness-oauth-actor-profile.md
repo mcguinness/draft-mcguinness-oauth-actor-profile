@@ -710,7 +710,7 @@ The following table gives the error for each operation and failed decision.  [In
 
 ## Refresh Grant Denials {#refresh-denials}
 
-The refresh denial rows apply on the `refresh_token` grant when the AS denies delegation, a delegation requirement is unmet, or the recorded chain fails a complete-chain requirement.  A failed issuer-trust or visible-depth recheck, or inability to carry the recorded chain, makes the refresh token unusable.
+The refresh denial rows apply on the `refresh_token` grant when the AS denies delegation, a delegation requirement is unmet, or the recorded chain fails a complete-chain requirement.  A refresh token is unusable when an issuer-trust or visible-depth recheck ([Validating an Inbound Chain](#validate-inbound-chain)) fails, when the AS cannot carry its recorded chain, or when the refresh denial rows give `invalid_grant`.
 
 ## Input Validation and Grant-Specific Errors {#input-validation-errors}
 
