@@ -1636,7 +1636,7 @@ act-object = {
             </tr>
           </tbody>
         </table>
-<p id="section-4.2-3">The (<code>act.iss</code>, <code>act.sub</code>) pair is the actor's canonical identifier.  An actor identifier <span class="bcp14">SHOULD</span> remain stable across rotation of its presenter key.  Using a key thumbprint as <code>act.sub</code> changes the actor's identifier on each rotation.  Reassigning a pair to a different actor gives that actor authority under any delegation keyed to the pair.<a href="#section-4.2-3" class="pilcrow">¶</a></p>
+<p id="section-4.2-3">The (<code>act.iss</code>, <code>act.sub</code>) pair is the actor's canonical identifier.  An actor identifier <span class="bcp14">SHOULD</span> remain stable across rotation of its presenter key.  Using a key thumbprint as <code>act.sub</code> changes the actor's identifier on each rotation.  Reassigning a pair to a different actor can give that actor authority under any delegation keyed to the pair.<a href="#section-4.2-3" class="pilcrow">¶</a></p>
 <p id="section-4.2-4">An identifier change alone neither invalidates previously issued tokens nor transfers delegations or policy entries keyed to the old identifier.  A deployment that intends them to apply to the new identifier must establish that association explicitly.<a href="#section-4.2-4" class="pilcrow">¶</a></p>
 <p id="section-4.2-5">An outermost actor identifies the subject in either of these cases:<a href="#section-4.2-5" class="pilcrow">¶</a></p>
 <ul class="normal">

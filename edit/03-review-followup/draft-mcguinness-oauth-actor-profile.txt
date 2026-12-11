@@ -389,7 +389,7 @@ Table of Contents
    actor identifier SHOULD remain stable across rotation of its
    presenter key.  Using a key thumbprint as act.sub changes the actor's
    identifier on each rotation.  Reassigning a pair to a different actor
-   gives that actor authority under any delegation keyed to the pair.
+   can give that actor authority under any delegation keyed to the pair.
 
    An identifier change alone neither invalidates previously issued
    tokens nor transfers delegations or policy entries keyed to the old
