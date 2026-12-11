@@ -388,8 +388,8 @@ Table of Contents
    The (act.iss, act.sub) pair is the actor's canonical identifier.  An
    actor identifier SHOULD remain stable across rotation of its
    presenter key.  Using a key thumbprint as act.sub changes the actor's
-   identifier on each rotation.  Reassigning the pair can give a
-   different actor authority under existing delegations.
+   identifier on each rotation.  Reassigning a pair to a different actor
+   gives that actor authority under any delegation keyed to the pair.
 
    An identifier change alone neither invalidates previously issued
    tokens nor transfers delegations or policy entries keyed to the old
@@ -1370,9 +1370,9 @@ Table of Contents
    invalid_grant a request that would be a further delegated use of its
    (iss, jti) pair.  When the grant profile scopes jti to a validated
    issuer registration, that registration and the jti identify the
-   assertion in place of the (iss, jti) pair.  A failed request does not
-   count as a delegated use.  At most one of several concurrent requests
-   can obtain a delegated token for the same single-use assertion.
+   assertion in place of the (iss, jti) pair.  At most one of several
+   concurrent requests obtains a delegated token for the same single-use
+   assertion.
 
    Any stricter single-use rule in the grant profile also applies.  A
    validated proof of possession does not by itself permit repeated
@@ -1741,9 +1741,10 @@ Table of Contents
    treat act.iss, nested act or cnf as independent evidence of earlier
    hops.
 
-   An extension that defines a source of a new actor MUST specify how
-   the AS authenticates the actor, derives (act.iss, act.sub), and
-   verifies proof from the new presenter.
+   An extension that defines a source of a new actor MUST specify the
+   requests to which it applies, how the AS authenticates the actor,
+   derives (act.iss, act.sub), and verifies proof from the new
+   presenter.
 
    A credential or grant extension MUST define recognition, issuer
    trust, actor derivation, authority, binding, replay and propagation
@@ -1807,12 +1808,6 @@ Table of Contents
    an identity-chaining mechanism.
 
 13.4.  Presenter Binding Limits
-
-   If several actors can use the same private key without restriction,
-   any of them can produce a valid proof for a token bound to that key.
-   The proof alone cannot establish which actor used the key.
-   Deployment policy determines whether to require exclusive use or a
-   signer that restricts key use to the named actor.
 
    When a client that is not the actor redeems an unbound JWT assertion
    grant as its named redeemer (Delegation in the Assertion
@@ -2434,10 +2429,8 @@ Document History
       is requested and established.
 
    *  Gave each subject token type its continuation, rebind, and scope-
-      ceiling rules.  For a refresh token used as subject_token, the
-      grant's authorized scope is the default ceiling unless an
-      applicable specification defines how to determine authority for
-      the target.
+      ceiling rules, with the grant's authorized scope as a refresh
+      token's default ceiling.
 
    *  Removed the may_act path: in Token Exchange, only an actor_token
       or a companion-defined source establishes a new actor, and may_act
