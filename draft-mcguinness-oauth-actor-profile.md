@@ -696,7 +696,7 @@ The following table gives the error for each operation and failed decision.  [In
 | Authorization code | Input validation fails | `invalid_grant` for an invalid, expired, or revoked code. Otherwise `invalid_request`. |
 | Refresh grant | Input validation fails | `invalid_grant` for an invalid, expired, revoked, or unusable refresh token; the [refresh denial](#refresh-denials) row for a chain-policy failure; otherwise `invalid_request` |
 | Companion-defined grant | Input validation fails | The companion's error, otherwise `invalid_request` |
-| Delegated issuance, except on the refresh grant | The [Delegation Check](#delegation-check) denies delegation, or a delegation requirement is unmet | `actor_unauthorized`, or `access_denied` for an end-user or client denial on direct redemption of an ID-JAG |
+| Any grant except refresh | The [Delegation Check](#delegation-check) denies delegation, or a delegation requirement is unmet | `actor_unauthorized`, or `access_denied` for an end-user or client denial on direct redemption of an ID-JAG |
 | Delegated issuance, except on the refresh grant | The authority limit alone leaves none of the requested scope | `invalid_scope`, or `actor_unauthorized` if local policy bars the actor from acting for the subject at the requested resource |
 | Token Exchange | A scope check of [Subject Tokens](#subject-token-rules) fails | `invalid_scope` |
 | Delegated issuance | A required profile is not established ([Protected Resource Metadata](#protected-resource-metadata)) | `invalid_target` |
