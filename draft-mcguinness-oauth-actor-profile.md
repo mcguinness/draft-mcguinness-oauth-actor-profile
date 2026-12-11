@@ -331,7 +331,7 @@ Only the following establish a new actor:
 The following carry the inbound chain forward and establish no new actor:
 
 *  Token Exchange presenter continuation ([Presenter Transitions](#presenter-transitions));
-*  a JWT assertion grant request in which the assertion carries `act` ([Delegation in the Assertion](#grant-delegation));
+*  a JWT assertion grant request in which the assertion carries `act` ([Delegation in the Assertion](#delegation-in-the-assertion));
 *  the `refresh_token` grant ([Refresh Token Grant](#refresh-token-grant)); and
 *  a grant type whose companion profile says so.
 
@@ -399,7 +399,7 @@ A request asks for a sender-constrained token in any of these ways:
 
 A DPoP proof whose key matches only an input's binding asks for binding only where the rules for that grant or input type say so.
 
-Binding is required when the grant type's specification, a grant profile, or local policy requires it, as when a JWT assertion grant request asks for binding and the assertion has no top-level `cnf` ([Assertion Binding](#grant-binding)).  A binding on an input, such as a DPoP-bound refresh token, does not by itself require output binding ({{Section 5 of RFC9449}}).  Registration for certificate-bound access tokens ({{Section 3.4 of RFC8705}}) or with `dpop_bound_access_tokens` ({{Section 5.2 of RFC9449}}) does not by itself require output binding.  With `dpop_bound_access_tokens` set to `true`, the token request still requires a DPoP header.
+Binding is required when the grant type's specification, a grant profile, or local policy requires it, as when a JWT assertion grant request asks for binding and the assertion has no top-level `cnf` ([Assertion Binding](#assertion-binding)).  A binding on an input, such as a DPoP-bound refresh token, does not by itself require output binding ({{Section 5 of RFC9449}}).  Registration for certificate-bound access tokens ({{Section 3.4 of RFC8705}}) or with `dpop_bound_access_tokens` ({{Section 5.2 of RFC9449}}) does not by itself require output binding.  With `dpop_bound_access_tokens` set to `true`, the token request still requires a DPoP header.
 
 The AS establishes a key or certificate as the outermost actor's only from one of the following:
 
@@ -490,7 +490,7 @@ The AS MUST reject the request with `invalid_request` unless the AS's rules for 
 
 ## Actor Tokens {#actor-tokens}
 
-A JWT access token uses `actor_token_type=urn:ietf:params:oauth:token-type:access_token`.  A client assertion {{RFC7523}} uses `actor_token_type=urn:ietf:params:oauth:token-type:jwt`, which a companion profile can also use for another credential.  A JWT assertion grant uses that type or one that its grant profile defines, and the AS distinguishes it from other JWTs as [Validating the Assertion](#jwt-assertion-grants-processing) specifies.  A JWT `actor_token` is a client assertion in either of these cases:
+A JWT access token uses `actor_token_type=urn:ietf:params:oauth:token-type:access_token`.  A client assertion {{RFC7523}} uses `actor_token_type=urn:ietf:params:oauth:token-type:jwt`, which a companion profile can also use for another credential.  A JWT assertion grant uses that type or one that its grant profile defines, and the AS distinguishes it from other JWTs as [Validating the Assertion](#validating-the-assertion) specifies.  A JWT `actor_token` is a client assertion in either of these cases:
 
 *  it is also the request's `client_assertion`, the request's `client_assertion_type` is `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`, and its `sub` equals the authenticating client's `client_id`; or
 *  its `iss` and `sub` both equal the authenticated client's `client_id` ({{Section 5.2 of RFC7521}}).
@@ -568,11 +568,11 @@ A JWT assertion grant is a JWT authorization grant ({{RFC7521}}, {{RFC7523}}), s
 
 A JWT assertion grant request is an access token request that presents a JWT assertion grant in the `assertion` parameter ({{Section 2.1 of RFC7523}}), using the `jwt-bearer` grant type or, for a DPoP-bound grant, the `jwt-dpop` grant type ({{JWT-DPOP-GRANT}}).  Actor claims in client authentication assertions are outside this profile, except that an assertion also presented as `actor_token` remains subject to [Actor Tokens](#actor-tokens).
 
-## Validating the Assertion {#jwt-assertion-grants-processing}
+## Validating the Assertion {#validating-the-assertion}
 
 The AS validates each input assertion under {{Section 3 of RFC7523}} and any applicable grant profile.  When the request establishes a new actor or carries a chain forward ([Identifying the Actor](#identifying-the-actor)), the `jti` claim is REQUIRED in each JWT assertion grant that the request presents, although {{RFC7523}} makes it optional.  The AS MUST distinguish a JWT assertion grant from other JWTs ({{Section 3.12 of RFC8725}}) by the grant profile's rules or, absent a grant profile, by the AS's agreement with the issuer.  An ID-JAG, for example, uses the `typ` value `oauth-id-jag+jwt`.
 
-## Delegation in the Assertion {#grant-delegation}
+## Delegation in the Assertion {#delegation-in-the-assertion}
 
 When the assertion carries `act`, the AS validates the chain with the assertion as the carrier token ([Validating an Inbound Chain](#validating-an-inbound-chain)).  For such an assertion, the AS MUST reject the request with `invalid_grant` unless local policy trusts the assertion's `iss` to assert this delegation, from `sub` to the outermost actor, under the AS's trust agreement with that issuer.
 
@@ -589,7 +589,7 @@ The base profile excludes self-issued delegated grants.  If trusted issuer and n
 
 An AS that does not accept assertions with prior actors MUST reject one with `invalid_grant` when its actor object contains a nested `act` or when an omission signal that the AS recognizes shows that prior actors were omitted.
 
-## Assertion Binding {#grant-binding}
+## Assertion Binding {#assertion-binding}
 
 When the grant profile or local policy requires a bound assertion, the AS MUST reject the assertion as an input-validation failure if its top-level `cnf` is absent or lacks the required confirmation method.
 
@@ -599,7 +599,7 @@ In a `jwt-dpop` grant request, a DPoP proof that the AS validates against the as
 
 When a JWT assertion grant request asks for binding as described in [Presenter Binding](#delegated-pop-validation) and the assertion has no top-level `cnf`, binding is required.  The AS then rejects the request with `invalid_request` unless it establishes the proposed key as the outermost actor's.
 
-## Assertion Replay {#grant-replay}
+## Assertion Replay {#assertion-replay}
 
 A delegated use of an assertion is a request for which the AS issues a delegated token, whether the request presents the assertion as the authorization grant, as a `subject_token`, or as an `actor_token`.  In a non-delegated Token Exchange ([Presenter Transitions](#presenter-transitions)), the grant profile and local policy govern reuse of the assertion.
 
@@ -757,7 +757,7 @@ Implementations MUST ignore unrecognized claims, metadata parameters and introsp
 
 ## Forged and Untrusted Actor Claims {#delegation-chain-integrity}
 
-An attacker who can inject or forge `act` claims can impersonate any actor and exercise a subject's authority.  Recipients therefore validate the token and trust its issuer before reading actor claims ([Validating an Inbound Chain](#validating-an-inbound-chain), [Validating a Delegated Request](#validating-delegated-requests)).  An AS that grants actors from another domain the same rights as its own, without an explicit trust decision, extends the reach of a compromised upstream issuer.  An actor that issues a JWT assertion grant naming itself as the outermost actor authenticates the grant with its signature but does not thereby establish that the subject delegated to it ([Delegation in the Assertion](#grant-delegation)).
+An attacker who can inject or forge `act` claims can impersonate any actor and exercise a subject's authority.  Recipients therefore validate the token and trust its issuer before reading actor claims ([Validating an Inbound Chain](#validating-an-inbound-chain), [Validating a Delegated Request](#validating-delegated-requests)).  An AS that grants actors from another domain the same rights as its own, without an explicit trust decision, extends the reach of a compromised upstream issuer.  An actor that issues a JWT assertion grant naming itself as the outermost actor authenticates the grant with its signature but does not thereby establish that the subject delegated to it ([Delegation in the Assertion](#delegation-in-the-assertion)).
 
 ## Confused Deputy and Authorization Bypass
 
@@ -769,7 +769,7 @@ Trust to translate `sub` into another namespace is separate from trust to sign t
 
 ## Presenter Binding Limits {#presenter-binding}
 
-When a client that is not the actor redeems an unbound JWT assertion grant as its named redeemer ([Delegation in the Assertion](#grant-delegation)), that client holds any bearer token that it receives, even though the token names the grant's actor as presenter.
+When a client that is not the actor redeems an unbound JWT assertion grant as its named redeemer ([Delegation in the Assertion](#delegation-in-the-assertion)), that client holds any bearer token that it receives, even though the token names the grant's actor as presenter.
 
 Rebind of a JWT access token needs no proof from the prior presenter, so a requester holding a leaked bound token can rebind it to an actor that the requester establishes and that is authorized for the subject.  The requester check on a JWT access token `subject_token` ([JWT Access Token](#jwt-access-token)) limits this to the resource servers that the token's `aud` identifies and the clients that trusted configuration authorizes to exchange tokens for them, but does not show that the prior presenter agreed to the handoff.
 
