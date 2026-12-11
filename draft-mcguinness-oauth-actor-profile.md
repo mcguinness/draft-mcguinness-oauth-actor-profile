@@ -68,7 +68,6 @@ normative:
     date: 2014-11-08
     target: https://openid.net/specs/openid-connect-core-1_0.html
 
-informative:
   JWT-DPOP-GRANT:
     title: "OAuth 2.0 JWT Authorization Grant with DPoP Binding"
     author:
@@ -80,6 +79,7 @@ informative:
       Internet-Draft: draft-parecki-oauth-jwt-dpop-grant-02
     target: https://www.ietf.org/archive/id/draft-parecki-oauth-jwt-dpop-grant-02.txt
 
+informative:
   RFC8725:
   RFC8792:
   I-D.ietf-oauth-identity-chaining:
@@ -1112,7 +1112,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Required the resource server to authorize the subject and outermost actor for delegated access, left ordinary scope and subject denials to the resource's existing rules, left the content of an inactive introspection response to {{RFC7662}}, and let it conceal an actor denial as a subject denial.
 * Gave more rejections an error code, kept error precedence only where it changes the client's remedy, and specified how client-authentication failures and temporary failures affect error selection.
 * Replaced the `actor_profile_required` boolean with `actor_profiles_required`, an array of required profile identifiers, replaced `actor_profile_token_exchange` with `actor_profiles_supported`, which lists the profiles an AS can satisfy, registered `urn:ietf:params:oauth:actor-profile:base` for this profile, and let an opaque access token with equivalent introspection satisfy it.
-* Widened the companion extension points into shared requirements, made the JWT-DPoP grant draft an informative reference, and allowed copying an unrecognized claim into an issued token only under a defined propagation rule.
+* Widened the companion extension points into shared requirements, and allowed copying an unrecognized claim into an issued token only under a defined propagation rule.
 
 -02
 
