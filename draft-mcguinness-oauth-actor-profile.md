@@ -183,7 +183,7 @@ This document covers the following credentials; companion profiles can add other
 | Issued token | JWT assertion grant, JWT access token |
 {: title="Credentials Covered by This Document"}
 
-[[ Note to the working group: Should the issued-token row explicitly include opaque access tokens whose documented introspection path provides equivalent actor information?  Protected Resource Metadata already allows such a token to satisfy this profile.  The question concerns outputs only. ]]
+[[ Note to the working group: Should the issued-token row list opaque access tokens that satisfy this profile through documented introspection, as Protected Resource Metadata permits? ]]
 
 # Actor Representation {#actor-profile}
 
@@ -252,7 +252,7 @@ String similarity and shared naming patterns satisfy neither condition.  If neit
 
 Delegation chains MUST use nested `act` objects ({{Section 4.1 of RFC8693}}).  Each object is one hop, and depth is the hop count.  A token carries one linear chain; concurrent delegations use separate tokens.  In a complete chain, the innermost actor is the first actor that the subject authorized.  The inbound chain is an inbound token's entire `act` structure.
 
-[[ Note to the working group: Can a chain be complete when enterprise policy authorized its first actor to act for the subject and the subject did not grant that authority directly?  The Delegation Check accepts a policy rule as a delegation basis.  If that basis suffices here, should the definition say "the first actor authorized to act for the subject"? ]]
+[[ Note to the working group: Can a chain be complete when enterprise policy alone authorized its first actor to act for the subject?  If so, should the definition say "the first actor authorized to act for the subject"? ]]
 
 Visible hops are those that a recipient receives after any omission ([Omitting Prior Actors](#omit-prior-actors)) or introspection filtering.  A known omission means that at least one prior actor is known to be absent from the delivered chain.  A party knows this when it omits or filters an actor itself, or learns of an omission from trusted information, including a recognized omission marking or `chain_complete: false`.  A known omission takes precedence over a general guarantee of completeness.  Only the following establish a chain as complete:
 
@@ -454,7 +454,7 @@ For a JWT access token in either input role, the AS applies {{Section 4 of RFC90
 
 If a request requires DPoP proofs for two different keys, the AS MUST reject it with `invalid_request` unless a companion profile that it implements defines how to convey and validate both.
 
-[[ Note to the working group: Do deployments exchange a refresh token bound to a client's DPoP key together with a JWT assertion grant bound to a workload's different DPoP key as the `actor_token`?  If so, should the base profile support presenting both proofs, or should it continue to leave that mechanism to a companion profile? ]]
+[[ Note to the working group: Do deployments use different DPoP keys for a client's refresh token and a workload's JWT assertion grant (`actor_token`) in the same exchange?  If so, should the base profile support both proofs? ]]
 
 ## Subject Tokens {#subject-token-rules}
 
@@ -579,12 +579,10 @@ When a check on the actor, its proof, or the delegation fails, the AS MUST NOT i
 
 # JWT Assertion Grants {#jwt-assertion-grants}
 
-A JWT assertion grant is a JWT authorization grant ({{RFC7521}}, {{RFC7523}}), such as an ID-JAG {{ID-JAG}}.  When this profile applies ([Applicability](#applicability)), this section applies to:
+A JWT assertion grant is a JWT authorization grant ({{RFC7521}}, {{RFC7523}}), such as an ID-JAG {{ID-JAG}}.  When [this profile applies](#applicability), this section covers the following uses:
 
-*  a JWT assertion grant that carries `act` and that an AS redeems directly; and
-*  any JWT assertion grant that an AS receives as a Token Exchange `subject_token` or `actor_token`.
-
-On direct redemption or use as a `subject_token`, the AS checks whether it trusts the issuer for any delegation the assertion carries and whether the requester may present it.  For an assertion used as an [actor credential](#jwt-assertion-grant-as-actor-token), the AS checks whether it trusts the issuer for the actor's identity and whether `sub` identifies the presenter.  The [Delegation Check](#delegation-check) separately determines whether that actor may act for the subject.
+*  Direct redemption of a grant carrying `act`, or Token Exchange with a grant as `subject_token`.  The AS checks whether the requester may present the grant and whether it trusts the issuer for any delegation the grant carries.
+*  Token Exchange with a grant as [`actor_token`](#jwt-assertion-grant-as-actor-token).  The AS checks that it trusts the issuer for the actor's identity and that `sub` identifies the presenter.  The [Delegation Check](#delegation-check) separately determines whether the actor may act for the subject.
 
 Direct redemption uses the `jwt-bearer` grant type ({{RFC7523}}) or, for a DPoP-bound grant, the `jwt-dpop` grant type ({{JWT-DPOP-GRANT}}).  Actor claims in client authentication assertions are outside the scope of this document.
 
