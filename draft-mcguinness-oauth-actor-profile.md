@@ -369,7 +369,7 @@ When the AS knows that policy requires delegation for a client and operation (a 
 
 The applicable grant and input-type rules determine the authority available for the issued token.  The AS MUST limit a delegated token's authority to what the outermost actor is authorized to exercise for the subject.  A new actor or presenter key does not expand the grant's authority.
 
-An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse to issue a token that relies on it, wherever the delegation sits in the chain, including on continuation and refresh.
+An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse to issue a token that relies on it, wherever the delegation sits in the chain, including on continuation and refresh.  The AS establishes that reliance from trusted state, such as the delegation basis that it recorded for a grant, and not from nested `act` claims.
 
 For delegation denials and scope restrictions, including on refresh, see [Token Endpoint Errors by Operation](#iv-errors).
 
