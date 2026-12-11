@@ -765,7 +765,7 @@ Rebind of a JWT access token needs no proof from the prior presenter, so a reque
 
 On the `refresh_token` grant, a refreshed access token can be a bearer token when binding is not required and the request carries no proof of the recorded outermost actor's key ([Binding by Proposed Key](#output-binding-rules), [Refresh Token Grant](#refresh-token-grant)).
 
-A valid proof shows that the presenter can use the bound key, not that only the outermost actor can.  When several actors can use one private key, or can obtain proofs from a signer that does not restrict them to the actor that a token names, any of them holding the token can satisfy its sender constraint.  This profile does not establish exclusive use of a key.  Deployments that need a presentation attributable to one actor give each actor its own key, as in [Workers That Share a Client Registration](#example-shared-client).
+A valid proof shows that the presenter can use the bound key, not that only the outermost actor can.  When several actors can use one private key, or can obtain proofs from a signer that does not restrict them to the actor that a token names, any of them holding the token can satisfy its sender constraint.  This profile does not establish exclusive use of a key.  Deployment policy determines whether to require it, for example by giving each actor its own key, as in [Workers That Share a Client Registration](#example-shared-client), or by using a signer that restricts key use to the actor that the token names.
 
 ## Delegation Revocation {#delegation-revocation}
 
