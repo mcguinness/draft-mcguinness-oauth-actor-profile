@@ -322,11 +322,9 @@ Table of Contents
 
               Table 1: Credentials Covered by This Document
 
-   [[ Note to the working group: Should the issued-token row explicitly
-   include opaque access tokens whose documented introspection path
-   provides equivalent actor information?  Protected Resource Metadata
-   already allows such a token to satisfy this profile.  The question
-   concerns outputs only. ]]
+   [[ Note to the working group: Should the issued-token row list opaque
+   access tokens that satisfy this profile through documented
+   introspection, as Protected Resource Metadata permits? ]]
 
 4.  Actor Representation
 
@@ -444,11 +442,9 @@ Table of Contents
    entire act structure.
 
    [[ Note to the working group: Can a chain be complete when enterprise
-   policy authorized its first actor to act for the subject and the
-   subject did not grant that authority directly?  The Delegation Check
-   accepts a policy rule as a delegation basis.  If that basis suffices
-   here, should the definition say "the first actor authorized to act
-   for the subject"? ]]
+   policy alone authorized its first actor to act for the subject?  If
+   so, should the definition say "the first actor authorized to act for
+   the subject"? ]]
 
    Visible hops are those that a recipient receives after any omission
    (Omitting Prior Actors (Section 4.5)) or introspection filtering.  A
@@ -964,11 +960,10 @@ Table of Contents
    reject it with invalid_request unless a companion profile that it
    implements defines how to convey and validate both.
 
-   [[ Note to the working group: Do deployments exchange a refresh token
-   bound to a client's DPoP key together with a JWT assertion grant
-   bound to a workload's different DPoP key as the actor_token?  If so,
-   should the base profile support presenting both proofs, or should it
-   continue to leave that mechanism to a companion profile? ]]
+   [[ Note to the working group: Do deployments use different DPoP keys
+   for a client's refresh token and a workload's JWT assertion grant
+   (actor_token) in the same exchange?  If so, should the base profile
+   support both proofs? ]]
 
 6.1.  Subject Tokens
 
@@ -1302,21 +1297,18 @@ Table of Contents
 
    A JWT assertion grant is a JWT authorization grant ([RFC7521],
    [RFC7523]), such as an ID-JAG [ID-JAG].  When this profile applies
-   (Section 3), this section applies to:
+   (Section 3), this section covers the following uses:
 
-   *  a JWT assertion grant that carries act and that an AS redeems
-      directly; and
+   *  Direct redemption of a grant carrying act, or Token Exchange with
+      a grant as subject_token.  The AS checks whether the requester may
+      present the grant and whether it trusts the issuer for any
+      delegation the grant carries.
 
-   *  any JWT assertion grant that an AS receives as a Token Exchange
-      subject_token or actor_token.
-
-   On direct redemption or use as a subject_token, the AS checks whether
-   it trusts the issuer for any delegation the assertion carries and
-   whether the requester may present it.  For an assertion used as an
-   actor credential (Section 6.2.3), the AS checks whether it trusts the
-   issuer for the actor's identity and whether sub identifies the
-   presenter.  The Delegation Check (Section 5.3) separately determines
-   whether that actor may act for the subject.
+   *  Token Exchange with a grant as actor_token (Section 6.2.3).  The
+      AS checks that it trusts the issuer for the actor's identity and
+      that sub identifies the presenter.  The Delegation Check
+      (Section 5.3) separately determines whether the actor may act for
+      the subject.
 
    Direct redemption uses the jwt-bearer grant type ([RFC7523]) or, for
    a DPoP-bound grant, the jwt-dpop grant type ([JWT-DPOP-GRANT]).
