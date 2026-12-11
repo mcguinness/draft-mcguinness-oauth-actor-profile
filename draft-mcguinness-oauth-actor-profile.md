@@ -727,7 +727,7 @@ When an AS knows, from configuration or this metadata, that a resource requires 
 
 An AS cannot establish that a token satisfies a profile whose identifier it does not recognize, so it rejects a request that would produce a delegated token for a resource that lists one.  An opaque access token satisfies this profile when a documented introspection path, not inferred from this parameter, provides equivalent actor information ([Token Introspection](#token-introspection)).
 
-A profile identifier specification MUST define its URI, the token or introspection evidence that satisfies it, any implied profiles, and when an AS may advertise support.
+A profile identifier specification MUST define its URI, the token or introspection evidence that satisfies it, any implied profiles, and the conditions under which an AS can advertise support.
 
 The following is an example of Protected Resource Metadata for a resource that requires conforming actor information:
 
