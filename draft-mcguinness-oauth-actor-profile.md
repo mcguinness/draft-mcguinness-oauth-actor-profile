@@ -671,6 +671,7 @@ The AS MUST return the applicable OAuth error under {{Section 5.2 of RFC6749}}. 
 | Any | Required client authentication fails or is missing | `invalid_client` |
 | Token Exchange | Invalid or unusable input, including an unusable refresh token | `invalid_request` ({{Section 2.2.2 of RFC8693}}) |
 | JWT assertion grant request | Invalid or unusable grant | `invalid_grant` ({{Section 3.1 of RFC7523}}) |
+| Authorization code | Invalid, expired or revoked code | `invalid_grant`; other invalid input uses `invalid_request` |
 | Refresh | Invalid, expired, revoked or unusable refresh token | `invalid_grant`; other invalid input uses `invalid_request` |
 | Any profiled grant | Delegation denied or required delegation unmet | `actor_unauthorized`, subject to the grant exceptions below |
 | Token Exchange or delegated issuance | A [subject-token scope check](#subject-token-rules) fails, or the authority limit alone leaves no requested scope | `invalid_scope`; denial of the relationship uses the delegation error |
