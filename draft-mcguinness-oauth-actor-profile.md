@@ -164,9 +164,6 @@ Delegated-Access Requirement:
 Grant Profile:
 : A specification that defines how a JWT assertion grant is issued and redeemed, such as ID-JAG {{ID-JAG}}.
 
-Omission Marking:
-: An indication that an issuer omitted inner actor objects ([Omitting Prior Actors](#omit-prior-actors)).
-
 Examples are illustrative and can omit claims, parameters, or validation steps unrelated to this profile.  This document names nested claims by dot path: `act.sub` is the `sub` member of the `act` object.
 
 # Applicability {#applicability}
@@ -251,12 +248,12 @@ String similarity and shared naming patterns satisfy neither condition.  If neit
 
 Delegation chains MUST use nested `act` objects ({{Section 4.1 of RFC8693}}).  Each object is one hop, and depth is the hop count.  A token carries one linear chain; concurrent delegations use separate tokens.  In a complete chain, the innermost actor is the first actor that the subject authorized.  The inbound chain is an inbound token's entire `act` structure.
 
-Visible hops are those that a recipient receives after any omission ([Omitting Prior Actors](#omit-prior-actors)) or introspection filtering.  A known omission means that at least one prior actor is known to be absent from the delivered chain.  A party knows this when it omits or filters an actor itself, or learns of an omission from trusted information, including a recognized omission marking or `chain_complete: false`.  A known omission takes precedence over a general guarantee of completeness.  Only the following establish a chain as complete:
+Visible hops are those that a recipient receives after any omission ([Omitting Prior Actors](#omit-prior-actors)) or introspection filtering.  A known omission means that at least one prior actor is known to be absent from the delivered chain.  A party knows this when it omits or filters an actor itself, or learns of an omission from trusted information, including a recognized omission signal or `chain_complete: false`.  A known omission takes precedence over a general guarantee of completeness.  Only the following establish a chain as complete:
 
 *  a trusted positive assertion, such as `chain_complete: true` in an introspection response ([Token Introspection](#token-introspection)) or an assertion that an applicable profile or trust agreement defines; or
 *  a profile or trust agreement whose guarantee covers the chain as delivered to the recipient, including any introspection filtering.
 
-A recipient MUST NOT otherwise treat a chain as complete: an issuer that carries every actor it receives can still have received an incomplete chain, so neither a chain's shape nor the absence of an omission marking shows completeness.
+A recipient MUST NOT otherwise treat a chain as complete: an issuer that carries every actor it receives can still have received an incomplete chain, so neither a chain's shape nor the absence of an omission signal shows completeness.
 
 Implementations MUST set and enforce a local maximum on visible hops (the depth limit), and can also require a complete chain.  [Validating an Inbound Chain](#validate-inbound-chain) says which of these policies apply to a chain that the AS recorded for a refresh token it issued.  A chain passes:
 
@@ -269,23 +266,18 @@ Depth 1 is the interoperable minimum.  On a path configured to extend an inherit
 
 ## Omitting Prior Actors {#omit-prior-actors}
 
-By default, an issuer that carries a chain forward or extends it includes all of it or rejects the request.  Except on the `refresh_token` grant, which never omits actors ([Refresh Token Grant](#refresh-token-grant)), an issuer MAY omit inner actor objects only when both of the following hold:
+By default, an issuer that carries a chain forward or extends it includes all of it or rejects the request.  Except on the `refresh_token` grant, which never omits actors ([Refresh Token Grant](#refresh-token-grant)), an issuer MAY omit inner actor objects only under an applicable omission extension.  An extension that permits omission in an issued JWT MUST define how issuers signal the omission and how downstream issuers carry that signal forward.  A party that implements only this document cannot recognize the signal.
 
-*  a profile or trust agreement permits it; and
-*  that profile or agreement binds every party that relies on the issuer's chains, including recipients of derived tokens, to recognize the omission and carry its marking forward.
-
-A party that implements only this document cannot recognize the marking.
-
-If either condition above fails for a known omission, the issuer MUST reject a request to carry forward, extend, or refresh that chain.  The grant type determines the error ([Token Endpoint Errors by Operation](#iv-errors)).  These issuance rules also apply in Token Exchange with a refresh token as `subject_token`.
+If the issuer knows of an omission from the inbound chain, it MUST carry the omission into the issued token under an applicable omission extension or reject the request.  The grant type determines the error ([Token Endpoint Errors by Operation](#iv-errors)).  These issuance rules also apply in Token Exchange with a refresh token as `subject_token`.
 
 An issuer that omits actors:
 
 *  MUST first validate the inbound chain and construct the issued chain ([Issuing a Delegated Token](#issuance)), including the depth checks;
 *  MUST omit only whole inner actor objects, keeping the rest in order and unchanged apart from their nested `act`;
 *  MUST NOT omit the outermost actor object or the `act` claim; and
-*  MUST mark the omission in the issued token as the permitting profile or trust agreement defines.
+*  MUST signal the omission in the issued token as the omission extension defines.
 
-The permitting profile or agreement also defines how recipients process a chain marked incomplete.
+The omission extension also defines how recipients process a chain with a signaled omission.
 
 # Issuing a Delegated Token {#issuance}
 
@@ -434,7 +426,7 @@ When issuing a token under this profile, an issuer MUST NOT copy an unrecognized
 
 A delegated JWT access token is a JWT access token {{RFC9068}} that carries a conforming `act` claim.  A JWT assertion grant that the AS issues MUST be a JWT authorization grant {{RFC7523}} that carries a `jti`.  For ID-JAG issuance, a valid DPoP proof requires a bound ID-JAG; the ID-JAG profile also permits certificate binding, and an unbound ID-JAG when neither DPoP nor mTLS binding applies ({{Sections 9.11.1.1 and 9.11.2.1 of ID-JAG}}).
 
-An AS that issues a refresh token together with a token carrying `act` MUST record that chain, with any omission marking, as part of the grant.  When the accompanying delegated access token is sender-constrained, the AS MUST retain enough trusted grant state to recognize the key or certificate it established for the recorded outermost actor.
+An AS that issues a refresh token together with a token carrying `act` MUST record that chain and any known omission as part of the grant, including any omission signal needed on refresh.  When the accompanying delegated access token is sender-constrained, the AS MUST retain enough trusted grant state to recognize the key or certificate it established for the recorded outermost actor.
 
 # Token Exchange {#token-exchange-processing}
 
@@ -485,7 +477,7 @@ An ID Token uses `subject_token_type=urn:ietf:params:oauth:token-type:id_token`,
 
 A refresh token uses `subject_token_type=urn:ietf:params:oauth:token-type:refresh_token`.  The AS MUST NOT accept a refresh token that another AS issued, or any refresh token as `actor_token`.
 
-The AS MUST validate the refresh token and obtain its subject, authorized scope, and any chain recorded for its grant from trusted grant state, including state that it integrity-protected for itself within the token.  The recorded chain is the inbound chain, and the AS MUST carry any omission marking recorded with it into the issued token, except as [Omitting Prior Actors](#omit-prior-actors) permits.
+The AS MUST validate the refresh token and obtain its subject, authorized scope, and any chain recorded for its grant from trusted grant state, including state that it integrity-protected for itself within the token.  The recorded chain is the inbound chain for [issuance](#issuance).
 
 The AS MUST reject the request with `invalid_request` unless the requester may use the refresh token under its client binding, sender constraint, rotation, and cross-client presentation policy.
 
@@ -591,7 +583,7 @@ An assertion is self-issued when trusted issuer and namespace information establ
 *  a specification that the AS implements expressly enables self-issued grants, and the assertion falls within the trust boundaries that the specification defines; and
 *  an independent delegation basis other than the assertion establishes that the outermost actor may act for `sub`.
 
-An AS that does not accept assertions with prior actors MUST reject one with `invalid_grant` when its actor object contains a nested `act` or when an omission marking that the AS recognizes shows that prior actors were omitted.
+An AS that does not accept assertions with prior actors MUST reject one with `invalid_grant` when its actor object contains a nested `act` or when an omission signal that the AS recognizes shows that prior actors were omitted.
 
 ## Binding {#grant-binding}
 
@@ -622,7 +614,7 @@ A DPoP proof at code redemption asks for a DPoP-bound access token, including wh
 
 ## Refresh Token Grant {#refresh-token-grant}
 
-On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the recorded chain and omission marking into the refreshed token unchanged, or reject the request.  It MUST NOT omit actors.  Expiry of a token that carried the chain does not affect the request.  The check that a carried outermost actor does not identify the issued token's subject ([Constructing the Issued Chain](#determine-output-chain)) still applies, as does the [Delegation Check](#delegation-check), with the [refresh denial](#refresh-denials) codes.
+On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the recorded chain and any recorded omission signal into the refreshed token unchanged, or reject the request.  It MUST NOT omit actors.  Expiry of a token that carried the chain does not affect the request.  The check that a carried outermost actor does not identify the issued token's subject ([Constructing the Issued Chain](#determine-output-chain)) still applies, as does the [Delegation Check](#delegation-check), with the [refresh denial](#refresh-denials) codes.
 
 On this grant, a DPoP proof asks for a DPoP-bound access token ({{Section 5 of RFC9449}}), including a proof that also proves the refresh token's binding.  The requirement to establish the actor's key ([Presenter Binding](#delegated-pop-validation)) concerns the delegated token's `cnf`, not a refresh token's binding to the client that holds it.
 
@@ -672,7 +664,7 @@ An active introspection response for a delegated token contains:
 
 The AS MUST return the chain as issued, except that it MAY filter whole inner actor objects under local privacy policy.  Filtering preserves the outermost actor and the order and contents of retained actors apart from their nested `act`.
 
-The AS MUST return `"chain_complete": false` for any known omission from the chain it delivers, including filtering for this response ([Delegation Chains](#delegation-chains)).  If the AS knows that the issued chain already omitted actors, it MUST also return the marking defined by the permitting profile or agreement.  The AS MAY return `"chain_complete": true` only when it has established that the issued chain was complete and the response includes every actor in it.  In every other case, the AS MUST omit the member.
+The AS MUST return `"chain_complete": false` for any known omission from the chain it delivers, including filtering for this response ([Delegation Chains](#delegation-chains)).  If the AS knows that the issued chain already omitted actors, it MUST also return any signal that the omission extension defines for introspection.  The AS MAY return `"chain_complete": true` only when it has established that the issued chain was complete and the response includes every actor in it.  In every other case, the AS MUST omit the member.
 
 The RS applies [Validating a Delegated Request](#validating-delegated-requests) to the response.  A known omission leaves the subject and current actor available for authorization, subject to the RS's chain policy.
 
