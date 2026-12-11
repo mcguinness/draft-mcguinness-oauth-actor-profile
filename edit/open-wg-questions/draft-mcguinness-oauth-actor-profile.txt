@@ -441,10 +441,11 @@ Table of Contents
    that the subject authorized.  The inbound chain is an inbound token's
    entire act structure.
 
-   [[ Note to the working group: Can a chain be complete when enterprise
-   policy alone authorized its first actor to act for the subject?  If
-   so, should the definition say "the first actor authorized to act for
-   the subject"? ]]
+   [[ Note to the working group: The Delegation Check (Section 5.3)
+   accepts a policy rule as an independent delegation basis.  Can a
+   chain be complete when a policy rule alone authorized its first actor
+   to act for the subject?  If so, should the definition say "the first
+   actor authorized to act for the subject"? ]]
 
    Visible hops are those that a recipient receives after any omission
    (Omitting Prior Actors (Section 4.5)) or introspection filtering.  A
@@ -1300,15 +1301,16 @@ Table of Contents
    (Section 3), this section covers the following uses:
 
    *  Direct redemption of a grant carrying act, or Token Exchange with
-      a grant as subject_token.  The AS checks whether the requester may
-      present the grant and whether it trusts the issuer for any
-      delegation the grant carries.
+      any grant as subject_token.  Delegation in the Assertion
+      (Section 7.2) covers issuer trust for any delegation that the
+      grant carries.
 
    *  Token Exchange with a grant as actor_token (Section 6.2.3).  The
-      AS checks that it trusts the issuer for the actor's identity and
-      that sub identifies the presenter.  The Delegation Check
-      (Section 5.3) separately determines whether the actor may act for
-      the subject.
+      grant establishes only the actor's identity.
+
+   For a delegated request, the Delegation Check (Section 5.3)
+   separately decides whether the outermost actor may act for the
+   subject.
 
    Direct redemption uses the jwt-bearer grant type ([RFC7523]) or, for
    a DPoP-bound grant, the jwt-dpop grant type ([JWT-DPOP-GRANT]).
