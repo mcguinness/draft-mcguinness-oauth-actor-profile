@@ -183,6 +183,8 @@ This document covers the following credentials; companion profiles can add other
 | Issued token | JWT assertion grant, JWT access token |
 {: title="Credentials Covered by This Document"}
 
+[[ Note to the working group: Should the issued-token row list opaque access tokens that satisfy this profile through documented introspection, as Protected Resource Metadata permits? ]]
+
 # Actor Representation {#actor-profile}
 
 ## Actor Object {#actor-object-structure}
@@ -249,6 +251,8 @@ String similarity and shared naming patterns satisfy neither condition.  If neit
 ## Delegation Chains {#delegation-chains}
 
 Delegation chains MUST use nested `act` objects ({{Section 4.1 of RFC8693}}).  Each object is one hop, and depth is the hop count.  A token carries one linear chain; concurrent delegations use separate tokens.  In a complete chain, the innermost actor is the first actor that the subject authorized.  The inbound chain is an inbound token's entire `act` structure.
+
+[[ Note to the working group: The [Delegation Check](#delegation-check) accepts a policy rule as an independent delegation basis.  Can a chain be complete when a policy rule alone authorized its first actor to act for the subject?  If so, should the definition say "the first actor authorized to act for the subject"? ]]
 
 Visible hops are those that a recipient receives after any omission ([Omitting Prior Actors](#omit-prior-actors)) or introspection filtering.  A known omission means that at least one prior actor is known to be absent from the delivered chain.  A party knows this when it omits or filters an actor itself, or learns of an omission from trusted information, including a recognized omission marking or `chain_complete: false`.  A known omission takes precedence over a general guarantee of completeness.  Only the following establish a chain as complete:
 
@@ -396,16 +400,7 @@ The AS MUST reject the request as an input-validation failure ([Token Endpoint E
 
 In a delegated token, the top-level `cnf` claim ({{RFC7800}}) identifies the outermost actor's key or certificate.  With DPoP or mTLS, `cnf.jkt` or `cnf.x5t#S256`, respectively, MUST identify it.  A recipient MUST NOT treat a token that carries a top-level `cnf` claim as a bearer token solely because the recipient does not support the confirmation method.
 
-A proof of possession shows that the requester holds a key, not whose key it is.  The AS MUST NOT bind a delegated token to a key or certificate that it has not established as the outermost actor's.  The proposed key is the key or certificate requested for the output.  Except on Token Exchange continuation, which follows [Presenter Transitions](#token-exchange-presenter-model), the AS applies the following table after validating any required proof.  Under the table, the AS binds the token to a proposed key or certificate that it establishes as the outermost actor's; otherwise, the outcome depends on whether binding is required:
-
-| Proposed key or certificate | Binding required | Binding not required |
-|---|---|---|
-| Proposed and established as the outermost actor's | MUST bind the token to it | MUST bind the token to it |
-| Proposed but not established | MUST reject the request with `invalid_request` | Unbound output (below) |
-| None proposed | Missing required proof ([Proof Failures](#proof-errors)) | Unbound output (below) |
-{: #output-binding-rules title="Binding by Proposed Key"}
-
-The first row applies even where the grant or proof specification would permit a bearer access token, as {{Section 5 of RFC9449}} does.  Where the table gives an unbound output, the AS MAY issue a bearer access token.  When the table gives an unbound output and `token_type` is `N_A` ({{Section 2.2.1 of RFC8693}}), the AS MUST reject the request with `invalid_request` unless the output's specification explicitly permits an unbound output, as ID-JAG does when neither DPoP nor mTLS binding applies ([Token Contents](#common-issuance)).
+A proof of possession shows that the requester holds a key, not whose key it is.  The AS MUST NOT bind a delegated token to a key or certificate that it has not established as the outermost actor's.  The proposed key is the key or certificate requested for the output.
 
 A request asks for a sender-constrained token in any of these ways:
 
@@ -425,6 +420,17 @@ The AS establishes a key or certificate as the outermost actor's only from one o
 *  on the authorization code grant, trusted authorization state that identifies the client as the actor, together with a code bound to the client's key through `dpop_jkt` or a DPoP proof on a pushed authorization request ({{Sections 10 and 10.1 of RFC9449}}), and a redemption proof for that key;
 *  on the `refresh_token` grant, trusted grant state that identifies it as the key or certificate that the AS established for the recorded outermost actor ([Token Contents](#common-issuance)), together with fresh proof of possession of it in the refresh request; or
 *  a method that a companion profile defines.
+
+Except on Token Exchange continuation, which follows [Presenter Transitions](#token-exchange-presenter-model), the AS applies the following table after validating any required proof.  Under the table, the AS binds the token to a proposed key or certificate that it establishes as the outermost actor's; otherwise, the outcome depends on whether binding is required:
+
+| Proposed key or certificate | Binding required | Binding not required |
+|---|---|---|
+| Proposed and established as the outermost actor's | MUST bind the token to it | MUST bind the token to it |
+| Proposed but not established | MUST reject the request with `invalid_request` | Unbound output (below) |
+| None proposed | Missing required proof ([Proof Failures](#proof-errors)) | Unbound output (below) |
+{: #output-binding-rules title="Binding by Proposed Key"}
+
+The first row applies even where the grant or proof specification would permit a bearer access token, as {{Section 5 of RFC9449}} does.  Where the table gives an unbound output, the AS MAY issue a bearer access token.  When the table gives an unbound output and `token_type` is `N_A` ({{Section 2.2.1 of RFC8693}}), the AS MUST reject the request with `invalid_request` unless the output's specification explicitly permits an unbound output, as ID-JAG does when neither DPoP nor mTLS binding applies ([Token Contents](#common-issuance)).
 
 ## Token Contents {#common-issuance}
 
@@ -447,6 +453,8 @@ For a JWT access token in either input role, the AS applies {{Section 4 of RFC90
 [[ Note to the working group: When an AS accepts a JWT access token issued by another AS as a `subject_token` or `actor_token`, should the client use `urn:ietf:params:oauth:token-type:access_token` or `urn:ietf:params:oauth:token-type:jwt` for the corresponding type parameter?  This draft uses `access_token` in both roles.  {{Section 3 of RFC8693}} describes syntax-based identifiers for tokens issued by other parties. ]]
 
 If a request requires DPoP proofs for two different keys, the AS MUST reject it with `invalid_request` unless a companion profile that it implements defines how to convey and validate both.
+
+[[ Note to the working group: Do deployments use different DPoP keys for a client's refresh token and a workload's JWT assertion grant (`actor_token`) in the same exchange?  If so, should the base profile support both proofs? ]]
 
 ## Subject Tokens {#subject-token-rules}
 
@@ -571,10 +579,12 @@ When a check on the actor, its proof, or the delegation fails, the AS MUST NOT i
 
 # JWT Assertion Grants {#jwt-assertion-grants}
 
-A JWT assertion grant is a JWT authorization grant ({{RFC7521}}, {{RFC7523}}), such as an ID-JAG {{ID-JAG}}.  When this profile applies ([Applicability](#applicability)), this section applies to:
+A JWT assertion grant is a JWT authorization grant ({{RFC7521}}, {{RFC7523}}), such as an ID-JAG {{ID-JAG}}.  When [this profile applies](#applicability), this section covers the following uses:
 
-*  a JWT assertion grant that carries `act` and that an AS redeems directly; and
-*  any JWT assertion grant that an AS receives as a Token Exchange `subject_token` or `actor_token`.
+*  Direct redemption of a grant carrying `act`, or Token Exchange with any grant as `subject_token`.  [Delegation in the Assertion](#grant-delegation) covers issuer trust for any delegation that the grant carries.
+*  Token Exchange with a grant as [`actor_token`](#jwt-assertion-grant-as-actor-token).  The grant establishes only the actor's identity.
+
+For a delegated request, the [Delegation Check](#delegation-check) separately decides whether the outermost actor may act for the subject.
 
 Direct redemption uses the `jwt-bearer` grant type ({{RFC7523}}) or, for a DPoP-bound grant, the `jwt-dpop` grant type ({{JWT-DPOP-GRANT}}).  Actor claims in client authentication assertions are outside the scope of this document.
 
