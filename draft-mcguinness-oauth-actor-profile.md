@@ -541,7 +541,7 @@ For a JWT access token without `act`, the AS MUST reject the request with `inval
 
 ### JWT Assertion Grant as Actor Credential {#jwt-assertion-grant-as-actor-token}
 
-The AS validates a JWT assertion grant presented as `actor_token` as [JWT Assertion Grants](#jwt-assertion-grants) specifies, together with its grant profile's rules for validating the assertion.  The grant profile's rules for JWT assertion grant requests, such as limits on the tokens the AS may issue, apply to the exchange only where the grant profile says so.  The AS MUST reject the request with `invalid_request` when:
+The AS validates a JWT assertion grant presented as `actor_token` as [JWT Assertion Grants](#jwt-assertion-grants) specifies, together with its grant profile's rules for validating the assertion.  The grant profile's rules for JWT assertion grant requests, such as limits on the tokens that those requests yield, apply to the exchange only where the grant profile says so.  The AS MUST reject the request with `invalid_request` when:
 
 *  local policy does not trust its issuer for the actor's identity;
 *  its `sub` does not identify the party that presents the assertion, under its grant profile or, absent a grant profile or where the profile leaves this open, under the AS's agreement with the issuer; or
