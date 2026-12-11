@@ -379,7 +379,7 @@ When the request carries an inbound chain forward, or establishes a new actor wh
 
 The AS MUST carry every inherited actor object and member unchanged, except as [Omitting Prior Actors](#omit-prior-actors) permits.  A chain, object, or member is unchanged when its parsed JSON value equals the original's, including every nested actor object and extension member; member order and whitespace can differ.
 
-The AS MUST NOT give a new outermost actor object a pair equal to the issued token's (`iss`, `sub`) when the two pairs identify different entities.  When the actor's source supplies no namespace that distinguishes the actor, the AS rejects the request with `actor_unauthorized`.
+The AS MUST NOT give a new outermost actor object a pair equal to the issued token's (`iss`, `sub`).  Unless [Identifying the Actor](#identifying-actor) has already rejected the request because the actor identifies the subject, the AS rejects such a request with `actor_unauthorized`.
 
 If adding a new outermost actor would make the issued chain fail the AS's depth limit ([Delegation Chains](#delegation-chains)), the AS MUST reject the request with `invalid_request` rather than truncate the chain.
 
