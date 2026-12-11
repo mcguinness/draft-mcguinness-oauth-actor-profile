@@ -857,7 +857,7 @@ The examples show only the members relevant to this profile and omit others, suc
 
 ## ID-JAG from the Enterprise AS {#example-id-jag}
 
-The assistant presents Alice's ID Token as `subject_token`.  Its client assertion serves as both `client_assertion` and `actor_token` ([JWT Client Assertion](#jwt-client-assertion-as-actor-token)), and its DPoP proof is for AgentJKT, the key to which the enterprise AS binds the ID-JAG:
+The assistant presents Alice's ID Token as `subject_token`.  The assistant's client assertion serves as both `client_assertion` and `actor_token` ([JWT Client Assertion](#jwt-client-assertion-as-actor-token)), and its DPoP proof is for AgentJKT, the key to which the enterprise AS binds the ID-JAG:
 
 ~~~
 NOTE: '\' line wrapping per RFC 8792
