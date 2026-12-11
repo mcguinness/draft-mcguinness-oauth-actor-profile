@@ -704,7 +704,7 @@ The following table gives the error for each operation and failed decision.  [In
 
 `actor_unauthorized` is an extension error permitted by {{Section 2.2.2 of RFC8693}}.
 
-On the `refresh_token` grant, refresh denials cover denied delegation, an unmet delegation requirement, an authority limit that alone excludes all requested scope, or a recorded chain that fails a completeness requirement.  A refresh token is unusable if an [issuer-trust or depth recheck](#validate-inbound-chain) fails, the AS cannot carry its recorded chain, or the refresh denial row gives `invalid_grant`.
+On the `refresh_token` grant, refresh denials cover denied delegation, an unmet delegation requirement, an authority limit that alone excludes all requested scope, or a recorded chain that fails a complete-chain requirement.  A refresh token is unusable if an [issuer-trust or depth recheck](#validate-inbound-chain) fails, the AS cannot carry its recorded chain, or the refresh denial row gives `invalid_grant`.
 {: #refresh-denials}
 
 ## Input Validation and Grant-Specific Errors {#input-validation-errors}
