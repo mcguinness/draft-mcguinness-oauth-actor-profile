@@ -1699,9 +1699,10 @@ Table of Contents
    invalid_grant, whether or not the request carries a DPoP proof
    (Section 5.2 of [JWT-DPOP-GRANT]).
 
-   When binding is required without a particular mechanism, and the
-   request uses none of the mechanisms that the AS accepts, the AS uses
-   invalid_request.
+   For a missing required DPoP proof, see Token Endpoint Errors by
+   Operation (Table 5).  When binding is required without a particular
+   mechanism, and the request uses none of the mechanisms that the AS
+   accepts, the AS uses invalid_request.
 
    For a missing required non-DPoP proof or an invalid proof, the AS
    uses the code that the proof's mechanism defines for that failure,
@@ -2529,9 +2530,9 @@ Appendix C.  Open Questions for the Working Group
    7.  Which error applies to a missing DPoP proof when the client
        presents a DPoP-bound ID-JAG as the authorization grant?
        Section 9.11.1.2.2 of [ID-JAG] specifies invalid_grant and
-       Section 5 of [JWT-DPOP-GRANT] specifies invalid_dpop_proof.
-       Token Endpoint Errors by Operation (Table 5) follows ID-JAG
-       pending alignment.
+       Section 5 of [JWT-DPOP-GRANT] specifies invalid_dpop_proof, or
+       use_dpop_nonce if a nonce is required.  Token Endpoint Errors by
+       Operation (Table 5) follows ID-JAG pending alignment.
 
 Acknowledgments
 
