@@ -745,7 +745,7 @@ The following is an example of Protected Resource Metadata for a resource that r
 
 An extension MUST preserve the subject, the meaning of every (`act.iss`, `act.sub`) pair, the order of retained actors, and the association of top-level `cnf` with the presenter.  Extensions MUST NOT treat `act.iss`, nested `act` or `cnf` as independent evidence of earlier hops.
 
-An extension that defines a source of a new actor MUST specify how the AS authenticates the actor, derives (`act.iss`, `act.sub`), and verifies proof from the new presenter.
+An extension that defines a source of a new actor MUST specify the requests to which it applies, how the AS authenticates the actor, derives (`act.iss`, `act.sub`), and verifies proof from the new presenter.
 
 A credential or grant extension MUST define recognition, issuer trust, actor derivation, authority, binding, replay and propagation wherever applicable.  An extension that defines a `subject_token` type MUST also give its row of [Subject Tokens](#subject-token-rules), including whether an allowed rebind requires proof of the input's binding or supersedes it.  A supported JWT assertion grant can already serve as an [actor credential](#jwt-assertion-grant-as-actor-token).
 
