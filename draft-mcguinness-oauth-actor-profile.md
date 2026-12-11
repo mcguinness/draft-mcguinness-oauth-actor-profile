@@ -783,18 +783,30 @@ The following is an example of Protected Resource Metadata for a resource that r
 
 # Extension Points {#companion-profile-extensibility}
 
+A companion profile MUST specify the items in every applicable row of the table below for each extension that it defines, and the following for each input type that it defines, including a `subject_token` type, an `actor_token` type, and a grant type:
+
+*  how an issuer recognizes it unambiguously ({{Section 3.12 of RFC8725}}), including when other types share its token type URI;
+*  whether a proof of its binding also asks for a bound output; and
+*  its validation rules, including its issuer checks, proof requirements, and replay protection, each stated directly, by reference with any differences, or as not applicable.
+
+The following table gives the items for each kind of extension:
+
+| Extension | The companion profile specifies |
+|---|---|
+| `subject_token` type | Its row of [Subject Tokens](#subject-token-rules), including whether an allowed rebind requires proof of the input's binding or supersedes it |
+| `actor_token` type | How the validated credential yields (`act.iss`, `act.sub`) |
+| Grant type | Its input-validation error; whether an assertion that it uses may be redeemed more than once; and whether redemption carries the chain forward or can establish a new actor |
+| Output type | That its issuers follow [Issuing a Delegated Token](#issuance); where `act` and the binding appear; how recipients identify its issuer and validate its binding; and whether an unbound output is permitted |
+| Source of a new actor | The requests to which it applies; how it authenticates the actor, sets (`act.iss`, `act.sub`), and proves the new presenter |
+| Actor-key method | The requests to which it applies, and how the issuer establishes the key as the actor's |
+| Top-level claim | Whether an issuer carries it unchanged, recomputes it, or omits it when issuing from an input that carries it; and how recipients process a token or introspection response without it |
+| Data aligned to the visible chain | The alignment, and the behavior when coverage is partial or when filtering or omission hides part of the chain |
+| Profile identifier | Its URI; what a delegated token or introspection response must carry to satisfy it, including whether that includes conformance to this profile; any other identifiers that it satisfies; and the conditions under which an AS that lists it in `actor_profiles_supported` can issue tokens that satisfy it |
+{: title="Requirements for Extensions"}
+
 A JWT assertion grant can serve as an `actor_token` under [JWT Assertion Grant as Actor Credential](#jwt-assertion-grant-as-actor-token) without a companion profile when the AS can establish its presenter under the rules of that section.
 
 A companion profile MUST preserve the meanings of `sub`, the (`act.iss`, `act.sub`) pair, the order of the nested chain, and the top-level `cnf` claim.  It MUST NOT treat `act.iss`, nested `act` objects, or `cnf` as independently trusted evidence about prior hops.
-
-A companion profile MUST specify each of the following that applies to the features it adds.  It can give input validation rules directly, by reference with any differences, or by identifying a check as inapplicable.
-
-*  For each `subject_token` type, `actor_token` type, or grant type, specify unambiguous recognition even when types share a token type URI ({{Section 3.12 of RFC8725}}), validation and issuer checks, presenter proof, and replay protection.  Specify whether proof of the input binding also asks for binding of the output.
-*  For a `subject_token` type, specify its row of [Subject Tokens](#subject-token-rules), including whether rebind requires or supersedes the input binding.  For a grant type, specify the input-validation error, whether an assertion may be redeemed more than once, and whether the grant preserves the chain or can establish an actor.
-*  For an `actor_token` type, specify how the validated credential yields (`act.iss`, `act.sub`).  For any new source of an actor, identify the requests it covers, how it authenticates the actor and derives the pair, and how the new presenter is proved.
-*  For an output type, require [Issuing a Delegated Token](#issuance) and specify where the chain and binding appear, how recipients identify the issuer and verify the binding, and whether unbound output is permitted.  For a new actor–key association method, specify which requests it covers and how the AS establishes that the key belongs to the actor.
-*  For each new top-level claim, specify whether the issuer preserves, recomputes, or omits it and how recipients process its absence in tokens and introspection responses.  For evidence or other data aligned with visible actors, define the alignment and how to handle partial coverage, omission at issuance, and filtering during introspection.
-*  For a profile identifier, specify its URI, what a token or introspection response must carry to satisfy it, whether it requires this base profile, any other identifiers it satisfies, and when an AS advertising it can issue a conforming token.
 
 An implementation of this document alone MUST ignore claims, metadata parameters, and introspection response members that it does not recognize, unless another specification or local policy defines them.
 
