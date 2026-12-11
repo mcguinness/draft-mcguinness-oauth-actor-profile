@@ -178,7 +178,7 @@ This document covers the following credentials; companion profiles can add other
 |------|-------------|
 | Token Exchange [`subject_token`](#subject-token-rules) | JWT assertion grant, JWT access token, ID Token, refresh token |
 | Token Exchange [`actor_token`](#actor-tokens) | [JWT client assertion](#jwt-client-assertion-as-actor-token), [JWT access token](#jwt-access-token-as-actor-token) without `act`, [JWT assertion grant](#jwt-assertion-grant-as-actor-token) without `act` |
-| Issued token | JWT assertion grant, JWT access token |
+| Issued token | JWT assertion grant, JWT access token, opaque access token with equivalent [introspection](#token-introspection) |
 {: title="Credentials Covered by This Document"}
 
 # Actor Representation {#actor-profile}
@@ -246,7 +246,7 @@ String similarity and shared naming patterns satisfy neither condition.  If neit
 
 ## Delegation Chains {#delegation-chains}
 
-Delegation chains MUST use nested `act` objects ({{Section 4.1 of RFC8693}}).  Each object is one hop, and depth is the hop count.  A token carries one linear chain; concurrent delegations use separate tokens.  In a complete chain, the innermost actor is the first actor that the subject authorized.  The inbound chain is an inbound token's entire `act` structure.
+Delegation chains MUST use nested `act` objects ({{Section 4.1 of RFC8693}}).  Each object is one hop, and depth is the hop count.  A token carries one linear chain; concurrent delegations use separate tokens.  In a complete chain, the innermost actor is the first actor authorized to act for the subject.  The inbound chain is an inbound token's entire `act` structure.
 
 Visible hops are those that a recipient receives after any omission ([Omitting Prior Actors](#omit-prior-actors)) or introspection filtering.  A known omission means that at least one prior actor is known to be absent from the delivered chain.  A party knows this when it omits or filters an actor itself, or learns of an omission from trusted information, including a recognized omission signal or `chain_complete: false`.  A known omission takes precedence over a general guarantee of completeness.  Only the following establish a chain as complete:
 
@@ -1070,13 +1070,9 @@ Had each worker presented the shared client's assertion as `actor_token`, both t
 
 [[ To be removed from the final specification ]]
 
-1.  Should the [issued-token row](#applicability) list opaque access tokens that satisfy the profile through documented introspection, as [Protected Resource Metadata](#protected-resource-metadata) permits?
-2.  Can a [chain be complete](#delegation-chains) when a [policy rule](#delegation-check) alone authorized its first actor to act for the subject?  If so, should the definition say "the first actor authorized to act for the subject"?
-3.  Should a top-level JWT `chain_complete` claim with the sole value `true` assert that the issuer established completeness, with absence making no assertion?  See [Delegation Chains](#delegation-chains).
-4.  Should an issuer be permitted to omit prior actors without a detectable marking?  [Omitting Prior Actors](#omit-prior-actors) currently requires a marking at issuance.  [Token Introspection](#token-introspection) requires `chain_complete: false` for known omissions, including response filtering.
-5.  Which [Token Exchange](#token-exchange-processing) type URI should a client use for another AS's JWT access token?  This draft uses `urn:ietf:params:oauth:token-type:access_token` for both input roles.  {{Section 3 of RFC8693}} also describes syntax-based identifiers such as `urn:ietf:params:oauth:token-type:jwt`.
-6.  Do deployments use different DPoP keys for a client's refresh token and a workload's JWT assertion grant (`actor_token`) in the same [exchange](#token-exchange-processing)?  If so, should the base profile support both proofs?
-7.  Which error applies to a missing DPoP proof when the client presents a DPoP-bound ID-JAG as the authorization grant?  {{Section 9.11.1.2.2 of ID-JAG}} specifies `invalid_grant` and {{Section 5 of JWT-DPOP-GRANT}} specifies `invalid_dpop_proof`, or `use_dpop_nonce` if a nonce is required.  [Token Endpoint Errors by Operation](#iv-errors) follows ID-JAG pending alignment.
+1.  Should a companion profile standardize JWT assertions of complete history or a detectable marking for omitted history?  The base requires [preservation at reissuance](#omit-prior-actors); [introspection](#token-introspection) can signal completeness or filtering.
+2.  Should a client use `urn:ietf:params:oauth:token-type:jwt` for another issuer's JWT access token in [Token Exchange](#token-exchange-processing)?  The draft uses `urn:ietf:params:oauth:token-type:access_token` in both roles ({{Section 3 of RFC8693}}).
+3.  Do deployments need two DPoP proofs in one exchange for a client-bound refresh token and a workload-bound JWT assertion grant as `actor_token`?  Should the base support that case?
 
 # Acknowledgments
 {:numbered="false"}
