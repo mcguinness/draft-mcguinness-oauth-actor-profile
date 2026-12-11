@@ -755,7 +755,7 @@ Implementations MUST ignore unrecognized claims, metadata parameters and introsp
 
 # Security Considerations
 
-## Forged Actor Claims {#delegation-chain-integrity}
+## Forged and Untrusted Actor Claims {#delegation-chain-integrity}
 
 An attacker who can inject or forge `act` claims can impersonate any actor and exercise a subject's authority.  Recipients therefore validate the token and trust its issuer before reading actor claims ([Validating an Inbound Chain](#validate-inbound-chain), [Validating a Delegated Request](#validating-delegated-requests)).  An AS that grants actors from another domain the same rights as its own, without an explicit trust decision, extends the reach of a compromised upstream issuer.  An actor that issues a JWT assertion grant naming itself as the outermost actor authenticates the grant with its signature but does not thereby establish that the subject delegated to it ([Delegation in the Assertion](#grant-delegation)).
 
