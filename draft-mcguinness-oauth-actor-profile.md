@@ -266,9 +266,14 @@ Depth 1 is the interoperable minimum.  On a path configured to extend an inherit
 
 ## Omitting Prior Actors {#omit-prior-actors}
 
-By default, an issuer that carries a chain forward or extends it includes all of it or rejects the request.  Except on the `refresh_token` grant, which never omits actors ([Refresh Token Grant](#refresh-token-grant)), an issuer MAY omit inner actor objects only under an applicable omission extension.  An extension that permits omission in an issued JWT MUST define how issuers signal the omission and how downstream issuers carry that signal forward.  A party that implements only this document cannot recognize the signal.
+By default, an issuer that carries a chain forward or extends it includes all of it or rejects the request.  Except on the `refresh_token` grant, which never omits actors ([Refresh Token Grant](#refresh-token-grant)), an issuer MAY omit inner actor objects only when both of the following hold:
 
-If the issuer knows of an omission from the inbound chain, it MUST carry the omission into the issued token under an applicable omission extension or reject the request.  The grant type determines the error ([Token Endpoint Errors by Operation](#iv-errors)).  These issuance rules also apply in Token Exchange with a refresh token as `subject_token`.
+*  an applicable omission extension permits it; and
+*  that extension binds every party that relies on the issuer's chains, including recipients of derived tokens, to recognize the omission and carry its signal forward.
+
+An extension that permits omission in an issued JWT MUST define how issuers signal the omission and how downstream issuers carry that signal forward.  A party that implements only this document cannot recognize the signal.
+
+If the issuer knows of an omission from the inbound chain, it MUST carry the omission into the issued token under an omission extension that meets both conditions above, or reject the request.  The grant type determines the error ([Token Endpoint Errors by Operation](#iv-errors)).  These issuance rules also apply in Token Exchange with a refresh token as `subject_token`.
 
 An issuer that omits actors:
 
