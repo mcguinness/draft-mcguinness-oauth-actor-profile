@@ -578,10 +578,7 @@ In a JWT assertion grant request, the AS carries the assertion's chain forward (
 
 The grant profile's client-binding rules also apply.  Naming a client as a redeemer authorizes it to redeem the grant, not to act as the grant's actor or to continue as the actor in Token Exchange.
 
-An assertion is self-issued when trusted issuer and namespace information establishes that its `iss` identifies the same entity as its outermost (`act.iss`, `act.sub`); `iss` equal to `act.iss`, or string equality of `iss` and `act.sub`, is not enough.  The AS MUST reject a self-issued assertion with `invalid_grant` unless both of the following hold:
-
-*  a specification that the AS implements expressly enables self-issued grants, and the assertion falls within the trust boundaries that the specification defines; and
-*  an independent delegation basis other than the assertion establishes that the outermost actor may act for `sub`.
+The base profile excludes self-issued delegated grants.  If trusted issuer and namespace information identifies the grant issuer and its outermost actor as the same entity, the AS MUST reject the grant with `invalid_grant`.  An `iss` equal to `act.iss`, or string equality of `iss` and `act.sub`, does not by itself establish that identity.
 
 An AS that does not accept assertions with prior actors MUST reject one with `invalid_grant` when its actor object contains a nested `act` or when an omission signal that the AS recognizes shows that prior actors were omitted.
 
@@ -597,10 +594,7 @@ When a JWT assertion grant request asks for binding as described in [Presenter B
 
 A delegated use of an assertion is a request that obtains a delegated token for it, whether the request presents it as the authorization grant, as a `subject_token`, or as an `actor_token`.  In a non-delegated Token Exchange ([Presenter Transitions](#token-exchange-presenter-model)), the grant profile and local policy govern reuse of the assertion.
 
-An assertion is single-use if either of the following holds:
-
-*  the AS does not validate the request's proof against the assertion's top-level `cnf` (a proof used only for client authentication or to bind the issued token does not count); or
-*  it is self-issued, and the specification that enables it does not expressly permit repeated redemption.
+An assertion is single-use unless the AS validates the request's proof against the assertion's top-level `cnf`.  Proof used only for client authentication or output binding does not count.
 
 This holds even for an ID-JAG that {{Section 4.4.4 of ID-JAG}} would let a client re-submit.  While a single-use assertion remains acceptable, including any allowed clock skew, the AS MUST reject with `invalid_grant` a request that would be a further delegated use of its (`iss`, `jti`) pair.  When the grant profile scopes `jti` to a validated issuer registration, that registration and the `jti` identify the assertion in place of the (`iss`, `jti`) pair.  Any stricter single-use rule in the grant profile also applies; a validated proof of possession does not by itself permit repeated redemption.
 
