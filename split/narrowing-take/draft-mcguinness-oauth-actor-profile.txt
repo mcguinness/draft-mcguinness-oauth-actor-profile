@@ -490,7 +490,8 @@ Table of Contents
 
    *  that extension binds every party that relies on the issuer's
       chains, including recipients of derived tokens, to recognize the
-      omission and carry its signal forward.
+      omission, and binds downstream issuers to carry its signal
+      forward.
 
    An extension that permits omission in an issued JWT MUST define how
    issuers signal the omission and how downstream issuers carry that
