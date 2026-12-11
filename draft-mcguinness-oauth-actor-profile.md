@@ -224,7 +224,9 @@ The claims of a delegated token have these roles:
 | Top-level `cnf` | The current presenter's key or certificate |
 {: title="Roles of Delegation Claims"}
 
-The (`act.iss`, `act.sub`) pair is the actor's canonical identifier.  An actor identifier SHOULD remain stable across rotation of its presenter key.  An identifier change alone neither invalidates previously issued tokens nor transfers delegations or policy entries keyed to the old identifier.  A deployment that intends them to apply to the new identifier must establish that association explicitly.
+The (`act.iss`, `act.sub`) pair is the actor's canonical identifier.  An actor identifier SHOULD remain stable across rotation of its presenter key.  Using a key thumbprint as `act.sub` changes the actor's identifier on each rotation.  Reassigning a pair to a different actor can give that actor authority under any delegation keyed to the pair.
+
+An identifier change alone neither invalidates previously issued tokens nor transfers delegations or policy entries keyed to the old identifier.  A deployment that intends them to apply to the new identifier must establish that association explicitly.
 
 An outermost actor identifies the subject in either of these cases:
 
@@ -448,7 +450,7 @@ If a request requires DPoP proofs for two different keys, the AS MUST reject it 
 | [JWT assertion grant](#jwt-assertion-grant-as-subject-token) | `sub`, top-level `cnf`, `act` | Allowed | Prohibited if bound; otherwise allowed | Its `scope` claim when present, otherwise the scope it would authorize if presented as the authorization grant |
 | [JWT access token](#jwt-access-token-as-subject-token) | `sub`, top-level `cnf`, `act` | Allowed | Supersedes its binding | Its effective scope |
 | [ID Token](#id-tokens) | `sub` only | Prohibited | Allowed; the ID Token has no binding | The subject's authority under local policy, further limited to the `actor_token`'s scope when that token carries one |
-| [Refresh token](#refresh-tokens) | `sub`, recorded chain | Prohibited | Requires proof of its binding | Set by the applicable specification, if any, such as {{Section 4.3.3 of ID-JAG}} for ID-JAG issuance |
+| [Refresh token](#refresh-tokens) | `sub`, recorded chain | Prohibited | Requires proof of its binding | The grant's authorized scope unless an applicable specification defines how to determine authority for the requested target, as {{Section 4.3.3 of ID-JAG}} does for ID-JAG issuance |
 {: title="Subject Token Rules by Type"}
 
 The AS MUST establish each item in the "Establishes" column, when present, from the validated token or, for a refresh token, from its trusted grant state.  [Presenter Transitions](#token-exchange-presenter-model) defines continuation and rebind.
@@ -589,9 +591,11 @@ An AS that does not accept assertions with prior actors MUST reject one with `in
 
 ## Binding {#grant-binding}
 
+When the grant profile or local policy requires a bound assertion, the AS MUST reject the assertion as an input-validation failure if its top-level `cnf` is absent or lacks the required confirmation method.
+
 When an assertion carries a top-level `cnf`, the AS MUST verify the request's proof of possession against that `cnf` as the issuer set it, using a confirmation method identified by `cnf` that applies to the grant type in use.  The AS MUST NOT substitute a locally registered key or certificate for that `cnf`.  If no such method applies, the AS MUST reject the assertion as an input-validation failure.  [Proof Failures](#proof-errors) gives the error for a missing or mismatched proof.
 
-When the grant type uses the same DPoP proof for the assertion and the output access token, validating that proof also requests binding to its key.
+In a `jwt-dpop` grant request, a DPoP proof that the AS validates against the assertion's `cnf.jkt` also requests an access token bound to that key ([Presenter Binding](#delegated-pop-validation)).
 
 When a JWT assertion grant request asks for binding as described in [Presenter Binding](#delegated-pop-validation) and the assertion has no top-level `cnf`, binding is required.  The AS then rejects the request with `invalid_request` unless it has independent evidence that the proposed key is the actor's.
 
@@ -601,7 +605,9 @@ A delegated use of an assertion is a request that obtains a delegated token for 
 
 An assertion is single-use unless the AS validates the request's proof against the assertion's top-level `cnf`.  Proof used only for client authentication or output binding does not count.
 
-This holds even for an ID-JAG that {{Section 4.4.4 of ID-JAG}} would let a client re-submit.  While a single-use assertion remains acceptable, including any allowed clock skew, the AS MUST reject with `invalid_grant` a request that would be a further delegated use of its (`iss`, `jti`) pair.  When the grant profile scopes `jti` to a validated issuer registration, that registration and the `jti` identify the assertion in place of the (`iss`, `jti`) pair.  Any stricter single-use rule in the grant profile also applies; a validated proof of possession does not by itself permit repeated redemption.
+This holds even for an ID-JAG that {{Section 4.4.4 of ID-JAG}} would let a client re-submit.  While a single-use assertion remains acceptable, including any allowed clock skew, the AS MUST reject with `invalid_grant` a request that would be a further delegated use of its (`iss`, `jti`) pair.  When the grant profile scopes `jti` to a validated issuer registration, that registration and the `jti` identify the assertion in place of the (`iss`, `jti`) pair.  At most one of several concurrent requests obtains a delegated token for the same single-use assertion.
+
+Any stricter single-use rule in the grant profile also applies.  A validated proof of possession does not by itself permit repeated redemption.
 
 # Authorization Code and Refresh Token Grants {#delegated-token-issuance}
 
@@ -633,9 +639,9 @@ When evaluating a delegated request, the RS MUST perform these checks:
     *  token introspection, using the active response from the trusted introspection endpoint for this RS's query ({{Sections 2.2 and 4 of RFC7662}}) in place of local JWT validation.
 
     With either method, verify the token's sender constraint when present.  Validate `cnf.jkt` under {{Section 7 of RFC9449}} and `cnf.x5t#S256` under {{Section 3 of RFC8705}}.  Verify issuer trust for the claims, including the outermost (`act.iss`, `act.sub`) pair when both members are valid StringOrURI values.
-2.  Reject a token without `act` or with more visible hops than the RS's depth limit, and apply any complete-chain requirement of [Delegation Chains](#delegation-chains) that the RS's policy sets.  Where conformance is required ([Applicability](#applicability)), apply [Actor Object](#actor-object-structure) to every visible actor object; otherwise, local rules govern a nonconforming `act`, and the RS infers no semantics for absent claims.
+2.  Reject a token without `act` or with more visible hops than the RS's depth limit, and apply any complete-chain requirement of [Delegation Chains](#delegation-chains) that the RS's policy sets.  Where conformance is required ([Applicability](#applicability)), apply [Actor Object](#actor-object-structure) to every visible actor object; otherwise, local rules govern a nonconforming `act`, and the RS infers no semantics for absent claims.  If the operation requires delegated access and the outermost actor lacks the pair from step 1, reject the token unless trusted local rules identify a current actor distinct from the subject.
 3.  Reject the token if an outermost actor with the (`act.iss`, `act.sub`) pair from step 1 identifies the subject ([Actor Identity](#profile-invariants)).
-4.  For an outermost actor with that pair, establish both that the subject has authority for the operation and that the current actor may exercise it for this subject.  The RS can base the actor check on a delegation authorizing that actor for that subject, or on the token's `scope` when it trusts the issuer to grant that scope for the subject and actor together.  When local policy expects `client_id` or `azp` to identify the actor, the actor check includes [Identifier Reconciliation](#identifier-reconciliation).
+4.  If the outermost actor has that pair or the operation requires delegated access, establish both that the subject has authority for the operation and that the current actor may exercise it for this subject.  The RS can base the actor check on a delegation authorizing that actor for that subject, or on the token's `scope` when it trusts the issuer to grant that scope for the subject and actor together.  When local policy expects `client_id` or `azp` to identify the actor, the actor check includes [Identifier Reconciliation](#identifier-reconciliation).
 
 A DPoP proof alone does not establish a sender constraint for a token without a top-level `cnf`.  When the request uses the DPoP authentication scheme, the RS applies {{Section 7.1 of RFC9449}}.  A token whose `cnf` carries only confirmation methods that the RS does not support fails validation.
 
@@ -737,11 +743,15 @@ The following is an example of Protected Resource Metadata for a resource that r
 
 # Extension Points {#companion-profile-extensibility}
 
-An extension MUST preserve the subject, the meaning of every (`act.iss`, `act.sub`) pair, the order of retained actors, and the association of top-level `cnf` with the presenter.  Extensions MUST NOT treat `act.iss`, nested `act` or `cnf` as independent evidence of earlier hops.  A credential or grant extension MUST define recognition, issuer trust, actor derivation, authority, binding, replay and propagation wherever applicable.  An extension that defines a `subject_token` type MUST also give its row of [Subject Tokens](#subject-token-rules), including whether an allowed rebind requires proof of the input's binding or supersedes it.
+An extension MUST preserve the subject, the meaning of every (`act.iss`, `act.sub`) pair, the order of retained actors, and the association of top-level `cnf` with the presenter.  Extensions MUST NOT treat `act.iss`, nested `act` or `cnf` as independent evidence of earlier hops.
+
+An extension that defines a source of a new actor MUST specify the requests to which it applies, how the AS authenticates the actor, derives (`act.iss`, `act.sub`), and verifies proof from the new presenter.
+
+A credential or grant extension MUST define recognition, issuer trust, actor derivation, authority, binding, replay and propagation wherever applicable.  An extension that defines a `subject_token` type MUST also give its row of [Subject Tokens](#subject-token-rules), including whether an allowed rebind requires proof of the input's binding or supersedes it.  A supported JWT assertion grant can already serve as an [actor credential](#jwt-assertion-grant-as-actor-token).
 
 An extension that defines an input type, such as a `subject_token` type, an `actor_token` type, or a grant type, MUST specify how an issuer recognizes it unambiguously ({{Section 3.12 of RFC8725}}), including when other types share its token type URI.  An extension that defines a bound input type MUST specify whether a proof of the input's binding also asks for a bound output.
 
-Implementations MUST ignore unrecognized claims, metadata parameters and introspection members unless an applicable specification or policy defines them.  An extension that defines a top-level claim MUST specify whether an issuer carries it unchanged, recomputes it, or omits it when issuing from an input that carries it, and how recipients process a token or introspection response without it.  Extensions carrying evidence aligned with actors MUST define its treatment under omission and introspection filtering.  A supported JWT assertion grant can already serve as an [actor credential](#jwt-assertion-grant-as-actor-token).
+Implementations MUST ignore unrecognized claims, metadata parameters and introspection members unless an applicable specification or policy defines them.  An extension that defines a top-level claim MUST specify whether an issuer carries it unchanged, recomputes it, or omits it when issuing from an input that carries it, and how recipients process a token or introspection response without it.  An extension that associates evidence with actors MUST specify how the evidence aligns with the visible chain, how recipients interpret partial coverage, and how omission and introspection filtering affect that alignment.
 
 # Security Considerations
 
@@ -1102,7 +1112,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Applied the profile only where it is required or elected, and only to inputs that have a validation profile.
 * Rejected an actor that identifies the subject, and made client-based actor identifiers stable, unique across tenants, and valid as `act.sub`.
 * Bound tokens only to a key established as the actor's, including on refresh from retained grant state, and required binding when it is requested and established.
-* Gave each subject token type its continuation, rebind, and scope-ceiling rules.
+* Gave each subject token type its continuation, rebind, and scope-ceiling rules, with the grant's authorized scope as a refresh token's default ceiling.
 * Removed the `may_act` path: in Token Exchange, only an `actor_token` or a companion-defined source establishes a new actor, and `may_act` can only authorize it.
 * Accepted a JWT assertion grant as an `actor_token` when its `sub` identifies the party that presents it, and counted an assertion's delegated uses across input roles.
 * Limited rebind of a sender-constrained JWT access token without proof of its binding to the resource servers in its `aud` and the clients authorized to exchange tokens for them.
