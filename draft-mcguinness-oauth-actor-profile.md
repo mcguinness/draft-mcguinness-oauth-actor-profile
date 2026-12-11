@@ -581,8 +581,10 @@ When a check on the actor, its proof, or the delegation fails, the AS MUST NOT i
 
 A JWT assertion grant is a JWT authorization grant ({{RFC7521}}, {{RFC7523}}), such as an ID-JAG {{ID-JAG}}.  When [this profile applies](#applicability), this section covers the following uses:
 
-*  Direct redemption of a grant carrying `act`, or Token Exchange with a grant as `subject_token`.  The AS checks whether the requester may present the grant and whether it trusts the issuer for any delegation the grant carries.
-*  Token Exchange with a grant as [`actor_token`](#jwt-assertion-grant-as-actor-token).  The AS checks that it trusts the issuer for the actor's identity and that `sub` identifies the presenter.  The [Delegation Check](#delegation-check) separately determines whether the actor may act for the subject.
+*  Direct redemption of a grant carrying `act`, or Token Exchange with any grant as `subject_token`.  [Delegation in the Assertion](#grant-delegation) covers issuer trust for any delegation that the grant carries.
+*  Token Exchange with a grant as [`actor_token`](#jwt-assertion-grant-as-actor-token).  The grant establishes only the actor's identity.
+
+For a delegated request, the [Delegation Check](#delegation-check) separately decides whether the outermost actor may act for the subject.
 
 Direct redemption uses the `jwt-bearer` grant type ({{RFC7523}}) or, for a DPoP-bound grant, the `jwt-dpop` grant type ({{JWT-DPOP-GRANT}}).  Actor claims in client authentication assertions are outside the scope of this document.
 
