@@ -400,16 +400,7 @@ The AS MUST reject the request as an input-validation failure ([Token Endpoint E
 
 In a delegated token, the top-level `cnf` claim ({{RFC7800}}) identifies the outermost actor's key or certificate.  With DPoP or mTLS, `cnf.jkt` or `cnf.x5t#S256`, respectively, MUST identify it.  A recipient MUST NOT treat a token that carries a top-level `cnf` claim as a bearer token solely because the recipient does not support the confirmation method.
 
-A proof of possession shows that the requester holds a key, not whose key it is.  The AS MUST NOT bind a delegated token to a key or certificate that it has not established as the outermost actor's.  The proposed key is the key or certificate requested for the output.  Except on Token Exchange continuation, which follows [Presenter Transitions](#token-exchange-presenter-model), the AS applies the following table after validating any required proof.  Under the table, the AS binds the token to a proposed key or certificate that it establishes as the outermost actor's; otherwise, the outcome depends on whether binding is required:
-
-| Proposed key or certificate | Binding required | Binding not required |
-|---|---|---|
-| Proposed and established as the outermost actor's | MUST bind the token to it | MUST bind the token to it |
-| Proposed but not established | MUST reject the request with `invalid_request` | Unbound output (below) |
-| None proposed | Missing required proof ([Proof Failures](#proof-errors)) | Unbound output (below) |
-{: #output-binding-rules title="Binding by Proposed Key"}
-
-The first row applies even where the grant or proof specification would permit a bearer access token, as {{Section 5 of RFC9449}} does.  Where the table gives an unbound output, the AS MAY issue a bearer access token.  When the table gives an unbound output and `token_type` is `N_A` ({{Section 2.2.1 of RFC8693}}), the AS MUST reject the request with `invalid_request` unless the output's specification explicitly permits an unbound output, as ID-JAG does when neither DPoP nor mTLS binding applies ([Token Contents](#common-issuance)).
+A proof of possession shows that the requester holds a key, not whose key it is.  The AS MUST NOT bind a delegated token to a key or certificate that it has not established as the outermost actor's.  The proposed key is the key or certificate requested for the output.
 
 A request asks for a sender-constrained token in any of these ways:
 
@@ -429,6 +420,17 @@ The AS establishes a key or certificate as the outermost actor's only from one o
 *  on the authorization code grant, trusted authorization state that identifies the client as the actor, together with a code bound to the client's key through `dpop_jkt` or a DPoP proof on a pushed authorization request ({{Sections 10 and 10.1 of RFC9449}}), and a redemption proof for that key;
 *  on the `refresh_token` grant, trusted grant state that identifies it as the key or certificate that the AS established for the recorded outermost actor ([Token Contents](#common-issuance)), together with fresh proof of possession of it in the refresh request; or
 *  a method that a companion profile defines.
+
+Except on Token Exchange continuation, which follows [Presenter Transitions](#token-exchange-presenter-model), the AS applies the following table after validating any required proof.  Under the table, the AS binds the token to a proposed key or certificate that it establishes as the outermost actor's; otherwise, the outcome depends on whether binding is required:
+
+| Proposed key or certificate | Binding required | Binding not required |
+|---|---|---|
+| Proposed and established as the outermost actor's | MUST bind the token to it | MUST bind the token to it |
+| Proposed but not established | MUST reject the request with `invalid_request` | Unbound output (below) |
+| None proposed | Missing required proof ([Proof Failures](#proof-errors)) | Unbound output (below) |
+{: #output-binding-rules title="Binding by Proposed Key"}
+
+The first row applies even where the grant or proof specification would permit a bearer access token, as {{Section 5 of RFC9449}} does.  Where the table gives an unbound output, the AS MAY issue a bearer access token.  When the table gives an unbound output and `token_type` is `N_A` ({{Section 2.2.1 of RFC8693}}), the AS MUST reject the request with `invalid_request` unless the output's specification explicitly permits an unbound output, as ID-JAG does when neither DPoP nor mTLS binding applies ([Token Contents](#common-issuance)).
 
 ## Token Contents {#common-issuance}
 
@@ -581,6 +583,8 @@ A JWT assertion grant is a JWT authorization grant ({{RFC7521}}, {{RFC7523}}), s
 
 *  a JWT assertion grant that carries `act` and that an AS redeems directly; and
 *  any JWT assertion grant that an AS receives as a Token Exchange `subject_token` or `actor_token`.
+
+On direct redemption or use as a `subject_token`, the AS checks whether it trusts the issuer for any delegation the assertion carries and whether the requester may present it.  For an assertion used as an [actor credential](#jwt-assertion-grant-as-actor-token), the AS checks whether it trusts the issuer for the actor's identity and whether `sub` identifies the presenter.  The [Delegation Check](#delegation-check) separately determines whether that actor may act for the subject.
 
 Direct redemption uses the `jwt-bearer` grant type ({{RFC7523}}) or, for a DPoP-bound grant, the `jwt-dpop` grant type ({{JWT-DPOP-GRANT}}).  Actor claims in client authentication assertions are outside the scope of this document.
 
