@@ -269,7 +269,7 @@ Depth 1 is the interoperable minimum.  On a path configured to extend an inherit
 By default, an issuer that carries a chain forward or extends it includes all of it or rejects the request.  Except on the `refresh_token` grant, which never omits actors ([Refresh Token Grant](#refresh-token-grant)), an issuer MAY omit inner actor objects only when both of the following hold:
 
 *  an applicable omission extension permits it; and
-*  that extension binds every party that relies on the issuer's chains, including recipients of derived tokens, to recognize the omission and carry its signal forward.
+*  that extension binds every party that relies on the issuer's chains, including recipients of derived tokens, to recognize the omission, and binds downstream issuers to carry its signal forward.
 
 An extension that permits omission in an issued JWT MUST define how issuers signal the omission and how downstream issuers carry that signal forward.  A party that implements only this document cannot recognize the signal.
 
