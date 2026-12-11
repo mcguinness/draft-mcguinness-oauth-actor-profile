@@ -450,7 +450,7 @@ If a request requires DPoP proofs for two different keys, the AS MUST reject it 
 | [JWT assertion grant](#jwt-assertion-grant-as-subject-token) | `sub`, top-level `cnf`, `act` | Allowed | Prohibited if bound; otherwise allowed | Its `scope` claim when present, otherwise the scope it would authorize if presented as the authorization grant |
 | [JWT access token](#jwt-access-token-as-subject-token) | `sub`, top-level `cnf`, `act` | Allowed | Allowed; supersedes its binding | The scope it grants |
 | [ID Token](#id-tokens) | `sub` only | Prohibited | Allowed; the ID Token has no binding | The subject's authority under local policy, further limited to the `actor_token`'s scope when that token carries one |
-| [Refresh token](#refresh-tokens) | `sub`, recorded chain | Prohibited | Allowed with proof of its binding | The grant's authorized scope unless an applicable specification defines how to determine authority for the requested target, as {{Section 4.3.3 of ID-JAG}} does for ID-JAG issuance |
+| [Refresh token](#refresh-tokens) | `sub`, recorded chain | Prohibited | Allowed with proof of any applicable binding | The grant's authorized scope unless an applicable specification defines how to determine authority for the requested target, as {{Section 4.3.3 of ID-JAG}} does for ID-JAG issuance |
 {: title="Subject Token Rules by Type"}
 
 The AS MUST establish each item in the "Establishes" column, when present, from the validated token or, for a refresh token, from its trusted grant state.  [Presenter Transitions](#token-exchange-presenter-model) defines continuation and rebind.
