@@ -483,17 +483,26 @@ Table of Contents
    By default, an issuer that carries a chain forward or extends it
    includes all of it or rejects the request.  Except on the
    refresh_token grant, which never omits actors (Refresh Token Grant
-   (Section 8.2)), an issuer MAY omit inner actor objects only under an
-   applicable omission extension.  An extension that permits omission in
-   an issued JWT MUST define how issuers signal the omission and how
-   downstream issuers carry that signal forward.  A party that
-   implements only this document cannot recognize the signal.
+   (Section 8.2)), an issuer MAY omit inner actor objects only when both
+   of the following hold:
+
+   *  an applicable omission extension permits it; and
+
+   *  that extension binds every party that relies on the issuer's
+      chains, including recipients of derived tokens, to recognize the
+      omission and carry its signal forward.
+
+   An extension that permits omission in an issued JWT MUST define how
+   issuers signal the omission and how downstream issuers carry that
+   signal forward.  A party that implements only this document cannot
+   recognize the signal.
 
    If the issuer knows of an omission from the inbound chain, it MUST
-   carry the omission into the issued token under an applicable omission
-   extension or reject the request.  The grant type determines the error
-   (Token Endpoint Errors by Operation (Table 5)).  These issuance rules
-   also apply in Token Exchange with a refresh token as subject_token.
+   carry the omission into the issued token under an omission extension
+   that meets both conditions above, or reject the request.  The grant
+   type determines the error (Token Endpoint Errors by Operation
+   (Table 5)).  These issuance rules also apply in Token Exchange with a
+   refresh token as subject_token.
 
    An issuer that omits actors:
 
@@ -1560,9 +1569,9 @@ Table of Contents
    | Token         | A subject-token | invalid_scope; denial of the   |
    | Exchange or   | scope check     | relationship uses the          |
    | delegated     | (Section 6.1)   | delegation error               |
-   | issuance      | fails, or the   |                                |
-   |               | authority limit |                                |
-   |               | alone leaves no |                                |
+   | issuance,     | fails, or the   |                                |
+   | except        | authority limit |                                |
+   | refresh       | alone leaves no |                                |
    |               | requested scope |                                |
    +---------------+-----------------+--------------------------------+
    | Delegated     | Unsupported     | invalid_target                 |
@@ -1589,12 +1598,13 @@ Table of Contents
    failures.  On refresh, use the refresh rules below.  In Token
    Exchange, assertion errors of invalid_grant become invalid_request.
    For an ID-JAG subject input, refusing a permitted resource gives
-   invalid_target; conditions mapped to invalid_grant or access_denied
-   by Section 4.4.3 of [ID-JAG] give invalid_request.  In assertion
-   grant requests that section's access_denied stands.
+   invalid_target; other conditions mapped to invalid_grant or
+   access_denied by Section 4.4.3 of [ID-JAG] give invalid_request.  In
+   assertion grant requests that section's access_denied stands.
 
-   On refresh, a denial of delegation or requested authority, or a
-   recorded chain that fails a complete-chain requirement, gives
+   On refresh, denied delegation, an unmet delegation requirement, an
+   authority limit that alone excludes all requested scope, or a
+   recorded chain that fails a complete-chain requirement gives
    invalid_grant when no refresh can succeed for that reason.  Otherwise
    use invalid_scope or invalid_target according to the requested scope
    or resource.  A refresh token is unusable if an issuer-trust or depth
@@ -1893,6 +1903,13 @@ Table of Contents
               <https://www.ietf.org/archive/id/draft-ietf-oauth-
               identity-assertion-authz-grant-06.txt>.
 
+   [JWT-DPOP-GRANT]
+              Parecki, A., "OAuth 2.0 JWT Authorization Grant with DPoP
+              Binding", Work in Progress, Internet-Draft, draft-parecki-
+              oauth-jwt-dpop-grant-02, 30 October 2026,
+              <https://www.ietf.org/archive/id/draft-parecki-oauth-jwt-
+              dpop-grant-02.txt>.
+
    [OpenID.Core]
               OpenID Foundation, "OpenID Connect Core 1.0", 8 November
               2014,
@@ -1982,13 +1999,6 @@ Table of Contents
               Internet-Draft, draft-ietf-oauth-identity-chaining-17, 19
               July 2026, <https://datatracker.ietf.org/doc/html/draft-
               ietf-oauth-identity-chaining-17>.
-
-   [JWT-DPOP-GRANT]
-              Parecki, A., "OAuth 2.0 JWT Authorization Grant with DPoP
-              Binding", Work in Progress, Internet-Draft, draft-parecki-
-              oauth-jwt-dpop-grant-02, 30 October 2026,
-              <https://www.ietf.org/archive/id/draft-parecki-oauth-jwt-
-              dpop-grant-02.txt>.
 
    [RFC8725]  Sheffer, Y., Hardt, D., and M. Jones, "JSON Web Token Best
               Current Practices", BCP 225, RFC 8725,
@@ -2427,9 +2437,8 @@ Document History
       introspection satisfy it.
 
    *  Widened the companion extension points into shared requirements,
-      made the JWT-DPoP grant draft an informative reference, and
-      allowed copying an unrecognized claim into an issued token only
-      under a defined propagation rule.
+      and allowed copying an unrecognized claim into an issued token
+      only under a defined propagation rule.
 
    -02
 
