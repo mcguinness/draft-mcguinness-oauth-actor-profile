@@ -596,7 +596,7 @@ An AS that does not accept assertions with prior actors MUST reject one with `in
 
 ## Binding {#grant-binding}
 
-When an assertion carries a top-level `cnf`, the AS MUST verify the request's proof of possession against that `cnf` as the issuer set it, using a confirmation method identified by `cnf` that applies to the request.  The AS MUST NOT substitute a locally registered key or certificate for that `cnf`.  If no such method applies, the AS MUST reject the assertion as an input-validation failure.  [Proof Failures](#proof-errors) gives the error for a missing or mismatched proof.
+When an assertion carries a top-level `cnf`, the AS MUST verify the request's proof of possession against that `cnf` as the issuer set it, using a confirmation method identified by `cnf` that applies to the grant type in use.  The AS MUST NOT substitute a locally registered key or certificate for that `cnf`.  If no such method applies, the AS MUST reject the assertion as an input-validation failure.  [Proof Failures](#proof-errors) gives the error for a missing or mismatched proof.
 
 In a `jwt-dpop` grant request, a DPoP proof that the AS validates against the assertion's `cnf.jkt` also asks for an access token bound to that key ([Presenter Binding](#delegated-pop-validation)).
 
