@@ -1041,7 +1041,8 @@ Table of Contents
    type:id-jag.  The AS validates it as JWT Assertion Grants (Section 7)
    specifies, including its issuer check, with the Token Exchange error
    codes (Token Endpoint Errors (Section 10)).  The grant profile's
-   redemption rules also apply, including on rebind.
+   rules for JWT assertion grant requests also apply, including on
+   rebind.
 
    For an ID-JAG, the AS applies Section 4.4.1 of [ID-JAG].
 
@@ -1191,8 +1192,9 @@ Table of Contents
    JWT Assertion Grants (Section 7) specifies, together with its grant
    profile's rules for validating the assertion.  The grant profile's
    rules for JWT assertion grant requests, such as limits on the tokens
-   the AS may issue, apply to the exchange only where the grant profile
-   says so.  The AS MUST reject the request with invalid_request when:
+   that those requests yield, apply to the exchange only where the grant
+   profile says so.  The AS MUST reject the request with invalid_request
+   when:
 
    *  local policy does not trust its issuer for the actor's identity;
 
@@ -1313,11 +1315,12 @@ Table of Contents
    separately decides whether the outermost actor may act for the
    subject.
 
-   In a JWT assertion grant request, the client presents the grant in
-   the assertion parameter and uses the jwt-bearer grant type
-   ([RFC7523]) or, for a DPoP-bound grant, the jwt-dpop grant type
-   ([JWT-DPOP-GRANT]).  Actor claims in client authentication assertions
-   are outside the scope of this document.
+   A JWT assertion grant request is an access token request that
+   presents a JWT assertion grant in the assertion parameter
+   (Section 2.1 of [RFC7523]), using the jwt-bearer grant type or, for a
+   DPoP-bound grant, the jwt-dpop grant type ([JWT-DPOP-GRANT]).  Actor
+   claims in client authentication assertions are outside the scope of
+   this document.
 
 7.1.  Validating the Assertion
 
@@ -1635,7 +1638,7 @@ Table of Contents
    +-------------------+----------------+------------------------------+
    | JWT assertion     | Input          | invalid_grant (Section 3.1   |
    | grant request     | validation     | of [RFC7523], Section 5 of   |
-   |                   | fails          | [JWT-DPOP-GRANT])            |
+   | (Section 7)       | fails          | [JWT-DPOP-GRANT])            |
    +-------------------+----------------+------------------------------+
    | Authorization     | Input          | invalid_grant for an         |
    | code              | validation     | invalid, expired, or         |
@@ -1696,8 +1699,8 @@ Table of Contents
    +-------------------+----------------+------------------------------+
    | JWT assertion     | Required proof | invalid_grant                |
    | grant request     | is missing for | (Section 9.11.1.2.2 of       |
-   | using an ID-JAG   | a grant        | [ID-JAG], Sections           |
-   |                   | carrying       | 9.11.1.2.4 and 9.11.2.2 of   |
+   | (Section 7) using | a grant        | [ID-JAG], Sections           |
+   | an ID-JAG         | carrying       | 9.11.1.2.4 and 9.11.2.2 of   |
    |                   | cnf.jkt, or    | [ID-JAG])                    |
    |                   | for a grant    |                              |
    |                   | with no cnf    |                              |
