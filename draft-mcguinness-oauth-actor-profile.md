@@ -115,7 +115,7 @@ The following excerpt shows the subject and actor claims in the inventory access
   }
 }
 ~~~
-{: #travel-act-chain title="Delegation Chain in the Inventory Access Token"}
+{: #delegation-chain-in-the-inventory-access-token title="Delegation Chain in the Inventory Access Token"}
 
 The inventory service checks that Alice may check inventory and that the booking tool may do so for her.
 
@@ -137,7 +137,7 @@ This profile applies to human, service, workload, and AI agent delegation.  The 
 
 Identity Chaining {{I-D.ietf-oauth-identity-chaining}} propagates subject identity across trust domains and can be combined with this profile's actor representation.  ID-JAG {{ID-JAG}} permits `actor_token` inputs but leaves their processing, and whether the issued grant carries `act`, to future profiles or extensions; this document is one such profile.
 
-# Conventions and Definitions {#conventions}
+# Conventions and Definitions {#conventions-and-definitions}
 
 {::boilerplate bcp14-tagged}
 
@@ -181,9 +181,9 @@ This document covers the following credentials; companion profiles can add other
 | Issued token | JWT assertion grant, JWT access token, opaque access token with equivalent [introspection](#token-introspection) |
 {: title="Credentials Covered by This Document"}
 
-# Actor Representation {#actor-profile}
+# Actor Representation {#actor-representation}
 
-## Actor Object {#actor-object-structure}
+## Actor Object {#actor-object}
 
 A conforming actor object is the JSON object value of an `act` claim with the following members:
 
@@ -211,7 +211,7 @@ A per-actor confirmation member such as `act.cnf` is extension data with no proo
 
 An actor object without `iss` conforms to {{RFC8693}} but not to this profile.  Implementations MUST NOT infer semantics for its absent claims.  A recipient MUST reject a token or assertion that carries one when conformance is required for it ([Applicability](#applicability)), or when the recipient is an issuer that elects or is required to issue a conforming token.
 
-## Actor Identity {#profile-invariants}
+## Actor Identity {#actor-identity}
 
 The claims of a delegated token have these roles:
 
@@ -250,7 +250,7 @@ String similarity and shared naming patterns satisfy neither condition.  If neit
 
 Delegation chains MUST use nested `act` objects ({{Section 4.1 of RFC8693}}).  Each object is one hop, and depth is the hop count.  A token carries one linear chain; concurrent delegations use separate tokens.  In a complete chain, the innermost actor is the first actor authorized to act for the subject.  The inbound chain is an inbound token's entire `act` structure.
 
-Visible hops are those that a recipient receives after any omission ([Omitting Prior Actors](#omit-prior-actors)) or introspection filtering.  A known omission means that at least one prior actor is known to be absent from the delivered chain.  A party knows this when it omits or filters an actor itself, or learns of an omission from trusted information, including a recognized omission signal or `chain_complete: false`.  Only the following establish a chain as complete:
+Visible hops are those that a recipient receives after any omission ([Omitting Prior Actors](#omitting-prior-actors)) or introspection filtering.  A known omission means that at least one prior actor is known to be absent from the delivered chain.  A party knows this when it omits or filters an actor itself, or learns of an omission from trusted information, including a recognized omission signal or `chain_complete: false`.  Only the following establish a chain as complete:
 
 *  a trusted positive assertion, such as `chain_complete: true` in an introspection response ([Token Introspection](#token-introspection)) or an assertion that an applicable profile or trust agreement defines; or
 *  a profile or trust agreement whose guarantee covers the chain as delivered to the recipient, including any introspection filtering.
@@ -266,7 +266,7 @@ An implementation MUST reject a chain that fails any of these policies that it a
 
 Depth 1 is the interoperable minimum.  On a path configured to extend an inherited chain, an issuer MUST NOT reject an otherwise permitted request that extends a chain from visible depth 1 to visible depth 2 solely because of the depth limit.  On a path configured to accept nested chains, a recipient MUST NOT reject an otherwise valid chain of visible depth 2 solely because of the depth limit.
 
-## Omitting Prior Actors {#omit-prior-actors}
+## Omitting Prior Actors {#omitting-prior-actors}
 
 By default, an issuer that carries a chain forward or extends it includes all of it or rejects the request.  Except on the `refresh_token` grant, which never omits actors ([Refresh Token Grant](#refresh-token-grant)), an issuer MAY omit inner actor objects only when both of the following hold:
 
@@ -309,9 +309,9 @@ An input that carries `act` is a carrier token.  The AS MUST reject a `subject_t
 
 Before reading any actor claim, the AS MUST validate the carrier token under the rules for its type.  It MUST then reject the input as an input-validation failure if any of the following holds:
 
-*  A visible actor object fails the structural requirements in [Actor Object](#actor-object-structure).
+*  A visible actor object fails the structural requirements in [Actor Object](#actor-object).
 *  Local policy does not trust the carrier token's issuer to assert the outermost (`act.iss`, `act.sub`) pair.
-*  The outermost actor identifies the subject ([Actor Identity](#profile-invariants)).
+*  The outermost actor identifies the subject ([Actor Identity](#actor-identity)).
 *  The chain fails the AS's depth limit, or a complete-chain requirement that the AS applies ([Delegation Chains](#delegation-chains)).
 
 For a chain that the AS recorded for a refresh token it issued, validating the refresh token validates the chain.  Any complete-chain requirement still applies, but the AS does not repeat the other checks above, except as local policy decides below.  Local policy decides whether the AS rechecks its trust in the issuer that asserted the recorded outermost (`act.iss`, `act.sub`) pair, and whether it rechecks the chain against its current depth limit.
@@ -377,7 +377,7 @@ For delegation denials and scope restrictions, including on refresh, see [Token 
 
 When the request carries an inbound chain forward, or establishes a new actor whose (`act.iss`, `act.sub`) exactly equals the inbound outermost actor's, the AS MUST issue the inbound chain as the `act` claim.  For any other new actor, including one that matches the inbound outermost actor only through a local mapping, the AS MUST add a new outermost actor object, with any inbound chain nested beneath it.
 
-The AS MUST carry every inherited actor object and member unchanged, except as [Omitting Prior Actors](#omit-prior-actors) permits.  A chain, object, or member is unchanged when its parsed JSON value equals the original's, including every nested actor object and extension member; member order and whitespace can differ.
+The AS MUST carry every inherited actor object and member unchanged, except as [Omitting Prior Actors](#omitting-prior-actors) permits.  A chain, object, or member is unchanged when its parsed JSON value equals the original's, including every nested actor object and extension member; member order and whitespace can differ.
 
 When a request establishes a new actor, the AS MUST NOT issue a token whose (`iss`, `sub`) equals that actor's (`act.iss`, `act.sub`).  Unless [Identifying the Actor](#identifying-actor) has already rejected the request because the actor identifies the subject, the AS rejects such a request with `actor_unauthorized`.
 
@@ -639,8 +639,8 @@ When evaluating a delegated request, the RS MUST perform these checks:
     *  token introspection, using the active response from the trusted introspection endpoint for this RS's query ({{Sections 2.2 and 4 of RFC7662}}) in place of local JWT validation.
 
     With either method, verify the token's sender constraint when present.  Validate `cnf.jkt` under {{Section 7 of RFC9449}} and `cnf.x5t#S256` under {{Section 3 of RFC8705}}.  Verify issuer trust for the claims, including the outermost (`act.iss`, `act.sub`) pair when both members are valid StringOrURI values.
-2.  Reject a token without `act` or with more visible hops than the RS's depth limit, and apply any complete-chain requirement of [Delegation Chains](#delegation-chains) that the RS's policy sets.  Where conformance is required ([Applicability](#applicability)), apply [Actor Object](#actor-object-structure) to every visible actor object; otherwise, local rules govern a nonconforming `act`, and the RS infers no semantics for absent claims.  If the operation requires delegated access and the outermost actor lacks the pair from step 1, reject the token unless trusted local rules identify a current actor distinct from the subject.
-3.  Reject the token if an outermost actor with the (`act.iss`, `act.sub`) pair from step 1 identifies the subject ([Actor Identity](#profile-invariants)).
+2.  Reject a token without `act` or with more visible hops than the RS's depth limit, and apply any complete-chain requirement of [Delegation Chains](#delegation-chains) that the RS's policy sets.  Where conformance is required ([Applicability](#applicability)), apply [Actor Object](#actor-object) to every visible actor object; otherwise, local rules govern a nonconforming `act`, and the RS infers no semantics for absent claims.  If the operation requires delegated access and the outermost actor lacks the pair from step 1, reject the token unless trusted local rules identify a current actor distinct from the subject.
+3.  Reject the token if an outermost actor with the (`act.iss`, `act.sub`) pair from step 1 identifies the subject ([Actor Identity](#actor-identity)).
 4.  If the outermost actor has that pair or the operation requires delegated access, establish both that the subject has authority for the operation and that the current actor may exercise it for this subject.  The RS can base the actor check on a delegation authorizing that actor for that subject, or on the token's `scope` when it trusts the issuer to grant that scope for the subject and actor together.  When local policy expects `client_id` or `azp` to identify the actor, the actor check includes [Identifier Reconciliation](#identifier-reconciliation).
 
 A DPoP proof alone does not establish a sender constraint for a token without a top-level `cnf`.  When the request uses the DPoP authentication scheme, the RS applies {{Section 7.1 of RFC9449}}.  A token whose `cnf` carries only confirmation methods that the RS does not support fails validation.
@@ -661,7 +661,7 @@ This section applies only to active introspection responses; {{Section 2.2 of RF
 An active introspection response for a delegated token contains:
 
 *  `sub`: REQUIRED.  The subject.
-*  `act`: REQUIRED.  The actor object, structured as in the JWT form ([Actor Object](#actor-object-structure)).
+*  `act`: REQUIRED.  The actor object, structured as in the JWT form ([Actor Object](#actor-object)).
 *  `scope`: REQUIRED when the token has a scope.  The scope that the token grants.
 *  `iss`: REQUIRED when the AS has a stable issuer identifier.
 *  `cnf`: REQUIRED for a sender-constrained token, as {{Section 6.2 of RFC9449}} and {{Section 3.2 of RFC8705}} specify.
@@ -783,7 +783,7 @@ Token Exchange does not propagate revocation as a general property ({{Section 2.
 
 # Privacy Considerations {#privacy}
 
-A delegation chain can reveal user behavior, enterprise topology, software suppliers, and internal tool composition.  An issuer controls that disclosure through the audiences of its delegated tokens.  Issuers SHOULD include in an actor object they create only the optional information that the token's recipients need.  Inherited actor objects are carried unchanged unless omission is permitted ([Omitting Prior Actors](#omit-prior-actors)), and introspection can filter inner actors for a particular recipient ([Token Introspection](#token-introspection)).
+A delegation chain can reveal user behavior, enterprise topology, software suppliers, and internal tool composition.  An issuer controls that disclosure through the audiences of its delegated tokens.  Issuers SHOULD include in an actor object they create only the optional information that the token's recipients need.  Inherited actor objects are carried unchanged unless omission is permitted ([Omitting Prior Actors](#omitting-prior-actors)), and introspection can filter inner actors for a particular recipient ([Token Introspection](#token-introspection)).
 
 # IANA Considerations
 
@@ -1092,7 +1092,7 @@ Had each worker presented the shared client's assertion as `actor_token`, both t
 
 [[ To be removed from the final specification ]]
 
-1.  Should a companion profile standardize JWT assertions of complete history or a signal for omitted history?  The base requires [preservation at reissuance](#omit-prior-actors); [introspection](#token-introspection) can signal completeness or filtering.
+1.  Should a companion profile standardize JWT assertions of complete history or a signal for omitted history?  The base requires [preservation at reissuance](#omitting-prior-actors); [introspection](#token-introspection) can signal completeness or filtering.
 2.  Should a client use `urn:ietf:params:oauth:token-type:jwt` for another issuer's JWT access token in [Token Exchange](#token-exchange-processing)?  The draft uses `urn:ietf:params:oauth:token-type:access_token` in both roles ({{Section 3 of RFC8693}}).
 3.  Do deployments need two DPoP proofs in one exchange for a client-bound refresh token and a workload-bound JWT assertion grant as `actor_token`?  Should the base support that case?
 
