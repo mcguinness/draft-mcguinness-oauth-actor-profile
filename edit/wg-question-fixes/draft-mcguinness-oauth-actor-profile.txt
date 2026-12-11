@@ -754,11 +754,11 @@ Table of Contents
    original's, including every nested actor object and extension member;
    member order and whitespace can differ.
 
-   The AS MUST NOT give a new outermost actor object a pair equal to the
-   issued token's (iss, sub).  Unless Identifying the Actor
-   (Section 5.2) has already rejected the request because the actor
-   identifies the subject, the AS rejects such a request with
-   actor_unauthorized.
+   When a request establishes a new actor, the AS MUST NOT issue a token
+   whose (iss, sub) equals that actor's (act.iss, act.sub).  Unless
+   Identifying the Actor (Section 5.2) has already rejected the request
+   because the actor identifies the subject, the AS rejects such a
+   request with actor_unauthorized.
 
    If adding a new outermost actor would make the issued chain fail the
    AS's depth limit (Delegation Chains (Section 4.4)), the AS MUST
@@ -993,11 +993,11 @@ Table of Contents
 
    These scope rules apply unless the request and its input convey
    authority only through another mechanism.  That mechanism's
-   specification then determines the authority available, and the
-   Delegation Check (Section 5.3) still limits it to what the outermost
-   actor may exercise for the subject.  The issued scope MUST NOT exceed
-   any scope ceiling that the subject_token sets.  The AS MUST reject
-   the request with invalid_scope when:
+   specification then determines the authority available, and for a
+   delegated exchange the Delegation Check (Section 5.3) still limits it
+   to what the outermost actor may exercise for the subject.  The issued
+   scope MUST NOT exceed any scope ceiling that the subject_token sets.
+   The AS MUST reject the request with invalid_scope when:
 
    *  no scope remains before actor-based restrictions (Delegation Check
       (Section 5.3)); or
@@ -1216,10 +1216,11 @@ Table of Contents
 
    A Token Exchange is delegated when it establishes a new actor or
    carries an inbound chain.  If local policy requires the client to
-   become a new actor and no source of a new actor (Identifying the
-   Actor (Section 5.2)) establishes the client as that actor, the AS
-   MUST reject the request with actor_unauthorized, even when
-   continuation would otherwise apply.
+   become a new actor, any actor credential that the request presents is
+   valid (Actor Tokens (Section 6.2)), and no source of a new actor
+   (Identifying the Actor (Section 5.2)) establishes the client as that
+   actor, the AS MUST reject the request with actor_unauthorized, even
+   when continuation would otherwise apply.
 
    For a non-delegated exchange, the AS applies [RFC8693] and local
    policy, and MUST verify the requester's proof of possession of any
