@@ -275,7 +275,7 @@ By default, an issuer that carries a chain forward or extends it includes all of
 
 A party that implements only this document cannot recognize the marking.
 
-When carrying forward or extending a chain with a known omission, the issuer MUST carry its marking forward as the permitting profile or agreement specifies.  If either condition above fails for the existing omission, the issuer MUST reject a request to carry forward, extend, or refresh that chain ([Token Endpoint Errors](#iv-errors)).  These issuance rules also apply in Token Exchange with a refresh token as `subject_token`.
+When carrying forward or extending a chain with a known omission, the issuer MUST carry its marking forward as the permitting profile or agreement specifies.  If either condition above fails for the existing omission, the issuer MUST reject a request to carry forward, extend, or refresh that chain.  The grant type determines the error ([Token Endpoint Errors by Operation](#iv-errors)).  These issuance rules also apply in Token Exchange with a refresh token as `subject_token`.
 
 An issuer that omits actors:
 
@@ -318,7 +318,7 @@ Before reading any actor claim, the AS MUST validate the carrier token under the
 
 For a chain that the AS recorded for a refresh token it issued, validating the refresh token validates the chain.  Any complete-chain requirement still applies, but the AS does not repeat the other checks above.  Local policy decides whether the AS rechecks its trust in the issuer that asserted the recorded outermost (`act.iss`, `act.sub`) pair, and whether it rechecks the chain against its current depth limit.
 
-A failed recheck makes the refresh token unusable.  [Token Endpoint Errors](#actor-profile-error-responses) gives the response for each operation and for temporary inability to complete a check.
+A failed recheck makes the refresh token unusable ([Token Endpoint Errors by Operation](#iv-errors)).  A temporary failure that prevents a recheck is a server error ([Token Endpoint Errors](#actor-profile-error-responses)).
 
 Inner actor objects are prior-actor context, kept for audit and downstream use; the carrier token's signature is their only endorsement.  The AS MAY rely on the validated carrier token, and on its trust in that token's issuer, instead of validating each prior hop.  The AS MUST NOT treat prior-actor context as independently authenticated.  As {{Section 4.1 of RFC8693}} specifies, inner actor objects are informational only: no AS or RS uses them in an access-control decision, including scope determination.  Structural rules, such as the depth limit and any local limit on repeated identifiers, still apply to every actor object.
 
@@ -378,7 +378,7 @@ The applicable grant and input-type rules determine the authority available for 
 
 An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse to issue a token that relies on it, wherever the delegation sits in the chain, including on continuation and refresh.
 
-[Token Endpoint Errors](#actor-profile-error-responses) distinguishes a delegation denial from a scope restriction and specifies the responses on refresh.
+[Token Endpoint Errors by Operation](#iv-errors) gives the errors for a delegation denial and for a scope restriction, including on refresh, and the `access_denied` exception for an end-user or client denial on direct redemption of an ID-JAG.
 
 ## Constructing the Issued Chain {#determine-output-chain}
 
@@ -390,7 +390,7 @@ The AS MUST NOT give a new outermost actor object a pair equal to the issued tok
 
 If adding a new outermost actor would make the issued chain fail the AS's depth limit ([Delegation Chains](#delegation-chains)), the AS MUST reject the request with `invalid_request` rather than truncate the chain.
 
-The AS MUST reject the request ([Input Validation](#input-validation-errors)) if it cannot produce the required chain for any other reason, including when a carried outermost actor would identify the issued token's subject.  This can happen, for example, when the AS translates `sub` or issues under a different `iss`.
+The AS MUST reject the request as an input-validation failure ([Token Endpoint Errors by Operation](#iv-errors)) if it cannot produce the required chain for any other reason, including when a carried outermost actor would identify the issued token's subject.  This can happen, for example, when the AS translates `sub` or issues under a different `iss`.
 
 ## Presenter Binding {#delegated-pop-validation}
 
@@ -586,7 +586,7 @@ The AS validates each input assertion under {{Section 3 of RFC7523}} and any app
 
 When the assertion carries `act`, the AS validates the chain with the assertion as the carrier token ([Validating an Inbound Chain](#validate-inbound-chain)).  For such an assertion, the AS MUST reject the request with `invalid_grant` unless local policy trusts the assertion's `iss` to assert this delegation, from `sub` to the outermost actor, under the AS's trust agreement with that issuer.
 
-The [Delegation Check](#delegation-check) separately decides whether the AS itself permits the outermost actor to act for the subject; its denial uses `actor_unauthorized`.  [Input Validation](#input-validation-errors) gives the direct-redemption exception.
+The [Delegation Check](#delegation-check) separately decides whether the AS itself permits the outermost actor to act for the subject; its denial uses `actor_unauthorized`, except that on direct redemption of an ID-JAG, an end-user or client denial keeps `access_denied` ([Input Validation and Grant-Specific Errors](#input-validation-errors)).
 
 Direct redemption carries the assertion's chain forward ([Identifying the Actor](#identifying-actor)).  If the assertion carries no top-level `cnf`, the AS MUST reject a direct redemption as an input-validation failure unless one of the following holds:
 
@@ -631,11 +631,11 @@ A DPoP proof at code redemption asks for a DPoP-bound access token, including wh
 
 ## Refresh Token Grant {#refresh-token-grant}
 
-On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the recorded chain and omission marking into the refreshed token unchanged, or reject the request.  It MUST NOT omit actors.  Expiry of a token that carried the chain does not affect the request.  The check that a carried outermost actor does not identify the issued token's subject ([Constructing the Issued Chain](#determine-output-chain)) still applies, as does the [Delegation Check](#delegation-check), with the [refresh rejection codes](#refresh-denials).
+On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the recorded chain and omission marking into the refreshed token unchanged, or reject the request.  It MUST NOT omit actors.  Expiry of a token that carried the chain does not affect the request.  The check that a carried outermost actor does not identify the issued token's subject ([Constructing the Issued Chain](#determine-output-chain)) still applies, as does the [Delegation Check](#delegation-check), with the [refresh denial](#refresh-denials) codes.
 
 On this grant, a DPoP proof asks for a DPoP-bound access token ({{Section 5 of RFC9449}}), including a proof that also proves the refresh token's binding.  The requirement to establish the actor's key ([Presenter Binding](#delegated-pop-validation)) concerns the delegated token's `cnf`, not a refresh token's binding to the client that holds it.
 
-[Validating an Inbound Chain](#validate-inbound-chain) specifies the issuer-trust and visible-depth rechecks of the recorded chain and the errors for a failed recheck.  [Token Contents](#common-issuance) specifies what the AS records with the grant, and [Input Validation](#input-validation-errors) gives the errors for an unusable refresh token.
+[Validating an Inbound Chain](#validate-inbound-chain) specifies the issuer-trust and visible-depth rechecks of the recorded chain.  [Token Contents](#common-issuance) specifies what the AS records with the grant, and [Token Endpoint Errors by Operation](#iv-errors) gives the errors for an unusable refresh token.
 
 # Resource Server Processing {#resource-server-processing}
 
@@ -701,7 +701,7 @@ The AS MUST return the OAuth error specified for a failed check in the response 
 | Direct ID-JAG redemption | Required proof is missing for a grant carrying `cnf.jkt`, or for a grant with no `cnf` when binding is required | `invalid_grant` ({{Section 9.11.1.2.2 of ID-JAG}}, {{Sections 9.11.1.2.4 and 9.11.2.2 of ID-JAG}}) |
 | Requests using DPoP (subject to the preceding exception) | Required proof is missing or invalid, or a nonce is required | `invalid_dpop_proof`, or `use_dpop_nonce` with a `DPoP-Nonce` header when a nonce is required. See [Proof Failures](#proof-errors). |
 | Any token request | A temporary failure prevents a required check from completing | HTTP 5xx. The client can retry. |
-{: #iv-errors title="Token Endpoint Responses by Operation and Failed Decision"}
+{: #iv-errors title="Token Endpoint Errors by Operation"}
 
 `actor_unauthorized` is an extension error permitted by {{Section 2.2.2 of RFC8693}}.
 
@@ -709,9 +709,11 @@ The AS MUST return the OAuth error specified for a failed check in the response 
 
 The refresh denial rows apply on the `refresh_token` grant when the AS denies delegation, a delegation requirement is unmet, or the recorded chain fails a complete-chain requirement.  A failed issuer-trust or visible-depth recheck, or inability to carry the recorded chain, makes the refresh token unusable.  Temporary inability to complete a required check follows the HTTP 5xx row.
 
-## Input Validation {#input-validation-errors}
+## Input Validation and Grant-Specific Errors {#input-validation-errors}
 
-On Token Exchange, a JWT assertion grant failure for which this document or a grant profile gives `invalid_grant` uses `invalid_request` instead.  For an ID-JAG `subject_token`, if the AS declines a requested `resource` that the ID-JAG permits, it returns `invalid_target`.  For other conditions that {{Section 4.4.3 of ID-JAG}} maps to `invalid_grant` or `access_denied`, it returns `invalid_request`.  On direct redemption, an end-user or client denial for which that section specifies `access_denied` retains that code.
+When a rule calls a failure an input-validation failure, the grant type determines the error ([Token Endpoint Errors by Operation](#iv-errors)).
+
+On Token Exchange, a JWT assertion grant failure for which this document or a grant profile gives `invalid_grant` uses `invalid_request` instead.  For an ID-JAG `subject_token`, if the AS declines a requested `resource` that the ID-JAG permits, it returns `invalid_target`.  For other conditions that {{Section 4.4.3 of ID-JAG}} maps to `invalid_grant` or `access_denied`, it returns `invalid_request`.  On direct redemption of an ID-JAG, an end-user or client denial for which that section specifies `access_denied` retains that code.
 
 Input-validation failures include:
 
@@ -724,7 +726,7 @@ Input-validation failures include:
 
 If a DPoP-bound JWT assertion grant is presented with the `jwt-bearer` grant type, an AS that supports `jwt-dpop` rejects the request with `invalid_grant`, whether or not the request carries a DPoP proof ({{Section 5.2 of JWT-DPOP-GRANT}}).
 
-For a missing required DPoP proof, the [error table](#iv-errors) applies on every grant type, including `jwt-dpop` ({{Section 5 of JWT-DPOP-GRANT}}).  When binding is required without a particular mechanism, and the request uses none of the mechanisms that the AS accepts, the AS uses `invalid_request`.
+For a missing required DPoP proof, [Token Endpoint Errors by Operation](#iv-errors) applies on every grant type, including `jwt-dpop` ({{Section 5 of JWT-DPOP-GRANT}}).  When binding is required without a particular mechanism, and the request uses none of the mechanisms that the AS accepts, the AS uses `invalid_request`.
 
 For any other missing required proof, and for a proof that is present but invalid, the AS uses the code that the proof's mechanism defines for that failure, such as those in {{Sections 5 and 8 of RFC9449}} for DPoP.  If the mechanism defines none, the failure is an input-validation failure.  A valid proof whose key does not match the binding that it is meant to prove is an input-validation failure.
 
