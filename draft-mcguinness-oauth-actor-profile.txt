@@ -387,10 +387,14 @@ Table of Contents
 
    The (act.iss, act.sub) pair is the actor's canonical identifier.  An
    actor identifier SHOULD remain stable across rotation of its
-   presenter key.  An identifier change alone neither invalidates
-   previously issued tokens nor transfers delegations or policy entries
-   keyed to the old identifier.  A deployment that intends them to apply
-   to the new identifier must establish that association explicitly.
+   presenter key.  Using a key thumbprint as act.sub changes the actor's
+   identifier on each rotation.  Reassigning a pair to a different actor
+   can give that actor authority under any delegation keyed to the pair.
+
+   An identifier change alone neither invalidates previously issued
+   tokens nor transfers delegations or policy entries keyed to the old
+   identifier.  A deployment that intends them to apply to the new
+   identifier must establish that association explicitly.
 
    An outermost actor identifies the subject in either of these cases:
 
@@ -922,46 +926,53 @@ Table of Contents
 
 6.1.  Subject Tokens
 
-   +=============+===========+============+==========+=================+
-   |subject_token|Establishes|Continuation|Rebind    | Scope ceiling   |
-   +=============+===========+============+==========+=================+
-   |JWT assertion|sub, top-  |Allowed     |Prohibited| Its scope       |
-   |grant        |level cnf, |            |if bound; | claim when      |
-   |(Section     |act        |            |otherwise | present,        |
-   |6.1.1)       |           |            |allowed   | otherwise the   |
-   |             |           |            |          | scope it would  |
-   |             |           |            |          | authorize if    |
-   |             |           |            |          | presented as    |
-   |             |           |            |          | the             |
-   |             |           |            |          | authorization   |
-   |             |           |            |          | grant           |
-   +-------------+-----------+------------+----------+-----------------+
-   |JWT access   |sub, top-  |Allowed     |Supersedes| Its effective   |
-   |token        |level cnf, |            |its       | scope           |
-   |(Section     |act        |            |binding   |                 |
-   |6.1.2)       |           |            |          |                 |
-   +-------------+-----------+------------+----------+-----------------+
-   |ID Token     |sub only   |Prohibited  |Allowed;  | The subject's   |
-   |(Section     |           |            |the ID    | authority       |
-   |6.1.3)       |           |            |Token has | under local     |
-   |             |           |            |no binding| policy,         |
-   |             |           |            |          | further         |
-   |             |           |            |          | limited to the  |
-   |             |           |            |          | actor_token's   |
-   |             |           |            |          | scope when      |
-   |             |           |            |          | that token      |
-   |             |           |            |          | carries one     |
-   +-------------+-----------+------------+----------+-----------------+
-   |Refresh token|sub,       |Prohibited  |Requires  | Set by the      |
-   |(Section     |recorded   |            |proof of  | applicable      |
-   |6.1.4)       |chain      |            |its       | specification,  |
-   |             |           |            |binding   | if any, such    |
-   |             |           |            |          | as              |
-   |             |           |            |          | Section 4.3.3   |
-   |             |           |            |          | of [ID-JAG]     |
-   |             |           |            |          | for ID-JAG      |
-   |             |           |            |          | issuance        |
-   +-------------+-----------+------------+----------+-----------------+
+    +=============+===========+============+==========+===============+
+    |subject_token|Establishes|Continuation|Rebind    | Scope ceiling |
+    +=============+===========+============+==========+===============+
+    |JWT assertion|sub, top-  |Allowed     |Prohibited| Its scope     |
+    |grant        |level cnf, |            |if bound; | claim when    |
+    |(Section     |act        |            |otherwise | present,      |
+    |6.1.1)       |           |            |allowed   | otherwise the |
+    |             |           |            |          | scope it      |
+    |             |           |            |          | would         |
+    |             |           |            |          | authorize if  |
+    |             |           |            |          | presented as  |
+    |             |           |            |          | the           |
+    |             |           |            |          | authorization |
+    |             |           |            |          | grant         |
+    +-------------+-----------+------------+----------+---------------+
+    |JWT access   |sub, top-  |Allowed     |Supersedes| Its effective |
+    |token        |level cnf, |            |its       | scope         |
+    |(Section     |act        |            |binding   |               |
+    |6.1.2)       |           |            |          |               |
+    +-------------+-----------+------------+----------+---------------+
+    |ID Token     |sub only   |Prohibited  |Allowed;  | The subject's |
+    |(Section     |           |            |the ID    | authority     |
+    |6.1.3)       |           |            |Token has | under local   |
+    |             |           |            |no binding| policy,       |
+    |             |           |            |          | further       |
+    |             |           |            |          | limited to    |
+    |             |           |            |          | the           |
+    |             |           |            |          | actor_token's |
+    |             |           |            |          | scope when    |
+    |             |           |            |          | that token    |
+    |             |           |            |          | carries one   |
+    +-------------+-----------+------------+----------+---------------+
+    |Refresh token|sub,       |Prohibited  |Requires  | The grant's   |
+    |(Section     |recorded   |            |proof of  | authorized    |
+    |6.1.4)       |chain      |            |its       | scope unless  |
+    |             |           |            |binding   | an applicable |
+    |             |           |            |          | specification |
+    |             |           |            |          | defines how   |
+    |             |           |            |          | to determine  |
+    |             |           |            |          | authority for |
+    |             |           |            |          | the requested |
+    |             |           |            |          | target, as    |
+    |             |           |            |          | Section 4.3.3 |
+    |             |           |            |          | of [ID-JAG]   |
+    |             |           |            |          | does for ID-  |
+    |             |           |            |          | JAG issuance  |
+    +-------------+-----------+------------+----------+---------------+
 
                     Table 4: Subject Token Rules by Type
 
@@ -1317,6 +1328,11 @@ Table of Contents
 
 7.3.  Binding
 
+   When the grant profile or local policy requires a bound assertion,
+   the AS MUST reject the assertion as an input-validation failure if
+   its top-level cnf is absent or lacks the required confirmation
+   method.
+
    When an assertion carries a top-level cnf, the AS MUST verify the
    request's proof of possession against that cnf as the issuer set it,
    using a confirmation method identified by cnf that applies to the
@@ -1326,9 +1342,9 @@ Table of Contents
    Failures (Section 10, Paragraph 6) gives the error for a missing or
    mismatched proof.
 
-   When the grant type uses the same DPoP proof for the assertion and
-   the output access token, validating that proof also requests binding
-   to its key.
+   In a jwt-dpop grant request, a DPoP proof that the AS validates
+   against the assertion's cnf.jkt also requests an access token bound
+   to that key (Presenter Binding (Section 5.5)).
 
    When a JWT assertion grant request asks for binding as described in
    Presenter Binding (Section 5.5) and the assertion has no top-level
@@ -1354,9 +1370,13 @@ Table of Contents
    invalid_grant a request that would be a further delegated use of its
    (iss, jti) pair.  When the grant profile scopes jti to a validated
    issuer registration, that registration and the jti identify the
-   assertion in place of the (iss, jti) pair.  Any stricter single-use
-   rule in the grant profile also applies; a validated proof of
-   possession does not by itself permit repeated redemption.
+   assertion in place of the (iss, jti) pair.  At most one of several
+   concurrent requests obtains a delegated token for the same single-use
+   assertion.
+
+   Any stricter single-use rule in the grant profile also applies.  A
+   validated proof of possession does not by itself permit repeated
+   redemption.
 
 8.  Authorization Code and Refresh Token Grants
 
@@ -1435,20 +1455,24 @@ Table of Contents
        conformance is required (Section 3), apply Actor Object
        (Section 4.1) to every visible actor object; otherwise, local
        rules govern a nonconforming act, and the RS infers no semantics
-       for absent claims.
+       for absent claims.  If the operation requires delegated access
+       and the outermost actor lacks the pair from step 1, reject the
+       token unless trusted local rules identify a current actor
+       distinct from the subject.
 
    3.  Reject the token if an outermost actor with the (act.iss,
        act.sub) pair from step 1 identifies the subject (Actor Identity
        (Section 4.2)).
 
-   4.  For an outermost actor with that pair, establish both that the
-       subject has authority for the operation and that the current
-       actor may exercise it for this subject.  The RS can base the
-       actor check on a delegation authorizing that actor for that
-       subject, or on the token's scope when it trusts the issuer to
-       grant that scope for the subject and actor together.  When local
-       policy expects client_id or azp to identify the actor, the actor
-       check includes Identifier Reconciliation (Section 4.3).
+   4.  If the outermost actor has that pair or the operation requires
+       delegated access, establish both that the subject has authority
+       for the operation and that the current actor may exercise it for
+       this subject.  The RS can base the actor check on a delegation
+       authorizing that actor for that subject, or on the token's scope
+       when it trusts the issuer to grant that scope for the subject and
+       actor together.  When local policy expects client_id or azp to
+       identify the actor, the actor check includes Identifier
+       Reconciliation (Section 4.3).
 
    A DPoP proof alone does not establish a sender constraint for a token
    without a top-level cnf.  When the request uses the DPoP
@@ -1620,7 +1644,10 @@ Table of Contents
    under Section 9.11.1.2.2 of [ID-JAG].  When [RFC9449] requires a
    nonce, return use_dpop_nonce with the DPoP-Nonce header, subject to
    explicit grant-profile errors.  Where no explicit grant-profile error
-   applies, a missing required DPoP proof gives invalid_dpop_proof.  A
+   applies, a missing required DPoP proof gives invalid_dpop_proof.  On
+   the authorization code and refresh_token grants, a valid DPoP proof
+   whose key does not match the key to which the authorization code or
+   refresh token is DPoP-bound gives invalid_dpop_proof.  Otherwise, a
    valid proof for the wrong input key is an input-validation failure.
    If a required mechanism is unspecified and none is used, return
    invalid_request; otherwise a proof failure without a specified error
@@ -1715,12 +1742,20 @@ Table of Contents
    (act.iss, act.sub) pair, the order of retained actors, and the
    association of top-level cnf with the presenter.  Extensions MUST NOT
    treat act.iss, nested act or cnf as independent evidence of earlier
-   hops.  A credential or grant extension MUST define recognition,
-   issuer trust, actor derivation, authority, binding, replay and
-   propagation wherever applicable.  An extension that defines a
-   subject_token type MUST also give its row of Subject Tokens
-   (Section 6.1), including whether an allowed rebind requires proof of
-   the input's binding or supersedes it.
+   hops.
+
+   An extension that defines a source of a new actor MUST specify the
+   requests to which it applies, how the AS authenticates the actor,
+   derives (act.iss, act.sub), and verifies proof from the new
+   presenter.
+
+   A credential or grant extension MUST define recognition, issuer
+   trust, actor derivation, authority, binding, replay and propagation
+   wherever applicable.  An extension that defines a subject_token type
+   MUST also give its row of Subject Tokens (Section 6.1), including
+   whether an allowed rebind requires proof of the input's binding or
+   supersedes it.  A supported JWT assertion grant can already serve as
+   an actor credential (Section 6.2.3).
 
    An extension that defines an input type, such as a subject_token
    type, an actor_token type, or a grant type, MUST specify how an
@@ -1734,11 +1769,11 @@ Table of Contents
    policy defines them.  An extension that defines a top-level claim
    MUST specify whether an issuer carries it unchanged, recomputes it,
    or omits it when issuing from an input that carries it, and how
-   recipients process a token or introspection response without it.
-   Extensions carrying evidence aligned with actors MUST define its
-   treatment under omission and introspection filtering.  A supported
-   JWT assertion grant can already serve as an actor credential
-   (Section 6.2.3).
+   recipients process a token or introspection response without it.  An
+   extension that associates evidence with actors MUST specify how the
+   evidence aligns with the visible chain, how recipients interpret
+   partial coverage, and how omission and introspection filtering affect
+   that alignment.
 
 13.  Security Considerations
 
@@ -1795,6 +1830,17 @@ Table of Contents
    token when binding is not required and the request carries no proof
    of the recorded outermost actor's key (Binding by Proposed Key
    (Table 3), Refresh Token Grant (Section 8.2)).
+
+   A valid proof shows that the presenter can use the bound key, not
+   that only the outermost actor can.  When several actors can use one
+   private key, or can obtain proofs from a signer that does not
+   restrict them to the actor that a token names, any of them holding
+   the token can satisfy its sender constraint.  This profile does not
+   establish exclusive use of a key.  Deployment policy determines
+   whether to require it, for example by giving each actor its own key,
+   as in Workers That Share a Client Registration (Appendix B.1), or by
+   using a signer that restricts key use to the actor that the token
+   names.
 
 13.5.  Delegation Revocation
 
@@ -2397,7 +2443,8 @@ Document History
       is requested and established.
 
    *  Gave each subject token type its continuation, rebind, and scope-
-      ceiling rules.
+      ceiling rules, with the grant's authorized scope as a refresh
+      token's default ceiling.
 
    *  Removed the may_act path: in Token Exchange, only an actor_token
       or a companion-defined source establishes a new actor, and may_act
