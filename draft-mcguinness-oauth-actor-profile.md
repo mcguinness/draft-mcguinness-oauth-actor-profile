@@ -350,7 +350,7 @@ A pair derived from a `client_id` MUST identify one actor across all tenants the
 *  the AS's client identifiers are unique only within a tenant, in which case the namespace is that tenant's; or
 *  a pair using the AS's issuer identifier could equal the (`iss`, `sub`) of a different entity in a token that the AS issues.
 
-When a request requires the client as actor, the AS MUST reject it with `actor_unauthorized` if the AS lacks a client-namespace identifier that the rules above require, or if the client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}).  A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
+When a request requires the client as actor and any actor credential that it presents is valid ([Actor Tokens](#actor-tokens)), the AS MUST reject it with `actor_unauthorized` if the AS lacks a client-namespace identifier that the rules above require, or if the client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}).  A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
 
 The AS MUST reject the request as an input-validation failure if the new actor's pair equals the subject input's (`iss`, `sub`) in a namespace where that pair is unique, or if [Identifier Reconciliation](#identifier-reconciliation) otherwise establishes that the actor identifies the input's subject.
 
