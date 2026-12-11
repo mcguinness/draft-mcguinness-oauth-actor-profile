@@ -692,7 +692,7 @@ When this document specifies an OAuth error code for a failed check, the AS MUST
 
 `actor_unauthorized` is an extension error permitted by {{Section 2.2.2 of RFC8693}}.
 
-Invalid inputs, failed required identity matches (except `may_act`), and chains that cannot be carried forward are input-validation failures.  On refresh, the refresh rules below apply.  In Token Exchange, assertion errors of `invalid_grant` become `invalid_request`.  For an ID-JAG subject input, refusing a permitted resource gives `invalid_target`; other conditions mapped to `invalid_grant` or `access_denied` by {{Section 4.4.3 of ID-JAG}} give `invalid_request`.  In assertion grant requests that section's `access_denied` stands.
+Invalid inputs, failed required identity matches (except `may_act`), and chains that cannot be carried forward are input-validation failures.  On refresh, the refresh rules below apply.  In Token Exchange, assertion errors of `invalid_grant` become `invalid_request`.  For an ID-JAG subject input, refusing a permitted resource gives `invalid_target`; other conditions mapped to `invalid_grant` or `access_denied` by {{Section 4.4.3 of ID-JAG}} give `invalid_request`.  In JWT assertion grant requests, that section's `access_denied` stands.
 
 On refresh, denied delegation, an unmet delegation requirement, an authority limit that alone excludes all requested scope, or a recorded chain that fails a complete-chain requirement gives `invalid_grant` when no refresh can succeed for that reason.  Otherwise, the error is `invalid_scope` or `invalid_target`, according to the requested scope or resource.  A refresh token is unusable if an issuer-trust or depth recheck fails, its recorded chain cannot be reproduced, or no refresh can succeed under these rules.
 {: #refresh-denials}
@@ -712,7 +712,7 @@ Unless client authentication has failed, a temporary failure that prevents a dec
 `authorization_grant_profiles_supported`:
 : OPTIONAL.  The AS metadata ({{RFC8414}}) array that {{ID-JAG}} defines.  An AS that processes JWT assertion grants carrying `act` under this profile SHOULD include `urn:ietf:params:oauth:grant-profile:actor-profile`.  The value advertises the processing of [JWT Assertion Grants](#jwt-assertion-grants) on the paths where the AS applies this profile, not the grant types that the AS accepts.
 
-  An AS advertising this grant profile MUST list the grant types it accepts for assertion grant requests in `grant_types_supported`.
+  An AS advertising this value MUST list the grant types it accepts for JWT assertion grant requests in `grant_types_supported`.
 
 Metadata does not guarantee that a particular request, or every combination of advertised capabilities, is accepted.
 
