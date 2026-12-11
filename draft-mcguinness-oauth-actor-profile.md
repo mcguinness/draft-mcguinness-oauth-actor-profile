@@ -743,11 +743,15 @@ The following is an example of Protected Resource Metadata for a resource that r
 
 # Extension Points {#companion-profile-extensibility}
 
-An extension MUST preserve the subject, the meaning of every (`act.iss`, `act.sub`) pair, the order of retained actors, and the association of top-level `cnf` with the presenter.  Extensions MUST NOT treat `act.iss`, nested `act` or `cnf` as independent evidence of earlier hops.  A credential or grant extension MUST define recognition, issuer trust, actor derivation, authority, binding, replay and propagation wherever applicable.  An extension that defines a `subject_token` type MUST also give its row of [Subject Tokens](#subject-token-rules), including whether an allowed rebind requires proof of the input's binding or supersedes it.
+An extension MUST preserve the subject, the meaning of every (`act.iss`, `act.sub`) pair, the order of retained actors, and the association of top-level `cnf` with the presenter.  Extensions MUST NOT treat `act.iss`, nested `act` or `cnf` as independent evidence of earlier hops.
+
+An extension that defines a source of a new actor MUST specify how the AS authenticates the actor, derives (`act.iss`, `act.sub`), and verifies that the requester is the new presenter.
+
+A credential or grant extension MUST define recognition, issuer trust, actor derivation, authority, binding, replay and propagation wherever applicable.  An extension that defines a `subject_token` type MUST also give its row of [Subject Tokens](#subject-token-rules), including whether an allowed rebind requires proof of the input's binding or supersedes it.  A supported JWT assertion grant can already serve as an [actor credential](#jwt-assertion-grant-as-actor-token).
 
 An extension that defines an input type, such as a `subject_token` type, an `actor_token` type, or a grant type, MUST specify how an issuer recognizes it unambiguously ({{Section 3.12 of RFC8725}}), including when other types share its token type URI.  An extension that defines a bound input type MUST specify whether a proof of the input's binding also asks for a bound output.
 
-Implementations MUST ignore unrecognized claims, metadata parameters and introspection members unless an applicable specification or policy defines them.  An extension that defines a top-level claim MUST specify whether an issuer carries it unchanged, recomputes it, or omits it when issuing from an input that carries it, and how recipients process a token or introspection response without it.  Extensions carrying evidence aligned with actors MUST define its treatment under omission and introspection filtering.  A supported JWT assertion grant can already serve as an [actor credential](#jwt-assertion-grant-as-actor-token).
+Implementations MUST ignore unrecognized claims, metadata parameters and introspection members unless an applicable specification or policy defines them.  An extension that defines a top-level claim MUST specify whether an issuer carries it unchanged, recomputes it, or omits it when issuing from an input that carries it, and how recipients process a token or introspection response without it.  An extension that associates evidence with actors MUST specify how the evidence aligns with the visible chain, how recipients interpret partial coverage, and how omission and introspection filtering affect that alignment.
 
 # Security Considerations
 
