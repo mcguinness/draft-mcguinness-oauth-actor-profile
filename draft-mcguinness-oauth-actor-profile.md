@@ -183,6 +183,8 @@ This document covers the following credentials; companion profiles can add other
 | Issued token | JWT assertion grant, JWT access token |
 {: title="Credentials Covered by This Document"}
 
+[[ Note to the working group: Should the issued-token row explicitly include opaque access tokens whose documented introspection path provides equivalent actor information?  Protected Resource Metadata already allows such a token to satisfy this profile.  The question concerns outputs only. ]]
+
 # Actor Representation {#actor-profile}
 
 ## Actor Object {#actor-object-structure}
@@ -249,6 +251,8 @@ String similarity and shared naming patterns satisfy neither condition.  If neit
 ## Delegation Chains {#delegation-chains}
 
 Delegation chains MUST use nested `act` objects ({{Section 4.1 of RFC8693}}).  Each object is one hop, and depth is the hop count.  A token carries one linear chain; concurrent delegations use separate tokens.  In a complete chain, the innermost actor is the first actor that the subject authorized.  The inbound chain is an inbound token's entire `act` structure.
+
+[[ Note to the working group: Can a chain be complete when enterprise policy authorized its first actor to act for the subject and the subject did not grant that authority directly?  The Delegation Check accepts a policy rule as a delegation basis.  If that basis suffices here, should the definition say "the first actor authorized to act for the subject"? ]]
 
 Visible hops are those that a recipient receives after any omission ([Omitting Prior Actors](#omit-prior-actors)) or introspection filtering.  A known omission means that at least one prior actor is known to be absent from the delivered chain.  A party knows this when it omits or filters an actor itself, or learns of an omission from trusted information, including a recognized omission marking or `chain_complete: false`.  A known omission takes precedence over a general guarantee of completeness.  Only the following establish a chain as complete:
 
@@ -447,6 +451,8 @@ For a JWT access token in either input role, the AS applies {{Section 4 of RFC90
 [[ Note to the working group: When an AS accepts a JWT access token issued by another AS as a `subject_token` or `actor_token`, should the client use `urn:ietf:params:oauth:token-type:access_token` or `urn:ietf:params:oauth:token-type:jwt` for the corresponding type parameter?  This draft uses `access_token` in both roles.  {{Section 3 of RFC8693}} describes syntax-based identifiers for tokens issued by other parties. ]]
 
 If a request requires DPoP proofs for two different keys, the AS MUST reject it with `invalid_request` unless a companion profile that it implements defines how to convey and validate both.
+
+[[ Note to the working group: Do deployments exchange a refresh token bound to a client's DPoP key together with a JWT assertion grant bound to a workload's different DPoP key as the `actor_token`?  If so, should the base profile support presenting both proofs, or should it continue to leave that mechanism to a companion profile? ]]
 
 ## Subject Tokens {#subject-token-rules}
 
