@@ -730,7 +730,7 @@ The following is an example of Protected Resource Metadata for a resource that r
 
 # Extension Points {#companion-profile-extensibility}
 
-An extension MUST preserve the subject, the meaning of the outermost (`act.iss`, `act.sub`), the order of retained actors, and the association of top-level `cnf` with the presenter.  Extensions MUST NOT treat `act.iss`, nested `act` or `cnf` as independent evidence of earlier hops.  A credential or grant extension MUST define recognition, issuer trust, actor derivation, authority, binding, replay and propagation wherever applicable.
+An extension MUST preserve the subject, the meaning of every (`act.iss`, `act.sub`) pair, the order of retained actors, and the association of top-level `cnf` with the presenter.  Extensions MUST NOT treat `act.iss`, nested `act` or `cnf` as independent evidence of earlier hops.  A credential or grant extension MUST define recognition, issuer trust, actor derivation, authority, binding, replay and propagation wherever applicable.
 
 Implementations MUST ignore unrecognized claims, metadata parameters and introspection members unless an applicable specification or policy defines them.  Extensions carrying evidence aligned with actors MUST define its treatment under omission and introspection filtering.  A supported JWT assertion grant can already serve as an [actor credential](#jwt-assertion-grant-as-actor-token).
 
