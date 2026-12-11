@@ -159,7 +159,7 @@ Rebind:
 : A Token Exchange that establishes a new actor as the issued token's presenter ([Presenter Transitions](#token-exchange-presenter-model)).  The new actor can have the same (`act.iss`, `act.sub`) as the inbound outermost actor.
 
 Delegated-Access Requirement:
-: A resource policy that permits a request on a path or for an operation only when the RS establishes that a distinct actor is authorized to act for the subject.
+: A resource policy under which a path or operation requires delegated access: the RS permits the request only when it establishes that a distinct actor is authorized to act for the subject.
 
 Grant Profile:
 : A specification that defines how a JWT assertion grant is issued and redeemed, such as ID-JAG {{ID-JAG}}.
