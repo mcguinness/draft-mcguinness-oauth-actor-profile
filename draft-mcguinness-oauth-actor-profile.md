@@ -1109,21 +1109,17 @@ The author thanks the OAuth Working Group for the specifications on which this p
 -03
 
 * Narrowed the base to actor representation, chain propagation, presenter binding, and resource server validation, and left multi-target Token Exchange requests to the underlying specifications.
-* Removed the Transaction Token and TTS rules, workload credentials, `sub_profile`, and `entity_profiles_supported`.
+* Removed the Transaction Token and Transaction Token Service rules, workload credentials, `sub_profile`, and `entity_profiles_supported`.
 * Rewrote the processing as one issuance procedure for every grant, with each grant section defining only its inputs, and removed the deployment and capability-signaling guidance.
 * Applied the profile only where it is required or elected, and only to inputs that have a validation profile.
 * Rejected an actor that identifies the subject, and made client-based actor identifiers stable, unique across tenants, and valid as `act.sub`.
 * Bound tokens only to a key established as the actor's, including on refresh from retained grant state, and required binding when it is requested and established.
-* Gave each subject token type its continuation, rebind, and scope-ceiling rules, with the grant's authorized scope as a refresh token's default ceiling.
-* Removed the `may_act` path: in Token Exchange, only an `actor_token` or a companion-defined source establishes a new actor, and `may_act` can only authorize it.
-* Accepted a JWT assertion grant as an `actor_token` when its `sub` identifies the party that presents it, and counted an assertion's delegated uses across input roles.
+* Gave each subject token type its continuation, rebind, and scope-ceiling rules, with the grant's authorized scope as a refresh token's default ceiling, and limited a delegated token's authority to what the outermost actor may exercise for the subject.
+* Removed the `may_act` path, so that in Token Exchange only an `actor_token` or a companion-defined source establishes a new actor and `may_act` can only authorize it, and accepted a JWT assertion grant as an `actor_token` when its `sub` identifies the party that presents it.
 * Limited rebind of a sender-constrained JWT access token without proof of its binding to the resource servers in its `aud` and the clients authorized to exchange tokens for them.
-* Limited a delegated token's authority to what the outermost actor may exercise for the subject.
-* Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, and separated issuer authority from local actor policy.
-* Rejected self-issued delegated assertion grants.
-* Limited the profile's `jti` requirement for incoming assertions and its replay restriction to delegated uses.
+* Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, rejected self-issued delegated assertion grants, separated issuer authority from local actor policy, and limited the profile's `jti` requirement for incoming assertions and its replay restriction to delegated uses, counted across input roles.
 * Permitted prior-actor omission only under an omission extension, required positive evidence of chain completeness, treated a recorded refresh chain as grant state, and left total-depth enforcement and the coverage of prior-hop revocation checks to deployment or profile policy.
-* Required the resource server to authorize the subject and outermost actor for delegated access, left ordinary scope and subject denials to the resource's existing rules, left the content of an inactive introspection response to {{RFC7662}}, and let it conceal an actor denial as a subject denial.
+* Required the resource server to authorize the subject and outermost actor for delegated access, left ordinary scope and subject denials to the resource's existing rules, left the content of an inactive introspection response to {{RFC7662}}, and let the resource server conceal an actor denial as a subject denial.
 * Gave more rejections an error code, kept error precedence only where it changes the client's remedy, and specified how client-authentication failures and temporary failures affect error selection.
 * Replaced the `actor_profile_required` boolean with `actor_profiles_required`, an array of required profile identifiers, replaced `actor_profile_token_exchange` with `actor_profiles_supported`, which lists the profiles an AS can satisfy, registered `urn:ietf:params:oauth:actor-profile:base` for this profile, and let an opaque access token with equivalent introspection satisfy it.
 * Widened the companion extension points into shared requirements, and allowed copying an unrecognized claim into an issued token only under a defined propagation rule.
