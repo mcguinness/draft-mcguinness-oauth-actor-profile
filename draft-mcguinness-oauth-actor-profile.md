@@ -601,7 +601,7 @@ When a JWT assertion grant request asks for binding as described in [Presenter B
 
 ## Replay {#grant-replay}
 
-A delegated use of an assertion is a request that uses it to obtain a delegated token, whether the request presents it as the authorization grant, as a `subject_token`, or as an `actor_token`.  In a non-delegated Token Exchange ([Presenter Transitions](#token-exchange-presenter-model)), the grant profile and local policy govern reuse of the assertion.
+A delegated use of an assertion is a request for which the AS issues a delegated token, whether the request presents the assertion as the authorization grant, as a `subject_token`, or as an `actor_token`.  In a non-delegated Token Exchange ([Presenter Transitions](#token-exchange-presenter-model)), the grant profile and local policy govern reuse of the assertion.
 
 An assertion is single-use unless the AS validates the request's proof against the assertion's top-level `cnf`.  Proof used only for client authentication or output binding does not count.
 
