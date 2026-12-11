@@ -413,8 +413,7 @@ Table of Contents
 
 4.3.  Identifier Reconciliation
 
-   Throughout this profile, comparisons of entity identity use validated
-   tenant context, when present.  Two identifiers identify the same
+   Using any validated tenant context, two identifiers identify the same
    entity in either of these cases:
 
    *  they are equal, and trusted context establishes that the same
@@ -677,7 +676,8 @@ Table of Contents
    with actor_unauthorized if the AS lacks a client-namespace identifier
    that the rules above require, or if the client's client_id is not a
    valid StringOrURI (Section 2 of [RFC7519]).  A pair derived from a
-   client's client_id identifies that client.
+   client's client_id identifies that client under Identifier
+   Reconciliation (Section 4.3).
 
    The AS MUST reject the request as an input-validation failure if the
    new actor's pair equals the subject input's (iss, sub) in a namespace
@@ -807,9 +807,9 @@ Table of Contents
    *  a confirmation key or certificate in the actor's validated
       credential;
 
-   *  authentication of a client that is that actor, for a key or
-      certificate that the client proves possession of in the same
-      request;
+   *  authentication of a client that is that actor under Identifier
+      Reconciliation (Section 4.3), for a key or certificate that the
+      client proves possession of in the same request;
 
    *  on the authorization code grant, trusted authorization state that
       identifies the client as the actor, together with a code bound to
@@ -1031,7 +1031,8 @@ Table of Contents
    MUST reject the request with invalid_client (Section 5.2 of
    [RFC6749]).  After client authentication succeeds, the AS MUST reject
    the request with invalid_request if the ID Token carries act or if no
-   value of its aud identifies the authenticated client.
+   value of its aud identifies the authenticated client under Identifier
+   Reconciliation (Section 4.3).
 
 6.1.4.  Refresh Token
 
@@ -1084,7 +1085,8 @@ Table of Contents
 
    *  the subject_token carries a chain, local policy requires the new
       actor to identify the same entity as the inbound outermost actor,
-      and the AS cannot establish that match; or
+      and Identifier Reconciliation (Section 4.3) does not establish it;
+      or
 
    *  the credential's issuer scopes sub by tenant, and no validated
       tenant context identifies the issuer's tenant namespace in which
@@ -1135,7 +1137,8 @@ Table of Contents
       actor credentials; or
 
    *  it has no top-level cnf, and its sub does not identify the
-      authenticated client.
+      authenticated client under Identifier Reconciliation
+      (Section 4.3).
 
 6.2.3.  JWT Assertion Grant as Actor Credential
 
@@ -1155,9 +1158,10 @@ Table of Contents
       issuer; or
 
    *  it has no top-level cnf, and the AS establishes neither that its
-      sub identifies the authenticated client nor, by a method that its
-      grant profile defines, that the requester is the party that its
-      sub identifies.
+      sub identifies the authenticated client under Identifier
+      Reconciliation (Section 4.3) nor, by a method that its grant
+      profile defines, that the requester is the party that its sub
+      identifies.
 
    A client that the grant names as its redeemer is not thereby the
    party that sub identifies.  An ID-JAG's sub identifies the end user,
@@ -1174,8 +1178,9 @@ Table of Contents
    actor established by other means.  The AS MUST NOT copy may_act into
    any issued token.  The claim is usable only when local policy trusts
    the subject_token's issuer to assert may_act for the subject and the
-   claim's canonical identifier matches the actor, using the
-   subject_token's validated tenant context, if any.
+   claim's canonical identifier matches the actor under Identifier
+   Reconciliation (Section 4.3), using the subject_token's validated
+   tenant context, if any.
 
    The claim's canonical identifier is (may_act.iss, may_act.sub), or
    (subject_token.iss, may_act.sub) when only the subject_token carries
@@ -1214,10 +1219,11 @@ Table of Contents
 
    *  Bearer continuation: the subject_token has no top-level binding,
       and the authenticated requester matches the outermost (act.iss,
-      act.sub).  The output is unbound.  If binding is required, or the
-      output's token_type is N_A and its specification does not
-      explicitly permit an unbound output, the AS MUST reject the
-      request with invalid_request.
+      act.sub) under Identifier Reconciliation (Section 4.3).  The
+      output is unbound.  If binding is required, or the output's
+      token_type is N_A and its specification does not explicitly permit
+      an unbound output, the AS MUST reject the request with
+      invalid_request.
 
    *  Rebind: a source of a new actor (Identifying the Actor
       (Section 5.2)) establishes the new presenter.  If the
@@ -1292,8 +1298,8 @@ Table of Contents
    assertion carries no top-level cnf, the AS MUST reject that request
    as an input-validation failure unless one of the following holds:
 
-   *  the authenticated client matches the outermost (act.iss, act.sub);
-      or
+   *  the authenticated client matches the outermost (act.iss, act.sub)
+      under Identifier Reconciliation (Section 4.3); or
 
    *  the assertion names that client as an authorized redeemer under
       its grant profile, as an ID-JAG's client_id claim does
@@ -1327,10 +1333,11 @@ Table of Contents
    When an assertion carries a top-level cnf, the AS MUST verify the
    request's proof of possession against that cnf as the issuer set it,
    using a confirmation method identified by cnf that applies to the
-   request.  The AS MUST NOT substitute a locally registered key or
-   certificate for that cnf.  If no such method applies, the AS MUST
-   reject the assertion as an input-validation failure.  Proof Failures
-   (Section 10.2) gives the error for a missing or mismatched proof.
+   grant type in use.  The AS MUST NOT substitute a locally registered
+   key or certificate for that cnf.  If no such method applies, the AS
+   MUST reject the assertion as an input-validation failure.  Proof
+   Failures (Section 10.2) gives the error for a missing or mismatched
+   proof.
 
    In a jwt-dpop grant request, a DPoP proof that the AS validates
    against the assertion's cnf.jkt also asks for an access token bound
@@ -1388,20 +1395,25 @@ Table of Contents
 8.2.  Refresh Token Grant
 
    On the refresh_token grant (Section 6 of [RFC6749]), the AS MUST
-   carry the recorded chain and omission marking (Section 5.6) into the
-   refreshed token unchanged, or reject the request.  It MUST NOT omit
-   actors.  Expiry of a token that carried the chain does not affect
-   validation of the recorded chain (Section 5.1) or refresh.  The check
-   that a carried outermost actor does not identify the issued token's
-   subject (Constructing the Issued Chain (Section 5.4)) still applies,
-   as does the Delegation Check (Section 5.3), with the refresh denial
-   (Section 10, Paragraph 6) codes.
+   carry the recorded chain and omission marking into the refreshed
+   token unchanged, or reject the request.  It MUST NOT omit actors.
+   Expiry of a token that carried the chain does not affect the request.
+   The check that a carried outermost actor does not identify the issued
+   token's subject (Constructing the Issued Chain (Section 5.4)) still
+   applies, as does the Delegation Check (Section 5.3), with the refresh
+   denial (Section 10, Paragraph 6) codes.
 
    On this grant, a DPoP proof asks for a DPoP-bound access token
    (Section 5 of [RFC9449]), including a proof that also proves the
    refresh token's binding.  The requirement to establish the actor's
    key (Presenter Binding (Section 5.5)) concerns the delegated token's
    cnf, not a refresh token's binding to the client that holds it.
+
+   Validating an Inbound Chain (Section 5.1) specifies the issuer-trust
+   and visible-depth rechecks of the recorded chain.  Token Contents
+   (Section 5.6) specifies what the AS records with the grant, and Token
+   Endpoint Errors by Operation (Table 5) gives the errors for an
+   unusable refresh token.
 
 9.  Resource Server Processing
 
@@ -1415,11 +1427,6 @@ Table of Contents
    delegated also triggers this procedure.  Otherwise, the RS can serve
    the request as non-delegated, even at a resource whose
    actor_profiles_required lists a profile.
-
-   The checks on the outermost (act.iss, act.sub) pair apply when both
-   members are valid StringOrURI values.  Where conformance (Section 3)
-   is optional, local rules govern a nonconforming act and the RS infers
-   no semantics for absent claims.
 
    When evaluating a delegated request, the RS MUST perform these
    checks:
@@ -1436,25 +1443,29 @@ Table of Contents
        With either method, verify the token's sender constraint when
        present.  Validate cnf.jkt under Section 7 of [RFC9449] and
        cnf.x5t#S256 under Section 3 of [RFC8705].  Verify issuer trust
-       for the claims, including the outermost actor pair.
+       for the claims, including the outermost (act.iss, act.sub) pair
+       when both members are valid StringOrURI values.
 
    2.  Reject a token without act or with more visible hops than the
        RS's depth limit, and apply any complete-chain requirement of
        Delegation Chains (Section 4.4) that the RS's policy sets.  Where
-       conformance is required, apply Actor Object (Section 4.1) to
-       every visible actor object.
+       conformance is required (Section 3), apply Actor Object
+       (Section 4.1) to every visible actor object; otherwise, local
+       rules govern a nonconforming act, and the RS infers no semantics
+       for absent claims.
 
-   3.  Reject the token if the outermost actor pair identifies the
-       subject (Actor Identity (Section 4.2)).
+   3.  Reject the token if an outermost actor with the (act.iss,
+       act.sub) pair from step 1 identifies the subject (Actor Identity
+       (Section 4.2)).
 
-   4.  For the outermost actor pair, establish both that the subject has
-       authority for the operation and that the current actor may
-       exercise it for this subject.  The RS can base the actor check on
-       a delegation authorizing that actor for that subject, or on the
-       token's scope when it trusts the issuer to grant that scope for
-       the subject and actor together.  When local policy expects
-       client_id or azp to identify the actor, verify that it identifies
-       the same entity.
+   4.  For an outermost actor with that pair, establish both that the
+       subject has authority for the operation and that the current
+       actor may exercise it for this subject.  The RS can base the
+       actor check on a delegation authorizing that actor for that
+       subject, or on the token's scope when it trusts the issuer to
+       grant that scope for the subject and actor together.  When local
+       policy expects client_id or azp to identify the actor, the actor
+       check includes Identifier Reconciliation (Section 4.3).
 
    A DPoP proof alone does not establish a sender constraint for a token
    without a top-level cnf.  When the request uses the DPoP
@@ -1473,14 +1484,17 @@ Table of Contents
       delegated request.
 
    *  If the token meets the operation's scope requirements, if any, and
-      the subject has authority, but step 4 concludes without
-      establishing the actor's authority, the RS MUST return HTTP 403
-      with actor_unauthorized in the error attribute of the WWW-
-      Authenticate challenge for the request's authentication scheme
-      (Section 3 of [RFC6750] for Bearer, Section 7.1 of [RFC9449] for
-      DPoP).  When local policy requires concealing this actor denial,
-      the RS MUST use the same status, challenge, and body as for a
-      subject denial on the same operation.
+      the subject has the operation's authority, a step 4 actor check
+      that concludes without establishing that the actor may exercise
+      that authority is an actor denial.  For an actor denial, the RS
+      MUST respond with HTTP 403 and actor_unauthorized in the error
+      attribute of the WWW-Authenticate challenge for the request's
+      authentication scheme (Section 3 of [RFC6750] for Bearer,
+      Section 7.1 of [RFC9449] for DPoP).  When local policy requires
+      concealing which authorization check failed, the RS MUST instead
+      respond to an actor denial as it does when the subject lacks
+      authority for the same operation, so that the status code,
+      challenge, and body do not distinguish the two denials.
 
    *  A temporary failure that prevents a check from reaching a decision
       is a server error (HTTP 5xx), so that the client can retry.
@@ -1641,8 +1655,9 @@ Table of Contents
    | required          | except as in   | use_dpop_nonce with a DPoP-  |
    |                   | the preceding  | Nonce header for a required  |
    |                   | row; invalid   | nonce (Section 5 of          |
-   |                   | proof; or      | [JWT-DPOP-GRANT], Proof      |
-   |                   | required nonce | Failures (Section 10.2))     |
+   |                   | proof; or      | [JWT-DPOP-GRANT] for jwt-    |
+   |                   | required nonce | dpop, Proof Failures         |
+   |                   |                | (Section 10.2))              |
    +-------------------+----------------+------------------------------+
 
                 Table 5: Token Endpoint Errors by Operation
@@ -1653,7 +1668,7 @@ Table of Contents
    On the refresh_token grant, refresh denials cover denied delegation,
    an unmet delegation requirement, an authority limit that alone
    excludes all requested scope, or a recorded chain that fails a
-   completeness requirement.  A refresh token is unusable if an
+   complete-chain requirement.  A refresh token is unusable if an
    issuer-trust or depth recheck (Section 5.1) fails, the AS cannot
    carry its recorded chain, or the refresh denial row gives
    invalid_grant.
@@ -1665,7 +1680,10 @@ Table of Contents
    instead.  For an ID-JAG subject_token, if the AS declines a requested
    resource that the ID-JAG permits, it returns invalid_target.  For
    other conditions that Section 4.4.3 of [ID-JAG] maps to invalid_grant
-   or access_denied, it returns invalid_request.
+   or access_denied, it returns invalid_request.  When the client
+   presents an ID-JAG as the authorization grant, an end-user or client
+   denial for which that section specifies access_denied retains that
+   code.
 
    Invalid or policy-unacceptable inputs, missing required claims,
    invalid actor objects, and failed required identifier reconciliation
@@ -2474,6 +2492,8 @@ B.1.  Workers That Share a Client Registration
    (Section 6.2)).
 
 Appendix C.  Open Questions for the Working Group
+
+   [[ To be removed from the final specification ]]
 
    1.  Should the issued-token row (Section 3) list opaque access tokens
        that satisfy the profile through documented introspection, as
