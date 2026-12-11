@@ -595,7 +595,7 @@ When the grant profile or local policy requires a bound assertion, the AS MUST r
 
 When an assertion carries a top-level `cnf`, the AS MUST verify the request's proof of possession against that `cnf` as the issuer set it, using a confirmation method identified by `cnf` that applies to the grant type in use.  The AS MUST NOT substitute a locally registered key or certificate for that `cnf`.  If no such method applies, the AS MUST reject the assertion as an input-validation failure.  The [proof-error rules](#proof-errors) give the error for a missing or mismatched proof.
 
-In a `jwt-dpop` grant request, a DPoP proof that the AS validates against the assertion's `cnf.jkt` also requests an access token bound to that key ([Presenter Binding](#delegated-pop-validation)).
+In a `jwt-dpop` grant request, a DPoP proof that the AS validates against the assertion's `cnf.jkt` also asks for binding to that key ([Presenter Binding](#delegated-pop-validation)).
 
 When a JWT assertion grant request asks for binding as described in [Presenter Binding](#delegated-pop-validation) and the assertion has no top-level `cnf`, binding is required.  The AS then rejects the request with `invalid_request` unless it has independent evidence that the proposed key is the actor's.
 
