@@ -486,7 +486,7 @@ A refresh token uses `subject_token_type=urn:ietf:params:oauth:token-type:refres
 
 The AS MUST validate the refresh token and obtain its subject, authorized scope, and any chain recorded for its grant from trusted grant state, including state that it integrity-protected for itself within the token.  The recorded chain is the inbound chain for [issuance](#issuance).
 
-The AS MUST reject the request with `invalid_request` unless the requester may use the refresh token under its client binding, sender constraint, rotation, and cross-client presentation policy.
+The AS MUST reject the request with `invalid_request` unless the AS's rules for the refresh token's client binding, sender constraint, rotation, and cross-client presentation permit the requester to use it.
 
 ## Actor Tokens {#actor-tokens}
 
