@@ -294,7 +294,7 @@ The AS MUST perform the following steps:
 
 1.  Validate the inputs under the applicable grant and input-type rules ([Token Exchange](#token-exchange-processing), [JWT Assertion Grants](#jwt-assertion-grants), [Authorization Code and Refresh Token Grants](#delegated-token-issuance)) and any inbound chain ([Validating an Inbound Chain](#validate-inbound-chain)).
 2.  Determine whether the request establishes a new actor, carries a chain forward, or does neither ([Identifying the Actor](#identifying-actor)).
-3.  Check that the actor may act for the subject, and limit the token's authority accordingly ([Delegation Check](#delegation-check)).
+3.  Apply the [Delegation Check](#delegation-check), including its limit on the token's authority.
 4.  Construct the issued `act` claim ([Constructing the Issued Chain](#determine-output-chain)).
 5.  Bind the token to the outermost actor's key where binding applies ([Presenter Binding](#delegated-pop-validation)).
 6.  Issue the token ([Token Contents](#common-issuance)).
