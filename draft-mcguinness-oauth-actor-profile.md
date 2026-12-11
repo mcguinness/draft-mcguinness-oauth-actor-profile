@@ -224,7 +224,7 @@ The claims of a delegated token have these roles:
 | Top-level `cnf` | The current presenter's key or certificate |
 {: title="Roles of Delegation Claims"}
 
-The (`act.iss`, `act.sub`) pair is the actor's canonical identifier.  An actor identifier SHOULD remain stable across rotation of its presenter key.  Using a key thumbprint as `act.sub` changes the actor's identifier on each rotation.  Reassigning the pair to another actor can give that actor the benefit of existing delegations.
+The (`act.iss`, `act.sub`) pair is the actor's canonical identifier.  An actor identifier SHOULD remain stable across rotation of its presenter key.  Using a key thumbprint as `act.sub` changes the actor's identifier on each rotation.  Reassigning the pair can give a different actor authority under existing delegations.
 
 An identifier change alone neither invalidates previously issued tokens nor transfers delegations or policy entries keyed to the old identifier.  A deployment that intends them to apply to the new identifier must establish that association explicitly.
 
@@ -591,7 +591,7 @@ An AS that does not accept assertions with prior actors MUST reject one with `in
 
 ## Binding {#grant-binding}
 
-If the grant profile or local policy requires a bound assertion, the AS MUST reject an assertion that lacks the required confirmation method in its top-level `cnf` as an input-validation failure.
+When the grant profile or local policy requires a bound assertion, the AS MUST reject the assertion as an input-validation failure if its top-level `cnf` is absent or lacks the required confirmation method.
 
 When an assertion carries a top-level `cnf`, the AS MUST verify the request's proof of possession against that `cnf` as the issuer set it, using a confirmation method identified by `cnf` that applies to the grant type in use.  The AS MUST NOT substitute a locally registered key or certificate for that `cnf`.  If no such method applies, the AS MUST reject the assertion as an input-validation failure.  [Proof Failures](#proof-errors) gives the error for a missing or mismatched proof.
 
@@ -745,7 +745,7 @@ The following is an example of Protected Resource Metadata for a resource that r
 
 An extension MUST preserve the subject, the meaning of every (`act.iss`, `act.sub`) pair, the order of retained actors, and the association of top-level `cnf` with the presenter.  Extensions MUST NOT treat `act.iss`, nested `act` or `cnf` as independent evidence of earlier hops.
 
-An extension that defines a source of a new actor MUST specify how the AS authenticates the actor, derives (`act.iss`, `act.sub`), and verifies that the requester is the new presenter.
+An extension that defines a source of a new actor MUST specify how the AS authenticates the actor, derives (`act.iss`, `act.sub`), and verifies proof from the new presenter.
 
 A credential or grant extension MUST define recognition, issuer trust, actor derivation, authority, binding, replay and propagation wherever applicable.  An extension that defines a `subject_token` type MUST also give its row of [Subject Tokens](#subject-token-rules), including whether an allowed rebind requires proof of the input's binding or supersedes it.  A supported JWT assertion grant can already serve as an [actor credential](#jwt-assertion-grant-as-actor-token).
 
