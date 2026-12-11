@@ -477,7 +477,7 @@ On a delegated exchange that crosses scope vocabularies, only a local policy map
 
 ### JWT Assertion Grant {#jwt-assertion-grant-as-subject-token}
 
-A JWT assertion grant uses `subject_token_type=urn:ietf:params:oauth:token-type:jwt` or a type that its grant profile defines, such as `urn:ietf:params:oauth:token-type:id-jag`.  The AS validates it as [JWT Assertion Grants](#jwt-assertion-grants) specifies, including its issuer check, with the Token Exchange error codes ([Token Endpoint Errors](#actor-profile-error-responses)).  The grant profile's redemption rules also apply, including on rebind.
+A JWT assertion grant uses `subject_token_type=urn:ietf:params:oauth:token-type:jwt` or a type that its grant profile defines, such as `urn:ietf:params:oauth:token-type:id-jag`.  The AS validates it as [JWT Assertion Grants](#jwt-assertion-grants) specifies, including its issuer check, with the Token Exchange error codes ([Token Endpoint Errors](#actor-profile-error-responses)).  The grant profile's rules for JWT assertion grant requests also apply, including on rebind.
 
 For an ID-JAG, the AS applies {{Section 4.4.1 of ID-JAG}}.
 
