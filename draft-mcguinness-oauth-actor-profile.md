@@ -769,8 +769,6 @@ Trust to translate `sub` into another namespace is separate from trust to sign t
 
 ## Presenter Binding Limits {#presenter-binding}
 
-If several actors can use the same private key without restriction, any of them can produce a valid proof for a token bound to that key.  The proof alone cannot establish which actor used the key.  Deployment policy determines whether to require exclusive use or a signer that restricts key use to the named actor.
-
 When a client that is not the actor redeems an unbound JWT assertion grant as its named redeemer ([Delegation in the Assertion](#grant-delegation)), that client holds any bearer token that it receives, even though the token names the grant's actor as presenter.
 
 Rebind of a JWT access token needs no proof from the prior presenter, so a requester holding a leaked bound token can rebind it to an actor that the requester establishes and that is authorized for the subject.  The requester check on a JWT access token `subject_token` ([JWT Access Token](#jwt-access-token-as-subject-token)) limits this to the resource servers that the token's `aud` identifies and the clients that trusted configuration authorizes to exchange tokens for them, but does not show that the prior presenter agreed to the handoff.
