@@ -664,7 +664,7 @@ The RS applies [Validating a Delegated Request](#validating-delegated-requests) 
 
 # Token Endpoint Errors {#actor-profile-error-responses}
 
-The AS MUST return the applicable OAuth error under {{Section 5.2 of RFC6749}}.  The table covers the grant types profiled here.  Extensions specify their grant-specific errors.
+When this document specifies an OAuth error code for a failed check, the AS MUST return that code, as adjusted by this section for Token Exchange and for multiple failures, in an error response as specified in {{Section 5.2 of RFC6749}}.  The table covers the grant types profiled here.  Extensions specify their grant-specific errors.
 
 | Operation | Failure | Error |
 |---|---|---|
@@ -687,7 +687,7 @@ On refresh, a denial of delegation or requested authority, or a recorded chain t
 For a missing proof on a DPoP-bound ID-JAG in an assertion grant request, return `invalid_grant` under {{Section 9.11.1.2.2 of ID-JAG}}.  When {{RFC9449}} requires a nonce, return `use_dpop_nonce` with the `DPoP-Nonce` header, subject to explicit grant-profile errors.  Where no explicit grant-profile error applies, a missing required DPoP proof gives `invalid_dpop_proof`.  A valid proof for the wrong input key is an input-validation failure.  If a required mechanism is unspecified and none is used, return `invalid_request`; otherwise a proof failure without a specified error is an input-validation failure.
 {: #proof-errors}
 
-A temporary failure preventing a decision gives HTTP 5xx, unless client authentication has failed.  Client-authentication failure takes precedence for a dual-use assertion.  On refresh, an unusable token takes precedence over an output-key error.  Otherwise follow applicable error precedence, or return any established failure.
+Unless client authentication has failed, a temporary failure that prevents a decision, such as an unavailable revocation service, gives a server error (HTTP 5xx), and the client can retry the request.  Client-authentication failure takes precedence for a dual-use assertion.  On refresh, an unusable token takes precedence over an output-key error.  Otherwise follow applicable error precedence, or return any established failure.
 
 # Metadata {#metadata-and-discovery}
 
