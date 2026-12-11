@@ -544,7 +544,7 @@ The canonical identifier is (`may_act.iss`, `may_act.sub`).  If `may_act.iss` is
 
 ## Presenter Transitions {#token-exchange-presenter-model}
 
-A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.  If local policy requires the client to become a new actor and no source of a new actor ([Identifying the Actor](#identifying-actor)) establishes the client as that actor, the AS MUST reject the request with `actor_unauthorized`, even when continuation would otherwise apply.
+A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.  If local policy requires the client to become a new actor, any actor credential that the request presents is valid ([Actor Tokens](#actor-tokens)), and no source of a new actor ([Identifying the Actor](#identifying-actor)) establishes the client as that actor, the AS MUST reject the request with `actor_unauthorized`, even when continuation would otherwise apply.
 
 For a non-delegated exchange, the AS applies {{RFC8693}} and local policy, and MUST verify the requester's proof of possession of any top-level binding of the `subject_token`.
 
