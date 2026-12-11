@@ -1092,7 +1092,7 @@ Had each worker presented the shared client's assertion as `actor_token`, both t
 
 [[ To be removed from the final specification ]]
 
-1.  Should a companion profile standardize JWT assertions of complete history or a detectable marking for omitted history?  The base requires [preservation at reissuance](#omit-prior-actors); [introspection](#token-introspection) can signal completeness or filtering.
+1.  Should a companion profile standardize JWT assertions of complete history or a signal for omitted history?  The base requires [preservation at reissuance](#omit-prior-actors); [introspection](#token-introspection) can signal completeness or filtering.
 2.  Should a client use `urn:ietf:params:oauth:token-type:jwt` for another issuer's JWT access token in [Token Exchange](#token-exchange-processing)?  The draft uses `urn:ietf:params:oauth:token-type:access_token` in both roles ({{Section 3 of RFC8693}}).
 3.  Do deployments need two DPoP proofs in one exchange for a client-bound refresh token and a workload-bound JWT assertion grant as `actor_token`?  Should the base support that case?
 
