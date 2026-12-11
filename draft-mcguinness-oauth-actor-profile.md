@@ -672,18 +672,18 @@ The AS MUST return the applicable OAuth error under {{Section 5.2 of RFC6749}}. 
 | Token Exchange | Invalid or unusable input, including an unusable refresh token | `invalid_request` ({{Section 2.2.2 of RFC8693}}) |
 | JWT assertion grant request | Invalid or unusable grant | `invalid_grant` ({{Section 3.1 of RFC7523}}) |
 | Refresh | Invalid, expired, revoked or unusable refresh token | `invalid_grant`; other invalid input uses `invalid_request` |
-| Delegated issuance | Delegation denied or required delegation unmet | `actor_unauthorized`, subject to the grant exceptions below |
-| Delegated issuance | Scope ceiling fails or actor's permitted scope excludes all requested scope | `invalid_scope`; denial of the relationship uses the delegation error |
+| Any profiled grant | Delegation denied or required delegation unmet | `actor_unauthorized`, subject to the grant exceptions below |
+| Token Exchange or delegated issuance | A [subject-token scope check](#subject-token-rules) fails, or the authority limit alone leaves no requested scope | `invalid_scope`; denial of the relationship uses the delegation error |
 | Delegated issuance | Unsupported target or unmet resource profile | `invalid_target` |
-| Any | Required proof missing or invalid, or nonce required | Apply the assertion profile's explicit error first, then the applicable grant and proof specifications ({{Sections 5 and 8 of RFC9449}} for DPoP). |
+| Any | Required proof missing or invalid, or nonce required | For the assertion presented as the authorization grant, apply its profile's explicit error first.  Otherwise follow the applicable grant and proof specifications ({{Sections 5 and 8 of RFC9449}} for DPoP). |
 {: #iv-errors title="Token Endpoint Errors by Operation"}
 
-Input validation includes required identity matches other than `may_act`, invalid claims and chains that cannot be carried forward.  In Token Exchange, assertion errors of `invalid_grant` become `invalid_request`.  For an ID-JAG subject input, refusing a permitted resource gives `invalid_target`; other {{Section 4.4.3 of ID-JAG}} denials give `invalid_request`.  In assertion grant requests that section's `access_denied` stands.
+Invalid inputs, failed required identity matches (except `may_act`), and chains that cannot be carried forward are input-validation failures.  On refresh, use the refresh rules below.  In Token Exchange, assertion errors of `invalid_grant` become `invalid_request`.  For an ID-JAG subject input, refusing a permitted resource gives `invalid_target`; conditions mapped to `invalid_grant` or `access_denied` by {{Section 4.4.3 of ID-JAG}} give `invalid_request`.  In assertion grant requests that section's `access_denied` stands.
 
-On refresh, a delegation or scope denial gives `invalid_grant` when no refresh can succeed for that reason.  Otherwise use `invalid_scope` or `invalid_target` according to the requested scope or resource.  Failed issuer-trust or depth rechecks and a lost recorded chain make the token unusable.
+On refresh, a denial of delegation or requested authority, or a recorded chain that fails a complete-chain requirement, gives `invalid_grant` when no refresh can succeed for that reason.  Otherwise use `invalid_scope` or `invalid_target` according to the requested scope or resource.  A refresh token is unusable if an issuer-trust or depth recheck fails, its recorded chain cannot be reproduced, or no refresh can succeed under these rules.
 {: #refresh-denials}
 
-For a missing proof on a DPoP-bound ID-JAG in an assertion grant request, the ID-JAG profile takes precedence ({{Section 9.11.1.2.2 of ID-JAG}}).  A valid proof for the wrong input key is an input-validation failure.  If a required mechanism is unspecified and none is used, return `invalid_request`; otherwise a proof failure without a specified error is an input-validation failure.
+For a missing proof on a DPoP-bound ID-JAG in an assertion grant request, return `invalid_grant` under {{Section 9.11.1.2.2 of ID-JAG}}.  When {{RFC9449}} requires a nonce, return `use_dpop_nonce` with the `DPoP-Nonce` header, subject to explicit grant-profile errors.  A valid proof for the wrong input key is an input-validation failure.  If a required mechanism is unspecified and none is used, return `invalid_request`; otherwise a proof failure without a specified error is an input-validation failure.
 {: #proof-errors}
 
 A temporary failure preventing a decision gives HTTP 5xx, unless client authentication has failed.  Client-authentication failure takes precedence for a dual-use assertion.  On refresh, an unusable token takes precedence over an output-key error.  Otherwise follow applicable error precedence, or return any established failure.
