@@ -746,22 +746,20 @@ When several checks fail, the AS can return the error for any of them, except as
 
 ## Authorization Server Metadata {#authorization-server-metadata}
 
-The following authorization server metadata parameters use {{RFC8414}}.
-
 `actor_profiles_supported`:
-: OPTIONAL.  A JSON array of profile identifier URIs for delegated tokens the AS can issue, under the conditions each profile defines.  Include every identifier satisfied by another listed identifier so that a client can compare the array with a resource's `actor_profiles_required`.  An omitted parameter makes no claim about support.
+: OPTIONAL.  An AS metadata ({{RFC8414}}) JSON array of the profile identifier URIs ([Protected Resource Metadata](#protected-resource-metadata)) whose profiles the AS can satisfy in the delegated tokens that it issues, under the conditions that each profile defines.  The array includes any identifier that another listed identifier satisfies, so that a client can compare it with a resource's `actor_profiles_required` without recognizing each identifier.  An omitted parameter makes no claim about support.
 
 `authorization_grant_profiles_supported`:
-: OPTIONAL.  The array defined by {{ID-JAG}} identifies assertion grant processing the AS supports.  An AS that processes JWT assertion grants carrying `act` under this profile SHOULD include `urn:ietf:params:oauth:grant-profile:actor-profile`.  This value applies on the paths where the AS implements [JWT Assertion Grants](#jwt-assertion-grants).
+: OPTIONAL.  The AS metadata ({{RFC8414}}) array that {{ID-JAG}} defines.  An AS that processes JWT assertion grants carrying `act` under this profile SHOULD include `urn:ietf:params:oauth:grant-profile:actor-profile`.  The value advertises the processing of [JWT Assertion Grants](#jwt-assertion-grants) on the paths where the AS applies this profile, not the grant types that the AS accepts.
 
-  An AS advertising this value MUST also list in `grant_types_supported` each grant type it accepts for direct redemption of those assertions: `urn:ietf:params:oauth:grant-type:jwt-bearer`, `urn:ietf:params:oauth:grant-type:jwt-dpop` ({{Section 5.2 of JWT-DPOP-GRANT}}), or both.
+  An AS that advertises `urn:ietf:params:oauth:grant-profile:actor-profile` MUST list in `grant_types_supported` each grant type it accepts for direct redemption of such grants: `urn:ietf:params:oauth:grant-type:jwt-bearer`, `urn:ietf:params:oauth:grant-type:jwt-dpop` ({{Section 5.2 of JWT-DPOP-GRANT}}), or both.
 
-Acceptance of a particular request or combination of capabilities depends on the applicable grant and policy.
+Metadata does not guarantee that a particular request, or every combination of advertised capabilities, is accepted.
 
 ## Protected Resource Metadata {#protected-resource-metadata}
 
 `actor_profiles_required`:
-: OPTIONAL.  A JSON array of profile identifier URIs in Protected Resource Metadata ({{RFC9728}}).  Every listed profile is required for delegated access to this resource.  An absent or empty array makes no such claim.  An RS that expects conforming actor information SHOULD list the base profile identifier, `urn:ietf:params:oauth:actor-profile:base`.
+: OPTIONAL.  A Protected Resource Metadata ({{RFC9728}}) JSON array of profile identifier URIs ([Extension Points](#companion-profile-extensibility)).  Delegated access to the resource requires every listed profile.  An absent parameter or an empty array makes no such claim.  An RS that expects delegated requests to carry actor information conforming to this profile SHOULD list `urn:ietf:params:oauth:actor-profile:base`, which identifies this profile.
 
   The array applies to the whole resource; an RS whose requirement depends on the path MAY list a profile that only some paths require.  An AS then applies every listed profile to each delegated token that it issues for the resource, whichever paths the token will be used on.  A deployment that needs different requirements for different paths can give them distinct resource identifiers ({{Section 3.1 of RFC9728}}).
 
