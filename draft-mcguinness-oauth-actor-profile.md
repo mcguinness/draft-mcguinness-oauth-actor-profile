@@ -589,9 +589,11 @@ An AS that does not accept assertions with prior actors MUST reject one with `in
 
 ## Binding {#grant-binding}
 
+If the grant profile or local policy requires a bound assertion, the AS MUST reject an assertion that lacks the required confirmation method in its top-level `cnf` as an input-validation failure.
+
 When an assertion carries a top-level `cnf`, the AS MUST verify the request's proof of possession against that `cnf` as the issuer set it, using a confirmation method identified by `cnf` that applies to the grant type in use.  The AS MUST NOT substitute a locally registered key or certificate for that `cnf`.  If no such method applies, the AS MUST reject the assertion as an input-validation failure.  [Proof Failures](#proof-errors) gives the error for a missing or mismatched proof.
 
-When the grant type uses the same DPoP proof for the assertion and the output access token, validating that proof also requests binding to its key.
+In a `jwt-dpop` grant request, a DPoP proof that the AS validates against the assertion's `cnf.jkt` also requests an access token bound to that key ([Presenter Binding](#delegated-pop-validation)).
 
 When a JWT assertion grant request asks for binding as described in [Presenter Binding](#delegated-pop-validation) and the assertion has no top-level `cnf`, binding is required.  The AS then rejects the request with `invalid_request` unless it has independent evidence that the proposed key is the actor's.
 
@@ -601,7 +603,9 @@ A delegated use of an assertion is a request that obtains a delegated token for 
 
 An assertion is single-use unless the AS validates the request's proof against the assertion's top-level `cnf`.  Proof used only for client authentication or output binding does not count.
 
-This holds even for an ID-JAG that {{Section 4.4.4 of ID-JAG}} would let a client re-submit.  While a single-use assertion remains acceptable, including any allowed clock skew, the AS MUST reject with `invalid_grant` a request that would be a further delegated use of its (`iss`, `jti`) pair.  When the grant profile scopes `jti` to a validated issuer registration, that registration and the `jti` identify the assertion in place of the (`iss`, `jti`) pair.  Any stricter single-use rule in the grant profile also applies; a validated proof of possession does not by itself permit repeated redemption.
+This holds even for an ID-JAG that {{Section 4.4.4 of ID-JAG}} would let a client re-submit.  While a single-use assertion remains acceptable, including any allowed clock skew, the AS MUST reject with `invalid_grant` a request that would be a further delegated use of its (`iss`, `jti`) pair.  When the grant profile scopes `jti` to a validated issuer registration, that registration and the `jti` identify the assertion in place of the (`iss`, `jti`) pair.  A failed request does not count as a delegated use.  At most one of several concurrent requests can obtain a delegated token for the same single-use assertion.
+
+Any stricter single-use rule in the grant profile also applies.  A validated proof of possession does not by itself permit repeated redemption.
 
 # Authorization Code and Refresh Token Grants {#delegated-token-issuance}
 
