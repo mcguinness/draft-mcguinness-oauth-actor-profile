@@ -252,7 +252,7 @@ String similarity and shared naming patterns satisfy neither condition.  If neit
 
 Delegation chains MUST use nested `act` objects ({{Section 4.1 of RFC8693}}).  Each object is one hop, and depth is the hop count.  A token carries one linear chain; concurrent delegations use separate tokens.  In a complete chain, the innermost actor is the first actor that the subject authorized.  The inbound chain is an inbound token's entire `act` structure.
 
-[[ Note to the working group: Can a chain be complete when enterprise policy alone authorized its first actor to act for the subject?  If so, should the definition say "the first actor authorized to act for the subject"? ]]
+[[ Note to the working group: The [Delegation Check](#delegation-check) accepts a policy rule as an independent delegation basis.  Can a chain be complete when a policy rule alone authorized its first actor to act for the subject?  If so, should the definition say "the first actor authorized to act for the subject"? ]]
 
 Visible hops are those that a recipient receives after any omission ([Omitting Prior Actors](#omit-prior-actors)) or introspection filtering.  A known omission means that at least one prior actor is known to be absent from the delivered chain.  A party knows this when it omits or filters an actor itself, or learns of an omission from trusted information, including a recognized omission marking or `chain_complete: false`.  A known omission takes precedence over a general guarantee of completeness.  Only the following establish a chain as complete:
 
