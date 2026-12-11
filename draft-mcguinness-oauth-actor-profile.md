@@ -755,7 +755,7 @@ Implementations MUST ignore unrecognized claims, metadata parameters and introsp
 
 # Security Considerations
 
-## Forged and Untrusted Actor Claims {#delegation-chain-integrity}
+## Forged and Untrusted Actor Claims {#forged-and-untrusted-actor-claims}
 
 An attacker who can inject or forge `act` claims can impersonate any actor and exercise a subject's authority.  Recipients therefore validate the token and trust its issuer before reading actor claims ([Validating an Inbound Chain](#validating-an-inbound-chain), [Validating a Delegated Request](#validating-a-delegated-request)).  An AS that grants actors from another domain the same rights as its own, without an explicit trust decision, extends the reach of a compromised upstream issuer.  An actor that issues a JWT assertion grant naming itself as the outermost actor authenticates the grant with its signature but does not thereby establish that the subject delegated to it ([Delegation in the Assertion](#delegation-in-the-assertion)).
 
@@ -767,7 +767,7 @@ An RS that evaluates only `sub` when `act` is present can let an actor exercise 
 
 Trust to translate `sub` into another namespace is separate from trust to sign tokens.  A translated `sub` is authoritative only within the trust context of the issuer that translated it; equivalence to an upstream subject needs further evidence, such as a trust agreement or an identity-chaining mechanism.
 
-## Presenter Binding Limits {#presenter-binding}
+## Presenter Binding Limits {#presenter-binding-limits}
 
 When a client that is not the actor redeems an unbound JWT assertion grant as its named redeemer ([Delegation in the Assertion](#delegation-in-the-assertion)), that client holds any bearer token that it receives, even though the token names the grant's actor as presenter.
 
@@ -781,13 +781,13 @@ A valid proof shows that the presenter can use the bound key, not that only the 
 
 Token Exchange does not propagate revocation as a general property ({{Section 2.1 of RFC8693}}), so a token or refresh grant issued for a delegated input can still carry the delegation after it is revoked upstream.  [Delegation Check](#delegation-check) specifies when the AS refuses to rely on a revoked delegation.
 
-# Privacy Considerations {#privacy}
+# Privacy Considerations {#privacy-considerations}
 
 A delegation chain can reveal user behavior, enterprise topology, software suppliers, and internal tool composition.  An issuer controls that disclosure through the audiences of its delegated tokens.  Issuers SHOULD include in an actor object they create only the optional information that the token's recipients need.  Inherited actor objects are carried unchanged unless omission is permitted ([Omitting Prior Actors](#omitting-prior-actors)), and introspection can filter inner actors for a particular recipient ([Token Introspection](#token-introspection)).
 
 # IANA Considerations
 
-## OAuth URI Registration {#iana-oauth-uri}
+## OAuth URI Registration {#oauth-uri-registration}
 
 IANA is requested to register the following values in the "OAuth URI" registry:
 
@@ -820,7 +820,7 @@ IANA is requested to register the following value in the "OAuth Protected Resour
 *  Change Controller: IETF
 *  Reference: [Protected Resource Metadata](#protected-resource-metadata) of this document
 
-## OAuth Extensions Error Registry {#iana-error-codes}
+## OAuth Extensions Error Registry {#oauth-extensions-error-registry}
 
 IANA is requested to register the following value in the "OAuth Extensions Error Registry" ({{Section 11.4 of RFC6749}}):
 
