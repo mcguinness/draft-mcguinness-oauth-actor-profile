@@ -275,7 +275,7 @@ By default, an issuer that carries a chain forward or extends it includes all of
 
 A party that implements only this document cannot recognize the marking.
 
-When carrying forward or extending a chain with a known omission, the issuer MUST carry its marking forward as the permitting profile or agreement specifies.  If either condition above fails for the existing omission, the issuer MUST reject a request to carry forward, extend, or refresh that chain.  The grant type determines the error ([Token Endpoint Errors by Operation](#iv-errors)).  These issuance rules also apply in Token Exchange with a refresh token as `subject_token`.
+If either condition above fails for a known omission, the issuer MUST reject a request to carry forward, extend, or refresh that chain.  The grant type determines the error ([Token Endpoint Errors by Operation](#iv-errors)).  These issuance rules also apply in Token Exchange with a refresh token as `subject_token`.
 
 An issuer that omits actors:
 
