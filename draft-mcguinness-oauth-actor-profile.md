@@ -805,7 +805,7 @@ IANA is requested to register the following value in the "OAuth Token Introspect
 
 # Cross-Domain Delegation Example {#cross-domain-delegation-example}
 
-The examples show only the members relevant to this profile and omit others, such as `exp` and `iat`.  Request parameters are shown one per line without URL encoding, and long lines are wrapped as {{RFC8792}} specifies.  The two authorization servers support certificate binding under {{Section 9.11.2 of ID-JAG}} and {{JWT-GRANT-POP}}.  Both permit `jwt-bearer` redemption of certificate-bound grants.  This example uses mTLS because ID-JAG -06 specifies `jwt-dpop` for DPoP-bound grants while JWT Grant PoP -00 replaces that grant type with `jwt-pop`.
+The examples show only the members relevant to this profile and omit others, such as `exp` and `iat`.  Request parameters are shown one per line without URL encoding, and long lines are wrapped as {{RFC8792}} specifies.  AgentJKT and ToolJKT name the assistant's and the booking tool's keys; `cnf.jkt` carries their thumbprints.
 
 | Party | Identifier |
 |-------|------------|
@@ -819,7 +819,7 @@ The examples show only the members relevant to this profile and omit others, suc
 
 ## ID-JAG from the Enterprise AS {#id-jag-from-the-enterprise-as}
 
-The assistant presents Alice's ID Token as `subject_token`.  The assistant's client assertion serves as both `client_assertion` and `actor_token` ([JWT Client Assertion](#jwt-client-assertion)).  The assistant presents its certificate over mTLS.  The enterprise AS authenticates the assistant, verifies its authority to act for Alice and associates the certificate with the assistant.
+The assistant presents Alice's ID Token as `subject_token`.  The assistant's client assertion serves as both `client_assertion` and `actor_token` ([JWT Client Assertion](#jwt-client-assertion)), and its DPoP proof is for AgentJKT, the key to which the enterprise AS binds the ID-JAG:
 
 ~~~
 NOTE: '\' line wrapping per RFC 8792
@@ -827,6 +827,7 @@ NOTE: '\' line wrapping per RFC 8792
 POST /token HTTP/1.1
 Host: as.enterprise.example
 Content-Type: application/x-www-form-urlencoded
+DPoP: <proof for AgentJKT>
 
 grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &subject_token=<Alice's ID Token>
@@ -842,7 +843,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &scope=booking:create
 ~~~
 
-The enterprise AS returns the following ID-JAG with `token_type` of `N_A` and the same `cnf` object in the exchange response.  The assistant checks the response binding against its certificate.
+The enterprise AS issues the following ID-JAG:
 
 ~~~json
 {
@@ -853,7 +854,7 @@ The enterprise AS returns the following ID-JAG with `token_type` of `N_A` and th
   "client_id": "travel-assistant-client-id",
   "jti": "a1b2c3d4-...",
   "scope": "booking:create",
-  "cnf": { "x5t#S256": "bwcK0esc3ACC3DB2..." },
+  "cnf": { "jkt": "NzbLsXh8uDCcd7MN..." },
   "act": {
     "sub": "https://agents.enterprise.example/travel-assistant",
     "iss": "https://as.enterprise.example"
@@ -865,7 +866,7 @@ As ID-JAG requires, `client_id` names the assistant's client registration at the
 
 ## Access Token for the Booking Tool {#access-token-for-the-booking-tool}
 
-The assistant presents the same certificate over mTLS and authenticates with its registration at the travel provider.  The AS checks the grant's `client_id` against that registration and verifies the grant binding even though the grant type is `jwt-bearer`.
+The assistant redeems the DPoP-bound ID-JAG using the `jwt-dpop` grant type specified by ID-JAG -06 ({{Section 4.4 of ID-JAG}}).  It authenticates at the travel provider and presents a fresh DPoP proof for AgentJKT.
 
 ~~~
 NOTE: '\' line wrapping per RFC 8792
@@ -873,15 +874,16 @@ NOTE: '\' line wrapping per RFC 8792
 POST /token HTTP/1.1
 Host: as.travel-provider.example
 Content-Type: application/x-www-form-urlencoded
+DPoP: <proof for AgentJKT>
 
-grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer
+grant_type=urn:ietf:params:oauth:grant-type:jwt-dpop
 &assertion=<ID-JAG>
 &client_assertion=<assistant's client assertion for this AS>
 &client_assertion_type=urn:ietf:params:oauth:\
   client-assertion-type:jwt-bearer
 ~~~
 
-Under [JWT Assertion Grants](#jwt-assertion-grants), the travel provider AS carries the chain unchanged into an access token bound to the same certificate.
+Under [JWT Assertion Grants](#jwt-assertion-grants), the travel provider AS carries the chain unchanged into an access token that is still bound to AgentJKT:
 
 ~~~json
 {
@@ -891,7 +893,7 @@ Under [JWT Assertion Grants](#jwt-assertion-grants), the travel provider AS carr
   "client_id": "travel-assistant-client-id",
   "jti": "xyz987",
   "scope": "booking:create",
-  "cnf": { "x5t#S256": "bwcK0esc3ACC3DB2..." },
+  "cnf": { "jkt": "NzbLsXh8uDCcd7MN..." },
   "act": {
     "sub": "https://agents.enterprise.example/travel-assistant",
     "iss": "https://as.enterprise.example"
@@ -899,13 +901,13 @@ Under [JWT Assertion Grants](#jwt-assertion-grants), the travel provider AS carr
 }
 ~~~
 
-The assistant calls the booking tool's API over mTLS with this token and the same certificate.
+The assistant calls the booking tool's API with this token and a DPoP proof for AgentJKT.
 
 If the enterprise AS instead issues an unbound ID-JAG, the travel provider AS authenticates the assistant and checks the grant's `client_id` to establish its right to redeem.  The AS still validates the delegation and preserves `act`.  Naming the assistant as redeemer alone would not establish an actor key.
 
 ## Access Token for the Inventory Service {#access-token-for-the-inventory-service}
 
-The access token names the booking tool's API as its audience and is bound to the assistant's certificate.  To call the inventory service, the booking tool needs a token for that service.
+The access token names the booking tool's API as its audience and is bound to the assistant's key, AgentJKT.  To call the inventory service, the booking tool needs a token for that service.
 
 The booking tool exchanges the token at the travel provider AS.  It presents its client assertion as both `client_assertion` and `actor_token` and supplies a DPoP proof for its own key, ToolJKT.
 
