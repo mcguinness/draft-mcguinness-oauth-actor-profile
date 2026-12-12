@@ -832,7 +832,7 @@ Implementations MUST ignore unrecognized claims, metadata parameters and introsp
 
 ## Forged and Untrusted Actor Claims {#forged-and-untrusted-actor-claims}
 
-Forged `act` allows impersonation.  Validate the token and establish issuer trust before reading actor claims ({{validating-an-inbound-chain}}, {{validating-a-delegated-request}}).  Granting foreign actors local rights without explicit trust extends the reach of a compromised issuer.  A self-issued assertion signature authenticates the assertion without proving the subject delegated to the signer ({{delegation-in-the-assertion}}).
+An attacker who can inject or forge `act` claims can impersonate any actor and exercise a subject's authority.  Recipients therefore validate the token and trust its issuer before reading actor claims ({{validating-an-inbound-chain}}, {{validating-a-delegated-request}}).  Granting foreign actors local rights without explicit trust extends the reach of a compromised issuer.  A self-issued assertion signature authenticates the assertion without proving the subject delegated to the signer ({{delegation-in-the-assertion}}).
 
 ## Confused Deputy and Authorization Bypass
 
@@ -846,7 +846,7 @@ Signing authority does not imply authority to translate `sub`.  Translation is a
 
 A [named redeemer](#delegation-in-the-assertion) of an unbound assertion can hold a bearer token naming a different actor as presenter.
 
-A leaked bound JWT access token can be rebound to an established actor authorized for the subject.  The [requester check](#jwt-access-token) restricts rebind without proof to the audience RS or clients authorized by trusted configuration to exchange for that RS.  It cannot establish the prior presenter's consent.
+Rebind of a JWT access token needs no proof from the prior presenter, so a requester holding a leaked bound token can rebind it to an actor that the requester establishes and that is authorized for the subject.  The [requester check](#jwt-access-token) restricts rebind without proof to the audience RS or clients authorized by trusted configuration to exchange for that RS.  It cannot establish the prior presenter's consent.
 
 A [refresh](#refresh-token-grant) without proof of the recorded outermost actor's key can yield a bearer access token when [binding is optional](#binding-by-proposed-key).
 
@@ -854,7 +854,7 @@ A valid proof shows that the presenter can use the bound key, not that only the 
 
 ## Delegation Revocation {#delegation-revocation}
 
-Token Exchange does not generally propagate revocation ({{Section 2.1 of RFC8693}}).  A derived token or refresh grant can outlive an upstream delegation.  See [Delegation Check](#delegation-check).
+Token Exchange does not generally propagate revocation ({{Section 2.1 of RFC8693}}).  A derived token or refresh grant can outlive an upstream delegation.  See [Delegation Check](#delegation-check) for the recommendation on revoked delegations.
 
 # Privacy Considerations {#privacy-considerations}
 
