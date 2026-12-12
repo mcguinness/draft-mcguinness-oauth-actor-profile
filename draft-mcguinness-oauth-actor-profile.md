@@ -144,7 +144,7 @@ Identity Chaining {{I-D.ietf-oauth-identity-chaining}} propagates subject identi
 This document uses the OAuth terminology defined in {{RFC6749}} and {{RFC8693}}.  AS and RS denote authorization server and resource server.  DPoP denotes Demonstrating Proof of Possession and mTLS denotes mutual TLS.
 
 Actor:
-: A party acting for the subject.  The outermost `act` identifies the current actor.  Nested `act` objects identify prior actors.
+: A party acting for the subject.  The outermost `act` identifies the current actor, also called the outermost actor.  Nested `act` objects identify prior actors.
 
 Subject:
 : The principal whose authority is exercised, identified by `sub`.
