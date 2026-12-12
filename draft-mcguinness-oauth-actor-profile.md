@@ -335,7 +335,7 @@ A pair derived from `client_id` MUST identify one actor across all tenants serve
 
 When the request requires the client as actor and any [actor credential](#actor-tokens) presented is valid, the AS MUST reject the request with `actor_unauthorized` if the AS lacks a required client-namespace identifier or if the client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}).
 
-The resulting pair identifies the client under [Identifier Reconciliation](#identifier-reconciliation).
+A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
 
 The AS MUST reject the request as an input-validation failure if the new actor's pair equals the input subject's (`iss`, `sub`) in a namespace where that pair is unique, or [reconciliation](#identifier-reconciliation) otherwise identifies the actor as that subject.
 
