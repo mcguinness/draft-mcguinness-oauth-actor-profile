@@ -236,7 +236,7 @@ A recipient MUST NOT infer delegation from client identity alone.  Implementatio
 
 ## Identifier Reconciliation {#identifier-reconciliation}
 
-Use any validated tenant context.  Identifiers match through a configured mapping or by equality when trusted context establishes assignment by one authority in a common namespace where they are unique.  Similar names alone are insufficient.  If neither condition holds, implementations MUST treat the identifiers as distinct and MUST reject requests or tokens requiring a match.
+Using any validated tenant context, two identifiers identify the same entity if configured mapping rules establish it, or if they are equal and trusted context establishes that the same authority assigned both in one namespace in which they are unique.  String similarity and shared naming patterns satisfy neither condition.  If neither condition holds, an implementation MUST treat the identifiers as distinct and MUST reject a request or token whose processing requires them to identify the same entity.
 
 ## Delegation Chains {#delegation-chains}
 
