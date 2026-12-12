@@ -162,14 +162,12 @@ Table of Contents
 
    Alice authorizes a travel assistant to book a trip.  Her enterprise
    authorization server issues an Identity Assertion JWT Authorization
-   Grant (ID-JAG) that names the assistant as the actor.  The assistant
+   Grant (ID-JAG) naming the assistant as actor, and the assistant
    redeems the grant at the travel provider's authorization server for
-   an access token to call the booking tool.
-
-   The booking tool uses its own credential to exchange that token for
-   one addressed to the inventory service.  Alice remains the subject.
-   The booking tool is now the current actor and the assistant is a
-   prior actor.
+   an access token to call the booking tool.  The booking tool then uses
+   its own credential to exchange that token for one addressed to the
+   inventory service.  Alice remains the subject, the tool becomes the
+   current actor, and the assistant becomes a prior actor.
 
    The following excerpt shows the subject and actor claims in the
    inventory access token.
@@ -281,10 +279,10 @@ Table of Contents
 
 3.  Applicability
 
-   This profile applies to a token or assertion when the applicable
-   grant profile or local policy requires conformance on that path.  It
-   also applies to a delegated token addressed to a resource that
-   requires this profile (Section 11.2).
+   Conformance to this profile is required for a token or assertion on a
+   path where the applicable grant profile or local policy requires it,
+   and for a delegated token addressed to a resource that requires this
+   profile (Section 11.2).
 
    An issuer can also elect to apply this profile by configuration, for
    example, to a grant profile, endpoint, or resource.  The issuer makes
@@ -591,12 +589,12 @@ Table of Contents
    *  The chain fails the AS's depth limit, or a complete-chain
       requirement that the AS applies (Section 4.4).
 
-   When the AS validates a refresh token it issued, it also validates
-   the chain it recorded for that token.  Any complete-chain requirement
-   still applies.  Local policy determines whether the AS rechecks its
-   trust in the issuer that asserted the recorded outermost (act.iss,
-   act.sub) pair and whether it rechecks the chain against its current
-   depth limit.  The AS does not repeat the other checks above.
+   When the AS validates a refresh token it issued, that validation also
+   validates the chain it recorded for that token.  Any complete-chain
+   requirement still applies.  Local policy determines whether the AS
+   rechecks its trust in the issuer that asserted the recorded outermost
+   (act.iss, act.sub) pair and whether it rechecks the chain against its
+   current depth limit.  The AS does not repeat the other checks above.
 
    A failed recheck makes the refresh token unusable (Table 5).  A
    temporary failure that prevents a recheck is a server error
@@ -784,8 +782,7 @@ Table of Contents
    certificate that it has not established as the outermost actor's.
    The proposed key is the key or certificate requested for the output.
 
-   The client requests a sender-constrained token if any of the
-   following holds.
+   The client requests output binding if any of the following holds.
 
    *  The request carries a DPoP proof ([RFC9449]).
 
@@ -799,10 +796,10 @@ Table of Contents
    request for output binding only when the grant or input-type rules
    say so.
 
-   The grant type's specification, a grant profile, or local policy can
-   require output binding.  For example, output binding is required when
-   a client requests binding in a JWT assertion grant request and the
-   assertion has no top-level cnf (Section 7.3).
+   Output binding is required when the grant type's specification, a
+   grant profile, or local policy requires it, as when a client requests
+   output binding in a JWT assertion grant request and the assertion has
+   no top-level cnf (Section 7.3).
 
    A binding on an input, such as a DPoP-bound refresh token, does not
    by itself require output binding (Section 5 of [RFC9449]).
@@ -1280,8 +1277,8 @@ Table of Contents
    (Section 6.1.1) or actor_token (Section 6.2.3).
 
    A JWT assertion grant request is an access token request that
-   presents a JWT assertion grant in the assertion parameter.  This
-   document uses the following short names for the grant_type values.
+   presents a JWT assertion grant in the assertion parameter with one of
+   the following grant_type values.
 
    jwt-bearer:  urn:ietf:params:oauth:grant-type:jwt-bearer (Section 2.1
       of [RFC7523]).
@@ -1361,14 +1358,14 @@ Table of Contents
    missing or mismatched proof.
 
    In a jwt-dpop grant request, a DPoP proof that the AS validates
-   against the assertion's cnf.jkt also counts as a request to bind the
-   access token to that key (Section 5.5).
+   against the assertion's cnf.jkt also counts as a request for output
+   binding to that key (Section 5.5).
 
-   When the client requests binding in a JWT assertion grant request as
-   described in Presenter Binding (Section 5.5) and the assertion has no
-   top-level cnf, binding is required.  The AS then rejects the request
-   with invalid_request unless it establishes the proposed key as the
-   outermost actor's.
+   When the client requests output binding in a JWT assertion grant
+   request as described in Presenter Binding (Section 5.5) and the
+   assertion has no top-level cnf, output binding is required.  The AS
+   then rejects the request with invalid_request unless it establishes
+   the proposed key as the outermost actor's.
 
 7.4.  Assertion Replay
 
@@ -1432,8 +1429,8 @@ Table of Contents
 
    See Validating an Inbound Chain (Section 5.1) for rechecks of issuer
    trust and visible depth, Token Contents (Section 5.6) for what the AS
-   records with the grant, and Table 5 for errors involving an unusable
-   refresh token.
+   records with the grant, and Token Endpoint Errors by Operation
+   (Table 5) for errors involving an unusable refresh token.
 
 9.  Resource Server Processing
 
@@ -1821,7 +1818,7 @@ Table of Contents
    issuer recognizes it unambiguously (Section 3.12 of [RFC8725]),
    including when other types share its token type URI.  An extension
    that defines a bound input type MUST specify whether a proof of the
-   input's binding also asks for a bound output.
+   input's binding also counts as a request for output binding.
 
    Implementations MUST ignore unrecognized claims, metadata parameters
    and introspection members unless an applicable specification or
@@ -2250,9 +2247,9 @@ A.2.  Access Token for the Booking Tool
 
 A.3.  Access Token for the Inventory Service
 
-   The access token names the booking tool as its audience and is bound
-   to the assistant's key, AgentJKT.  To call the inventory service, the
-   booking tool needs a token for that service.
+   The access token names the booking tool's API as its audience and is
+   bound to the assistant's key, AgentJKT.  To call the inventory
+   service, the booking tool needs a token for that service.
 
    The booking tool exchanges the token at the travel provider AS.  It
    presents its client assertion as both client_assertion and
