@@ -408,14 +408,14 @@ A DPoP proof whose key matches only an input's binding asks for binding only whe
 
 Binding is required when the grant type's specification, a grant profile, or local policy requires it, as when a JWT assertion grant request asks for binding and the assertion has no top-level `cnf` ([Assertion Binding](#assertion-binding)).  A binding on an input, such as a DPoP-bound refresh token, does not by itself require output binding ({{Section 5 of RFC9449}}).  Registration for certificate-bound access tokens ({{Section 3.4 of RFC8705}}) or with `dpop_bound_access_tokens` ({{Section 5.2 of RFC9449}}) does not by itself require output binding.  With `dpop_bound_access_tokens` set to `true`, the token request still requires a DPoP header.
 
-The AS establishes a key or certificate as the outermost actor's only from one of the following:
+The AS establishes a key or certificate as the outermost actor's only if one of the following holds.
 
-*  a validated input or grant that already binds it to that actor, including a refresh token bound to a key or certificate that the AS established as that actor's when it issued the refresh token;
-*  a confirmation key or certificate in the actor's validated credential;
-*  authentication of a client that is that actor under [Identifier Reconciliation](#identifier-reconciliation), for a key or certificate that the client proves possession of in the same request;
-*  on the authorization code grant, trusted authorization state that identifies the client as the actor, together with a code bound to the client's key through `dpop_jkt` or a DPoP proof on a pushed authorization request ({{Sections 10 and 10.1 of RFC9449}}), and a redemption proof for that key;
-*  on the `refresh_token` grant, trusted grant state that identifies the key or certificate as the one that the AS established for the recorded outermost actor ([Token Contents](#token-contents)), together with fresh proof of possession of it in the refresh request; or
-*  a method that a companion profile defines.
+*  A validated input or grant already binds the key or certificate to that actor.  This includes a refresh token bound to a key or certificate that the AS established as that actor's when it issued the refresh token.
+*  The actor's validated credential identifies it as a confirmation key or certificate.
+*  The AS authenticates a client that is that actor under [Identifier Reconciliation](#identifier-reconciliation), and the client proves possession of the key or certificate in the same request.
+*  On the authorization code grant, trusted authorization state identifies the client as the actor.  The code is bound to the client's key through `dpop_jkt` or a DPoP proof on a pushed authorization request ({{Sections 10 and 10.1 of RFC9449}}), and the redemption request includes proof of possession of that key.
+*  On the `refresh_token` grant, trusted grant state identifies the key or certificate as the one the AS established for the recorded outermost actor ([Token Contents](#token-contents)).  The refresh request also includes fresh proof of possession of that key or certificate.
+*  The AS uses a method that a companion profile defines.
 
 Except on Token Exchange continuation, which follows [Presenter Transitions](#presenter-transitions), the AS applies the following table after validating any required proof.
 
