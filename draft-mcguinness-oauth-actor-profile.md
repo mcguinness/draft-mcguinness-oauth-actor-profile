@@ -386,7 +386,7 @@ A DPoP proof whose key matches only an input's binding counts as a request for o
 
 Output binding is required when the grant type's specification, grant profile or local policy requires it.  For JWT assertion grant requests, see [Assertion Binding](#assertion-binding).
 
-Input binding alone does not require output binding ({{Section 5 of RFC9449}}).  Neither does registration for certificate-bound access tokens ({{Section 3.4 of RFC8705}}) or with `dpop_bound_access_tokens` ({{Section 5.2 of RFC9449}}).  Setting `dpop_bound_access_tokens` to `true` still requires a DPoP header.
+Input binding alone does not require output binding ({{Section 5 of RFC9449}}).  Neither does registration for certificate-bound access tokens ({{Section 3.4 of RFC8705}}) or with `dpop_bound_access_tokens` ({{Section 5.2 of RFC9449}}).  With `dpop_bound_access_tokens` set to `true`, the token request still requires a DPoP header.
 
 The AS establishes a key or certificate as the outermost actor's only in the following cases.
 
