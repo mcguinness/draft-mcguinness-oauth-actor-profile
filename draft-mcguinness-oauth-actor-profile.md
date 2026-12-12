@@ -504,22 +504,22 @@ A JWT access token uses `actor_token_type=urn:ietf:params:oauth:token-type:acces
 
 The AS MUST reject the request with `invalid_request` unless exactly one credential type that it supports applies.
 
-For every `actor_token` type, including one that a companion profile defines, the credential MUST identify the new actor: in its top-level `sub` for a type that this document defines, or as its companion profile specifies.  The AS MUST validate any proof that the credential's type or its top-level `cnf` requires, whether or not the issued token is sender-constrained.  The AS MUST reject the request with `invalid_request` if:
+For every `actor_token` type, including one that a companion profile defines, the credential MUST identify the new actor: in its top-level `sub` for a type that this document defines, or as its companion profile specifies.  The AS MUST validate any proof that the credential's type or its top-level `cnf` requires, whether or not the issued token is sender-constrained.  The AS MUST reject the request with `invalid_request` if any of the following holds.
 
-*  the `actor_token` carries `act`;
-*  the `subject_token` carries a chain, local policy requires the new actor to identify the same entity as the inbound outermost actor, and [Identifier Reconciliation](#identifier-reconciliation) does not establish it; or
-*  the credential's issuer scopes `sub` by tenant, and no validated tenant context identifies the issuer's tenant namespace in which `sub` is unique ([Identifying the Actor](#identifying-the-actor)).
+*  The `actor_token` carries `act`.
+*  The `subject_token` carries a chain, local policy requires the new actor to identify the same entity as the inbound outermost actor, and [Identifier Reconciliation](#identifier-reconciliation) does not establish that match.
+*  The credential's issuer scopes `sub` by tenant, and no validated tenant context identifies the issuer's tenant namespace in which `sub` is unique ([Identifying the Actor](#identifying-the-actor)).
 
 When several actors share one client registration, each actor SHOULD present an actor credential that names it, such as a JWT access token issued to it and bound to its key, so that each has a distinct (`act.iss`, `act.sub`).  A JWT client assertion names only the shared client.
 
 ### JWT Client Assertion {#jwt-client-assertion}
 
-A JWT client assertion makes the OAuth client itself the actor.  The AS validates it per {{RFC7523}} and MUST verify the following:
+A JWT client assertion makes the OAuth client itself the actor.  The AS validates it per {{RFC7523}} and MUST verify all of the following.
 
-*  its `iss` is a client registered with the AS;
-*  its `sub` equals that client's `client_id`;
-*  it is signed with the client's private key, and the signature verifies with a public key registered for that client; and
-*  local policy permits that client's assertion as an actor credential.
+*  The assertion's `iss` is a client registered with the AS.
+*  The assertion's `sub` equals that client's `client_id`.
+*  The assertion is signed with the client's private key, and the signature verifies with a public key registered for that client.
+*  Local policy permits that client's assertion as an actor credential.
 
 A client can present one client assertion as both `client_assertion` and `actor_token`.  The AS MAY then derive the actor from the client authentication it already performed.  The checks above still apply, and the AS MUST NOT reject the `actor_token` as a replay of the `client_assertion`.
 
@@ -527,19 +527,19 @@ If client authentication fails, including for a client assertion that is also th
 
 ### JWT Access Token as Actor Credential {#jwt-access-token-as-actor-credential}
 
-For a JWT access token without `act`, the AS MUST reject the request with `invalid_request` when:
+For a JWT access token without `act`, the AS MUST reject the request with `invalid_request` if any of the following holds.
 
-*  local policy does not trust its issuer for the actor's identity;
-*  no value of its `aud` identifies an audience that the AS accepts for actor credentials; or
-*  it has no top-level `cnf`, and its `sub` does not identify the authenticated client under [Identifier Reconciliation](#identifier-reconciliation).
+*  Local policy does not trust the token's issuer for the actor's identity.
+*  No value of the token's `aud` identifies an audience that the AS accepts for actor credentials.
+*  The token has no top-level `cnf`, and its `sub` does not identify the authenticated client under [Identifier Reconciliation](#identifier-reconciliation).
 
 ### JWT Assertion Grant as Actor Credential {#jwt-assertion-grant-as-actor-credential}
 
-The AS validates a JWT assertion grant presented as `actor_token` as [JWT Assertion Grants](#jwt-assertion-grants) specifies, together with its grant profile's rules for validating the assertion.  The grant profile's rules for JWT assertion grant requests, such as limits on the tokens that those requests yield, apply to the exchange only where the grant profile says so.  The AS MUST reject the request with `invalid_request` when:
+The AS validates a JWT assertion grant presented as `actor_token` as [JWT Assertion Grants](#jwt-assertion-grants) specifies, together with its grant profile's rules for validating the assertion.  The grant profile's rules for JWT assertion grant requests, such as limits on the tokens that those requests yield, apply to the exchange only where the grant profile says so.  The AS MUST reject the request with `invalid_request` if any of the following holds.
 
-*  local policy does not trust its issuer for the actor's identity;
-*  its `sub` does not identify the party that presents the assertion, under its grant profile or, absent a grant profile or where the profile leaves this open, under the AS's agreement with the issuer; or
-*  it has no top-level `cnf`, and the AS does not establish that its `sub` identifies the requester, either as the authenticated client under [Identifier Reconciliation](#identifier-reconciliation) or by a method that its grant profile defines.
+*  Local policy does not trust the assertion's issuer for the actor's identity.
+*  The assertion's `sub` does not identify the party that presents the assertion.  The grant profile governs this check.  If the profile is absent or silent on this point, the AS applies its agreement with the issuer.
+*  The assertion has no top-level `cnf`, and the AS does not establish that its `sub` identifies the requester, either as the authenticated client under [Identifier Reconciliation](#identifier-reconciliation) or by a method that its grant profile defines.
 
 A client that the grant names as its redeemer is not thereby the party that `sub` identifies.  An ID-JAG's `sub` identifies the end user, and its `client_id` identifies the client that acts for that user ({{Section 3.1 of ID-JAG}}), so an ID-JAG does not identify its presenter in `sub`.  The assertion establishes only the actor's identity; it is not a delegation basis for that actor ([Delegation Check](#delegation-check)).
 
