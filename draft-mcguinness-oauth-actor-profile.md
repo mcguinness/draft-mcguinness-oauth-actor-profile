@@ -731,7 +731,7 @@ The RS applies the [validation procedure](#validating-a-delegated-request) to th
 
 # Token Endpoint Errors {#token-endpoint-errors}
 
-When this document specifies an error code for a failed check, the AS MUST return that code under {{Section 5.2 of RFC6749}}, subject to the Token Exchange and multiple-failure rules below.  Extensions specify grant-specific errors.
+When this document specifies an error code for a failed check, the AS MUST return that code under {{Section 5.2 of RFC6749}}, subject to the Token Exchange and multiple-failure rules below.  The table covers the grant types profiled here.  Extensions specify their grant-specific errors.
 
 | Operation | Failure | Error |
 |---|---|---|
