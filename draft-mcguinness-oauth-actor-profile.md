@@ -170,7 +170,7 @@ Examples can omit unrelated details.  Dot notation identifies nested members, su
 
 Conformance to this profile is required for a token or assertion on a path where the applicable grant profile or local policy requires it, and for a delegated token addressed to a resource that [requires this profile](#protected-resource-metadata).
 
-An issuer can also elect this profile by configuration before validating a request.
+An issuer can also elect this profile by configuration.  The issuer makes this choice before validating a request.
 
 This profile applies to a request when conformance is required or the issuer elects it.  Otherwise the applicable grant and token specifications govern, even for inputs carrying `act` with or without `iss` ({{Section 4.1 of RFC8693}}).
 
