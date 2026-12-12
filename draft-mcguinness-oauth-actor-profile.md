@@ -712,13 +712,13 @@ When this document specifies an OAuth error code for a failed check, the AS MUST
 
 Invalid inputs, failed required identity matches (except `may_act`), and chains that cannot be carried forward are input-validation failures.  On the `refresh_token` grant, the [refresh denial rules](#refresh-denials) apply.  In Token Exchange, assertion errors of `invalid_grant` become `invalid_request`.  When an ID-JAG is the `subject_token`, the AS returns `invalid_target` if it declines a requested resource that the ID-JAG permits, and `invalid_request` for the other conditions that {{Section 4.4.3 of ID-JAG}} maps to `invalid_grant` or `access_denied`.  In JWT assertion grant requests, that section's `access_denied` stands.
 
-On the `refresh_token` grant, the AS returns `invalid_grant` if any of the following failures means that no refresh can succeed.
+On the `refresh_token` grant, the AS returns `invalid_grant` if any of the following failures means that no refresh can succeed:
 {: #refresh-denials}
 
-*  The AS denies delegation.
-*  The request fails a delegation requirement.
-*  The authority limit alone excludes all requested scope.
-*  The recorded chain fails a complete-chain requirement.
+*  denied delegation;
+*  an unmet delegation requirement;
+*  an authority limit that alone excludes all requested scope; or
+*  a recorded chain that fails a complete-chain requirement.
 
 If a refresh can still succeed, the AS reports these failures as `invalid_scope` or `invalid_target` according to the requested scope or resource.  A refresh token is unusable if an issuer-trust or depth recheck fails, its recorded chain cannot be reproduced, or no refresh can succeed under these rules.
 
