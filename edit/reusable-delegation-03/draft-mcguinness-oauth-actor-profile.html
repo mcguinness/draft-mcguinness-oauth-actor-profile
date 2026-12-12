@@ -2867,7 +2867,7 @@ When local policy requires concealing which authorization check failed, the RS <
       <h2 id="name-cross-domain-delegation-exa">
 <a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-cross-domain-delegation-exa" class="section-name selfRef">Cross-Domain Delegation Example</a>
       </h2>
-<p id="appendix-A-1">The examples show only the members relevant to this profile and omit others, such as <code>exp</code> and <code>iat</code>.  Request parameters are shown one per line without URL encoding, and long lines are wrapped as <span>[<a href="#RFC8792" class="cite xref">RFC8792</a>]</span> specifies.  The two authorization servers support certificate binding under <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-9.11.2" class="relref">Section 9.11.2</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> and <span>[<a href="#JWT-GRANT-POP" class="cite xref">JWT-GRANT-POP</a>]</span>.  Both permit <code>jwt-bearer</code> redemption of certificate-bound grants.  This example uses mTLS because ID-JAG -06 specifies <code>jwt-dpop</code> for DPoP-bound grants while JWT Grant PoP -00 replaces that grant type with <code>jwt-pop</code>.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
+<p id="appendix-A-1">The examples show only the members relevant to this profile and omit others, such as <code>exp</code> and <code>iat</code>.  Request parameters are shown one per line without URL encoding, and long lines are wrapped as <span>[<a href="#RFC8792" class="cite xref">RFC8792</a>]</span> specifies.  AgentJKT and ToolJKT name the assistant's and the booking tool's keys; <code>cnf.jkt</code> carries their thumbprints.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
 <span id="name-parties-in-the-cross-domain"></span><table class="center" id="table-6">
         <caption>
 <a href="#table-6" class="selfRef">Table 6</a>:
@@ -2923,7 +2923,7 @@ When local policy requires concealing which authorization check failed, the RS <
         <h3 id="name-id-jag-from-the-enterprise-">
 <a href="#appendix-A.1" class="section-number selfRef">A.1. </a><a href="#name-id-jag-from-the-enterprise-" class="section-name selfRef">ID-JAG from the Enterprise AS</a>
         </h3>
-<p id="appendix-A.1-1">The assistant presents Alice's ID Token as <code>subject_token</code>.  The assistant's client assertion serves as both <code>client_assertion</code> and <code>actor_token</code> (<span><a href="#jwt-client-assertion" class="internal xref">JWT Client Assertion</a> (<a href="#jwt-client-assertion" class="auto internal xref">Section 6.2.1</a>)</span>).  The assistant presents its certificate over mTLS.  The enterprise AS authenticates the assistant, verifies its authority to act for Alice and associates the certificate with the assistant.<a href="#appendix-A.1-1" class="pilcrow">¶</a></p>
+<p id="appendix-A.1-1">The assistant presents Alice's ID Token as <code>subject_token</code>.  The assistant's client assertion serves as both <code>client_assertion</code> and <code>actor_token</code> (<span><a href="#jwt-client-assertion" class="internal xref">JWT Client Assertion</a> (<a href="#jwt-client-assertion" class="auto internal xref">Section 6.2.1</a>)</span>), and its DPoP proof is for AgentJKT, the key to which the enterprise AS binds the ID-JAG:<a href="#appendix-A.1-1" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-A.1-2">
 <pre>
 NOTE: '\' line wrapping per RFC 8792
@@ -2931,6 +2931,7 @@ NOTE: '\' line wrapping per RFC 8792
 POST /token HTTP/1.1
 Host: as.enterprise.example
 Content-Type: application/x-www-form-urlencoded
+DPoP: &lt;proof for AgentJKT&gt;
 
 grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &amp;subject_token=&lt;Alice's ID Token&gt;
@@ -2946,7 +2947,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &amp;scope=booking:create
 </pre><a href="#appendix-A.1-2" class="pilcrow">¶</a>
 </div>
-<p id="appendix-A.1-3">The enterprise AS returns the following ID-JAG with <code>token_type</code> of <code>N_A</code> and the same <code>cnf</code> object in the exchange response.  The assistant checks the response binding against its certificate.<a href="#appendix-A.1-3" class="pilcrow">¶</a></p>
+<p id="appendix-A.1-3">The enterprise AS issues the following ID-JAG:<a href="#appendix-A.1-3" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="appendix-A.1-4">
 <pre>
 {
@@ -2957,7 +2958,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
   "client_id": "travel-assistant-client-id",
   "jti": "a1b2c3d4-...",
   "scope": "booking:create",
-  "cnf": { "x5t#S256": "bwcK0esc3ACC3DB2..." },
+  "cnf": { "jkt": "NzbLsXh8uDCcd7MN..." },
   "act": {
     "sub": "https://agents.enterprise.example/travel-assistant",
     "iss": "https://as.enterprise.example"
@@ -2973,7 +2974,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
         <h3 id="name-access-token-for-the-bookin">
 <a href="#appendix-A.2" class="section-number selfRef">A.2. </a><a href="#name-access-token-for-the-bookin" class="section-name selfRef">Access Token for the Booking Tool</a>
         </h3>
-<p id="appendix-A.2-1">The assistant presents the same certificate over mTLS and authenticates with its registration at the travel provider.  The AS checks the grant's <code>client_id</code> against that registration and verifies the grant binding even though the grant type is <code>jwt-bearer</code>.<a href="#appendix-A.2-1" class="pilcrow">¶</a></p>
+<p id="appendix-A.2-1">The assistant redeems the DPoP-bound ID-JAG using the <code>jwt-dpop</code> grant type specified by ID-JAG -06 (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.4" class="relref">Section 4.4</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>).  It authenticates at the travel provider and presents a fresh DPoP proof for AgentJKT.<a href="#appendix-A.2-1" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-A.2-2">
 <pre>
 NOTE: '\' line wrapping per RFC 8792
@@ -2981,15 +2982,16 @@ NOTE: '\' line wrapping per RFC 8792
 POST /token HTTP/1.1
 Host: as.travel-provider.example
 Content-Type: application/x-www-form-urlencoded
+DPoP: &lt;proof for AgentJKT&gt;
 
-grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer
+grant_type=urn:ietf:params:oauth:grant-type:jwt-dpop
 &amp;assertion=&lt;ID-JAG&gt;
 &amp;client_assertion=&lt;assistant's client assertion for this AS&gt;
 &amp;client_assertion_type=urn:ietf:params:oauth:\
   client-assertion-type:jwt-bearer
 </pre><a href="#appendix-A.2-2" class="pilcrow">¶</a>
 </div>
-<p id="appendix-A.2-3">Under <span><a href="#jwt-assertion-grants" class="internal xref">JWT Assertion Grants</a> (<a href="#jwt-assertion-grants" class="auto internal xref">Section 7</a>)</span>, the travel provider AS carries the chain unchanged into an access token bound to the same certificate.<a href="#appendix-A.2-3" class="pilcrow">¶</a></p>
+<p id="appendix-A.2-3">Under <span><a href="#jwt-assertion-grants" class="internal xref">JWT Assertion Grants</a> (<a href="#jwt-assertion-grants" class="auto internal xref">Section 7</a>)</span>, the travel provider AS carries the chain unchanged into an access token that is still bound to AgentJKT:<a href="#appendix-A.2-3" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="appendix-A.2-4">
 <pre>
 {
@@ -2999,7 +3001,7 @@ grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer
   "client_id": "travel-assistant-client-id",
   "jti": "xyz987",
   "scope": "booking:create",
-  "cnf": { "x5t#S256": "bwcK0esc3ACC3DB2..." },
+  "cnf": { "jkt": "NzbLsXh8uDCcd7MN..." },
   "act": {
     "sub": "https://agents.enterprise.example/travel-assistant",
     "iss": "https://as.enterprise.example"
@@ -3007,7 +3009,7 @@ grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer
 }
 </pre><a href="#appendix-A.2-4" class="pilcrow">¶</a>
 </div>
-<p id="appendix-A.2-5">The assistant calls the booking tool's API over mTLS with this token and the same certificate.<a href="#appendix-A.2-5" class="pilcrow">¶</a></p>
+<p id="appendix-A.2-5">The assistant calls the booking tool's API with this token and a DPoP proof for AgentJKT.<a href="#appendix-A.2-5" class="pilcrow">¶</a></p>
 <p id="appendix-A.2-6">If the enterprise AS instead issues an unbound ID-JAG, the travel provider AS authenticates the assistant and checks the grant's <code>client_id</code> to establish its right to redeem.  The AS still validates the delegation and preserves <code>act</code>.  Naming the assistant as redeemer alone would not establish an actor key.<a href="#appendix-A.2-6" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -3016,7 +3018,7 @@ grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer
         <h3 id="name-access-token-for-the-invent">
 <a href="#appendix-A.3" class="section-number selfRef">A.3. </a><a href="#name-access-token-for-the-invent" class="section-name selfRef">Access Token for the Inventory Service</a>
         </h3>
-<p id="appendix-A.3-1">The access token names the booking tool's API as its audience and is bound to the assistant's certificate.  To call the inventory service, the booking tool needs a token for that service.<a href="#appendix-A.3-1" class="pilcrow">¶</a></p>
+<p id="appendix-A.3-1">The access token names the booking tool's API as its audience and is bound to the assistant's key, AgentJKT.  To call the inventory service, the booking tool needs a token for that service.<a href="#appendix-A.3-1" class="pilcrow">¶</a></p>
 <p id="appendix-A.3-2">The booking tool exchanges the token at the travel provider AS.  It presents its client assertion as both <code>client_assertion</code> and <code>actor_token</code> and supplies a DPoP proof for its own key, ToolJKT.<a href="#appendix-A.3-2" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-A.3-3">
 <pre>
