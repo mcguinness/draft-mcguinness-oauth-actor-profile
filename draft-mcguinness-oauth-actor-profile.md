@@ -1090,8 +1090,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Permitted prior-actor omission only under an omission extension, required positive evidence of chain completeness, treated a recorded refresh chain as grant state, and left total-depth enforcement and the coverage of prior-hop revocation checks to deployment or profile policy.
 * Required the resource server to authorize the subject and outermost actor for delegated access, left ordinary scope and subject denials to the resource's existing rules, left the content of an inactive introspection response to {{RFC7662}}, and let the resource server conceal an actor denial as a subject denial.
 * Specified actor errors and left proof and grant errors to the applicable specifications.
-* Replaced `actor_profile_required` and `actor_profile_token_exchange` with `actor_profiles_required` and `actor_profiles_supported`.  Removed separate grant-profile signaling and allowed equivalent introspection for opaque tokens.
-
+* Replaced `actor_profile_required` and `actor_profile_token_exchange` with `actor_profiles_required` and `actor_profiles_supported`, and registered `urn:ietf:params:oauth:actor-profile:base`.  Removed separate grant-profile signaling and allowed equivalent introspection for opaque tokens.
 * Widened the companion extension points into shared requirements, and allowed copying an unrecognized claim into an issued token only under a defined propagation rule.
 
 -02
