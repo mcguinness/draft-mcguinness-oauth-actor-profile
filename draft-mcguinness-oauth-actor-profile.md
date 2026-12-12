@@ -691,7 +691,7 @@ For the `refresh_token` grant, a failed issuer-trust or depth recheck or inabili
 Grant and proof specifications govern their own errors, including nonce challenges ({{Section 8 of RFC9449}}).  In Token Exchange, an assertion error of `invalid_grant` or `access_denied` becomes `invalid_request` ({{Section 2.2.2 of RFC8693}}).  On authorization code redemption or refresh, a missing required DPoP proof or a valid proof for the wrong DPoP key gives `invalid_dpop_proof`.  Absent a specified error, failed input proof is an input-validation failure and an unsatisfied output binding gives `invalid_request`.
 {: #proof-errors}
 
-Failed client authentication takes precedence over actor validation.  Unless client authentication failed, a temporary inability to decide is a server error (HTTP 5xx).
+Failed client authentication takes precedence over actor validation.  Unless client authentication failed, a temporary inability to decide, such as when a revocation service is unavailable, is a server error (HTTP 5xx), and the client can retry the request.
 
 # Metadata {#metadata}
 
