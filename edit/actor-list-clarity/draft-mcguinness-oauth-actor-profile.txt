@@ -823,15 +823,15 @@ Table of Contents
       certificate that the AS established as that actor's when it issued
       the refresh token.
 
-   *  The actor's validated credential identifies it as a confirmation
-      key or certificate.
+   *  The key or certificate is a confirmation key or certificate in the
+      actor's validated credential.
 
    *  The AS authenticates a client that is that actor under Identifier
       Reconciliation (Section 4.3), and the client proves possession of
       the key or certificate in the same request.
 
    *  On the authorization code grant, trusted authorization state
-      identifies the client as the actor.  The code is bound to the
+      identifies the client as the actor.  The code is also bound to the
       client's key through dpop_jkt or a DPoP proof on a pushed
       authorization request (Sections 10 and 10.1 of [RFC9449]), and the
       redemption request includes proof of possession of that key.
@@ -1187,8 +1187,8 @@ Table of Contents
       identity.
 
    *  The assertion's sub does not identify the party that presents the
-      assertion.  The grant profile governs this check.  If the profile
-      is absent or silent on this point, the AS applies its agreement
+      assertion under its grant profile or, where there is no grant
+      profile or the profile leaves this open, under the AS's agreement
       with the issuer.
 
    *  The assertion has no top-level cnf, and the AS does not establish
@@ -1514,8 +1514,8 @@ Table of Contents
    token whose cnf carries only confirmation methods that the RS does
    not support fails validation.
 
-   An actor denial occurs when the token meets any applicable scope
-   requirements, the subject has authority for the operation, and the
+   An actor denial occurs when the token meets any scope requirements of
+   the operation, the subject has authority for the operation, and the
    step 4 actor check concludes without establishing that the actor may
    exercise that authority for the subject.
 
@@ -1552,8 +1552,8 @@ Table of Contents
    This section applies only to active introspection responses;
    Section 2.2 of [RFC7662] governs an inactive response.
 
-   These members describe a delegated token in an active introspection
-   response.
+   An active introspection response for a delegated token contains the
+   following members.
 
    sub:  REQUIRED.  The subject.
 

@@ -1918,13 +1918,13 @@ act-object = {
             <p id="section-5.5-8.1.1">A validated input or grant already binds the key or certificate to that actor.  This includes a refresh token bound to a key or certificate that the AS established as that actor's when it issued the refresh token.<a href="#section-5.5-8.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.5-8.2">
-            <p id="section-5.5-8.2.1">The actor's validated credential identifies it as a confirmation key or certificate.<a href="#section-5.5-8.2.1" class="pilcrow">¶</a></p>
+            <p id="section-5.5-8.2.1">The key or certificate is a confirmation key or certificate in the actor's validated credential.<a href="#section-5.5-8.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.5-8.3">
             <p id="section-5.5-8.3.1">The AS authenticates a client that is that actor under <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span>, and the client proves possession of the key or certificate in the same request.<a href="#section-5.5-8.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.5-8.4">
-            <p id="section-5.5-8.4.1">On the authorization code grant, trusted authorization state identifies the client as the actor.  The code is bound to the client's key through <code>dpop_jkt</code> or a DPoP proof on a pushed authorization request (Sections <a href="https://rfc-editor.org/rfc/rfc9449#section-10" class="relref">10</a> and <a href="https://rfc-editor.org/rfc/rfc9449#section-10.1" class="relref">10.1</a> of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>), and the redemption request includes proof of possession of that key.<a href="#section-5.5-8.4.1" class="pilcrow">¶</a></p>
+            <p id="section-5.5-8.4.1">On the authorization code grant, trusted authorization state identifies the client as the actor.  The code is also bound to the client's key through <code>dpop_jkt</code> or a DPoP proof on a pushed authorization request (Sections <a href="https://rfc-editor.org/rfc/rfc9449#section-10" class="relref">10</a> and <a href="https://rfc-editor.org/rfc/rfc9449#section-10.1" class="relref">10.1</a> of <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>), and the redemption request includes proof of possession of that key.<a href="#section-5.5-8.4.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.5-8.5">
             <p id="section-5.5-8.5.1">On the <code>refresh_token</code> grant, trusted grant state identifies the key or certificate as the one the AS established for the recorded outermost actor (<span><a href="#token-contents" class="internal xref">Token Contents</a> (<a href="#token-contents" class="auto internal xref">Section 5.6</a>)</span>).  The refresh request also includes fresh proof of possession of that key or certificate.<a href="#section-5.5-8.5.1" class="pilcrow">¶</a></p>
@@ -2192,7 +2192,7 @@ act-object = {
               <p id="section-6.2.3-2.1.1">Local policy does not trust the assertion's issuer for the actor's identity.<a href="#section-6.2.3-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-6.2.3-2.2">
-              <p id="section-6.2.3-2.2.1">The assertion's <code>sub</code> does not identify the party that presents the assertion.  The grant profile governs this check.  If the profile is absent or silent on this point, the AS applies its agreement with the issuer.<a href="#section-6.2.3-2.2.1" class="pilcrow">¶</a></p>
+              <p id="section-6.2.3-2.2.1">The assertion's <code>sub</code> does not identify the party that presents the assertion under its grant profile or, where there is no grant profile or the profile leaves this open, under the AS's agreement with the issuer.<a href="#section-6.2.3-2.2.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-6.2.3-2.3">
               <p id="section-6.2.3-2.3.1">The assertion has no top-level <code>cnf</code>, and the AS does not establish that its <code>sub</code> identifies the requester, either as the authenticated client under <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span> or by a method that its grant profile defines.<a href="#section-6.2.3-2.3.1" class="pilcrow">¶</a></p>
@@ -2384,7 +2384,7 @@ With either method, verify the token's sender constraint when present.  Validate
 </li>
         </ol>
 <p id="section-9.1-4">A DPoP proof alone does not establish a sender constraint for a token without a top-level <code>cnf</code>.  When the request uses the DPoP authentication scheme, the RS applies <span><a href="https://rfc-editor.org/rfc/rfc9449#section-7.1" class="relref">Section 7.1</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>.  A token whose <code>cnf</code> carries only confirmation methods that the RS does not support fails validation.<a href="#section-9.1-4" class="pilcrow">¶</a></p>
-<p id="section-9.1-5">An actor denial occurs when the token meets any applicable scope requirements, the subject has authority for the operation, and the step 4 actor check concludes without establishing that the actor may exercise that authority for the subject.<a href="#section-9.1-5" class="pilcrow">¶</a></p>
+<p id="section-9.1-5">An actor denial occurs when the token meets any scope requirements of the operation, the subject has authority for the operation, and the step 4 actor check concludes without establishing that the actor may exercise that authority for the subject.<a href="#section-9.1-5" class="pilcrow">¶</a></p>
 <p id="section-9.1-6">The RS responds to a failed check as follows:<a href="#section-9.1-6" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-9.1-7.1">
@@ -2411,7 +2411,7 @@ When local policy requires concealing which authorization check failed, the RS <
 <a href="#section-9.2" class="section-number selfRef">9.2. </a><a href="#name-token-introspection" class="section-name selfRef">Token Introspection</a>
         </h3>
 <p id="section-9.2-1">This section applies only to active introspection responses; <span><a href="https://rfc-editor.org/rfc/rfc7662#section-2.2" class="relref">Section 2.2</a> of [<a href="#RFC7662" class="cite xref">RFC7662</a>]</span> governs an inactive response.<a href="#section-9.2-1" class="pilcrow">¶</a></p>
-<p id="section-9.2-2">These members describe a delegated token in an active introspection response.<a href="#section-9.2-2" class="pilcrow">¶</a></p>
+<p id="section-9.2-2">An active introspection response for a delegated token contains the following members.<a href="#section-9.2-2" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-9.2-3">
           <dt id="section-9.2-3.1">
 <code>sub</code>:</dt>
