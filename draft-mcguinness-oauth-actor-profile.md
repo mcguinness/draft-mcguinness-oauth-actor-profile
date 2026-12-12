@@ -146,7 +146,7 @@ This document defines:
 *  Resource server authorization of the subject and the outermost actor, identified by (`act.iss`, `act.sub`), and metadata for advertising profile support.
 *  Extension points for companion profiles that provide additional delegation evidence.
 
-This profile applies to human, service, workload, and AI agent delegation.  The applicable grant, credential and proof specifications continue to apply.
+This profile applies to human, service, workload, and AI agent delegation.  The applicable grant, credential and proof specifications continue to apply unless this document states otherwise.
 
 [Cross-Domain Delegation Example](#cross-domain-delegation-example) gives the requests for the travel-booking flow, and [Service-to-Service Delegation Example](#service-to-service-delegation-example) gives a shorter flow with a resource server decision and a refresh.
 
