@@ -330,7 +330,7 @@ Only the following establish a new actor:
 *  on the authorization code grant, the client, when an independent delegation basis ([Delegation Check](#delegation-check)) establishes it as a distinct actor ([Authorization Code Grant](#authorization-code-grant)); or
 *  a source that a companion profile defines ([Extension Points](#extension-points)).
 
-The following carry the inbound chain forward and establish no new actor:
+Each of the following carries the inbound chain forward and establishes no new actor:
 
 *  Token Exchange presenter continuation ([Presenter Transitions](#presenter-transitions));
 *  a JWT assertion grant request in which the assertion carries `act` ([Delegation in the Assertion](#delegation-in-the-assertion));
@@ -347,10 +347,10 @@ The AS MUST derive the (`act.iss`, `act.sub`) of a new actor from its source as 
 
 When an actor credential's issuer scopes `sub` by tenant, `act.sub` is the credential's `sub`.  For `act.iss`, the AS uses validated tenant context to select a stable identifier for that issuer's tenant namespace, such as a tenant-specific issuer identifier that the credential's issuer defines ([Actor Tokens](#actor-tokens)).
 
-A pair derived from a `client_id` MUST identify one actor across all tenants the AS serves.  For each client, the AS uses a stable identifier of its client namespace as `act.iss` in every pair derived from its `client_id` if:
+A pair derived from a `client_id` MUST identify one actor across all tenants the AS serves.  For each client, the AS uses a stable identifier of its client namespace as `act.iss` in every pair derived from its `client_id` in either of the following cases.
 
-*  the AS's client identifiers are unique only within a tenant, in which case the namespace is that tenant's; or
-*  a pair using the AS's issuer identifier could equal the (`iss`, `sub`) of a different entity in a token that the AS issues.
+*  The AS's client identifiers are unique only within a tenant.  In this case, the namespace is that tenant's.
+*  A pair using the AS's issuer identifier could equal the (`iss`, `sub`) of a different entity in a token that the AS issues.
 
 If a request requires the client as actor and any actor credential it presents is valid ([Actor Tokens](#actor-tokens)), the AS MUST reject the request with `actor_unauthorized` in either of the following cases.
 
