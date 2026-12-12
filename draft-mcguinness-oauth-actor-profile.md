@@ -577,7 +577,7 @@ After any actor, actor proof or delegation check fails, the AS MUST NOT fall bac
 
 # JWT Assertion Grants {#jwt-assertion-grants}
 
-JWT assertion grants are JWT authorization grants ({{RFC7521}}, {{RFC7523}}), e.g., ID-JAG {{ID-JAG}}.  Where [applicable](#applicability), this section covers redemption of grants carrying `act` and Token Exchange using JWT assertion grants as [`subject_token`](#jwt-assertion-grant) or [`actor_token`](#jwt-assertion-grant-as-actor-credential).
+JWT assertion grants are JWT authorization grants ({{RFC7521}}, {{RFC7523}}), such as ID-JAG {{ID-JAG}}.  Where [applicable](#applicability), this section covers redemption of grants carrying `act` and Token Exchange using JWT assertion grants as [`subject_token`](#jwt-assertion-grant) or [`actor_token`](#jwt-assertion-grant-as-actor-credential).
 
 A JWT assertion grant request is an access token request that presents a JWT assertion grant in the `assertion` parameter with one of the following `grant_type` values.
 
@@ -595,30 +595,30 @@ The AS validates each assertion under {{Section 3 of RFC7523}} and any applicabl
 
 ## Delegation in the Assertion {#delegation-in-the-assertion}
 
-When an assertion carries `act`, the AS [validates the chain](#validating-an-inbound-chain) with the assertion as carrier.  For such an assertion the AS MUST reject with `invalid_grant` unless local policy under its issuer agreement trusts `iss` to assert this delegation from `sub` to the outermost actor.
+When an assertion carries `act`, the AS [validates the chain](#validating-an-inbound-chain) with the assertion as carrier.  For such an assertion, the AS MUST reject the request with `invalid_grant` unless local policy under its issuer agreement trusts `iss` to assert this delegation from `sub` to the outermost actor.
 
-The [Delegation Check](#delegation-check) separately evaluates local authorization.  For errors see {{token-endpoint-errors-by-operation}}.
+The [Delegation Check](#delegation-check) separately evaluates local authorization.  For errors, see {{token-endpoint-errors-by-operation}}.
 
-In JWT assertion grant requests the AS [carries the chain forward](#identifying-the-actor).  If the assertion lacks top-level `cnf`, the AS MUST reject as an input-validation failure unless one of the following holds.
+In JWT assertion grant requests the AS [carries the chain forward](#identifying-the-actor).  If the assertion lacks top-level `cnf`, the AS MUST reject the request as an input-validation failure unless one of the following holds.
 
 *  The authenticated client matches the outermost (`act.iss`, `act.sub`) under [Identifier Reconciliation](#identifier-reconciliation).
 *  The assertion names that client as an authorized redeemer under its grant profile, as an ID-JAG's `client_id` claim does ({{Section 4.4.1 of ID-JAG}}).
 
-Apply grant-profile client binding.  Redemption authority alone confers neither actor status nor continuation rights in Token Exchange.
+The grant profile's client-binding rules also apply.  Redemption authority alone confers neither actor status nor continuation rights in Token Exchange.
 
 The AS MUST reject self-issued delegated grants with `invalid_grant` when trusted issuer and namespace information identifies the issuer as outermost actor.  Equality of `iss` with `act.iss` or `act.sub` alone is insufficient.
 
-An AS excluding prior actors MUST reject with `invalid_grant` on nested `act` or a recognized signal of omitted prior actors.
+An AS that does not accept assertions with prior actors MUST reject one with `invalid_grant` when its actor object contains a nested `act` or a recognized omission signal shows that prior actors were omitted.
 
 ## Assertion Binding {#assertion-binding}
 
-If grant profile or policy requires binding the assertion, the AS MUST reject missing top-level `cnf` or a missing required confirmation method as an input-validation failure.
+When the grant profile or local policy requires a bound assertion, the AS MUST reject the assertion as an input-validation failure if its top-level `cnf` is absent or lacks the required confirmation method.
 
-For top-level `cnf`, the AS MUST verify proof against the issuer's value using an indicated method applicable to the grant.  It MUST NOT substitute a locally registered key or certificate.  If no method applies, it MUST reject as an input-validation failure.  See [proof errors](#proof-errors) for missing or mismatched proof.
+For top-level `cnf`, the AS MUST verify proof against the issuer's value using an indicated method applicable to the grant.  It MUST NOT substitute a locally registered key or certificate.  If no method applies, it MUST reject the assertion as an input-validation failure.  See [proof errors](#proof-errors) for missing or mismatched proof.
 
 In a `jwt-dpop` grant request, a DPoP proof that the AS validates against the assertion's `cnf.jkt` also counts as a request for output binding to that key ({{delegated-pop-validation}}).
 
-In a JWT assertion grant request without top-level assertion `cnf`, requesting [output binding](#delegated-pop-validation) makes it required.  The AS then rejects with `invalid_request` unless it establishes the proposed key as the outermost actor's.
+In a JWT assertion grant request without top-level assertion `cnf`, requesting [output binding](#delegated-pop-validation) makes it required.  The AS then rejects the request with `invalid_request` unless it establishes the proposed key as the outermost actor's.
 
 ## Assertion Replay {#assertion-replay}
 
