@@ -195,7 +195,7 @@ Table of Contents
    resulting token to the presenter.  Deployments also need a way to
    advertise support for those rules.
 
-   This document defines the following elements of the profile.
+   This document defines:
 
    *  Issuer-scoped actor identifiers.
 
@@ -1189,7 +1189,7 @@ Table of Contents
       identity.
 
    *  The assertion's sub does not identify the party that presents the
-      assertion under its grant profile or, where there is no grant
+      assertion, under its grant profile or, where there is no grant
       profile or the profile leaves this open, under the AS's agreement
       with the issuer.
 

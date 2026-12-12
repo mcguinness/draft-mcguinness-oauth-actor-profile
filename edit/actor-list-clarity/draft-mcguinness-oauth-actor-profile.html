@@ -1425,7 +1425,7 @@ svg {
 </div>
 <p id="section-1-6">The inventory service checks that Alice may check inventory and that the booking tool may do so for her.<a href="#section-1-6" class="pilcrow">¶</a></p>
 <p id="section-1-7"><span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> leaves open how an issuer establishes an actor from a credential, preserves that identity across token types, and binds the resulting token to the presenter.  Deployments also need a way to advertise support for those rules.<a href="#section-1-7" class="pilcrow">¶</a></p>
-<p id="section-1-8">This document defines the following elements of the profile.<a href="#section-1-8" class="pilcrow">¶</a></p>
+<p id="section-1-8">This document defines:<a href="#section-1-8" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-1-9.1">
           <p id="section-1-9.1.1">Issuer-scoped actor identifiers.<a href="#section-1-9.1.1" class="pilcrow">¶</a></p>
@@ -2192,7 +2192,7 @@ act-object = {
               <p id="section-6.2.3-2.1.1">Local policy does not trust the assertion's issuer for the actor's identity.<a href="#section-6.2.3-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-6.2.3-2.2">
-              <p id="section-6.2.3-2.2.1">The assertion's <code>sub</code> does not identify the party that presents the assertion under its grant profile or, where there is no grant profile or the profile leaves this open, under the AS's agreement with the issuer.<a href="#section-6.2.3-2.2.1" class="pilcrow">¶</a></p>
+              <p id="section-6.2.3-2.2.1">The assertion's <code>sub</code> does not identify the party that presents the assertion, under its grant profile or, where there is no grant profile or the profile leaves this open, under the AS's agreement with the issuer.<a href="#section-6.2.3-2.2.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-6.2.3-2.3">
               <p id="section-6.2.3-2.3.1">The assertion has no top-level <code>cnf</code>, and the AS does not establish that its <code>sub</code> identifies the requester, either as the authenticated client under <span><a href="#identifier-reconciliation" class="internal xref">Identifier Reconciliation</a> (<a href="#identifier-reconciliation" class="auto internal xref">Section 4.3</a>)</span> or by a method that its grant profile defines.<a href="#section-6.2.3-2.3.1" class="pilcrow">¶</a></p>
