@@ -447,7 +447,7 @@ The AS MUST establish the subject and any applicable chain and binding from the 
 | [Refresh token](#refresh-token) | Prohibited | Requires proof of any binding | Authorized grant scope unless a specification determines authority for the target |
 {: title="Subject Token Rules by Type"}
 
-If authority is conveyed solely through another mechanism in both request and input, its specification determines available authority.  The [Delegation Check](#delegation-check) still applies.
+The scope ceilings and the following scope rules apply unless the request and its input convey authority solely through another mechanism.  That mechanism's specification then determines available authority.  The [Delegation Check](#delegation-check) still applies.
 
 Issued scope MUST NOT exceed the ceiling.  The AS MUST reject the request with `invalid_scope` if no scope remains before actor restrictions or, for delegated exchange with a ceiling, if the AS cannot establish coverage of every issued permission.  Coverage across scope vocabularies requires a local policy mapping.
 
