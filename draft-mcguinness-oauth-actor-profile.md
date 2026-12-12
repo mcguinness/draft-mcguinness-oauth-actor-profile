@@ -614,7 +614,7 @@ An AS that does not accept assertions with prior actors MUST reject one with `in
 
 When the grant profile or local policy requires a bound assertion, the AS MUST reject the assertion as an input-validation failure if its top-level `cnf` is absent or lacks the required confirmation method.
 
-For top-level `cnf`, the AS MUST verify proof against the issuer's value using an indicated method applicable to the grant.  It MUST NOT substitute a locally registered key or certificate.  If no method applies, it MUST reject the assertion as an input-validation failure.  See [proof errors](#proof-errors) for missing or mismatched proof.
+For top-level `cnf`, the AS MUST verify proof against the issuer's value using an indicated method that applies to the grant type in use.  It MUST NOT substitute a locally registered key or certificate.  If no method applies, it MUST reject the assertion as an input-validation failure.  See [proof errors](#proof-errors) for missing or mismatched proof.
 
 In a `jwt-dpop` grant request, a DPoP proof that the AS validates against the assertion's `cnf.jkt` also counts as a request for output binding to that key ({{delegated-pop-validation}}).
 
