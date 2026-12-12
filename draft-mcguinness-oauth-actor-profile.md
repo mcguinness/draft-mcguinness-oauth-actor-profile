@@ -121,7 +121,7 @@ The inventory service checks that Alice may check inventory and that the booking
 
 {{RFC8693}} leaves open how an issuer establishes an actor from a credential, preserves that identity across token types, and binds the resulting token to the presenter.  Deployments also need a way to advertise support for those rules.
 
-This document defines the following elements of the profile.
+This document defines:
 
 *  Issuer-scoped actor identifiers.
 *  Rules for validating, extending, and preserving actor information when tokens are exchanged or reissued.
