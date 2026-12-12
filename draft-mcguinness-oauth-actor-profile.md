@@ -348,7 +348,7 @@ The check depends on [how the actor was established](#identifying-the-actor).
 
 The AS MUST reject the request if local policy prohibits the relationship or a required check fails to establish it.
 
-An independent delegation basis is a grant, consent record, `may_act` claim or policy authorizing delegation, possibly for a class of actors.  Outside Token Exchange, registration MAY qualify only if it identifies one acting entity and the AS can derive its identifier from registration alone.  In Token Exchange, a basis authorizes a new actor only after a source has established that actor.
+A grant, consent record, `may_act` claim, or policy rule that authorizes delegation is an independent delegation basis.  A policy rule can cover a class of acting parties.  Outside Token Exchange, a client registration MAY serve as a basis only if it identifies one acting entity and the AS can derive the actor's identifier from the registration alone.  In Token Exchange, a basis authorizes an actor only after a source of a new actor has established that actor.
 
 When the AS knows that policy requires delegation for a client and operation (a delegation requirement), it MUST enforce that requirement on every grant type the policy covers.  It rejects any request that fails the requirement, including an otherwise valid JWT assertion grant without `act`.
 
