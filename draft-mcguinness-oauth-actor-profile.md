@@ -711,7 +711,7 @@ For delegated issuance, when the AS knows from configuration or this metadata th
 
 # Extension Points {#extension-points}
 
-A grant or credential profile can adopt this profile by reference.  It inherits the [issuance procedure](#issuing-a-delegated-token) and [recipient processing](#resource-server-processing).  For each new use, it MUST specify the following where existing specifications leave them open.
+A companion profile, such as one defining a grant, credential or new actor source, can adopt this profile by reference.  It inherits the [issuance procedure](#issuing-a-delegated-token) and [recipient processing](#resource-server-processing).  For each new use, it MUST specify the following where existing specifications leave them open.
 
 *  Recognition and validation, including issuer trust and disambiguation of shared type URIs.
 *  Permitted operations and credential roles.
