@@ -284,9 +284,9 @@ For every token issued under this profile, the AS MUST perform the following ste
 If step 2 identifies neither a new actor nor a chain, the following rules apply.
 
 *  If [delegation is required](#delegation-check), the AS rejects the request.
-*  Otherwise, apply the grant rules and [non-delegated processing](#identifying-the-actor), including [Presenter Transitions](#presenter-transitions) for Token Exchange.
+*  Otherwise, the AS applies the grant rules and [non-delegated processing](#identifying-the-actor), including [Presenter Transitions](#presenter-transitions) for Token Exchange.
 
-The AS MUST validate inputs before relying on their claims and MUST finish all checks before issuance.  For multiple failures see [Token Endpoint Errors](#token-endpoint-errors).
+The AS MUST validate inputs before relying on their claims and MUST finish all checks before issuance.  For multiple failures, see [Token Endpoint Errors](#token-endpoint-errors).
 
 ## Validating an Inbound Chain {#validating-an-inbound-chain}
 
@@ -344,9 +344,9 @@ The AS MUST reject the request as an input-validation failure if the new actor's
 The check depends on [how the actor was established](#identifying-the-actor).
 
 *  For a new actor, the AS MUST confirm under local policy that the actor is authorized to act for the subject.
-*  For a carried chain the AS SHOULD evaluate the preserved relationship.
+*  For a carried chain, the AS SHOULD evaluate the preserved relationship.
 
-The AS MUST reject if local policy prohibits the relationship or a required check fails to establish it.
+The AS MUST reject the request if local policy prohibits the relationship or a required check fails to establish it.
 
 An independent delegation basis is a grant, consent record, `may_act` claim or policy authorizing delegation, possibly for a class of actors.  Outside Token Exchange, registration MAY qualify only if it identifies one acting entity and the AS can derive its identifier from registration alone.  In Token Exchange a basis authorizes a new actor only after a source has established that actor.
 
@@ -356,7 +356,7 @@ Grant and input rules set the available authority.  The AS MUST limit delegated 
 
 An AS with authoritative knowledge of revocation SHOULD refuse to issue a token relying on the revoked delegation at any depth, including on continuation and refresh.  The AS determines reliance from trusted state, such as a recorded delegation basis, without relying on nested `act`.
 
-For denials and scope limits see {{token-endpoint-errors-by-operation}}.
+For denials and scope limits, see {{token-endpoint-errors-by-operation}}.
 
 ## Constructing the Issued Chain {#constructing-the-issued-chain}
 
@@ -366,9 +366,9 @@ The AS MUST carry every inherited actor object and member unchanged, except as [
 
 For a new actor, the AS MUST NOT issue a token whose (`iss`, `sub`) equals the actor's pair.  The AS returns `actor_unauthorized` unless [input subject matching](#identifying-the-actor) already caused rejection.
 
-If adding the actor would exceed the [depth limit](#delegation-chains), the AS MUST reject with `invalid_request` without truncating.
+If adding the actor would exceed the [depth limit](#delegation-chains), the AS MUST reject the request with `invalid_request` rather than truncate the chain.
 
-For any other inability to construct the chain the AS MUST reject as an [input-validation failure](#token-endpoint-errors-by-operation).  This includes a carried outermost actor identifying the issued subject, e.g., after namespace translation.
+For any other inability to construct the chain, the AS MUST reject the request as an [input-validation failure](#token-endpoint-errors-by-operation).  This includes a carried outermost actor identifying the issued subject, for example after namespace translation.
 
 ## Presenter Binding {#delegated-pop-validation}
 
@@ -406,9 +406,9 @@ Except on Token Exchange continuation, which follows [Presenter Transitions](#pr
 | None proposed | Missing required proof ([proof errors](#proof-errors)) | Unbound output (below) |
 {: #binding-by-proposed-key title="Binding by Proposed Key"}
 
-The first row overrides permission to issue bearer tokens (e.g., {{Section 5 of RFC9449}}).
+The first row applies even where the grant or proof specification would permit a bearer access token, as {{Section 5 of RFC9449}} does.
 
-Where the table permits unbound output, the AS MAY issue a bearer access token.  For `token_type` of `N_A` ({{Section 2.2.1 of RFC8693}}), it MUST reject unbound output with `invalid_request` unless the output specification expressly allows it ({{token-contents}}).
+Where the table permits unbound output, the AS MAY issue a bearer access token.  For unbound output with `token_type` of `N_A` ({{Section 2.2.1 of RFC8693}}), the AS MUST reject the request with `invalid_request` unless the output's specification expressly permits unbound output ({{token-contents}}).
 
 ## Token Contents {#token-contents}
 
@@ -416,7 +416,7 @@ The AS MUST NOT substitute a different subject.  It MUST NOT translate `sub` int
 
 The AS MUST NOT rewrite `client_id`, `azp`, or another client identifier to represent delegation.  A JWT access token's `client_id` identifies the client that requested it ({{Section 4.3 of RFC8693}}).
 
-Issuers MUST NOT copy unrecognized top-level input claims unless designated for unchanged propagation by specification or local policy.  The signature then attests only to presence in the input.  The defining specification governs origin and verification evidence.  For inherited actor members see {{constructing-the-issued-chain}}.
+Issuers MUST NOT copy unrecognized top-level input claims unless designated for unchanged propagation by specification or local policy.  The signature then attests only to presence in the input.  The defining specification governs origin and verification evidence.  For inherited actor members, see {{constructing-the-issued-chain}}.
 
 Delegated JWT access tokens conform to {{RFC9068}} and carry a conforming `act`.  Issued JWT assertion grants MUST conform to {{RFC7523}} and include `jti`.  ID-JAG requires binding for valid DPoP proofs, permits certificate binding and allows unbound issuance when neither DPoP nor mTLS applies ({{Sections 9.11.1.1 and 9.11.2.1 of ID-JAG}}).
 
