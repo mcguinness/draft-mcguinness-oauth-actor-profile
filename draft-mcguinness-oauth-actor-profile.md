@@ -418,7 +418,7 @@ The AS MUST NOT rewrite `client_id`, `azp`, or another client identifier to repr
 
 Issuers MUST NOT copy unrecognized top-level input claims unless designated for unchanged propagation by specification or local policy.  The signature then attests only to presence in the input.  The defining specification governs origin and verification evidence.  For inherited actor members, see {{constructing-the-issued-chain}}.
 
-Delegated JWT access tokens conform to {{RFC9068}} and carry a conforming `act`.  Issued JWT assertion grants MUST conform to {{RFC7523}} and include `jti`.  ID-JAG requires binding for valid DPoP proofs, permits certificate binding and allows unbound issuance when neither DPoP nor mTLS applies ({{Sections 9.11.1.1 and 9.11.2.1 of ID-JAG}}).
+Delegated JWT access tokens conform to {{RFC9068}} and carry a conforming `act`.  Issued JWT assertion grants MUST conform to {{RFC7523}} and include `jti`.  For ID-JAG issuance, a valid DPoP proof requires a bound ID-JAG; the ID-JAG profile also permits certificate binding and allows unbound issuance when neither DPoP nor mTLS applies ({{Sections 9.11.1.1 and 9.11.2.1 of ID-JAG}}).
 
 When issuing a refresh token alongside a token carrying `act`, the AS MUST record with the grant the chain, known omissions and any omission signal needed on refresh.  For accompanying sender-constrained delegated access tokens, the AS MUST retain trusted state identifying the established outermost actor key or certificate.
 
