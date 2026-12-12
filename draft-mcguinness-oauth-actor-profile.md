@@ -675,7 +675,7 @@ Outside its trust domain, the RS MUST NOT reveal actor-specific reasons for a re
 
 This section applies only to active introspection responses; {{Section 2.2 of RFC7662}} governs an inactive response.
 
-These members describe a delegated token in an active introspection response.
+An active introspection response for a delegated token contains the following members.
 
 `sub`:
 : REQUIRED.  The subject.
