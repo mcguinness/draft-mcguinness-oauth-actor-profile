@@ -760,7 +760,7 @@ On the `refresh_token` grant, the AS returns `invalid_grant` if any of the follo
 *  An authority limit that alone excludes all requested scope.
 *  A recorded chain that fails a complete-chain requirement.
 
-If refresh remains possible, return `invalid_scope` or `invalid_target` according to the requested scope or resource.  The refresh token is unusable if an issuer-trust or depth recheck fails, its chain cannot be reproduced, or no refresh can succeed under these rules.
+If a refresh can still succeed, the AS reports these failures as `invalid_scope` or `invalid_target` according to the requested scope or resource.  A refresh token is unusable if an issuer-trust or depth recheck fails, its recorded chain cannot be reproduced, or no refresh can succeed under these rules.
 
 For the assertion presented as the authorization grant, the AS first applies any error explicitly specified by the assertion's profile.  Otherwise, the AS follows the applicable grant and proof specifications ({{Sections 5 and 8 of RFC9449}} for DPoP).
 {: #proof-errors}
@@ -775,7 +775,7 @@ The following rules apply to proof errors.
 *  If binding is required without a specified mechanism and the request uses none of the mechanisms that the AS accepts for binding, the AS returns `invalid_request`.
 *  Any other proof failure without a specified error is an input-validation failure.
 
-Unless client authentication failed, temporary inability to decide gives a retryable server error (HTTP 5xx).  Client authentication failure takes precedence for a client assertion also presented as `actor_token`.  On the `refresh_token` grant, an unusable refresh token takes precedence over an [output-binding error](#binding-by-proposed-key).  Otherwise apply any governing precedence rule or return the error for any one established failure.
+Unless client authentication has failed, a temporary failure that prevents a decision, such as an unavailable revocation service, gives a server error (HTTP 5xx), and the client can retry the request.  Client authentication failure takes precedence for a client assertion also presented as `actor_token`.  On the `refresh_token` grant, an unusable refresh token takes precedence over an [output-binding error](#binding-by-proposed-key).  Otherwise, the AS follows any applicable error precedence rules.  If none applies, the AS returns the error for any one of the failures it established.
 
 # Metadata {#metadata}
 
