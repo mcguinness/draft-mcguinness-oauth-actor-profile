@@ -740,17 +740,23 @@ Table of Contents
    with the outermost actor or if no output satisfies all applicable
    grant, registration, policy and presenter transition (Section 6.4)
    requirements.  It MUST NOT substitute a key or drop a selected
-   binding to resolve a conflict.
+   binding to resolve a conflict.  A request for output binding does not
+   by itself select a binding.  Where binding is optional, no binding is
+   selected and no requested key is established as the outermost
+   actor's, the AS MAY issue a bearer access token if the applicable
+   specifications and local policy permit it.  On continuation, the AS
+   selects no new key or certificate, and Presenter Transitions
+   (Section 6.4) determines the output binding.
 
    For delegated access tokens, the AS MUST honor a requested binding to
    an established actor key, except on continuation (Section 6.4).  A
    DPoP proof ([RFC9449]) requests access token binding.  On rebind, a
    proof of the input binding also requests access token binding if the
-   AS establishes the key as the new actor's.  Otherwise, that input
-   proof serves only to validate the input.  Certificate binding follows
-   [RFC8705].  Registration for certificate-bound access tokens
-   (Section 3.4 of [RFC8705]) or with dpop_bound_access_tokens
-   (Section 5.2 of [RFC9449]) does not by itself require output binding.
+   AS establishes the key as the new actor's, and otherwise serves only
+   to validate the input.  Certificate binding follows [RFC8705].
+   Registration for certificate-bound access tokens (Section 3.4 of
+   [RFC8705]) or with dpop_bound_access_tokens (Section 5.2 of
+   [RFC9449]) does not by itself require output binding.
 
    The AS MAY issue a bearer access token only if all applicable rules
    permit it.  For an output with token_type of N_A (Section 2.2.1 of
@@ -984,7 +990,11 @@ Table of Contents
 6.2.2.  JWT Access Token as Actor Credential
 
    The AS MUST reject the request with invalid_request unless an aud
-   value identifies an accepted actor-credential audience.
+   value identifies an accepted actor-credential audience.  For a token
+   with top-level cnf, a DPoP proof in the request that the AS validates
+   under Section 4.3 of [RFC9449] and whose key matches cnf.jkt, or
+   mutual TLS with a certificate matching cnf.x5t#S256 (Section 3 of
+   [RFC8705]), proves possession of the token's key or certificate.
 
 6.2.3.  JWT Assertion Grant as Actor Credential
 
@@ -1100,11 +1110,12 @@ Table of Contents
       recognized signal of their omission.
 
    On redemption, the AS carries the chain forward.  If the delegated
-   assertion is unbound, the AS MUST reject that request unless an
-   authenticated client matches (Section 4.3) the outermost actor or the
-   assertion names the authenticated client as an authorized redeemer
-   under the grant profile.  Permission to redeem establishes neither
-   actor identity nor the right to continue in Token Exchange.
+   assertion is unbound, the AS MUST reject that request as an
+   input-validation failure (Table 5) unless an authenticated client
+   matches (Section 4.3) the outermost actor or the assertion names the
+   authenticated client as an authorized redeemer under the grant
+   profile.  Permission to redeem establishes neither actor identity nor
+   the right to continue in Token Exchange.
 
 7.3.  Assertion Binding
 
@@ -1114,11 +1125,12 @@ Table of Contents
    Sections 2, 3, and 4 of [JWT-GRANT-POP] cover confirmation methods,
    grant type selection, proofs and error responses.
 
-   The AS MUST reject an unbound assertion where the grant type, grant
-   profile or AS policy requires grant binding.  For any use of a bound
-   assertion, the AS MUST verify possession against the issuer's binding
-   under rules applicable to that operation or reject the assertion.  An
-   output proof alone cannot satisfy this check.
+   Where the grant type, grant profile or AS policy requires grant
+   binding, the AS MUST reject an assertion that is unbound or lacks the
+   required confirmation method.  For any use of a bound assertion, the
+   AS MUST verify possession against the issuer's binding under rules
+   applicable to that operation or reject the assertion.  An output
+   proof alone cannot satisfy this check.
 
    Presenter Binding (Section 5.5) also applies.  On redemption of an
    unbound delegated assertion, the AS MUST honor a request for output
@@ -1155,7 +1167,7 @@ Table of Contents
    check that a carried outermost actor does not identify the issued
    token's subject (Section 5.4) still applies, as does the Delegation
    Check (Section 5.3), with the refresh denial (Section 10, Paragraph
-   3) codes.
+   4) codes.
 
    A DPoP proof requests a DPoP-bound access token even when proving
    refresh token binding (Section 5 of [RFC9449]).  Actor key
@@ -1312,41 +1324,43 @@ Table of Contents
    Input validation includes required identity matches (except may_act)
    and chain processing.
 
-    +================+===========================+====================+
-    | Operation      | Failure                   | Error              |
-    +================+===========================+====================+
-    | Any            | Required client           | invalid_client     |
-    |                | authentication missing or |                    |
-    |                | failed                    |                    |
-    +----------------+---------------------------+--------------------+
-    | Token Exchange | Invalid or unusable       | invalid_request    |
-    |                | input, including an       | (Section 2.2.2 of  |
-    |                | assertion                 | [RFC8693])         |
-    +----------------+---------------------------+--------------------+
-    | JWT assertion  | Invalid or unusable grant | invalid_grant      |
-    | grant request  |                           | (Section 3.1 of    |
-    |                |                           | [RFC7523])         |
-    +----------------+---------------------------+--------------------+
-    | Authorization  | Invalid, expired, revoked | invalid_grant      |
-    | code or        | or unusable code or       |                    |
-    | refresh        | refresh token             |                    |
-    +----------------+---------------------------+--------------------+
-    | Any            | Other invalid input       | invalid_request    |
-    +----------------+---------------------------+--------------------+
-    | Any            | Delegation denied or      | actor_unauthorized |
-    |                | required delegation unmet |                    |
-    +----------------+---------------------------+--------------------+
-    | Token Exchange | Scope check (Section 6.1) | invalid_scope      |
-    | or delegated   | fails or authority limit  |                    |
-    | issuance       | alone excludes all        |                    |
-    |                | requested scope           |                    |
-    +----------------+---------------------------+--------------------+
-    | Delegated      | Unsupported target or     | invalid_target     |
-    | issuance       | unmet resource            |                    |
-    |                | requirement               |                    |
-    +----------------+---------------------------+--------------------+
+   +================+============================+====================+
+   | Operation      | Failure                    | Error              |
+   +================+============================+====================+
+   | Any            | Required client            | invalid_client     |
+   |                | authentication missing or  |                    |
+   |                | failed                     |                    |
+   +----------------+----------------------------+--------------------+
+   | Token Exchange | Invalid or unusable input, | invalid_request    |
+   |                | including an assertion or  | (Section 2.2.2 of  |
+   |                | refresh token              | [RFC8693])         |
+   +----------------+----------------------------+--------------------+
+   | JWT assertion  | Invalid or unusable grant  | invalid_grant      |
+   | grant request  |                            | (Section 3.1 of    |
+   |                |                            | [RFC7523])         |
+   +----------------+----------------------------+--------------------+
+   | Authorization  | Invalid, expired, revoked  | invalid_grant      |
+   | code or        | or unusable code or        |                    |
+   | refresh        | refresh token              |                    |
+   +----------------+----------------------------+--------------------+
+   | Any            | Other invalid input        | invalid_request    |
+   +----------------+----------------------------+--------------------+
+   | Any            | Delegation denied or       | actor_unauthorized |
+   |                | required delegation unmet  |                    |
+   +----------------+----------------------------+--------------------+
+   | Token Exchange | Scope check (Section 6.1)  | invalid_scope      |
+   | or delegated   | fails or authority limit   |                    |
+   | issuance       | alone excludes all         |                    |
+   |                | requested scope            |                    |
+   +----------------+----------------------------+--------------------+
+   | Delegated      | Unsupported target or      | invalid_target     |
+   | issuance       | unmet resource requirement |                    |
+   +----------------+----------------------------+--------------------+
 
-                Table 5: Token Endpoint Errors by Operation
+               Table 5: Token Endpoint Errors by Operation
+
+   actor_unauthorized is an extension error permitted by Section 2.2.2
+   of [RFC8693].
 
    For the refresh_token grant, a failed issuer-trust or depth recheck
    or inability to reproduce the recorded chain makes the refresh token
@@ -1357,13 +1371,14 @@ Table of Contents
 
    Grant and proof specifications govern their own errors, including
    nonce challenges (Section 8 of [RFC9449]).  In Token Exchange, the AS
-   returns invalid_request for an invalid or unacceptable assertion and
-   invalid_target when it declines a requested target that the assertion
-   permits (Section 2.2.2 of [RFC8693]).  On authorization code
-   redemption or refresh, a missing required DPoP proof or a valid proof
-   for the wrong DPoP key gives invalid_dpop_proof.  Absent a specified
-   error, failed input proof is an input-validation failure and an
-   unsatisfied output binding gives invalid_request.
+   returns invalid_target when it declines a requested target and
+   otherwise invalid_request for an assertion that is invalid or that
+   its grant specification rejects (Section 2.2.2 of [RFC8693]).  On
+   authorization code redemption or refresh, a missing required DPoP
+   proof or a valid proof using the wrong key for a DPoP-bound code or
+   refresh token gives invalid_dpop_proof.  Absent a specified error,
+   failed input proof is an input-validation failure and an unsatisfied
+   output binding gives invalid_request.
 
    Failed client authentication takes precedence over actor validation.
    Unless client authentication failed, a temporary inability to decide,
@@ -1390,20 +1405,21 @@ Table of Contents
       identifiers allow different requirements (Section 3.1 of
       [RFC9728]).
 
-   For delegated issuance, the AS MUST reject the request with
-   invalid_target (Section 2 of [RFC8707]) unless it establishes that
-   the token satisfies every profile required by configuration or
-   metadata for each resource it covers.  An unrecognized required
-   profile cannot be satisfied.  An opaque token requires a documented
-   introspection path (Section 9.2) providing equivalent actor
-   information.
+   For delegated issuance, when the AS knows from configuration or this
+   metadata that a resource the token covers requires one or more
+   profiles, it MUST reject the request with invalid_target (Section 2
+   of [RFC8707]) unless it establishes that the token satisfies each of
+   them.  An unrecognized required profile cannot be satisfied.  An
+   opaque token requires a documented introspection path (Section 9.2)
+   providing equivalent actor information.
 
 12.  Extension Points
 
-   A grant or credential profile can adopt this profile by reference.
-   It inherits the issuance procedure (Section 5) and recipient
-   processing (Section 9).  For each new use, it MUST specify the
-   following where existing specifications leave them open.
+   A companion profile, such as one defining a grant, credential or new
+   actor source, can adopt this profile by reference.  It inherits the
+   issuance procedure (Section 5) and recipient processing (Section 9).
+   For each new use, it MUST specify the following where existing
+   specifications leave them open.
 
    *  Recognition and validation, including issuer trust and
       disambiguation of shared type URIs.
