@@ -502,7 +502,7 @@ The `actor_token_type` is `urn:ietf:params:oauth:token-type:access_token` for JW
 
 The AS MUST reject the request with `invalid_request` unless exactly one supported credential type applies.
 
-Every `actor_token` MUST identify the new actor in top-level `sub` or, for extensions, as the companion profile specifies.  The AS MUST validate proof required by the type or top-level `cnf` regardless of output binding.  It MUST reject the request with `invalid_request` if any of the following holds.
+For every `actor_token` type, including one that a companion profile defines, the credential MUST identify the new actor: in its top-level `sub` for a type that this document defines, or as its companion profile specifies.  The AS MUST validate proof required by the type or top-level `cnf` regardless of output binding.  It MUST reject the request with `invalid_request` if any of the following holds.
 
 *  The `actor_token` carries `act`.
 *  The subject token carries a chain, policy requires the new actor to match its outermost actor, and [reconciliation](#identifier-reconciliation) fails to establish that match.
