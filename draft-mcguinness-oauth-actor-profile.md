@@ -200,7 +200,7 @@ This includes establishing delegation from an input without `act`.  The AS MUST 
 
 For delegated issuance, the AS applies each resource's [required profiles](#protected-resource-metadata), whether or not they include this one.
 
-The requirements of this profile and applicable grant and credential specifications are cumulative.  The AS MUST NOT allow a change of credential role to bypass applicable security restrictions.  Any role-specific differences MUST be explicitly defined by the applicable profile.
+The requirements of this profile and applicable grant and credential specifications are cumulative unless this document states otherwise.  The AS MUST enforce a credential's restrictions on the requester, target, proof, reuse and output across roles unless this document or the applicable grant or credential profile explicitly defines a different rule for that role.
 
 The table lists eligible Token Exchange inputs and outputs.  An AS need not support every combination.  Each use also needs permission under the applicable credential rules and AS policy.  A credential's format alone never authorizes a role.  [Extensions](#extension-points) can add credentials.
 
@@ -517,7 +517,7 @@ For a token with top-level `cnf`, a DPoP proof in the request that the AS valida
 
 ### JWT Assertion Grant as Actor Credential {#jwt-assertion-grant-as-actor-credential}
 
-The AS MUST reject the request with `invalid_request` unless `sub` identifies the party presenting the assertion.  Naming a redeemer does not establish that association.  The AS applies the grant profile's rules for establishing it or, absent such rules, its agreement with the issuer.  The [applicable restrictions](#applicability) include any security restrictions on redemption and output.
+The AS MUST reject the request with `invalid_request` unless `sub` identifies the party presenting the assertion.  Naming a redeemer does not establish that association.  The AS applies the grant profile's rules for establishing it or, absent such rules, its agreement with the issuer.  The grant profile's [restrictions on redemption and output](#applicability) apply by default when the AS accepts the grant as `actor_token`.
 
 ## "may_act" (Authorized Actor) Claim {#may-act-authorized-actor-claim}
 
@@ -615,9 +615,9 @@ For delegated requests, the RS MUST perform these checks.
     *  Validate locally under {{Section 4 of RFC9068}}, checking `nbf` when present ({{RFC7519}}).
     *  Use the trusted introspection endpoint's active response to this RS's query ({{Sections 2.2 and 4 of RFC7662}}).
 
-    Verify any sender constraint, including `cnf.jkt` ({{Section 7 of RFC9449}}) and `cnf.x5t#S256` ({{Section 3 of RFC8705}}).
+    Verify any sender constraint, including `cnf.jkt` ({{Section 7 of RFC9449}}) and `cnf.x5t#S256` ({{Section 3 of RFC8705}}).  Verify issuer trust for the claims, including the outermost (`act.iss`, `act.sub`) pair when both are valid StringOrURI values.
 2.  Reject the token if it lacks `act` or any visible actor fails [Actor Object](#actor-object) validation.  Apply the RS's [depth limit and any complete-chain requirement](#delegation-chains).
-3.  Verify issuer trust for the claims, including the outermost (`act.iss`, `act.sub`) pair.  Reject the token if the outermost actor [identifies the subject](#actor-identity).
+3.  Reject the token if the outermost actor [identifies the subject](#actor-identity).
 4.  Establish both of the following.
 
     *  The subject has authority for the operation.
@@ -743,6 +743,8 @@ Trust to translate `sub` into another namespace is separate from trust to sign t
 ## Presenter Binding Limits {#presenter-binding-limits}
 
 A [named redeemer](#delegation-in-the-assertion) of an unbound assertion can hold a bearer token naming a different actor as presenter.
+
+For non-delegated Token Exchange, other applicable specifications and local policy determine what proof of possession the AS requires for a sender-constrained `subject_token`.
 
 Where rebind supersedes a JWT access token's binding, a requester holding a leaked token could rebind it to an authorized actor without the prior presenter's proof.  The [requester check](#jwt-access-token) restricts rebind without proof to the audience RS or clients authorized by trusted configuration to exchange for that RS.  It cannot establish the prior presenter's consent.
 
@@ -1085,7 +1087,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Narrowed the base to actor representation, chain propagation, presenter binding, and resource server validation, and left multi-target Token Exchange requests to the underlying specifications.
 * Removed the Transaction Token and Transaction Token Service rules, workload credentials, `sub_profile`, and `entity_profiles_supported`.
 * Rewrote the processing as one issuance procedure for every grant, with each grant section defining only its inputs, and removed the deployment and capability-signaling guidance.
-* Limited processing to delegation where the profile is required or selected and preserved applicable credential restrictions across roles.
+* Limited processing to delegation where the profile is required or selected, required validation rules for each accepted carrier token type, and preserved credential restrictions across roles.
 * Rejected an actor that identifies the subject, and made client-based actor identifiers stable, unique across tenants, and valid as `act.sub`.
 * Bound tokens only to a key established as the actor's, required binding when it is requested and established, and preserved the sender constraint on refresh when the grant records an actor key and the AS cannot identify the client as the actor.
 * Gave each subject token type its continuation, rebind, and scope-ceiling rules, with the grant's authorized scope as a refresh token's default ceiling.
