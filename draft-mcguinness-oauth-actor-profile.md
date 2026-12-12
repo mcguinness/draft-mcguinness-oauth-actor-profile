@@ -352,7 +352,7 @@ An independent delegation basis is a grant, consent record, `may_act` claim or p
 
 When the AS knows that policy requires delegation for a client and operation (a delegation requirement), it MUST enforce that requirement on every grant type the policy covers.  It rejects any request that fails the requirement, including an otherwise valid JWT assertion grant without `act`.
 
-Grant and input rules set the available authority.  The AS MUST limit delegated authority to what the outermost actor can exercise for the subject.  Changing actor or key never expands authority.
+Grant and input rules set the available authority.  The AS MUST limit delegated authority to what the outermost actor is authorized to exercise for the subject.  Changing actor or key never expands authority.
 
 An AS with authoritative knowledge of revocation SHOULD refuse to issue a token relying on the revoked delegation at any depth, including on continuation and refresh.  The AS determines reliance from trusted state, such as a recorded delegation basis, without relying on nested `act`.
 
