@@ -362,7 +362,7 @@ For denials and scope limits see {{token-endpoint-errors-by-operation}}.
 
 When carrying a chain forward or establishing a new actor with the exact (`act.iss`, `act.sub`) of the inbound outermost actor, the AS MUST issue the inbound chain as `act`.  For every other new actor, including a match by mapping alone, the AS MUST add a new outermost object and nest any inbound chain inside it.
 
-The AS MUST preserve inherited actor objects and members except as [Omitting Prior Actors](#omitting-prior-actors) permits.  Compare parsed JSON values, including nested objects and extensions, disregarding whitespace and member order.
+The AS MUST carry every inherited actor object and member unchanged, except as [Omitting Prior Actors](#omitting-prior-actors) permits.  A chain, object or member is unchanged when its parsed JSON value equals the original's, including every nested actor object and extension member; member order and whitespace can differ.
 
 For a new actor, the AS MUST NOT issue a token whose (`iss`, `sub`) equals the actor's pair.  The AS returns `actor_unauthorized` unless [input subject matching](#identifying-the-actor) already caused rejection.
 
