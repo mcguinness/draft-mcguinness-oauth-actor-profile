@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                        11 December 2026
-Expires: 14 June 2027
+Intended status: Standards Track                        12 December 2026
+Expires: 15 June 2027
 
 
                    OAuth Actor Profile for Delegation
@@ -56,7 +56,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 14 June 2027.
+   This Internet-Draft will expire on 15 June 2027.
 
 Copyright Notice
 
@@ -101,13 +101,13 @@ Table of Contents
        6.2.1.  JWT Client Assertion
        6.2.2.  JWT Access Token as Actor Credential
        6.2.3.  JWT Assertion Grant as Actor Credential
-     6.3.  Authorized Actor Claim
+     6.3.  "may_act" (Authorized Actor) Claim
      6.4.  Presenter Transitions
    7.  JWT Assertion Grants
      7.1.  Validating the Assertion
      7.2.  Delegation in the Assertion
-     7.3.  Binding
-     7.4.  Replay
+     7.3.  Assertion Binding
+     7.4.  Assertion Replay
    8.  Authorization Code and Refresh Token Grants
      8.1.  Authorization Code Grant
      8.2.  Refresh Token Grant
@@ -120,7 +120,7 @@ Table of Contents
      11.2.  Protected Resource Metadata
    12. Extension Points
    13. Security Considerations
-     13.1.  Forged Actor Claims
+     13.1.  Forged and Untrusted Actor Claims
      13.2.  Confused Deputy and Authorization Bypass
      13.3.  Subject Namespace Translation
      13.4.  Presenter Binding Limits
@@ -137,7 +137,7 @@ Table of Contents
      16.2.  Informative References
    Appendix A.  Cross-Domain Delegation Example
      A.1.  ID-JAG from the Enterprise AS
-     A.2.  Access Token from the Travel Provider AS
+     A.2.  Access Token for the Booking Tool
      A.3.  Access Token for the Inventory Service
    Appendix B.  Service-to-Service Delegation Example
      B.1.  Workers That Share a Client Registration
@@ -802,10 +802,10 @@ Table of Contents
    Binding is required when the grant type's specification, a grant
    profile, or local policy requires it, as when a JWT assertion grant
    request asks for binding and the assertion has no top-level cnf
-   (Binding (Section 7.3)).  A binding on an input, such as a DPoP-bound
-   refresh token, does not by itself require output binding (Section 5
-   of [RFC9449]).  Registration for certificate-bound access tokens
-   (Section 3.4 of [RFC8705]) or with dpop_bound_access_tokens
+   (Assertion Binding (Section 7.3)).  A binding on an input, such as a
+   DPoP-bound refresh token, does not by itself require output binding
+   (Section 5 of [RFC9449]).  Registration for certificate-bound access
+   tokens (Section 3.4 of [RFC8705]) or with dpop_bound_access_tokens
    (Section 5.2 of [RFC9449]) does not by itself require output binding.
    With dpop_bound_access_tokens set to true, the token request still
    requires a DPoP header.
@@ -1068,7 +1068,7 @@ Table of Contents
    authorized scope, and any chain recorded for its grant from trusted
    grant state, including state that it integrity-protected for itself
    within the token.  The recorded chain is the inbound chain for
-   Section 5.
+   issuance (Section 5).
 
    The AS MUST reject the request with invalid_request unless the AS's
    rules for the refresh token's client binding, sender constraint,
@@ -1194,7 +1194,7 @@ Table of Contents
    identity; it is not a delegation basis for that actor (Delegation
    Check (Section 5.3)).
 
-6.3.  Authorized Actor Claim
+6.3.  "may_act" (Authorized Actor) Claim
 
    A may_act claim (Section 4.4 of [RFC8693]) in a validated
    subject_token MAY satisfy the Delegation Check (Section 5.3) for an
@@ -1342,7 +1342,7 @@ Table of Contents
    when an omission signal that the AS recognizes shows that prior
    actors were omitted.
 
-7.3.  Binding
+7.3.  Assertion Binding
 
    When the grant profile or local policy requires a bound assertion,
    the AS MUST reject the assertion as an input-validation failure if
@@ -1368,7 +1368,7 @@ Table of Contents
    invalid_request unless it establishes the proposed key as the
    outermost actor's.
 
-7.4.  Replay
+7.4.  Assertion Replay
 
    A delegated use of an assertion is a request for which the AS issues
    a delegated token, whether the request presents the assertion as the
@@ -1797,7 +1797,7 @@ Table of Contents
 
 13.  Security Considerations
 
-13.1.  Forged Actor Claims
+13.1.  Forged and Untrusted Actor Claims
 
    An attacker who can inject or forge act claims can impersonate any
    actor and exercise a subject's authority.  Recipients therefore
@@ -2169,7 +2169,7 @@ A.1.  ID-JAG from the Enterprise AS
    and act.iss is the enterprise AS (Identifying the Actor
    (Section 5.2)).
 
-A.2.  Access Token from the Travel Provider AS
+A.2.  Access Token for the Booking Tool
 
    In this example the assistant redeems the ID-JAG with the jwt-dpop
    grant type ([JWT-DPOP-GRANT]) and a DPoP proof for AgentJKT, and
