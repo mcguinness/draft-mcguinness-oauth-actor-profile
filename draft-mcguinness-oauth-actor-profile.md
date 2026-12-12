@@ -722,8 +722,16 @@ On the `refresh_token` grant, the AS returns `invalid_grant` if any of the follo
 
 If a refresh can still succeed, the AS reports these failures as `invalid_scope` or `invalid_target` according to the requested scope or resource.  A refresh token is unusable if an issuer-trust or depth recheck fails, its recorded chain cannot be reproduced, or no refresh can succeed under these rules.
 
-If a DPoP-bound JWT assertion grant is presented with the `jwt-bearer` grant type, an AS that supports `jwt-dpop` rejects the request with `invalid_grant`, whether or not the request carries a DPoP proof ({{Section 5.2 of JWT-DPOP-GRANT}}).  In a JWT assertion grant request, a missing proof for a DPoP-bound ID-JAG gives `invalid_grant` ({{Section 9.11.1.2.2 of ID-JAG}}).  When {{RFC9449}} requires a nonce, the AS returns `use_dpop_nonce` with the `DPoP-Nonce` header, subject to explicit grant-profile errors.  Where no explicit grant-profile error applies, a missing required DPoP proof gives `invalid_dpop_proof`.  On the authorization code and `refresh_token` grants, a valid DPoP proof whose key does not match the key to which the authorization code or refresh token is DPoP-bound gives `invalid_dpop_proof`.  Otherwise, a valid proof for the wrong input key is an input-validation failure.  If binding is required without a specified mechanism, the AS returns `invalid_request` when the request uses none of the mechanisms that the AS accepts for binding.  Any other proof failure without a specified error is an input-validation failure.
+The following rules apply to proof errors.
 {: #proof-errors}
+
+*  If a DPoP-bound JWT assertion grant is presented with the `jwt-bearer` grant type, an AS that supports `jwt-dpop` rejects the request with `invalid_grant`, whether or not the request carries a DPoP proof ({{Section 5.2 of JWT-DPOP-GRANT}}).
+*  In a JWT assertion grant request, a missing proof for a DPoP-bound ID-JAG gives `invalid_grant` ({{Section 9.11.1.2.2 of ID-JAG}}).
+*  When {{RFC9449}} requires a nonce, the AS returns `use_dpop_nonce` with the `DPoP-Nonce` header, subject to explicit grant-profile errors.
+*  Where no explicit grant-profile error applies, a missing required DPoP proof gives `invalid_dpop_proof`.
+*  On the authorization code and `refresh_token` grants, a valid DPoP proof whose key does not match the key to which the authorization code or refresh token is DPoP-bound gives `invalid_dpop_proof`.  Otherwise, a valid proof for the wrong input key is an input-validation failure.
+*  If binding is required, no mechanism is specified, and the request uses none of the mechanisms that the AS accepts for binding, the AS returns `invalid_request`.
+*  Any other proof failure without a specified error is an input-validation failure.
 
 Unless client authentication has failed, a temporary failure that prevents a decision, such as an unavailable revocation service, gives a server error (HTTP 5xx), and the client can retry the request.  Client-authentication failure takes precedence for a client assertion that is also the `actor_token`.  On the `refresh_token` grant, an unusable refresh token takes precedence over an output-binding error ([Binding by Proposed Key](#binding-by-proposed-key)).  Otherwise, the AS follows any applicable error precedence or returns any established failure.
 
