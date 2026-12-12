@@ -53,7 +53,7 @@ The following table lists the presenter key bindings:
 
 ## Capability Discovery (Preflight)
 
-Before initiating the flow, the agent consults the following Travel Provider AS metadata ([Metadata and Discovery](https://mcguinness.github.io/draft-mcguinness-oauth-actor-profile/draft-mcguinness-oauth-actor-profile.html#metadata-and-discovery)) as an advisory compatibility check:
+Before initiating the flow, the agent consults the following Travel Provider AS metadata ([Metadata and Discovery](https://datatracker.ietf.org/doc/html/draft-mcguinness-oauth-actor-profile-02#section-10)) as an advisory compatibility check:
 
 ~~~json
 {
@@ -93,7 +93,7 @@ Alice authenticates to the Enterprise IdP AS, which issues the following ID Toke
 
 ## Step 2: Enterprise Token Exchange (ID Token to ID-JAG)
 
-The agent presents Alice's ID Token as the `subject_token` in a Token Exchange request to the Enterprise IdP AS, requesting an ID-JAG ([draft-ietf-oauth-identity-assertion-authz-grant](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant)).  The agent's client assertion ([RFC7523](https://www.rfc-editor.org/rfc/rfc7523.html)) serves as both the `client_assertion` (for client authentication) and the `actor_token` (for actor identity), as described in [JWT Client Assertion](https://mcguinness.github.io/draft-mcguinness-oauth-actor-profile/draft-mcguinness-oauth-actor-profile.html#jwt-client-assertion-as-actor-token).  The Enterprise IdP AS authenticates the client, verifies that the ID Token audience matches that client, and uses local delegation policy to construct the issued ID-JAG.  The following is an example of the Token Exchange request:
+The agent presents Alice's ID Token as the `subject_token` in a Token Exchange request to the Enterprise IdP AS, requesting an ID-JAG ([draft-ietf-oauth-identity-assertion-authz-grant](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant)).  The agent's client assertion ([RFC7523](https://www.rfc-editor.org/rfc/rfc7523.html)) serves as both the `client_assertion` (for client authentication) and the `actor_token` (for actor identity), as described in [JWT Client Assertion](https://datatracker.ietf.org/doc/html/draft-mcguinness-oauth-actor-profile-02#section-5.2.1).  The Enterprise IdP AS authenticates the client, verifies that the ID Token audience matches that client, and uses local delegation policy to construct the issued ID-JAG.  The following is an example of the Token Exchange request:
 
 ~~~
 NOTE: '\' line wrapping per RFC 8792
