@@ -535,8 +535,9 @@ Table of Contents
    The AS MUST perform the following steps.
 
    1.  Validate the inputs under the applicable grant and input-type
-       rules (Section 6, Section 7, and Section 8).  Validate any
-       inbound chain (Section 5.1).
+       rules.  See Token Exchange (Section 6), JWT Assertion Grants
+       (Section 7), and Authorization Code and Refresh Token Grants
+       (Section 8).  Validate any inbound chain (Section 5.1).
 
    2.  Determine whether the request establishes a new actor, carries a
        chain forward, or does neither (Section 5.2).
@@ -549,13 +550,13 @@ Table of Contents
    5.  Bind the token to the outermost actor's key where binding applies
        (Section 5.5).
 
-   6.  Issue the token (Section 5.6).
+   6.  Issue the token as specified in Token Contents (Section 5.6).
 
    If the request neither establishes a new actor nor carries a chain,
    the AS applies the following rules.
 
-   *  If delegation is required, the AS rejects the request (Delegation
-      Check (Section 5.3)).
+   *  If delegation is required (Section 5.3), the AS rejects the
+      request.
 
    *  Otherwise, the AS applies the grant rules and this profile's rules
       for non-delegated requests (Identifying the Actor (Section 5.2)
@@ -569,10 +570,11 @@ Table of Contents
 5.1.  Validating an Inbound Chain
 
    An input that carries act is a carrier token.  The AS MUST reject a
-   subject_token or JWT assertion grant that carries act as an input-
-   validation failure (Table 5) unless the AS implements a validation
-   profile for that input type, in this document or a companion profile.
-   Recognizing the input's token type URI is not enough.
+   subject_token or JWT assertion grant that carries act as an
+   input-validation failure (Table 5) unless the AS implements a
+   validation profile for that input type, in this document or a
+   companion profile.  Recognizing the input's token type URI is not
+   enough.
 
    Before reading any actor claim, the AS MUST validate the carrier
    token under the rules for its type.  It MUST then reject the input as
@@ -618,9 +620,9 @@ Table of Contents
    *  In Token Exchange, a validated actor credential presented as
       actor_token (Section 6.2).
 
-   *  On the authorization code grant, the client, when an independent
-      delegation basis (Delegation Check (Section 5.3)) establishes it
-      as a distinct actor (Section 8.1).
+   *  On the authorization code grant (Section 8.1), the client, when an
+      independent delegation basis (Section 5.3) establishes it as a
+      distinct actor.
 
    *  A source that a companion profile defines (Section 12).
 
@@ -672,9 +674,9 @@ Table of Contents
    *  A pair using the AS's issuer identifier could equal the (iss, sub)
       of a different entity in a token that the AS issues.
 
-   If a request requires the client as actor and any actor credential it
-   presents is valid (Section 6.2), the AS MUST reject the request with
-   actor_unauthorized in either of the following cases.
+   If a request requires the client as actor and any actor credential
+   (Section 6.2) it presents is valid, the AS MUST reject the request
+   with actor_unauthorized in either of the following cases.
 
    *  The AS lacks a client-namespace identifier that the rules above
       require.
@@ -911,11 +913,11 @@ Table of Contents
    Token Exchange requests to which this profile does not apply follow
    [RFC8693] and local policy.
 
-   When this profile applies (Section 3), the AS follows Section 5 and
-   applies any scope ceiling in Section 6.1.  It MUST reject the request
-   with invalid_request if its subject_token or actor_token is of a type
-   that the AS does not support under this section or a companion
-   profile that it implements.
+   When this profile applies (Section 3), the AS follows the issuance
+   procedure (Section 5) and applies any scope ceiling in Subject Tokens
+   (Section 6.1).  It MUST reject the request with invalid_request if
+   its subject_token or actor_token is of a type that the AS does not
+   support under this section or a companion profile that it implements.
 
    For requested_token_type, an access token uses
    urn:ietf:params:oauth:token-type:access_token, and a JWT assertion
@@ -987,8 +989,7 @@ Table of Contents
    subject_token sets.  The AS MUST reject the request with
    invalid_scope in either of the following cases.
 
-   *  No scope remains before actor-based restrictions (Delegation Check
-      (Section 5.3)).
+   *  No scope remains before actor-based restrictions (Section 5.3).
 
    *  On a delegated exchange (Section 6.4) whose subject_token sets a
       ceiling, the AS completes its evaluation without establishing that
@@ -1017,8 +1018,8 @@ Table of Contents
    Validating an Inbound Chain (Section 5.1) gives the issuer-trust
    check for any chain that the token carries.
 
-   On a rebind that supersedes the token's top-level binding without
-   proof of possession of it (Section 6.4), the AS MUST reject the
+   On a rebind (Section 6.4) that supersedes the token's top-level
+   binding without proof of possession of it, the AS MUST reject the
    request with invalid_client if client authentication is missing or
    fails (Section 5.2 of [RFC6749]).  After client authentication
    succeeds on such a rebind, an audience qualifies for the check below
@@ -1209,8 +1210,8 @@ Table of Contents
 
    *  Local policy requires the client to become a new actor.
 
-   *  Any actor credential that the request presents is valid
-      (Section 6.2).
+   *  Any actor credential (Section 6.2) that the request presents is
+      valid.
 
    *  No source of a new actor (Section 5.2) establishes the client as
       that actor.
@@ -1400,11 +1401,11 @@ Table of Contents
 
 8.1.  Authorization Code Grant
 
-   When an independent delegation basis (Delegation Check (Section 5.3))
-   establishes that the OAuth client acts as a distinct actor for the
-   resource owner, the issued token carries act (Section 5), regardless
-   of the requested scope.  That client is the actor, and Identifying
-   the Actor (Section 5.2) gives its pair.
+   When an independent delegation basis (Section 5.3) establishes that
+   the OAuth client acts as a distinct actor for the resource owner, the
+   issued token carries act (Section 5), regardless of the requested
+   scope.  That client is the actor, and Identifying the Actor
+   (Section 5.2) gives its pair.
 
    A DPoP proof at code redemption counts as a request for a DPoP-bound
    access token, including when it also proves the code's binding
@@ -1429,9 +1430,10 @@ Table of Contents
    actor's key (Section 5.5) concerns the delegated token's cnf, not a
    refresh token's binding to the client that holds it.
 
-   For rechecks of issuer trust and visible depth, see Section 5.1.
-   Section 5.6 specifies what the AS records with the grant.  Table 5
-   gives the errors for an unusable refresh token.
+   See Validating an Inbound Chain (Section 5.1) for rechecks of issuer
+   trust and visible depth, Token Contents (Section 5.6) for what the AS
+   records with the grant, and Table 5 for errors involving an unusable
+   refresh token.
 
 9.  Resource Server Processing
 
@@ -1474,7 +1476,7 @@ Table of Contents
 
    2.  Reject the token if it lacks act or the number of visible hops
        exceeds the RS's depth limit.  Apply any complete-chain
-       requirement that the RS's policy sets (Section 4.4).
+       requirement (Section 4.4) that the RS's policy sets.
 
        Where conformance is required (Section 3), apply Actor Object
        (Section 4.1) to every visible actor object.  Otherwise, local
@@ -1551,8 +1553,8 @@ Table of Contents
 
    sub:  REQUIRED.  The subject.
 
-   act:  REQUIRED.  The actor object, structured as in the JWT form
-      (Section 4.1).
+   act:  REQUIRED.  The actor object (Section 4.1), structured as in the
+      JWT form.
 
    scope:  REQUIRED when the token has a scope.  The scope that the
       token grants.
@@ -1583,9 +1585,9 @@ Table of Contents
 
    *  In all other cases, the AS MUST omit chain_complete.
 
-   The RS applies Section 9.1 to the response.  A known omission leaves
-   the subject and current actor available for authorization, subject to
-   the RS's chain policy.
+   The RS applies the validation procedure (Section 9.1) to the
+   response.  A known omission leaves the subject and current actor
+   available for authorization, subject to the RS's chain policy.
 
 10.  Token Endpoint Errors
 
@@ -1774,8 +1776,8 @@ Table of Contents
    identifier it does not recognize, so it rejects a request that would
    produce a delegated token for a resource that lists one.  An opaque
    access token satisfies this profile when a documented introspection
-   path, not inferred from this parameter, provides equivalent actor
-   information (Section 9.2).
+   path (Section 9.2), not inferred from this parameter, provides
+   equivalent actor information.
 
    A profile identifier specification MUST define its URI, the token or
    introspection evidence that satisfies it, any implied profiles, and
