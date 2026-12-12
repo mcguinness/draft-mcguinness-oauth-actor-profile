@@ -420,7 +420,7 @@ Issuers MUST NOT copy unrecognized top-level input claims unless designated for 
 
 Delegated JWT access tokens conform to {{RFC9068}} and carry a conforming `act`.  Issued JWT assertion grants MUST conform to {{RFC7523}} and include `jti`.  ID-JAG requires binding for valid DPoP proofs, permits certificate binding and allows unbound issuance when neither DPoP nor mTLS applies ({{Sections 9.11.1.1 and 9.11.2.1 of ID-JAG}}).
 
-When issuing a refresh token alongside a token carrying `act`, the AS MUST record the chain, known omissions and required signals with the grant.  For accompanying sender-constrained delegated access tokens, the AS MUST retain trusted state identifying the established outermost actor key or certificate.
+When issuing a refresh token alongside a token carrying `act`, the AS MUST record with the grant the chain, known omissions and any omission signal needed on refresh.  For accompanying sender-constrained delegated access tokens, the AS MUST retain trusted state identifying the established outermost actor key or certificate.
 
 # Token Exchange {#token-exchange}
 
