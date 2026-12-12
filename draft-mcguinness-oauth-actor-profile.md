@@ -604,7 +604,7 @@ In a JWT assertion grant request, the AS [carries the chain forward](#identifyin
 *  The authenticated client matches the outermost (`act.iss`, `act.sub`) under [Identifier Reconciliation](#identifier-reconciliation).
 *  The assertion names that client as an authorized redeemer under its grant profile, as an ID-JAG's `client_id` claim does ({{Section 4.4.1 of ID-JAG}}).
 
-The grant profile's client-binding rules also apply.  Redemption authority alone confers neither actor status nor continuation rights in Token Exchange.
+The grant profile's client-binding rules also apply.  Naming a client as a redeemer authorizes it to redeem the grant, not to act as the grant's actor or to continue as the actor in Token Exchange.
 
 The AS MUST reject self-issued delegated grants with `invalid_grant` when trusted issuer and namespace information identifies the issuer as outermost actor.  Equality of `iss` with `act.iss` or `act.sub` alone is insufficient.
 
