@@ -401,7 +401,7 @@ The applicable grant and proof specifications govern confirmation methods, proof
 The AS MUST reject a request if it cannot associate the selected key with the outermost actor or if no output satisfies all applicable grant, registration, policy and [presenter transition](#presenter-transitions) requirements.  It MUST NOT substitute a key or drop a selected binding to resolve a conflict.
 {: #binding-by-proposed-key}
 
-For delegated access tokens, the AS MUST honor a requested binding to an established actor key, except on continuation ({{presenter-transitions}}).  A DPoP proof ({{RFC9449}}) requests access token binding.  On rebind, a proof of the input binding also requests access token binding if the AS establishes the key as the new actor's.  Otherwise, that input proof serves only to validate the input.  Certificate binding follows {{RFC8705}}.
+For delegated access tokens, the AS MUST honor a requested binding to an established actor key, except on continuation ({{presenter-transitions}}).  A DPoP proof ({{RFC9449}}) requests access token binding.  On rebind, a proof of the input binding also requests access token binding if the AS establishes the key as the new actor's.  Otherwise, that input proof serves only to validate the input.  Certificate binding follows {{RFC8705}}.  Registration for certificate-bound access tokens ({{Section 3.4 of RFC8705}}) or with `dpop_bound_access_tokens` ({{Section 5.2 of RFC9449}}) does not by itself require output binding.
 
 The AS MAY issue a bearer access token only if all applicable rules permit it.  For an output with `token_type` of `N_A` ({{Section 2.2.1 of RFC8693}}), the AS MUST reject unbound issuance unless the output specification expressly permits it.
 
