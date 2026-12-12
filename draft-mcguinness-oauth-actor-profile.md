@@ -683,7 +683,11 @@ An active introspection response for a delegated token contains:
 
 The AS MUST return the chain as issued, except that it MAY filter whole inner actor objects under local privacy policy.  Filtering preserves the outermost actor and the order and contents of retained actors apart from their nested `act`.
 
-The AS MUST return `"chain_complete": false` for any known omission from the chain it delivers, including filtering for this response ([Delegation Chains](#delegation-chains)).  If the AS knows that the issued chain already omitted actors, it MUST also return any signal that the omission extension defines for introspection.  The AS MAY return `"chain_complete": true` only when it has established that the issued chain was complete and the response includes every actor in it.  In every other case, the AS MUST omit the member.
+The following rules govern `chain_complete` in the response.
+
+*  If the AS knows of any omission from the chain it delivers, including filtering for this response ([Delegation Chains](#delegation-chains)), it MUST return `"chain_complete": false`.  If the AS knows that the issued chain already omitted actors, it MUST also return any signal that the omission extension defines for introspection.
+*  The AS MAY return `"chain_complete": true` only when it has established that the issued chain was complete and the response includes every actor in it.
+*  In all other cases, the AS MUST omit `chain_complete`.
 
 The RS applies [Validating a Delegated Request](#validating-a-delegated-request) to the response.  A known omission leaves the subject and current actor available for authorization, subject to the RS's chain policy.
 
