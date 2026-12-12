@@ -144,39 +144,39 @@ Identity Chaining {{I-D.ietf-oauth-identity-chaining}} propagates subject identi
 This document uses the OAuth terminology defined in {{RFC6749}} and {{RFC8693}}.  AS and RS denote authorization server and resource server.  DPoP denotes Demonstrating Proof of Possession and mTLS denotes mutual TLS.
 
 Actor:
-: A party acting for the subject.  A delegated token's top-level `act` object identifies the current actor, also called the outermost actor, and nested `act` objects identify prior actors.
+: A party acting for the subject.  The outermost `act` identifies the current actor.  Nested `act` objects identify prior actors.
 
 Subject:
-: The principal whose authorization is exercised, identified by the token's `sub` claim.
+: The principal whose authority is exercised, identified by `sub`.
 
 Presenter:
 : The party designated to present a token: for a delegated token, the outermost actor.  A sender constraint lets a recipient verify that the presenting party holds the presenter's key; a bearer token does not identify its holder.  A Token Exchange requester can differ from the `subject_token`'s presenter.
 
 Continuation:
-: A Token Exchange that carries an inbound chain forward and establishes no new actor, so that the issued token keeps the `subject_token`'s presenter ({{presenter-transitions}}).
+: A Token Exchange that carries the chain forward and keeps the `subject_token`'s presenter without establishing a new actor ({{presenter-transitions}}).
 
 Rebind:
-: A Token Exchange that establishes a new actor as the issued token's presenter ({{presenter-transitions}}).  The new actor can have the same (`act.iss`, `act.sub`) as the inbound outermost actor.
+: A Token Exchange that establishes a new actor as presenter, possibly with the same pair as the inbound outermost actor ({{presenter-transitions}}).
 
 Delegated-Access Requirement:
 : A resource policy under which a path or operation requires delegated access: the RS permits the request only when it establishes that a distinct actor is authorized to act for the subject.
 
 Grant Profile:
-: A specification that defines how a JWT assertion grant is issued and redeemed, such as ID-JAG {{ID-JAG}}.
+: A specification for issuing and redeeming JWT assertion grants, such as ID-JAG {{ID-JAG}}.
 
-Examples are illustrative and can omit claims, parameters, or validation steps unrelated to this profile.  This document names nested claims by dot path: `act.sub` is the `sub` member of the `act` object.
+Examples can omit unrelated details.  Dot notation identifies nested members, e.g., `act.sub`.
 
 # Applicability {#applicability}
 
 Conformance to this profile is required for a token or assertion on a path where the applicable grant profile or local policy requires it, and for a delegated token addressed to a resource that [requires this profile](#protected-resource-metadata).
 
-An issuer can also elect to apply this profile by configuration, for example, to a grant profile, endpoint, or resource.  The issuer makes this choice before validating the request.
+An issuer can also elect this profile by configuration before validating a request.
 
-This profile applies to a request when conformance is required for it or the issuer elects the profile.  Otherwise, the issuer processes the request under the applicable grant and token specifications.  This is true even if an input carries `act`, with or without `iss` ({{Section 4.1 of RFC8693}}).
+This profile applies to a request when conformance is required or the issuer elects it.  Otherwise the applicable grant and token specifications govern, even for inputs carrying `act` with or without `iss` ({{Section 4.1 of RFC8693}}).
 
-For a request that would produce a delegated token, an AS applies each resource's required profiles as [Protected Resource Metadata](#protected-resource-metadata) specifies, whether or not they include this profile.
+For delegated issuance, the AS applies each resource's [required profiles](#protected-resource-metadata), whether or not they include this one.
 
-This document covers the following credentials; companion profiles can add others ({{extension-points}}).  An AS need not support every combination, and opaque access tokens as Token Exchange inputs are outside the interoperable scope of this document.
+Companion profiles can add credentials ({{extension-points}}).  An AS need not support every combination.  Opaque access tokens as exchange inputs are outside this profile's interoperable scope.
 
 | Role | Credentials |
 |------|-------------|
@@ -189,7 +189,7 @@ This document covers the following credentials; companion profiles can add other
 
 ## Actor Object {#actor-object}
 
-A conforming actor object is the JSON object value of an `act` claim with the following members:
+The JSON object in `act` has the following members.
 
 ~~~
 act-object = {
@@ -204,20 +204,18 @@ act-object = {
 : REQUIRED.  The actor's identifier ({{Section 4.1 of RFC8693}}).
 
 `iss`:
-: REQUIRED.  The issuer or namespace in which `act.sub` was assigned or asserted.  `act.iss` MUST identify that context for every identifier scheme.  Implementations MUST NOT interpret `act.iss` as the issuer of the current token or credential, or as a record of which hop added the actor; these can coincide, but their roles differ.
+: REQUIRED.  For every identifier scheme, `act.iss` MUST identify the issuer or namespace that assigned or asserted `act.sub`.  Implementations MUST NOT interpret it as identifying the token or credential issuer or the hop that added the actor, even if these coincide.
 
 `act`:
-: OPTIONAL.  The actor object of the next prior actor.  An actor object conforms to this profile only when every actor object nested within it also conforms.
+: OPTIONAL.  The preceding actor's object.  Conformance requires every nested actor object to conform.
 
-Issuers and recipients MUST ignore unrecognized members of an actor object unless another specification or local policy defines them.  Extension members identify or describe the actor ({{Section 4.1 of RFC8693}}), and their names follow the claim-name rules of {{Section 4 of RFC7519}}.  A recipient whose policy depends on an extension member MUST NOT treat that member's absence, or an unrecognized value, as satisfying the policy.
+Issuers and recipients MUST ignore unrecognized actor members unless defined by specification or local policy.  Extension members identify or describe the actor ({{Section 4.1 of RFC8693}}) and follow {{Section 4 of RFC7519}} for names.  Recipients MUST NOT treat absence or an unrecognized value as satisfying a policy that depends on that member.
 
-A per-actor confirmation member such as `act.cnf` is extension data with no proof-of-possession semantics under this profile, and an inherited one can differ from the token's top-level `cnf` claim.
+Per-actor confirmation members such as `act.cnf` are extension data with no proof-of-possession semantics here.  An inherited value can differ from top-level `cnf`.
 
-An actor object without `iss` conforms to {{RFC8693}} but not to this profile.  Implementations MUST NOT infer semantics for its absent claims.  A recipient MUST reject a token or assertion that carries one when [conformance is required for it](#applicability), or when the recipient is an issuer that elects or is required to issue a conforming token.
+{{RFC8693}} permits an actor object without `iss`.  Implementations MUST NOT infer semantics for its absent claims.  A recipient MUST reject a token or assertion containing such an object if [conformance is required](#applicability) or the recipient is an issuer that elects or is required to issue a conforming token.
 
 ## Actor Identity {#actor-identity}
-
-The claims of a delegated token have these roles:
 
 | Claim | Role |
 |-------|------|
@@ -228,66 +226,49 @@ The claims of a delegated token have these roles:
 | Top-level `cnf` | The current presenter's key or certificate |
 {: title="Roles of Delegation Claims"}
 
-The (`act.iss`, `act.sub`) pair is the actor's canonical identifier.  An actor identifier SHOULD remain stable across rotation of its presenter key.  Using a key thumbprint as `act.sub` changes the actor's identifier on each rotation.  Reassigning a pair to a different actor can give that actor authority under any delegation keyed to the pair.
+The pair (`act.iss`, `act.sub`) is the actor's canonical identifier and SHOULD remain stable across presenter key rotation.  A thumbprint as `act.sub` changes on rotation.  Reassigning the pair can give another actor authority under delegations keyed to it.
 
-An identifier change alone neither invalidates previously issued tokens nor transfers delegations or policy entries keyed to the old identifier.  Those delegations and policy entries apply to the new identifier only when the deployment explicitly associates them with it.
+Changing an identifier alone does not invalidate issued tokens.  Delegations and policy entries keyed to the old identifier transfer only by explicit association.
 
-An outermost actor identifies the subject in either of the following cases.
+A token cannot represent delegation if the outermost actor identifies the subject.  This occurs if the actor's pair exactly equals the token's (`iss`, `sub`) or if [Identifier Reconciliation](#identifier-reconciliation) establishes that both identify the same entity.
 
-*  Its pair exactly equals the token's (`iss`, `sub`).
-*  [Identifier Reconciliation](#identifier-reconciliation) establishes that the actor and the subject identify the same entity.
-
-A token whose outermost actor identifies the subject cannot represent delegation.
-
-A recipient MUST NOT infer delegation from `client_id`, `azp`, or other client identity alone.  When `act` is present, an implementation MUST NOT substitute `client_id`, `azp`, or another client-identity signal for it.
+A recipient MUST NOT infer delegation from client identity alone.  Implementations MUST NOT substitute `client_id`, `azp`, or other client identity signals for a present `act`.
 
 ## Identifier Reconciliation {#identifier-reconciliation}
 
-Using any validated tenant context, two identifiers identify the same entity in either of the following cases.
-
-*  They are equal, and trusted context establishes that the same authority assigned both in one namespace in which they are unique.
-*  Configured mapping rules establish that they identify the same entity.
-
-String similarity and shared naming patterns satisfy neither condition.  If neither condition holds, an implementation MUST treat the identifiers as distinct and MUST reject a request or token whose processing requires them to identify the same entity.
+Use any validated tenant context.  Identifiers match through a configured mapping or by equality when trusted context establishes assignment by one authority in a common namespace where they are unique.  Similar names alone are insufficient.  If neither condition holds, implementations MUST treat the identifiers as distinct and MUST reject requests or tokens requiring a match.
 
 ## Delegation Chains {#delegation-chains}
 
-Delegation chains MUST use nested `act` objects ({{Section 4.1 of RFC8693}}).  Each object is one hop, and depth is the hop count.  A token carries one linear chain; concurrent delegations use separate tokens.  In a complete chain, the innermost actor is the first actor authorized to act for the subject.  The inbound chain is an inbound token's entire `act` structure.
+Chains MUST use nested `act` objects ({{Section 4.1 of RFC8693}}).  Depth counts hops, one per object.  The inbound chain comprises the input's entire `act` structure.  Each token carries one linear chain, with separate tokens for concurrent delegations.  In a complete chain, the innermost actor is the first actor authorized for the subject.
 
-Visible hops are those that a recipient receives after any [omission](#omitting-prior-actors) or introspection filtering.  A known omission means that at least one prior actor is known to be absent from the delivered chain.  A party knows this when it omits or filters an actor itself, or learns of an omission from trusted information, including a recognized omission signal or `chain_complete: false`.  Only the following forms of evidence establish a chain as complete.
+Visible hops remain after [omission](#omitting-prior-actors) or introspection filtering.  A party knows of an omission if it removed a prior actor or learned of the omission from trusted information, including a recognized signal or `chain_complete: false`.
 
-*  A trusted positive assertion, such as `chain_complete: true` in an [introspection response](#token-introspection) or an assertion that an applicable profile or trust agreement defines.
-*  A profile or trust agreement whose guarantee covers the chain as delivered to the recipient, including any introspection filtering.
+A recipient MUST NOT assume completeness without a trusted positive assertion (e.g., [`chain_complete: true`](#token-introspection)) or a profile or trust agreement guaranteeing completeness through delivery, including filtering.  A known omission overrides a general guarantee.  Neither chain shape nor absence of an omission signal establishes completeness.
 
-A recipient MUST NOT otherwise treat a chain as complete: an issuer that carries every actor it receives can still have received an incomplete chain, so neither a chain's shape nor the absence of an omission signal shows completeness.  A known omission takes precedence over a general guarantee of completeness.
+Implementations MUST set and enforce a local depth limit on visible hops, even for incomplete chains.  They can also require established completeness.  They MUST reject chains failing either applicable check.  For recorded chains see [Validating an Inbound Chain](#validating-an-inbound-chain).
 
-Implementations MUST set and enforce a local maximum on visible hops (the depth limit), and can also require a complete chain.  [Validating an Inbound Chain](#validating-an-inbound-chain) says which of these policies apply to a chain that the AS recorded for a refresh token it issued.
-
-A chain passes the depth limit if the number of visible hops does not exceed that limit, even when the chain is known to be incomplete.  A chain passes a complete-chain requirement only when it is established as complete.
-
-An implementation MUST reject a chain that fails any of these policies that it applies.
-
-Depth 1 is the interoperable minimum.  On a path configured to extend an inherited chain, an issuer MUST NOT reject an otherwise permitted request that extends a chain from visible depth 1 to visible depth 2 solely because of the depth limit.  On a path configured to accept nested chains, a recipient MUST NOT reject an otherwise valid chain of visible depth 2 solely because of the depth limit.
+Depth one is the interoperable minimum.  On paths configured to extend inherited chains, issuers MUST NOT refuse to extend visible depth one to two solely because of the depth limit.  On paths accepting nested chains, recipients MUST NOT reject visible depth two on that ground alone.
 
 ## Omitting Prior Actors {#omitting-prior-actors}
 
-By default, an issuer that carries a chain forward or extends it includes all of it or rejects the request.  Except on the `refresh_token` grant, which never omits actors ({{refresh-token-grant}}), an issuer MAY omit inner actor objects only when both of the following hold.
+By default an issuer preserves the whole chain or rejects the request.  The `refresh_token` grant never omits actors ({{refresh-token-grant}}).  Otherwise, an issuer MAY omit inner actors only if both conditions hold.
 
 *  An applicable omission extension permits it.
-*  That extension binds every party that relies on the issuer's chains, including recipients of derived tokens, to recognize the omission, and binds downstream issuers to carry its signal forward.
+*  The extension requires all relying parties, including recipients of derived tokens, to recognize omissions.  It requires downstream issuers to propagate the signal.
 
-An extension that permits omission in an issued JWT MUST define how issuers signal the omission and how downstream issuers carry that signal forward.  A party that implements only this document cannot recognize the signal.
+For JWTs the extension MUST define signaling and propagation.  This profile alone cannot interpret the signal.
 
-If the issuer knows of an omission from the inbound chain, it MUST carry the omission into the issued token under an omission extension that meets both conditions above, or reject the request.  The grant type determines the error ({{token-endpoint-errors-by-operation}}).  This section's rules also apply in Token Exchange with a refresh token as `subject_token`.
+An issuer aware of an inbound omission MUST propagate it under an extension meeting both conditions or reject with the [grant-specific error](#token-endpoint-errors-by-operation).  These rules include exchanges with a refresh token as `subject_token`.
 
-An issuer that omits actors has the following obligations.
+An issuer omitting actors has four obligations.
 
-*  The issuer MUST first validate the inbound chain and construct the issued chain ({{issuing-a-delegated-token}}), including the depth checks.
-*  The issuer MUST omit only whole inner actor objects, keeping the rest in order and unchanged apart from their nested `act`.
-*  The issuer MUST NOT omit the outermost actor object or the `act` claim.
-*  The issuer MUST signal the omission in the issued token as the omission extension defines.
+*  It MUST first [validate and construct the chain](#issuing-a-delegated-token), including depth checks.
+*  It MUST remove only whole inner actors, preserving order and all other data except nested `act` links.
+*  It MUST NOT remove `act` or the outermost actor.
+*  It MUST signal omission in the issued token as the extension specifies.
 
-The omission extension also defines how recipients process a chain with a signaled omission.
+The extension defines recipient processing.
 
 # Issuing a Delegated Token {#issuing-a-delegated-token}
 
@@ -810,29 +791,29 @@ Unless client authentication has failed, a temporary failure that prevents a dec
 ## Authorization Server Metadata {#authorization-server-metadata}
 
 `actor_profiles_supported`:
-: OPTIONAL.  A JSON array of [profile identifier URIs](#protected-resource-metadata) in the AS metadata ({{RFC8414}}).  Each URI identifies a profile the AS can satisfy when issuing delegated tokens under the conditions the profile defines.  The array includes any identifier that a listed profile implies, so that a client can compare it with a resource's `actor_profiles_required` without recognizing each identifier.  An omitted parameter makes no claim about support.
+: OPTIONAL.  AS metadata ({{RFC8414}}) JSON array of [profile URIs](#protected-resource-metadata) for profiles the AS can satisfy under their conditions for delegated issuance.  Include implied identifiers so clients can compare against `actor_profiles_required` without recognizing each URI.  Omission makes no support claim.
 
 `authorization_grant_profiles_supported`:
-: OPTIONAL.  The AS metadata ({{RFC8414}}) array that {{ID-JAG}} defines.  An AS that processes JWT assertion grants carrying `act` under this profile SHOULD include `urn:ietf:params:oauth:grant-profile:actor-profile`.  The value advertises the processing of [JWT Assertion Grants](#jwt-assertion-grants) on the paths where the AS applies this profile, not the grant types that the AS accepts.
+: OPTIONAL.  The {{ID-JAG}} array in {{RFC8414}} metadata.  An AS processing [JWT assertion grants](#jwt-assertion-grants) carrying `act` under this profile SHOULD include `urn:ietf:params:oauth:grant-profile:actor-profile`.  This advertises processing on applicable paths.  Grant types are advertised separately.
 
-  An AS advertising this value MUST list the grant types it accepts for JWT assertion grant requests in `grant_types_supported`.
+  An AS advertising this identifier MUST list the grant types it accepts for JWT assertion grant requests in `grant_types_supported`.
 
-Metadata does not guarantee that a particular request, or every combination of advertised capabilities, is accepted.
+Metadata does not guarantee acceptance of particular requests or combinations.
 
 ## Protected Resource Metadata {#protected-resource-metadata}
 
 `actor_profiles_required`:
-: OPTIONAL.  A Protected Resource Metadata ({{RFC9728}}) JSON array of profile identifier URIs.  Delegated access to the resource requires every listed profile.  An absent parameter or an empty array makes no such claim.  An RS that expects delegated requests to carry actor information conforming to this profile SHOULD list `urn:ietf:params:oauth:actor-profile:base`, which identifies this profile.
+: OPTIONAL.  Protected Resource Metadata ({{RFC9728}}) JSON array of profile URIs.  Delegated access requires every listed profile.  An absent or empty array makes no claim.  An RS expecting conformance for delegated requests SHOULD list this profile's identifier, `urn:ietf:params:oauth:actor-profile:base`.
 
-  The array applies to the whole resource; an RS whose requirement depends on the path MAY list a profile that only some paths require.  An AS then applies every listed profile to each delegated token that it issues for the resource, whichever paths the token will be used on.  A deployment that needs different requirements for different paths can give them distinct resource identifiers ({{Section 3.1 of RFC9728}}).
+  An RS MAY list profiles required only on some paths.  The AS applies all listed profiles resource-wide to delegated tokens.  Separate resource identifiers allow different requirements ({{Section 3.1 of RFC9728}}).
 
 When an AS knows, from configuration or this metadata, that a resource requires one or more profiles, it MUST reject with `invalid_target` ({{Section 2 of RFC8707}}) a request that would produce a delegated token for that resource unless it establishes that the token satisfies each of them.  When the applicable specifications permit the AS to issue for a subset of the requested resources, this requirement applies to each resource the issued token covers.
 
-An AS cannot establish that a token satisfies a profile whose identifier it does not recognize, so it rejects a request that would produce a delegated token for a resource that lists one.  An opaque access token satisfies this profile when a documented [introspection path](#token-introspection), not inferred from this parameter, provides equivalent actor information.
+An unrecognized required identifier prevents issuance of a delegated token for that resource.  For opaque tokens, equivalent actor information via a documented [introspection path](#token-introspection) satisfies this profile.  That path cannot be inferred from the metadata parameter.
 
-A profile identifier specification MUST define its URI, the token or introspection evidence that satisfies it, any implied profiles, and the conditions under which an AS can advertise support.
+A profile identifier specification MUST define its URI, qualifying token or introspection evidence, implied profiles and conditions for advertising support.
 
-The following is an example of Protected Resource Metadata for a resource that requires conforming actor information:
+Example protected resource metadata follows.
 
 ~~~json
 {
@@ -846,15 +827,15 @@ The following is an example of Protected Resource Metadata for a resource that r
 
 # Extension Points {#extension-points}
 
-A companion profile or other extension MUST preserve the subject, the meaning of every (`act.iss`, `act.sub`) pair, the order of retained actors, and the association of top-level `cnf` with the presenter.  Extensions MUST NOT treat `act.iss`, nested `act` or `cnf` as independent evidence of earlier hops.
+Companion profiles and other extensions MUST preserve the subject, meaning of actor pairs, retained actor order and top-level `cnf` association with the presenter.  They MUST NOT treat `act.iss`, nested `act` or `cnf` as independent evidence of earlier hops.
 
-An extension that defines a source of a new actor MUST specify the requests to which it applies, how the AS authenticates the actor, derives (`act.iss`, `act.sub`), and verifies proof from the new presenter.
+Extensions defining new actor sources MUST specify applicable requests, actor authentication, derivation of (`act.iss`, `act.sub`) and verification of the new presenter's proof by the AS.
 
-A credential or grant extension MUST define recognition, issuer trust, actor derivation, authority, binding, replay and propagation wherever applicable.  An extension that defines a `subject_token` type MUST also give its row of the table in [Subject Tokens](#subject-tokens), including whether an allowed rebind requires proof of the input's binding or supersedes it, and specify any scope ceiling for that type.  A supported JWT assertion grant can already serve as an [actor credential](#jwt-assertion-grant-as-actor-credential).
+A credential or grant extension MUST define recognition, issuer trust, actor derivation, authority, binding, replay and propagation where applicable.  Extensions defining `subject_token` types MUST specify any scope ceiling and supply the [table row](#subject-tokens), including whether an allowed rebind supersedes the input binding or requires proof.
 
-An extension that defines an input type, such as a `subject_token` type, an `actor_token` type, or a grant type, MUST specify how an issuer recognizes it unambiguously ({{Section 3.12 of RFC8725}}), including when other types share its token type URI.  An extension that defines a bound input type MUST specify whether a proof of the input's binding also counts as a request for output binding.
+An extension defining an input type (`subject_token`, `actor_token` or grant type) MUST specify unambiguous recognition by the issuer, including for shared token type URIs ({{Section 3.12 of RFC8725}}).  For bound inputs it MUST specify whether input proof also counts as a request for output binding.
 
-Implementations MUST ignore unrecognized claims, metadata parameters and introspection members unless an applicable specification or policy defines them.  An extension that defines a top-level claim MUST specify whether an issuer carries it unchanged, recomputes it, or omits it when issuing from an input that carries it, and how recipients process a token or introspection response without it.  An extension that associates evidence with actors MUST specify how the evidence aligns with the visible chain, how recipients interpret partial coverage, and how omission and introspection filtering affect that alignment.
+Implementations MUST ignore unrecognized claims, metadata parameters and introspection members unless defined by applicable specification or policy.  Extensions defining top-level claims MUST specify propagation (copy unchanged, recompute or omit) and handling of absence in tokens and introspection responses.  Extensions providing actor evidence MUST define alignment with visible actors, interpretation of partial coverage and effects of omission and filtering.
 
 # Security Considerations
 
