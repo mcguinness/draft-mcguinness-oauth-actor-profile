@@ -782,7 +782,7 @@ Unless client authentication has failed, a temporary failure that prevents a dec
 ## Authorization Server Metadata {#authorization-server-metadata}
 
 `actor_profiles_supported`:
-: OPTIONAL.  AS metadata ({{RFC8414}}) JSON array of [profile URIs](#protected-resource-metadata) for profiles the AS can satisfy under their conditions for delegated issuance.  Include implied identifiers so clients can compare against `actor_profiles_required` without recognizing each URI.  Omission makes no support claim.
+: OPTIONAL.  AS metadata ({{RFC8414}}) JSON array of [profile URIs](#protected-resource-metadata) for profiles the AS can satisfy under their conditions for delegated issuance.  The array includes any identifier that a listed profile implies, so that a client can compare it with a resource's `actor_profiles_required` without recognizing each identifier.  An omitted parameter makes no claim about support.
 
 `authorization_grant_profiles_supported`:
 : OPTIONAL.  The {{ID-JAG}} array in {{RFC8414}} metadata.  An AS processing [JWT assertion grants](#jwt-assertion-grants) carrying `act` under this profile SHOULD include `urn:ietf:params:oauth:grant-profile:actor-profile`.  This advertises processing on applicable paths.  Grant types are advertised separately.
@@ -800,7 +800,7 @@ Metadata does not guarantee acceptance of particular requests or combinations.
 
 When an AS knows, from configuration or this metadata, that a resource requires one or more profiles, it MUST reject with `invalid_target` ({{Section 2 of RFC8707}}) a request that would produce a delegated token for that resource unless it establishes that the token satisfies each of them.  When the applicable specifications permit the AS to issue for a subset of the requested resources, this requirement applies to each resource the issued token covers.
 
-An unrecognized required identifier prevents issuance of a delegated token for that resource.  For opaque tokens, equivalent actor information via a documented [introspection path](#token-introspection) satisfies this profile.  That path cannot be inferred from the metadata parameter.
+An AS cannot establish that a token satisfies a profile whose identifier it does not recognize, so it rejects a request that would produce a delegated token for a resource that lists one.  An opaque access token satisfies this profile when a documented [introspection path](#token-introspection), not inferred from this parameter, provides equivalent actor information.
 
 A profile identifier specification MUST define its URI, qualifying token or introspection evidence, implied profiles and conditions for advertising support.
 
