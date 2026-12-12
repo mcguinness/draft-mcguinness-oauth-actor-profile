@@ -257,10 +257,9 @@ Visible hops are those that a recipient receives after any omission ([Omitting P
 
 A recipient MUST NOT otherwise treat a chain as complete: an issuer that carries every actor it receives can still have received an incomplete chain, so neither a chain's shape nor the absence of an omission signal shows completeness.  A known omission takes precedence over a general guarantee of completeness.
 
-Implementations MUST set and enforce a local maximum on visible hops (the depth limit), and can also require a complete chain.  [Validating an Inbound Chain](#validating-an-inbound-chain) says which of these policies apply to a chain that the AS recorded for a refresh token it issued.  A chain passes:
+Implementations MUST set and enforce a local maximum on visible hops (the depth limit), and can also require a complete chain.  [Validating an Inbound Chain](#validating-an-inbound-chain) says which of these policies apply to a chain that the AS recorded for a refresh token it issued.
 
-*  the depth limit when its visible hops are within it, even when the chain is known to be incomplete; and
-*  a complete-chain requirement only when it is established as complete.
+A chain passes the depth limit if the number of visible hops does not exceed that limit, even when the chain is known to be incomplete.  A chain passes a complete-chain requirement only when it is established as complete.
 
 An implementation MUST reject a chain that fails any of these policies that it applies.
 
