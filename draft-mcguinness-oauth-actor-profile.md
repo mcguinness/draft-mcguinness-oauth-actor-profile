@@ -252,18 +252,18 @@ Depth one is the interoperable minimum.  On paths configured to extend inherited
 
 ## Omitting Prior Actors {#omitting-prior-actors}
 
-By default an issuer preserves the whole chain or rejects the request.  The `refresh_token` grant never omits actors ({{refresh-token-grant}}).  Otherwise, an issuer MAY omit inner actors only if both conditions hold.
+By default, an issuer preserves the whole chain or rejects the request.  The `refresh_token` grant never omits actors ({{refresh-token-grant}}).  Otherwise, an issuer MAY omit inner actors only if both conditions hold.
 
 *  An applicable omission extension permits it.
-*  The extension requires all relying parties, including recipients of derived tokens, to recognize omissions.  It requires downstream issuers to propagate the signal.
+*  The extension binds every party that relies on the issuer's chains, including recipients of derived tokens, to recognize the omission, and binds downstream issuers to carry its signal forward.
 
 For JWTs the extension MUST define signaling and propagation.  This profile alone cannot interpret the signal.
 
-An issuer aware of an inbound omission MUST propagate it under an extension meeting both conditions or reject with the [grant-specific error](#token-endpoint-errors-by-operation).  These rules include exchanges with a refresh token as `subject_token`.
+An issuer aware of an inbound omission MUST carry it into the issued token under an extension meeting both conditions, or reject the request with the [grant-specific error](#token-endpoint-errors-by-operation).  This section's rules also apply in Token Exchange with a refresh token as `subject_token`.
 
 An issuer omitting actors has four obligations.
 
-*  It MUST first [validate and construct the chain](#issuing-a-delegated-token), including depth checks.
+*  It MUST first validate the inbound chain and construct the issued chain ({{issuing-a-delegated-token}}), including the depth checks.
 *  It MUST remove only whole inner actors, preserving order and all other data except nested `act` links.
 *  It MUST NOT remove `act` or the outermost actor.
 *  It MUST signal omission in the issued token as the extension specifies.
