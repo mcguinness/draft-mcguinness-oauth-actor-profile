@@ -599,7 +599,7 @@ When an assertion carries `act`, the AS [validates the chain](#validating-an-inb
 
 The [Delegation Check](#delegation-check) separately evaluates local authorization.  For errors, see {{token-endpoint-errors-by-operation}}.
 
-In JWT assertion grant requests the AS [carries the chain forward](#identifying-the-actor).  If the assertion lacks top-level `cnf`, the AS MUST reject the request as an input-validation failure unless one of the following holds.
+In a JWT assertion grant request, the AS [carries the chain forward](#identifying-the-actor).  If the assertion lacks top-level `cnf`, the AS MUST reject that request as an input-validation failure unless one of the following holds.
 
 *  The authenticated client matches the outermost (`act.iss`, `act.sub`) under [Identifier Reconciliation](#identifier-reconciliation).
 *  The assertion names that client as an authorized redeemer under its grant profile, as an ID-JAG's `client_id` claim does ({{Section 4.4.1 of ID-JAG}}).
