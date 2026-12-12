@@ -214,7 +214,8 @@ Table of Contents
 
    This profile applies to human, service, workload, and AI agent
    delegation.  The applicable grant, credential and proof
-   specifications continue to apply.
+   specifications continue to apply unless this document states
+   otherwise.
 
    Cross-Domain Delegation Example (Appendix A) gives the requests for
    the travel-booking flow, and Service-to-Service Delegation Example
@@ -441,8 +442,8 @@ Table of Contents
    Implementations MUST enforce a local limit on visible hops (the depth
    limit), even for incomplete chains.  They MUST reject chains
    exceeding that limit or failing any local requirement for established
-   completeness.  Recorded refresh chains (Section 5.1) have separate
-   recheck rules.
+   completeness (a complete-chain requirement).  Recorded refresh chains
+   (Section 5.1) have separate recheck rules.
 
    Depth one is the interoperable minimum.  On paths configured to
    extend inherited chains, issuers MUST NOT refuse to extend visible
@@ -747,7 +748,9 @@ Table of Contents
    proof of the input binding also requests access token binding if the
    AS establishes the key as the new actor's.  Otherwise, that input
    proof serves only to validate the input.  Certificate binding follows
-   [RFC8705].
+   [RFC8705].  Registration for certificate-bound access tokens
+   (Section 3.4 of [RFC8705]) or with dpop_bound_access_tokens
+   (Section 5.2 of [RFC9449]) does not by itself require output binding.
 
    The AS MAY issue a bearer access token only if all applicable rules
    permit it.  For an output with token_type of N_A (Section 2.2.1 of
@@ -810,11 +813,11 @@ Table of Contents
    (Section 6.2.2) audience check.  It MUST NOT reject a token solely
    because aud omits the token endpoint.
 
-   The AS MUST enforce each input's applicable authorization and proof
-   rules, including top-level cnf and constraints in trusted state.  A
-   request for output binding alone cannot satisfy an input constraint.
-   The AS MUST reject the exchange with invalid_request in either of the
-   following cases.
+   Subject to authorized rebind (Section 6.4), the AS MUST enforce each
+   input's applicable authorization and proof rules, including top-level
+   cnf and constraints in trusted state.  A request for output binding
+   alone cannot satisfy an input constraint.  The AS MUST reject the
+   exchange with invalid_request in either of the following cases.
 
    *  A sender-constrained input lacks applicable authorization or proof
       rules.
@@ -914,9 +917,10 @@ Table of Contents
 
 6.2.  Actor Tokens
 
-   An actor_token MUST identify the new actor in its top-level sub or as
-   a companion profile (Section 12) specifies.  It does not by itself
-   authorize delegation (Section 5.3).
+   An actor_token MUST identify the new actor: in its top-level sub for
+   a type that this document defines, or as its companion profile
+   (Section 12) specifies.  It does not by itself authorize delegation
+   (Section 5.3).
 
    The AS MUST reject the request with invalid_request if any of the
    following holds.
@@ -1080,9 +1084,9 @@ Table of Contents
 
    For an assertion carrying act, the AS MUST validate the chain
    (Section 5.1).  It MUST reject the assertion as an invalid input
-   (Table 5) unless local policy under its agreement with the issuer
-   trusts that issuer to assert delegation from the subject to the
-   outermost actor.  The Delegation Check (Section 5.3) separately
+   (Table 5) unless local policy under the AS's agreement with the
+   issuer trusts that issuer to assert delegation from the subject to
+   the outermost actor.  The Delegation Check (Section 5.3) separately
    evaluates local authorization.
 
    The AS MUST also reject the assertion if either condition holds.
@@ -1351,15 +1355,18 @@ Table of Contents
    scope or resource.
 
    Grant and proof specifications govern their own errors, including
-   nonce challenges (Section 8 of [RFC9449]).  On authorization code
+   nonce challenges (Section 8 of [RFC9449]).  In Token Exchange, an
+   assertion error of invalid_grant or access_denied becomes
+   invalid_request (Section 2.2.2 of [RFC8693]).  On authorization code
    redemption or refresh, a missing required DPoP proof or a valid proof
    for the wrong DPoP key gives invalid_dpop_proof.  Absent a specified
    error, failed input proof is an input-validation failure and an
    unsatisfied output binding gives invalid_request.
 
    Failed client authentication takes precedence over actor validation.
-   Unless client authentication failed, a temporary inability to decide
-   is a server error (HTTP 5xx).
+   Unless client authentication failed, a temporary inability to decide,
+   such as when a revocation service is unavailable, is a server error
+   (HTTP 5xx), and the client can retry the request.
 
 11.  Metadata
 
@@ -1783,9 +1790,10 @@ A.1.  ID-JAG from the Enterprise AS
 A.2.  Access Token for the Booking Tool
 
    The assistant redeems the DPoP-bound ID-JAG using the jwt-dpop grant
-   type specified by ID-JAG -06 (Section 4.4 of [ID-JAG]).  It
-   authenticates at the travel provider and presents a fresh DPoP proof
-   for AgentJKT.
+   type, which ID-JAG requires for DPoP-bound grants (Section 4.4 of
+   [ID-JAG]) and JWT Grant PoP replaces with jwt-pop (Section 1 of
+   [JWT-GRANT-POP]).  It authenticates at the travel provider and
+   presents a fresh DPoP proof for AgentJKT.
 
    NOTE: '\' line wrapping per RFC 8792
 
@@ -1970,8 +1978,23 @@ Appendix B.  Service-to-Service Delegation Example
      client-assertion-type:jwt-bearer
 
    The AS authenticates the recorded actor, verifies the proof for
-   WorkerJKT and issues a fresh token with the same act and cnf.  If it
-   knows the recorded chain is lost, it returns invalid_grant.
+   WorkerJKT and issues a fresh token with the same act and cnf:
+
+   {
+     "iss": "https://as.example.com",
+     "sub": "https://workloads.example.com/billing-job",
+     "aud": "https://reports.example.com",
+     "client_id": "https://workloads.example.com/report-worker",
+     "jti": "q4t8v1",
+     "scope": "reports:generate",
+     "cnf": { "jkt": "q3Vb8NrT0xLw5kYh2PcZ..." },
+     "act": {
+       "sub": "https://workloads.example.com/report-worker",
+       "iss": "https://as.example.com"
+     }
+   }
+
+   If the AS knows the recorded chain is lost, it returns invalid_grant.
 
 B.1.  Workers That Share a Client Registration
 
@@ -2106,7 +2129,9 @@ Document History
    *  Rejected self-issued delegated assertion grants.
 
    *  Left assertion identifiers and reuse to the grant profile and key-
-      bound grant processing to the applicable binding specification.
+      bound grant processing to the applicable binding specification,
+      moved ID-JAG to the informative references and removed the JWT-
+      DPoP grant reference.
 
    *  Permitted prior-actor omission only under an omission extension,
       required positive evidence of chain completeness, treated a
@@ -2124,8 +2149,9 @@ Document History
       applicable specifications.
 
    *  Replaced actor_profile_required and actor_profile_token_exchange
-      with actor_profiles_required and actor_profiles_supported.
-      Removed separate grant-profile signaling and allowed equivalent
+      with actor_profiles_required and actor_profiles_supported, and
+      registered urn:ietf:params:oauth:actor-profile:base.  Removed
+      separate grant-profile signaling and allowed equivalent
       introspection for opaque tokens.
 
    *  Widened the companion extension points into shared requirements,
