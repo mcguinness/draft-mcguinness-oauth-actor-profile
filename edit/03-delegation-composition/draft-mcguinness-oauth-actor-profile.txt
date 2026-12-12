@@ -13,14 +13,14 @@ Expires: 15 June 2027
 
 Abstract
 
-   This document profiles the act claim for delegated access in OAuth
-   2.0 Token Exchange, JSON Web Token (JWT) authorization grants, the
-   authorization code grant and refresh.  It requires issuer-scoped
-   actor identifiers and defines how authorization servers authorize
-   actors, preserve delegation chains and associate sender-constrained
-   tokens with the current actor's key or certificate.  It also defines
-   how resource servers validate delegated requests.  Grant and
-   credential profiles can adopt these rules by reference.
+   This document profiles the OAuth 2.0 Token Exchange act claim for
+   delegated access.  It requires issuer-scoped actor identifiers in
+   JSON Web Token (JWT) assertion grants and JWT access tokens.  It
+   specifies how authorization servers identify and authorize actors,
+   preserve delegation chains during token exchange, assertion
+   redemption, and refresh, and bind sender-constrained tokens to the
+   current actor's key or certificate.  It also specifies how resource
+   servers validate delegated requests.
 
 About This Document
 
@@ -202,8 +202,8 @@ Table of Contents
    *  Rules for validating, extending, and preserving actor information
       when tokens are exchanged or reissued.
 
-   *  Presenter continuation and rebind rules, including when rebind can
-      turn a bearer token into a sender-constrained token.
+   *  Presenter continuation and rebind rules for sender-constrained
+      tokens, including upgrades from bearer tokens.
 
    *  Resource server authorization of the subject and the outermost
       actor, identified by (act.iss, act.sub), and metadata for
@@ -213,10 +213,9 @@ Table of Contents
       delegation evidence.
 
    This profile applies to human, service, workload, and AI agent
-   delegation.  It introduces no new grant type, credential format or
-   authorization policy model.  Grant and credential profiles can adopt
-   these rules (Section 12) independently of their choice of proof
-   mechanism.
+   delegation.  The applicable grant, credential and proof
+   specifications continue to apply unless this document states
+   otherwise.
 
    Cross-Domain Delegation Example (Appendix A) gives the requests for
    the travel-booking flow, and Service-to-Service Delegation Example
@@ -287,44 +286,43 @@ Table of Contents
 
    A grant or credential profile, local policy or a resource requirement
    (Section 11.2) can require this profile for delegated access.  An AS
-   or RS can also select it by configuration.  The choice of profile for
-   a path precedes validation.
+   or RS can also select it by configuration before validation.
 
-   On such a path, the AS applies this profile to a request if any of
-   the following holds.
+   On such a path, the AS applies this profile when any of the following
+   holds.
 
-   *  Policy or the applicable profile requires delegation, including a
-      requirement for the client to become the actor.
+   *  Policy or the applicable profile requires delegation.
 
-   *  The request includes actor_token or a credential or parameter that
-      a companion profile defines for establishing an actor.
-
-   *  An authorization code (Section 8.1) represents a grant under which
-      the client acts for the resource owner as a distinct actor.
+   *  The request includes actor_token or a companion-defined credential
+      or parameter for establishing a new actor.
 
    *  The subject_token or assertion grant contains act, or trusted
-      grant state indicates delegation.
+      grant state records delegation.
 
-   These rules cover the first delegation from an input without act.
-   The AS MUST NOT fall back to non-delegated issuance if a required
-   check fails.  Resource Server Processing (Section 9) defines the
-   corresponding RS checks.  The applicable specifications and local
-   policy govern other paths and operations without delegation,
-   including impersonation, client authentication and ordinary grant
-   redemption.
+   *  On the authorization code grant (Section 8.1), an independent
+      delegation basis establishes the client as a distinct actor for
+      the resource owner.
 
-   This profile and the applicable grant, credential and proof
-   specifications impose cumulative requirements.  The AS MUST enforce
-   each credential's restrictions in every role, including restrictions
-   on the requester, target, proof, reuse and output.  A difference
-   between roles applies only where the grant or credential profile
-   explicitly defines it.  If the requirements cannot all be met, the AS
-   MUST reject the request (Section 10).
+   This includes establishing delegation from an input without act.  The
+   AS MUST NOT fall back to non-delegated issuance if a required check
+   fails.  Resource Server Processing (Section 9) defines the
+   corresponding RS checks.  Other requests remain subject to the
+   applicable specifications and local policy.
 
-   The table lists eligible Token Exchange roles.  Each use also needs
-   permission under the credential rules and AS policy.  Format alone
-   does not establish eligibility.  An AS need not support every
-   combination.  Extensions (Section 12) can add credentials.
+   For delegated issuance, the AS applies each resource's required
+   profiles (Section 11.2), whether or not they include this one.
+
+   The requirements of this profile and applicable grant and credential
+   specifications are cumulative.  The AS MUST NOT allow a change of
+   credential role to bypass applicable security restrictions.  Any
+   role-specific differences MUST be explicitly defined by the
+   applicable profile.
+
+   The table lists eligible Token Exchange inputs and outputs.  An AS
+   need not support every combination.  Each use also needs permission
+   under the applicable credential rules and AS policy.  A credential's
+   format alone never authorizes a role.  Extensions (Section 12) can
+   add credentials.
 
      +=============================+===============+=======+========+
      | Credential                  | Subject token | Actor | Output |
@@ -496,7 +494,7 @@ Table of Contents
 
 5.  Issuing a Delegated Token
 
-   For each delegated request (Section 3), the AS MUST perform the
+   For every token issued under this profile, the AS MUST perform the
    following steps.
 
    1.  Validate the inputs under the applicable grant and input-type
@@ -511,8 +509,7 @@ Table of Contents
 
    4.  Construct act (Section 5.4).
 
-   5.  Apply Presenter Binding (Section 5.5) and, for Token Exchange,
-       Presenter Transitions (Section 6.4).
+   5.  Apply presenter binding (Section 5.5) where applicable.
 
    6.  Issue the token (Section 5.6).
 
@@ -568,11 +565,11 @@ Table of Contents
 
 5.2.  Identifying the Actor
 
-   Only the sources in the table and those a companion profile
-   (Section 12) defines for the grant can establish a new actor.  When a
-   source establishes an actor, the AS MUST use that actor even if the
-   chain stays unchanged (Section 5.4).  Otherwise the AS carries
-   forward the current actor and chain where the table permits.
+   Only the sources in the following table, and a source that a
+   companion profile defines for any grant (Section 12), establish a new
+   actor.  Carrying a chain forward establishes no new actor.  A rebind
+   can establish the same actor pair again without adding a hop
+   (Section 5.4).
 
    +===================+================================+==============+
    | Grant             | New actor                      | Carry        |
@@ -667,9 +664,8 @@ Table of Contents
    rule can cover a class of acting parties.  Outside Token Exchange, a
    client registration MAY serve as a basis only if it identifies one
    acting entity and the AS can derive the actor's identifier from the
-   registration alone.  In Token Exchange, the AS can use a basis to
-   authorize a new actor only after identifying that actor (Section 5.2)
-   independently.
+   registration alone.  In Token Exchange, a basis authorizes an actor
+   only after a source of a new actor has established that actor.
 
    When the AS knows that policy requires delegation for a client and
    operation (a delegation requirement), it MUST enforce that
@@ -679,11 +675,9 @@ Table of Contents
 
    For each target, the AS MUST limit issued authority to permissions
    that the grant and inputs permit and that the outermost actor may
-   exercise for the subject.  A change of actor or key does not grant
-   additional authority.  The AS MUST establish that every issued
-   permission is covered, using a mapping authorized by local policy
-   when permission vocabularies differ.  For Token Exchange, see the
-   subject token ceilings (Section 6.1).
+   exercise for the subject.  When permission vocabularies differ, the
+   AS MUST establish coverage using a mapping authorized by local
+   policy.  Changing actor or key never expands authority.
 
    An AS with authoritative knowledge of revocation SHOULD refuse to
    issue a token relying on the revoked delegation at any depth,
@@ -751,35 +745,36 @@ Table of Contents
 
    The applicable grant and proof specifications govern confirmation
    methods, proof validation and binding selection.  The AS MUST enforce
-   each input constraint independently of output binding, subject to
+   input constraints independently of output binding, subject to
    authorized rebind (Section 6.4).  Recipients MUST NOT treat tokens
    with unsupported confirmation methods as bearer tokens.
 
-   For access token output, a DPoP proof requests binding to the proof
-   key ([RFC9449]).  On rebind, a proof of the subject_token binding
-   serves only to validate that input unless the AS establishes the key
-   as the new actor's.  Certificate binding follows [RFC8705].
+   The AS MUST reject a request if it cannot associate the selected key
+   with the outermost actor or if no output satisfies all applicable
+   grant, registration, policy and presenter transition (Section 6.4)
+   requirements.  It MUST NOT substitute a key or drop a selected
+   binding to resolve a conflict.  A request for output binding does not
+   by itself select a binding.  Where binding is optional, no binding is
+   selected and no requested key is established as the outermost
+   actor's, the AS MAY issue a bearer access token if the applicable
+   specifications and local policy permit it.  On continuation, the AS
+   selects no new key or certificate, and Presenter Transitions
+   (Section 6.4) determines the output binding.
+
+   For delegated access tokens, the AS MUST honor a requested binding to
+   an established actor key, except on continuation (Section 6.4).  A
+   DPoP proof ([RFC9449]) requests access token binding.  On rebind, a
+   proof of the input binding also requests access token binding if the
+   AS establishes the key as the new actor's, and otherwise serves only
+   to validate the input.  Certificate binding follows [RFC8705].
    Registration for certificate-bound access tokens (Section 3.4 of
    [RFC8705]) or with dpop_bound_access_tokens (Section 5.2 of
    [RFC9449]) does not by itself require output binding.
 
-   For JWT assertion grant output, the grant binding specification
-   (Section 7.3) determines whether the client requests binding.
-
-   The AS MUST reject the request if it cannot honor an explicitly
-   requested, required or selected output binding, even when the
-   underlying specification permits unbound issuance.  This includes a
-   key or certificate the AS cannot associate with the outermost actor
-   and a binding the presenter transition (Section 6.4) precludes.  The
-   AS MUST NOT substitute a different key or issue an unbound token to
-   resolve a conflict.
-
-   If no binding is requested, required or selected, the AS MAY issue an
-   unbound token only if the applicable specifications, client
-   registration and local policy permit it.  For an output with
-   token_type of N_A (Section 2.2.1 of [RFC8693]), the AS MUST reject
-   unbound issuance unless the output specification expressly permits
-   it.
+   The AS MAY issue a bearer access token only if all applicable rules
+   permit it.  For an output with token_type of N_A (Section 2.2.1 of
+   [RFC8693]), the AS MUST reject unbound issuance unless the output
+   specification expressly permits it.
 
 5.6.  Token Contents
 
@@ -837,9 +832,11 @@ Table of Contents
    (Section 6.2.2) audience check.  It MUST NOT reject a token solely
    because aud omits the token endpoint.
 
-   Input constraints include top-level cnf and constraints in trusted
-   state (Section 5.5).  The AS MUST reject the exchange with
-   invalid_request in either of the following cases.
+   Subject to authorized rebind (Section 6.4), the AS MUST enforce each
+   input's applicable authorization and proof rules, including top-level
+   cnf and constraints in trusted state.  A request for output binding
+   alone cannot satisfy an input constraint.  The AS MUST reject the
+   exchange with invalid_request in either of the following cases.
 
    *  A sender-constrained input lacks applicable authorization or proof
       rules.
@@ -893,8 +890,8 @@ Table of Contents
 
 6.1.1.  JWT Assertion Grant
 
-   The AS applies JWT Assertion Grants (Section 7) and the credential
-   restrictions (Section 3) on both continuation and rebind.
+   The grant profile's redemption restrictions apply to use as
+   subject_token, including on rebind.
 
 6.1.2.  JWT Access Token
 
@@ -1025,9 +1022,8 @@ Table of Contents
    identifies the party presenting the assertion.  Naming a redeemer
    does not establish that association.  The AS applies the grant
    profile's rules for establishing it or, absent such rules, its
-   agreement with the issuer.  Use as an actor credential remains
-   subject to the grant's redemption and output restrictions
-   (Section 3).
+   agreement with the issuer.  The applicable restrictions (Section 3)
+   include any security restrictions on redemption and output.
 
 6.3.  "may_act" (Authorized Actor) Claim
 
@@ -1052,6 +1048,9 @@ Table of Contents
 
 6.4.  Presenter Transitions
 
+   A Token Exchange is delegated when it establishes a new actor or
+   carries an inbound chain.
+
    Even if continuation is possible, the AS MUST reject the request with
    actor_unauthorized when all three conditions hold.
 
@@ -1063,27 +1062,26 @@ Table of Contents
    *  No source of a new actor (Section 5.2) establishes the client as
       that actor.
 
-   Establishing a new actor (Section 5.2) requires rebind, even if its
-   pair matches the inbound outermost pair.  Otherwise the AS continues
-   the inbound chain with the same presenter.  The AS MUST reject the
-   exchange with invalid_request if the subject token type (Section 6.1)
-   prohibits the transition.  Presenter Binding (Section 5.5) applies to
-   all three cases.
+   For delegated exchange, the AS MUST apply exactly one of the
+   following transitions permitted for the input type (Section 6.1).  It
+   MUST reject the request with invalid_request if none applies.
+   Continuation requires that no new actor was established.
 
-   *  Bound continuation.  The AS MUST verify the requester's proof
-      against the subject_token binding and retain that binding on bound
-      output.  The AS MAY remove the binding only if the unbound
-      issuance rules (Section 5.5) and the input rules permit removal.
+   *  Bound continuation.  The subject_token is bound.  The AS MUST
+      verify the requester's proof against that binding.  Bound output
+      retains that binding.  The AS MAY remove it only if local policy
+      and all applicable input, request and output rules permit removal.
 
-   *  Bearer continuation.  For an unbound subject_token, the AS MUST
-      verify that the authenticated requester matches (Section 4.3) the
-      outermost actor.  The output MUST remain unbound.  An explicit
-      request for bound output therefore fails.
+   *  Bearer continuation.  The subject_token is unbound.  The AS MUST
+      verify that the authenticated requester matches (Section 4.3) its
+      outermost actor.  The output remains unbound.
 
-   *  Rebind.  The AS MUST verify the new presenter's proof for bound
-      output.  It MAY dispense with proof of the subject_token binding
-      only if the rules for that type authorize this requester to
-      supersede the binding and no other applicable rule requires proof.
+   *  Rebind.  The AS establishes a new actor and MUST verify the new
+      presenter's proof for bound output (Section 5.5).  All subject
+      token conditions (Section 6.1) apply.  The AS can dispense with
+      proof of the subject_token binding only where its type permits
+      superseding that binding and no other applicable rule requires
+      proof.
 
 7.  JWT Assertion Grants
 
@@ -1121,12 +1119,13 @@ Table of Contents
    *  The AS does not accept prior actors and finds a nested act or a
       recognized signal of their omission.
 
-   On redemption of an unbound delegated assertion, the AS MUST reject
-   the request as an input-validation failure (Table 5) unless an
-   authenticated client matches (Section 4.3) the outermost actor or the
-   assertion names the authenticated client as an authorized redeemer
-   under the grant profile.  Permission to redeem establishes neither
-   actor identity nor the right to continue in Token Exchange.
+   On redemption, the AS carries the chain forward.  If the delegated
+   assertion is unbound, the AS MUST reject that request as an
+   input-validation failure (Table 5) unless an authenticated client
+   matches (Section 4.3) the outermost actor or the assertion names the
+   authenticated client as an authorized redeemer under the grant
+   profile.  Permission to redeem establishes neither actor identity nor
+   the right to continue in Token Exchange.
 
 7.3.  Assertion Binding
 
@@ -1143,31 +1142,27 @@ Table of Contents
    applicable to that operation or reject the assertion.  An output
    proof alone cannot satisfy this check.
 
-   At redemption, Presenter Binding (Section 5.5) applies to the actor
-   carried forward from the assertion.  For example, under Section 3.3
-   of [JWT-GRANT-POP], a bound access token issued for a bound grant
-   uses the grant's key or certificate.  For an unbound grant, a
-   redeemer's key qualifies for output binding only if the AS
-   establishes it as the actor's.
+   Presenter Binding (Section 5.5) also applies.  On redemption of an
+   unbound delegated assertion, the AS MUST honor a request for output
+   binding or reject the request.  If the AS cannot associate the
+   requested key with the outermost actor, it returns invalid_request.
 
 7.4.  Assertion Replay
 
-   The applicable grant rules and AS policy govern reuse.  When
-   processing a delegated request, the AS MUST enforce applicable use
-   limits across redemption and use as subject_token or actor_token,
-   counting all uses subject to the same limit, including concurrent
-   requests.  Changing roles or proving possession does not reset a
-   limit.  Unless the grant profile specifies otherwise, only successful
-   issuance counts as a use.
+   The applicable grant rules and AS policy govern reuse.  The AS MUST
+   enforce applicable use limits across redemption and use as
+   subject_token or actor_token, including concurrent requests.
+   Changing roles or proving possession does not reset a limit.  Unless
+   the grant profile specifies otherwise, only successful issuance
+   counts as a use.
 
 8.  Authorization Code and Refresh Token Grants
 
 8.1.  Authorization Code Grant
 
-   On the authorization code grant, the AS uses trusted authorization
-   state to determine whether an independent delegation basis
-   (Section 5.3) establishes the client as a distinct actor for the
-   resource owner.  If so, the issuance procedure (Section 5) applies
+   When an independent delegation basis (Section 5.3) establishes that
+   the client is a distinct actor for the resource owner, the issued
+   token carries that client's actor pair (Section 5.2) in act
    regardless of requested scope.
 
    A DPoP proof at redemption requests a DPoP-bound access token even
@@ -1179,10 +1174,12 @@ Table of Contents
 
    On the refresh_token grant (Section 6 of [RFC6749]), the AS MUST
    carry the recorded chain (Section 5.1) and any recorded omission
-   signal into the refreshed token unchanged, or reject the request.
-   Expiry of a token carrying the chain is immaterial.  For failures in
-   the issuance procedure (Section 5), see refresh denials (Section 10,
-   Paragraph 4).
+   signal into the refreshed token unchanged, or reject the request.  It
+   MUST NOT omit actors.  Expiry of a token carrying the chain is
+   immaterial.  The check that a carried outermost actor does not
+   identify the issued token's subject (Section 5.4) still applies, as
+   does the Delegation Check (Section 5.3), with the refresh denial
+   (Section 10, Paragraph 4) codes.
 
    A DPoP proof requests a DPoP-bound access token even when proving
    refresh token binding (Section 5 of [RFC9449]).  Actor key
@@ -1208,13 +1205,25 @@ Table of Contents
 
 9.1.  Validating a Delegated Request
 
-   On a path using this profile (Section 3), the RS MUST perform the
-   following checks for a JWT access token or active introspection
-   response (Section 9.2) if the operation requires delegated access,
-   the token or response contains act, or trusted information identifies
-   the token as delegated.  The presence of chain_complete in an
-   introspection response also triggers these checks.  Listing a profile
-   in actor_profiles_required alone does not require delegation.
+   On a path using this profile (Section 3), the RS uses the following
+   procedure for a JWT access token or an active introspection response
+   (Section 9.2).  The RS evaluates the request as delegated if any of
+   the following holds.
+
+   *  The JWT or response contains act.
+
+   *  The operation requires delegated access.
+
+   *  The RS uses introspection and the response contains
+      chain_complete.
+
+   *  The RS has trusted token-specific information that the token was
+      issued as delegated.
+
+   Otherwise, the RS can serve a non-delegated request even if
+   actor_profiles_required lists a profile.
+
+   For delegated requests, the RS MUST perform these checks.
 
    1.  Obtain validated claims by either method.
 
@@ -1397,9 +1406,8 @@ Table of Contents
    actor_profiles_supported:  OPTIONAL.  JSON array of profile URIs in
       AS metadata ([RFC8414]).  The value urn:ietf:params:oauth:actor-
       profile:base indicates support for issuing delegated tokens under
-      this profile.  A client can use this signal to select an AS for a
-      resource requiring this profile.  It does not signal support for
-      every credential role or guarantee acceptance of a request.
+      this profile.  It does not guarantee acceptance of a particular
+      request.
 
 11.2.  Protected Resource Metadata
 
@@ -1421,17 +1429,11 @@ Table of Contents
 
 12.  Extension Points
 
-   To adopt this profile by reference, a grant or credential profile
-   identifies the operations to which it applies.  The issuance
-   procedure (Section 5) and recipient processing (Section 9) apply
-   alongside that profile's own requirements (Section 3).  A grant
-   profile can independently specify a binding mechanism such as
-   [JWT-GRANT-POP].  For example, a profile using jwt-pop for redemption
-   applies Section 3 of [JWT-GRANT-POP] for grant binding and Presenter
-   Binding (Section 5.5) for the association with the actor.
-
-   For a new credential, role or actor source, the profile MUST specify
-   the following where existing specifications leave them open.
+   A companion profile, such as one defining a grant, credential or new
+   actor source, can adopt this profile by reference.  It inherits the
+   issuance procedure (Section 5) and recipient processing (Section 9).
+   For each new use, it MUST specify the following where existing
+   specifications leave them open.
 
    *  Recognition and validation, including issuer trust and
       disambiguation of shared type URIs.
@@ -1454,18 +1456,17 @@ Table of Contents
    that every hop has a receipt.  Independently verifiable evidence can
    still be carried under its specification.
 
-   Extensions MUST preserve the subject, actor pair semantics,
-   delegation authorization, authority limits, chain propagation rules
-   and top-level cnf association with the presenter.  They MUST NOT
-   treat act.iss, nested act or cnf as independent evidence of earlier
-   hops.
+   Extensions MUST preserve the subject, actor pair semantics, retained
+   actor order and top-level cnf association with the presenter.  They
+   MUST NOT treat act.iss, nested act or cnf as independent evidence of
+   earlier hops.
 
    Implementations MUST ignore unknown claims, metadata and
    introspection members unless applicable policy or specification
-   defines them.  Extensions defining top-level claims MUST specify
-   their propagation and the meaning of absence.  Extensions defining
-   actor evidence MUST specify alignment with visible actors after
-   omission or filtering and interpretation of partial coverage.
+   defines them.  Extensions MUST specify propagation and handling of
+   absent top-level claims and, for actor evidence, alignment with
+   visible actors after omission or filtering and interpretation of
+   partial coverage.
 
 13.  Security Considerations
 
@@ -1509,12 +1510,11 @@ Table of Contents
    authorized by trusted configuration to exchange for that RS.  It
    cannot establish the prior presenter's consent.
 
-   Refresh (Section 8.2) can yield a bearer access token when no binding
-   is requested, required or selected (Section 5.5) and either the
-   authenticated client is the recorded actor or the AS recorded no
-   actor binding.  Without a recorded actor key or certificate,
-   authentication as a shared client cannot establish which actor is
-   refreshing the token.
+   Refresh (Section 8.2) can yield a bearer access token when binding is
+   optional (Section 5.5) and either the authenticated client is the
+   recorded actor or the AS recorded no actor binding.  Without a
+   recorded actor key or certificate, authentication as a shared client
+   cannot establish which actor is refreshing the token.
 
    A valid proof shows that the presenter can use the bound key, not
    that only the outermost actor can.  When several actors can use one
@@ -2086,16 +2086,15 @@ B.1.  Workers That Share a Client Registration
 
 B.2.  Workload Authorization Grant as Actor Credential
 
-   Suppose a profile permits a Workload Authorization Grant ([WAG]) as
-   actor_token and requires the presenting worker to authenticate with a
-   workload certificate.  The AS validates the grant and checks that the
-   issuer maps the authenticated worker to the grant's sub.  It derives
-   the actor from iss and sub and checks the worker's authority to act
-   for the billing job.  This requires no client registration per
-   worker.  The AS issues an opaque access token with introspection
-   (Section 9.2) and no refresh token (Section 5 of [WAG]).  An
-   assertion naming the worker without evidence tying it to the
-   requester fails the actor credential check (Section 6.2.3).
+   A companion profile could permit a Workload Authorization Grant
+   ([WAG]) as actor_token.  Suppose the profile requires the issuer to
+   bind each grant to the named worker's key and specifies how the
+   worker proves possession in the exchange.  The AS verifies that
+   proof, derives the actor from the grant's iss and sub and
+   independently checks the worker's authority to act for the billing
+   job.  The worker's identity is independent of any OAuth client
+   registration.  Without permission for this role or evidence tying the
+   requester to the worker, the exchange fails.
 
 Appendix C.  Open Questions for the Working Group
 
@@ -2117,8 +2116,8 @@ Appendix C.  Open Questions for the Working Group
    4.  Is a stable identifier for a delegation or grant needed here or
        in a separate specification?
 
-   5.  Which metadata parameters (Section 11), if any, are needed for
-       interoperability, and what level of detail should they convey?
+   5.  Which, if any, of the metadata parameters (Section 11) are needed
+       for interoperability?
 
    6.  Should this profile require single use and a jti for unbound JWT
        assertion grants carrying act, or should the applicable grant
@@ -2126,10 +2125,6 @@ Appendix C.  Open Questions for the Working Group
 
    7.  Should the authorization code grant (Section 8.1) remain in the
        base profile?
-
-   8.  Should an AS always reject an unsatisfied explicit request for
-       binding (Section 5.5, Paragraph 7) when the underlying
-       specification permits an unbound output?
 
 Acknowledgments
 
@@ -2153,18 +2148,18 @@ Document History
       with each grant section defining only its inputs, and removed the
       deployment and capability-signaling guidance.
 
-   *  Limited processing to delegation on paths that require or select
-      this profile and preserved credential restrictions across roles
-      unless a profile explicitly varies them.
+   *  Limited processing to delegation where the profile is required or
+      selected and preserved applicable credential restrictions across
+      roles.
 
    *  Rejected an actor that identifies the subject, and made client-
       based actor identifiers stable, unique across tenants, and valid
       as act.sub.
 
-   *  Bound tokens only to an established actor key, rejected
-      unsatisfied output binding requests, and preserved the sender
-      constraint on refresh when the grant records an actor key and the
-      AS cannot identify the client as the actor.
+   *  Bound tokens only to a key established as the actor's, required
+      binding when it is requested and established, and preserved the
+      sender constraint on refresh when the grant records an actor key
+      and the AS cannot identify the client as the actor.
 
    *  Gave each subject token type its continuation, rebind, and scope-
       ceiling rules, with the grant's authorized scope as a refresh
