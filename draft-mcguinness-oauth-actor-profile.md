@@ -557,7 +557,7 @@ A Token Exchange is delegated when it establishes a new actor or carries an inbo
 The AS MUST reject the request with `actor_unauthorized` if all of the following hold, even when continuation would otherwise apply.
 
 *  Local policy requires the client to become a new actor.
-*  The request presents no actor credential or the actor credential it presents is valid ([Actor Tokens](#actor-tokens)).
+*  Any actor credential that the request presents is valid ([Actor Tokens](#actor-tokens)).
 *  No source of a new actor ([Identifying the Actor](#identifying-the-actor)) establishes the client as that actor.
 
 For a non-delegated exchange, the AS applies {{RFC8693}} and local policy, and MUST verify the requester's proof of possession of any top-level binding of the `subject_token`.
