@@ -299,7 +299,10 @@ The AS MUST perform the following steps:
 5.  Bind the token to the outermost actor's key where binding applies ([Presenter Binding](#delegated-pop-validation)).
 6.  Issue the token ([Token Contents](#token-contents)).
 
-When the request neither establishes a new actor nor carries a chain, the AS rejects it if delegation is required ([Delegation Check](#delegation-check)).  Otherwise, the AS applies the grant rules and this profile's rules for non-delegated requests ([Identifying the Actor](#identifying-the-actor) and, for Token Exchange, [Presenter Transitions](#presenter-transitions)).
+If the request neither establishes a new actor nor carries a chain, the AS applies the following rules.
+
+*  If delegation is required, the AS rejects the request ([Delegation Check](#delegation-check)).
+*  Otherwise, the AS applies the grant rules and this profile's rules for non-delegated requests ([Identifying the Actor](#identifying-the-actor) and, for Token Exchange, [Presenter Transitions](#presenter-transitions)).
 
 The AS MUST validate an input before relying on its claims, and MUST complete every check before issuing a token.  When several checks fail, [Token Endpoint Errors](#token-endpoint-errors) determines which errors the AS can return.
 
@@ -350,7 +353,12 @@ A pair derived from a `client_id` MUST identify one actor across all tenants the
 *  the AS's client identifiers are unique only within a tenant, in which case the namespace is that tenant's; or
 *  a pair using the AS's issuer identifier could equal the (`iss`, `sub`) of a different entity in a token that the AS issues.
 
-When a request requires the client as actor and any actor credential that it presents is valid ([Actor Tokens](#actor-tokens)), the AS MUST reject it with `actor_unauthorized` if the AS lacks a client-namespace identifier that the rules above require, or if the client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}).  A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
+If a request requires the client as actor and any actor credential it presents is valid ([Actor Tokens](#actor-tokens)), the AS MUST reject the request with `actor_unauthorized` in either of the following cases.
+
+*  The AS lacks a client-namespace identifier that the rules above require.
+*  The client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}).
+
+A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
 
 The AS MUST reject the request as an input-validation failure if the new actor's pair equals the subject input's (`iss`, `sub`) in a namespace where that pair is unique, or if [Identifier Reconciliation](#identifier-reconciliation) otherwise establishes that the actor identifies the input's subject.
 
@@ -544,7 +552,13 @@ The canonical identifier is (`may_act.iss`, `may_act.sub`).  If `may_act.iss` is
 
 ## Presenter Transitions {#presenter-transitions}
 
-A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.  If local policy requires the client to become a new actor, any actor credential that the request presents is valid ([Actor Tokens](#actor-tokens)), and no source of a new actor ([Identifying the Actor](#identifying-the-actor)) establishes the client as that actor, the AS MUST reject the request with `actor_unauthorized`, even when continuation would otherwise apply.
+A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.
+
+The AS MUST reject the request with `actor_unauthorized` if all of the following hold, even when continuation would otherwise apply.
+
+*  Local policy requires the client to become a new actor.
+*  Any actor credential that the request presents is valid ([Actor Tokens](#actor-tokens)).
+*  No source of a new actor ([Identifying the Actor](#identifying-the-actor)) establishes the client as that actor.
 
 For a non-delegated exchange, the AS applies {{RFC8693}} and local policy, and MUST verify the requester's proof of possession of any top-level binding of the `subject_token`.
 
@@ -669,7 +683,11 @@ An active introspection response for a delegated token contains:
 
 The AS MUST return the chain as issued, except that it MAY filter whole inner actor objects under local privacy policy.  Filtering preserves the outermost actor and the order and contents of retained actors apart from their nested `act`.
 
-The AS MUST return `"chain_complete": false` for any known omission from the chain it delivers, including filtering for this response ([Delegation Chains](#delegation-chains)).  If the AS knows that the issued chain already omitted actors, it MUST also return any signal that the omission extension defines for introspection.  The AS MAY return `"chain_complete": true` only when it has established that the issued chain was complete and the response includes every actor in it.  In every other case, the AS MUST omit the member.
+The following rules govern `chain_complete` in the response.
+
+*  If the AS knows of any omission from the chain it delivers, including filtering for this response ([Delegation Chains](#delegation-chains)), it MUST return `"chain_complete": false`.  If the AS knows that the issued chain already omitted actors, it MUST also return any signal that the omission extension defines for introspection.
+*  The AS MAY return `"chain_complete": true` only when it has established that the issued chain was complete and the response includes every actor in it.
+*  In all other cases, the AS MUST omit `chain_complete`.
 
 The RS applies [Validating a Delegated Request](#validating-a-delegated-request) to the response.  A known omission leaves the subject and current actor available for authorization, subject to the RS's chain policy.
 
@@ -692,13 +710,28 @@ When this document specifies an OAuth error code for a failed check, the AS MUST
 
 `actor_unauthorized` is an extension error permitted by {{Section 2.2.2 of RFC8693}}.
 
-Invalid inputs, failed required identity matches (except `may_act`), and chains that cannot be carried forward are input-validation failures.  On the `refresh_token` grant, the rules in the next paragraph apply.  In Token Exchange, assertion errors of `invalid_grant` become `invalid_request`.  When an ID-JAG is the `subject_token`, the AS returns `invalid_target` if it declines a requested resource that the ID-JAG permits, and `invalid_request` for the other conditions that {{Section 4.4.3 of ID-JAG}} maps to `invalid_grant` or `access_denied`.  In JWT assertion grant requests, that section's `access_denied` stands.
+Invalid inputs, failed required identity matches (except `may_act`), and chains that cannot be carried forward are input-validation failures.  On the `refresh_token` grant, the [refresh denial rules](#refresh-denials) apply.  In Token Exchange, assertion errors of `invalid_grant` become `invalid_request`.  When an ID-JAG is the `subject_token`, the AS returns `invalid_target` if it declines a requested resource that the ID-JAG permits, and `invalid_request` for the other conditions that {{Section 4.4.3 of ID-JAG}} maps to `invalid_grant` or `access_denied`.  In JWT assertion grant requests, that section's `access_denied` stands.
 
-On the `refresh_token` grant, the AS returns `invalid_grant` when denied delegation, an unmet delegation requirement, an authority limit that alone excludes all requested scope, or a recorded chain that fails a complete-chain requirement means that no refresh can succeed.  Otherwise, the error is `invalid_scope` or `invalid_target`, according to the requested scope or resource.  A refresh token is unusable if an issuer-trust or depth recheck fails, its recorded chain cannot be reproduced, or no refresh can succeed under these rules.
+On the `refresh_token` grant, the AS returns `invalid_grant` if any of the following failures means that no refresh can succeed:
 {: #refresh-denials}
 
-If a DPoP-bound JWT assertion grant is presented with the `jwt-bearer` grant type, an AS that supports `jwt-dpop` rejects the request with `invalid_grant`, whether or not the request carries a DPoP proof ({{Section 5.2 of JWT-DPOP-GRANT}}).  In a JWT assertion grant request, a missing proof for a DPoP-bound ID-JAG gives `invalid_grant` ({{Section 9.11.1.2.2 of ID-JAG}}).  When {{RFC9449}} requires a nonce, the AS returns `use_dpop_nonce` with the `DPoP-Nonce` header, subject to explicit grant-profile errors.  Where no explicit grant-profile error applies, a missing required DPoP proof gives `invalid_dpop_proof`.  On the authorization code and `refresh_token` grants, a valid DPoP proof whose key does not match the key to which the authorization code or refresh token is DPoP-bound gives `invalid_dpop_proof`.  Otherwise, a valid proof for the wrong input key is an input-validation failure.  If binding is required without a specified mechanism, the AS returns `invalid_request` when the request uses none of the mechanisms that the AS accepts for binding.  Any other proof failure without a specified error is an input-validation failure.
+*  denied delegation;
+*  an unmet delegation requirement;
+*  an authority limit that alone excludes all requested scope; or
+*  a recorded chain that fails a complete-chain requirement.
+
+If a refresh can still succeed, the AS reports these failures as `invalid_scope` or `invalid_target` according to the requested scope or resource.  A refresh token is unusable if an issuer-trust or depth recheck fails, its recorded chain cannot be reproduced, or no refresh can succeed under these rules.
+
+The following rules apply to proof errors.
 {: #proof-errors}
+
+*  If a DPoP-bound JWT assertion grant is presented with the `jwt-bearer` grant type, an AS that supports `jwt-dpop` rejects the request with `invalid_grant`, whether or not the request carries a DPoP proof ({{Section 5.2 of JWT-DPOP-GRANT}}).
+*  In a JWT assertion grant request, a missing proof for a DPoP-bound ID-JAG gives `invalid_grant` ({{Section 9.11.1.2.2 of ID-JAG}}).
+*  When {{RFC9449}} requires a nonce, the AS returns `use_dpop_nonce` with the `DPoP-Nonce` header, subject to explicit grant-profile errors.
+*  Where no explicit grant-profile error applies, a missing required DPoP proof gives `invalid_dpop_proof`.
+*  On the authorization code and `refresh_token` grants, a valid DPoP proof whose key does not match the key to which the authorization code or refresh token is DPoP-bound gives `invalid_dpop_proof`.  Otherwise, a valid proof for the wrong input key is an input-validation failure.
+*  If binding is required without a specified mechanism and the request uses none of the mechanisms that the AS accepts for binding, the AS returns `invalid_request`.
+*  Any other proof failure without a specified error is an input-validation failure.
 
 Unless client authentication has failed, a temporary failure that prevents a decision, such as an unavailable revocation service, gives a server error (HTTP 5xx), and the client can retry the request.  Client-authentication failure takes precedence for a client assertion that is also the `actor_token`.  On the `refresh_token` grant, an unusable refresh token takes precedence over an output-binding error ([Binding by Proposed Key](#binding-by-proposed-key)).  Otherwise, the AS follows any applicable error precedence or returns any established failure.
 
