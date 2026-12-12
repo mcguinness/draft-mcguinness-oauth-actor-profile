@@ -859,9 +859,10 @@ Table of Contents
 
                     Table 4: Subject Token Rules by Type
 
-   If authority is conveyed solely through another mechanism in both
-   request and input, its specification determines available authority.
-   The Delegation Check (Section 5.3) still applies.
+   The scope ceilings and the following scope rules apply unless the
+   request and its input convey authority solely through another
+   mechanism.  That mechanism's specification then determines available
+   authority.  The Delegation Check (Section 5.3) still applies.
 
    Issued scope MUST NOT exceed the ceiling.  The AS MUST reject the
    request with invalid_scope if no scope remains before actor
@@ -876,14 +877,14 @@ Table of Contents
 
 6.1.2.  JWT Access Token
 
-   On a rebind (Section 6.4) that supersedes the token's top-level
-   binding without proof of possession of it, the AS MUST reject the
-   request with invalid_client (Section 5.2 of [RFC6749]) if client
-   authentication is missing or fails.  After authentication succeeds on
-   such a rebind, an audience qualifies for the check below only if
-   trusted configuration identifies the requester as the RS named by
-   that audience or authorizes it to exchange this issuer's tokens for
-   that RS.
+   On a rebind (Section 6.4) that supersedes a sender constraint on the
+   token without the proof that the constraint requires, the AS MUST
+   reject the request with invalid_client (Section 5.2 of [RFC6749]) if
+   client authentication is missing or fails.  After authentication
+   succeeds on such a rebind, an audience qualifies for the check below
+   only if trusted configuration identifies the requester as the RS
+   named by that audience or authorizes it to exchange this issuer's
+   tokens for that RS.
 
    For every JWT access token subject_token, the AS MUST reject the
    request with invalid_request if the token lacks sub or if no aud
@@ -1355,9 +1356,10 @@ Table of Contents
    scope or resource.
 
    Grant and proof specifications govern their own errors, including
-   nonce challenges (Section 8 of [RFC9449]).  In Token Exchange, an
-   assertion error of invalid_grant or access_denied becomes
-   invalid_request (Section 2.2.2 of [RFC8693]).  On authorization code
+   nonce challenges (Section 8 of [RFC9449]).  In Token Exchange, the AS
+   returns invalid_request for an invalid or unacceptable assertion and
+   invalid_target when it declines a requested target that the assertion
+   permits (Section 2.2.2 of [RFC8693]).  On authorization code
    redemption or refresh, a missing required DPoP proof or a valid proof
    for the wrong DPoP key gives invalid_dpop_proof.  Absent a specified
    error, failed input proof is an input-validation failure and an
