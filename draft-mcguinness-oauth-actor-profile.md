@@ -242,9 +242,9 @@ Use any validated tenant context.  Identifiers match through a configured mappin
 
 Chains MUST use nested `act` objects ({{Section 4.1 of RFC8693}}).  Depth counts hops, one per object.  The inbound chain comprises the input's entire `act` structure.  Each token carries one linear chain, with separate tokens for concurrent delegations.  In a complete chain, the innermost actor is the first actor authorized for the subject.
 
-Visible hops remain after [omission](#omitting-prior-actors) or introspection filtering.  A party knows of an omission if it removed a prior actor or learned of the omission from trusted information, including a recognized signal or `chain_complete: false`.
+Visible hops are those that a recipient receives after any [omission](#omitting-prior-actors) or introspection filtering.  A known omission means that at least one prior actor is known to be absent from the delivered chain.  A party knows of an omission if it removed a prior actor or learned of the omission from trusted information, including a recognized signal or `chain_complete: false`.
 
-A recipient MUST NOT assume completeness without a trusted positive assertion (e.g., [`chain_complete: true`](#token-introspection)) or a profile or trust agreement guaranteeing completeness through delivery, including filtering.  A known omission overrides a general guarantee.  Neither chain shape nor absence of an omission signal establishes completeness.
+Only a trusted positive assertion, such as [`chain_complete: true`](#token-introspection), or a profile or trust agreement whose guarantee covers the chain as delivered, including any introspection filtering, establishes a chain as complete.  A recipient MUST NOT otherwise treat a chain as complete.  A known omission overrides a general guarantee.  Neither chain shape nor absence of an omission signal establishes completeness.
 
 Implementations MUST set and enforce a local depth limit on visible hops, even for incomplete chains.  They can also require established completeness.  They MUST reject chains failing either applicable check.  For recorded chains see [Validating an Inbound Chain](#validating-an-inbound-chain).
 
