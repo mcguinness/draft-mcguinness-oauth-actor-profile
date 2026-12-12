@@ -1086,7 +1086,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Limited a delegated token's authority to what the outermost actor may exercise for the subject.
 * Added a redeemer check for unbound assertion grants and a proof requirement for bound ones, and separated issuer authority from local actor policy.
 * Rejected self-issued delegated assertion grants.
-* Left assertion identifiers and reuse to the grant profile and key-bound grant processing to the applicable binding specification.
+* Left assertion identifiers and reuse to the grant profile and key-bound grant processing to the applicable binding specification, moved ID-JAG to the informative references and removed the JWT-DPoP grant reference.
 * Permitted prior-actor omission only under an omission extension, required positive evidence of chain completeness, treated a recorded refresh chain as grant state, and left total-depth enforcement and the coverage of prior-hop revocation checks to deployment or profile policy.
 * Required the resource server to authorize the subject and outermost actor for delegated access, left ordinary scope and subject denials to the resource's existing rules, left the content of an inactive introspection response to {{RFC7662}}, and let the resource server conceal an actor denial as a subject denial.
 * Specified actor errors and left proof and grant errors to the applicable specifications.
