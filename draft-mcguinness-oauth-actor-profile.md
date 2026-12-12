@@ -675,14 +675,25 @@ Outside its trust domain, the RS MUST NOT reveal actor-specific reasons for a re
 
 This section applies only to active introspection responses; {{Section 2.2 of RFC7662}} governs an inactive response.
 
-An active introspection response for a delegated token contains:
+These members describe a delegated token in an active introspection response.
 
-*  `sub`: REQUIRED.  The subject.
-*  `act`: REQUIRED.  The actor object, structured as in the JWT form ([Actor Object](#actor-object)).
-*  `scope`: REQUIRED when the token has a scope.  The scope that the token grants.
-*  `iss`: REQUIRED when the AS has a stable issuer identifier.
-*  `cnf`: REQUIRED for a sender-constrained token, as {{Section 6.2 of RFC9449}} and {{Section 3.2 of RFC8705}} specify.
-*  `chain_complete`: OPTIONAL.  Whether the returned chain is complete.
+`sub`:
+: REQUIRED.  The subject.
+
+`act`:
+: REQUIRED.  The actor object, structured as in the JWT form ([Actor Object](#actor-object)).
+
+`scope`:
+: REQUIRED when the token has a scope.  The scope that the token grants.
+
+`iss`:
+: REQUIRED when the AS has a stable issuer identifier.
+
+`cnf`:
+: REQUIRED for a sender-constrained token, as {{Section 6.2 of RFC9449}} and {{Section 3.2 of RFC8705}} specify.
+
+`chain_complete`:
+: OPTIONAL.  Whether the returned chain is complete.
 
 The AS MUST return the chain as issued, except that it MAY filter whole inner actor objects under local privacy policy.  Filtering preserves the outermost actor and the order and contents of retained actors apart from their nested `act`.
 
