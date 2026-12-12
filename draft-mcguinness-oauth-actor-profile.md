@@ -628,9 +628,9 @@ Grant profile and local policy govern reuse in [non-delegated exchange](#present
 
 Assertions are single-use unless the AS validates proof against top-level assertion `cnf`.  Client authentication or output proof alone is insufficient.
 
-Even where {{Section 4.4.4 of ID-JAG}} permits resubmission, the AS MUST reject with `invalid_grant` any further delegated use of a single-use assertion throughout its acceptance window, including clock skew.  Identify the assertion by (`iss`, `jti`), replacing `iss` with the validated issuer registration when the grant profile scopes `jti` accordingly.  At most one concurrent request obtains a delegated token for that assertion.
+Even where {{Section 4.4.4 of ID-JAG}} permits resubmission, the AS MUST reject with `invalid_grant` any further delegated use of a single-use assertion throughout its acceptance window, including clock skew.  The AS identifies the assertion by (`iss`, `jti`) or, when the grant profile scopes `jti` to a validated issuer registration, by that registration and `jti`.  At most one concurrent request obtains a delegated token for that assertion.
 
-Stricter grant-profile rules apply.  Proof alone does not permit repeated redemption.
+Any stricter single-use rule in the grant profile also applies.  Proof alone does not permit repeated redemption.
 
 # Authorization Code and Refresh Token Grants {#authorization-code-and-refresh-token-grants}
 
