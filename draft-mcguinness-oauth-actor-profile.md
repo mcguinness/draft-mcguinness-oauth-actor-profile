@@ -543,7 +543,7 @@ Naming the redeemer does not identify that party in `sub`.  ID-JAG identifies th
 
 ## "may_act" (Authorized Actor) Claim {#may-act-authorized-actor-claim}
 
-In a validated `subject_token`, `may_act` ({{Section 4.4 of RFC8693}}) MAY satisfy the [Delegation Check](#delegation-check) for an [independently established actor](#identifying-the-actor) only if local policy trusts the issuer to assert it for this subject and the claim's canonical identifier [matches](#identifier-reconciliation) the actor, using any validated tenant context from that token.  Naming the authenticated client does not establish it as the actor.  The AS MUST NOT propagate `may_act`.
+In a validated `subject_token`, `may_act` ({{Section 4.4 of RFC8693}}) MAY satisfy the [Delegation Check](#delegation-check) for an [independently established actor](#identifying-the-actor) only if local policy trusts the `subject_token`'s issuer to assert `may_act` for this subject and the claim's canonical identifier [matches](#identifier-reconciliation) the actor, using any validated tenant context from that token.  Naming the authenticated client does not establish it as the actor.  The AS MUST NOT copy `may_act` into an issued token.
 
 The canonical identifier is (`may_act.iss`, `may_act.sub`).  If `may_act.iss` is absent, the `subject_token`'s `iss` takes its place.  If both are absent, there is no canonical identifier.  For a present but invalid `may_act.iss` (not a StringOrURI), the AS MUST NOT use the claim and MUST NOT fall back to the `subject_token`'s `iss`.
 
