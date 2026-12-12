@@ -475,7 +475,7 @@ The AS MUST reject the request with `invalid_request` unless the AS's rules for 
 
 ## Actor Tokens {#actor-tokens}
 
-An `actor_token` MUST identify the new actor in its top-level `sub` or as a [companion profile](#extension-points) specifies.  It does not by itself authorize delegation ({{delegation-check}}).
+An `actor_token` MUST identify the new actor: in its top-level `sub` for a type that this document defines, or as its [companion profile](#extension-points) specifies.  It does not by itself authorize delegation ({{delegation-check}}).
 
 The AS MUST reject the request with `invalid_request` if any of the following holds.
 
