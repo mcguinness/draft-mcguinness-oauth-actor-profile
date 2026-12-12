@@ -675,21 +675,21 @@ For delegated requests the RS MUST perform these checks.
 
     If the operation requires delegated access and the outermost actor lacks the pair from step 1, reject the token unless trusted local rules identify a current actor distinct from the subject.
 3.  Reject the token if an outermost actor with the (`act.iss`, `act.sub`) pair from step 1 [identifies the subject](#actor-identity).
-4.  If that pair is present or the operation requires delegation, establish both conditions.
+4.  If the outermost actor has the pair from step 1 or the operation requires delegated access, establish both of the following.
 
     *  The subject has authority for the operation.
     *  The current actor may exercise that authority for the subject.
 
-    For the actor check, the RS can use a delegation authorizing the actor for the subject or the token's `scope` if the issuer is trusted to grant it for both together.  Apply [Identifier Reconciliation](#identifier-reconciliation) when policy expects `client_id` or `azp` to identify the actor.
+    For the actor check, the RS can use a delegation authorizing the actor for the subject or the token's `scope` if the issuer is trusted to grant it for both together.  When local policy expects `client_id` or `azp` to identify the actor, the actor check includes [Identifier Reconciliation](#identifier-reconciliation).
 
-DPoP proof alone cannot constrain a token lacking top-level `cnf`.  For the DPoP authentication scheme apply {{Section 7.1 of RFC9449}}.  Reject tokens whose `cnf` specifies only unsupported methods.
+A DPoP proof alone does not establish a sender constraint for a token without a top-level `cnf`.  When the request uses the DPoP authentication scheme, the RS applies {{Section 7.1 of RFC9449}}.  A token whose `cnf` carries only confirmation methods that the RS does not support fails validation.
 
-An actor denial occurs when scope and subject authority suffice for the operation but the step 4 actor check concludes without establishing the actor's authority to act for that subject.
+An actor denial occurs when the token meets any scope requirements of the operation, the subject has authority for the operation, and the step 4 actor check concludes without establishing that the actor may exercise that authority for the subject.
 
 The following responses apply.
 
 *  For a token that fails step 1, 2, or 3, the RS MUST reject it with HTTP 401 and `invalid_token` ({{Section 3.1 of RFC6750}}), except that a DPoP proof failure follows {{Section 7 of RFC9449}}.
-*  For insufficient scope or subject authority, reject as for a non-delegated request.
+*  If the token lacks a required scope or the subject lacks authority for the operation, the RS rejects the request as it would a non-delegated request.
 *  For actor denial the RS MUST return HTTP 403 with `actor_unauthorized` in the `error` attribute of the applicable `WWW-Authenticate` challenge (Bearer, {{Section 3 of RFC6750}}, or DPoP, {{Section 7.1 of RFC9449}}).
 
    When local policy requires concealing which authorization check failed, the RS MUST instead respond to an actor denial as it does when the subject lacks authority for the same operation, so that the status code, challenge, and body do not distinguish the two denials.
