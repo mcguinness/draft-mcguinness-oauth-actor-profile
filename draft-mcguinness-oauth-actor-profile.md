@@ -840,7 +840,7 @@ Checking only `sub` lets an unauthorized actor exercise the subject's rights.  A
 
 ## Subject Namespace Translation {#subject-namespace-translation}
 
-Signing authority does not imply authority to translate `sub`.  Translation is authoritative only within the translating issuer's trust context.  Upstream equivalence needs evidence such as a trust agreement or identity chaining.
+Trust to translate `sub` into another namespace is separate from trust to sign tokens.  Translation is authoritative only within the translating issuer's trust context.  Upstream equivalence needs evidence such as a trust agreement or identity chaining.
 
 ## Presenter Binding Limits {#presenter-binding-limits}
 
