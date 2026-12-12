@@ -284,21 +284,40 @@ Table of Contents
 
 3.  Applicability
 
-   Conformance to this profile is required for a token or assertion on a
-   path where the applicable grant profile or local policy requires it,
-   and for a delegated token addressed to a resource that requires this
-   profile (Section 11.2).
+   A grant or credential profile, local policy or a resource requirement
+   (Section 11.2) can require this profile for delegated access.  An AS
+   or RS can also select it by configuration before validation.
 
-   An issuer can also elect this profile by configuration.  The issuer
-   makes this choice before validating a request.
+   On such a path, the AS applies this profile when any of the following
+   holds.
 
-   This profile applies to a request when conformance is required or the
-   issuer elects it.  Otherwise the applicable grant and token
-   specifications govern, even for inputs carrying act with or without
-   iss (Section 4.1 of [RFC8693]).
+   *  Policy or the applicable profile requires delegation.
+
+   *  The request includes actor_token or a companion-defined credential
+      or parameter for establishing a new actor.
+
+   *  The subject_token or assertion grant contains act, or trusted
+      grant state records delegation.
+
+   *  On the authorization code grant (Section 8.1), an independent
+      delegation basis establishes the client as a distinct actor for
+      the resource owner.
+
+   This includes establishing delegation from an input without act.  The
+   AS MUST NOT fall back to non-delegated issuance if a required check
+   fails.  Resource Server Processing (Section 9) defines the
+   corresponding RS checks.  Other requests remain subject to the
+   applicable specifications and local policy.
 
    For delegated issuance, the AS applies each resource's required
    profiles (Section 11.2), whether or not they include this one.
+
+   The requirements of this profile and applicable grant and credential
+   specifications are cumulative unless this document states otherwise.
+   The AS MUST enforce a credential's restrictions on the requester,
+   target, proof, reuse and output across roles unless this document or
+   the applicable grant or credential profile explicitly defines a
+   different rule for that role.
 
    The table lists eligible Token Exchange inputs and outputs.  An AS
    need not support every combination.  Each use also needs permission
@@ -367,11 +386,10 @@ Table of Contents
    with no proof-of-possession semantics here.  An inherited value can
    differ from top-level cnf.
 
-   An actor object without iss conforms to [RFC8693] but not to this
-   profile.  Implementations MUST NOT infer semantics for its absent
-   claims.  A recipient MUST reject a token or assertion containing such
-   an object if conformance is required (Section 3) or the recipient is
-   an issuer that elects or is required to issue a conforming token.
+   Section 4.1 of [RFC8693] permits an actor object without iss.  A
+   recipient applying this profile (Section 3) MUST reject a token or
+   assertion containing such an object.  It MUST NOT infer the missing
+   namespace.
 
 4.2.  Actor Identity
 
@@ -496,15 +514,10 @@ Table of Contents
 
    6.  Issue the token (Section 5.6).
 
-   If step 2 identifies neither a new actor nor a chain, the following
-   rules apply.
-
-   *  If delegation is required (Section 5.3), the AS rejects the
-      request.
-
-   *  Otherwise, the AS applies the grant rules and non-delegated
-      processing (Section 5.2), including Presenter Transitions
-      (Section 6.4) for Token Exchange.
+   If step 2 identifies neither a new actor nor a carried chain, the AS
+   MUST reject the request.  After successful input validation, failure
+   to meet a delegation requirement (Section 5.3) gives
+   actor_unauthorized.
 
    The AS MUST validate inputs before relying on their claims and MUST
    finish all checks before issuance.  For errors, see Token Endpoint
@@ -587,10 +600,9 @@ Table of Contents
 
                   Table 3: Identifying the Actor by Grant
 
-   If the request neither establishes a new actor nor carries a chain,
-   the AS MUST NOT include act.  It MUST NOT infer delegation or
-   designate the client as actor solely from differing sub and client_id
-   or the absence of actor credentials.
+   The AS MUST NOT infer delegation or designate the client as actor
+   solely from differing sub and client_id or the absence of actor
+   credentials.
 
    The AS MUST derive a new actor's (act.iss, act.sub) as follows.
 
@@ -662,10 +674,11 @@ Table of Contents
    request that fails the requirement, including an otherwise valid JWT
    assertion grant without act.
 
-   Grant and input rules set the available authority.  The AS MUST limit
-   delegated authority to what the outermost actor is authorized to
-   exercise for the subject.  Changing actor or key never expands
-   authority.
+   For each target, the AS MUST limit issued authority to permissions
+   that the grant and inputs permit and that the outermost actor may
+   exercise for the subject.  When permission vocabularies differ, the
+   AS MUST establish coverage using a mapping authorized by local
+   policy.  Changing actor or key never expands authority.
 
    An AS with authoritative knowledge of revocation SHOULD refuse to
    issue a token relying on the revoked delegation at any depth,
@@ -866,16 +879,15 @@ Table of Contents
 
                     Table 4: Subject Token Rules by Type
 
-   The scope ceilings and the following scope rules apply unless the
-   request and its input convey authority solely through another
-   mechanism.  That mechanism's specification then determines available
-   authority.  The Delegation Check (Section 5.3) still applies.
+   For authority expressed through scope, the AS MUST apply the ceiling
+   in the table.  It MUST reject the exchange with invalid_scope if no
+   scope remains before actor restrictions or if it cannot establish
+   coverage (Section 5.3) for the scope it would issue.
 
-   Issued scope MUST NOT exceed the ceiling.  The AS MUST reject the
-   request with invalid_scope if no scope remains before actor
-   restrictions or, for delegated exchange with a ceiling, if the AS
-   cannot establish coverage of every issued permission.  Coverage
-   across scope vocabularies requires a local policy mapping.
+   Where an applicable specification defines another authority
+   mechanism, its rules govern permissions expressed through that
+   mechanism.  The Delegation Check (Section 5.3) applies to all
+   permissions.
 
 6.1.1.  JWT Assertion Grant
 
@@ -1011,8 +1023,9 @@ Table of Contents
    identifies the party presenting the assertion.  Naming a redeemer
    does not establish that association.  The AS applies the grant
    profile's rules for establishing it or, absent such rules, its
-   agreement with the issuer.  The grant profile's redemption and output
-   restrictions apply in this role where that profile specifies.
+   agreement with the issuer.  The grant profile's restrictions on
+   redemption and output (Section 3) apply by default when the AS
+   accepts the grant as actor_token.
 
 6.3.  "may_act" (Authorized Actor) Claim
 
@@ -1051,10 +1064,6 @@ Table of Contents
    *  No source of a new actor (Section 5.2) establishes the client as
       that actor.
 
-   For non-delegated exchange, the AS follows [RFC8693] and local policy
-   and MUST verify the requester's proof of possession for any top-level
-   subject_token binding.
-
    For delegated exchange, the AS MUST apply exactly one of the
    following transitions permitted for the input type (Section 6.1).  It
    MUST reject the request with invalid_request if none applies.
@@ -1075,16 +1084,6 @@ Table of Contents
       proof of the subject_token binding only where its type permits
       superseding that binding and no other applicable rule requires
       proof.
-
-   After any actor, actor proof or delegation check fails, the AS MUST
-   NOT fall back to non-delegated issuance in any of these cases.
-
-   *  The request includes actor_token or a companion-defined credential
-      or parameter for establishing a new actor.
-
-   *  The request carries an inbound chain.
-
-   *  The request requires the client to become a new actor.
 
 7.  JWT Assertion Grants
 
@@ -1208,9 +1207,10 @@ Table of Contents
 
 9.1.  Validating a Delegated Request
 
-   The RS uses the following procedure for a JWT access token or an
-   active introspection response (Section 9.2).  The RS evaluates the
-   request as delegated if any of the following holds.
+   On a path using this profile (Section 3), the RS uses the following
+   procedure for a JWT access token or an active introspection response
+   (Section 9.2).  The RS evaluates the request as delegated if any of
+   the following holds.
 
    *  The JWT or response contains act.
 
@@ -1219,8 +1219,8 @@ Table of Contents
    *  The RS uses introspection and the response contains
       chain_complete.
 
-   *  The RS uses introspection and has trusted token-specific
-      information that the token was issued as delegated.
+   *  The RS has trusted token-specific information that the token was
+      issued as delegated.
 
    Otherwise, the RS can serve a non-delegated request even if
    actor_profiles_required lists a profile.
@@ -1240,24 +1240,14 @@ Table of Contents
        issuer trust for the claims, including the outermost (act.iss,
        act.sub) pair when both are valid StringOrURI values.
 
-   2.  Reject the token if it lacks act or its visible hops exceed the
-       RS's depth limit.  Apply any complete-chain requirement
-       (Section 4.4) that the RS's policy sets.
+   2.  Reject the token if it lacks act or any visible actor fails Actor
+       Object (Section 4.1) validation.  Apply the RS's depth limit and
+       any complete-chain requirement (Section 4.4).
 
-       Where conformance is required (Section 3), apply Actor Object
-       (Section 4.1) to every visible actor.  Otherwise handle
-       nonconforming act by local rules without inferring semantics for
-       absent claims.
+   3.  Reject the token if the outermost actor identifies the subject
+       (Section 4.2).
 
-       If the operation requires delegated access and the outermost
-       actor lacks the pair from step 1, reject the token unless trusted
-       local rules identify a current actor distinct from the subject.
-
-   3.  Reject the token if an outermost actor with the (act.iss,
-       act.sub) pair from step 1 identifies the subject (Section 4.2).
-
-   4.  If the outermost actor has the pair from step 1 or the operation
-       requires delegated access, establish both of the following.
+   4.  Establish both of the following.
 
        *  The subject has authority for the operation.
 
@@ -1345,10 +1335,10 @@ Table of Contents
 
 10.  Token Endpoint Errors
 
-   For the grants profiled here, the AS MUST return the following errors
-   under Section 5.2 of [RFC6749] unless a more specific rule applies.
-   Input validation includes required identity matches (except may_act)
-   and chain processing.
+   For requests within scope (Section 3), the AS MUST return the
+   following errors under Section 5.2 of [RFC6749] unless a more
+   specific rule applies.  Input validation includes required identity
+   matches (except may_act) and chain processing.
 
    +================+============================+====================+
    | Operation      | Failure                    | Error              |
@@ -1515,6 +1505,10 @@ Table of Contents
 
    A named redeemer (Section 7.2) of an unbound assertion can hold a
    bearer token naming a different actor as presenter.
+
+   For non-delegated Token Exchange, other applicable specifications and
+   local policy determine what proof of possession the AS requires for a
+   sender-constrained subject_token.
 
    Where rebind supersedes a JWT access token's binding, a requester
    holding a leaked token could rebind it to an authorized actor without
@@ -1846,11 +1840,9 @@ A.1.  ID-JAG from the Enterprise AS
 
 A.2.  Access Token for the Booking Tool
 
-   The assistant redeems the DPoP-bound ID-JAG using the jwt-dpop grant
-   type, which ID-JAG requires for DPoP-bound grants (Section 4.4 of
-   [ID-JAG]) and JWT Grant PoP replaces with jwt-pop (Section 1 of
-   [JWT-GRANT-POP]).  It authenticates at the travel provider and
-   presents a fresh DPoP proof for AgentJKT.
+   This example follows Section 4.4 of [ID-JAG], which requires jwt-dpop
+   for a DPoP-bound ID-JAG.  The assistant authenticates at the travel
+   provider and presents a fresh DPoP proof for AgentJKT.
 
    NOTE: '\' line wrapping per RFC 8792
 
@@ -2163,8 +2155,9 @@ Document History
       with each grant section defining only its inputs, and removed the
       deployment and capability-signaling guidance.
 
-   *  Applied the profile only where it is required or elected, and only
-      to inputs that have a validation profile.
+   *  Limited processing to delegation where the profile is required or
+      selected, required validation rules for each accepted carrier
+      token type, and preserved credential restrictions across roles.
 
    *  Rejected an actor that identifies the subject, and made client-
       based actor identifiers stable, unique across tenants, and valid
@@ -2192,8 +2185,9 @@ Document History
       proof of its binding to the resource servers in its aud and the
       clients authorized to exchange tokens for them.
 
-   *  Limited a delegated token's authority to what the outermost actor
-      may exercise for the subject.
+   *  Limited delegated authority to what the inputs permit and the
+      outermost actor may exercise for the subject, and required an
+      authorized mapping across permission vocabularies.
 
    *  Added a redeemer check for unbound assertion grants and a proof
       requirement for bound ones, and separated issuer authority from
