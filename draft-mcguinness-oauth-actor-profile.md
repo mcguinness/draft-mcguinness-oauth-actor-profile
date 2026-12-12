@@ -676,7 +676,7 @@ For the grants profiled here, the AS MUST return the following errors under {{Se
 | Operation | Failure | Error |
 |---|---|---|
 | Any | Required client authentication missing or failed | `invalid_client` |
-| Token Exchange | Invalid or unusable input, including an assertion | `invalid_request` ({{Section 2.2.2 of RFC8693}}) |
+| Token Exchange | Invalid or unusable input, including an assertion or refresh token | `invalid_request` ({{Section 2.2.2 of RFC8693}}) |
 | JWT assertion grant request | Invalid or unusable grant | `invalid_grant` ({{Section 3.1 of RFC7523}}) |
 | Authorization code or refresh | Invalid, expired, revoked or unusable code or refresh token | `invalid_grant` |
 | Any | Other invalid input | `invalid_request` |
