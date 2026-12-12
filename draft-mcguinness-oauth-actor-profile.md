@@ -538,7 +538,7 @@ For a JWT access token without `act`, the AS MUST reject the request with `inval
 The AS validates a JWT assertion grant presented as `actor_token` as [JWT Assertion Grants](#jwt-assertion-grants) specifies, together with its grant profile's rules for validating the assertion.  The grant profile's rules for JWT assertion grant requests, such as limits on the tokens that those requests yield, apply to the exchange only where the grant profile says so.  The AS MUST reject the request with `invalid_request` if any of the following holds.
 
 *  Local policy does not trust the assertion's issuer for the actor's identity.
-*  The assertion's `sub` does not identify the party that presents the assertion.  The grant profile governs this check.  If the profile is absent or silent on this point, the AS applies its agreement with the issuer.
+*  The assertion's `sub` does not identify the party that presents the assertion under its grant profile or, where there is no grant profile or the profile leaves this open, under the AS's agreement with the issuer.
 *  The assertion has no top-level `cnf`, and the AS does not establish that its `sub` identifies the requester, either as the authenticated client under [Identifier Reconciliation](#identifier-reconciliation) or by a method that its grant profile defines.
 
 A client that the grant names as its redeemer is not thereby the party that `sub` identifies.  An ID-JAG's `sub` identifies the end user, and its `client_id` identifies the client that acts for that user ({{Section 3.1 of ID-JAG}}), so an ID-JAG does not identify its presenter in `sub`.  The assertion establishes only the actor's identity; it is not a delegation basis for that actor ([Delegation Check](#delegation-check)).
