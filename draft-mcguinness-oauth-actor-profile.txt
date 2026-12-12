@@ -300,10 +300,11 @@ Table of Contents
    For delegated issuance, the AS applies each resource's required
    profiles (Section 11.2), whether or not they include this one.
 
-   The table lists eligible Token Exchange inputs and outputs.  Each use
-   also needs permission under the applicable credential rules and AS
-   policy.  A credential's format alone never authorizes a role.
-   Extensions (Section 12) can add credentials.
+   The table lists eligible Token Exchange inputs and outputs.  An AS
+   need not support every combination.  Each use also needs permission
+   under the applicable credential rules and AS policy.  A credential's
+   format alone never authorizes a role.  Extensions (Section 12) can
+   add credentials.
 
      +=============================+===============+=======+========+
      | Credential                  | Subject token | Actor | Output |
@@ -990,11 +991,19 @@ Table of Contents
 6.2.2.  JWT Access Token as Actor Credential
 
    The AS MUST reject the request with invalid_request unless an aud
-   value identifies an accepted actor-credential audience.  For a token
-   with top-level cnf, a DPoP proof in the request that the AS validates
-   under Section 4.3 of [RFC9449] and whose key matches cnf.jkt, or
-   mutual TLS with a certificate matching cnf.x5t#S256 (Section 3 of
-   [RFC8705]), proves possession of the token's key or certificate.
+   value identifies an accepted actor-credential audience.  For a
+   sender-constrained token, the AS MUST also establish under the
+   credential profile or its agreement with the issuer that the bound
+   presenter is the party identified by sub, or reject the request with
+   invalid_request.  For example, the token's issuer can identify the
+   resource owner in sub (Section 2.2 of [RFC9068]) and bind the token
+   to the client's DPoP key (Section 6 of [RFC9449]).
+
+   For a token with top-level cnf, a DPoP proof in the request that the
+   AS validates under Section 4.3 of [RFC9449] and whose key matches
+   cnf.jkt, or mutual TLS with a certificate matching cnf.x5t#S256
+   (Section 3 of [RFC8705]), proves possession of the token's key or
+   certificate.
 
 6.2.3.  JWT Assertion Grant as Actor Credential
 
@@ -1015,6 +1024,10 @@ Table of Contents
    any validated tenant context from that token.  Naming the
    authenticated client does not establish it as the actor.  The AS MUST
    NOT copy may_act into an issued token.
+
+   For example, if policy requires the client to become a new actor,
+   mTLS client authentication and a matching may_act alone leave that
+   requirement unmet.  The AS returns actor_unauthorized (Section 6.4).
 
    The canonical identifier is (may_act.iss, may_act.sub).  If
    may_act.iss is absent, the subject_token's iss takes its place.  If
@@ -1142,7 +1155,9 @@ Table of Contents
    The applicable grant rules and AS policy govern reuse.  The AS MUST
    enforce applicable use limits across redemption and use as
    subject_token or actor_token, including concurrent requests.
-   Changing roles or proving possession does not reset a limit.
+   Changing roles or proving possession does not reset a limit.  Unless
+   the grant profile specifies otherwise, only successful issuance
+   counts as a use.
 
 8.  Authorization Code and Refresh Token Grants
 
@@ -1161,22 +1176,33 @@ Table of Contents
 8.2.  Refresh Token Grant
 
    On the refresh_token grant (Section 6 of [RFC6749]), the AS MUST
-   carry the recorded chain and any recorded omission signal into the
-   refreshed token unchanged, or reject the request.  It MUST NOT omit
-   actors.  Expiry of a token carrying the chain is immaterial.  The
-   check that a carried outermost actor does not identify the issued
-   token's subject (Section 5.4) still applies, as does the Delegation
-   Check (Section 5.3), with the refresh denial (Section 10, Paragraph
-   4) codes.
+   carry the recorded chain (Section 5.1) and any recorded omission
+   signal into the refreshed token unchanged, or reject the request.  It
+   MUST NOT omit actors.  Expiry of a token carrying the chain is
+   immaterial.  The check that a carried outermost actor does not
+   identify the issued token's subject (Section 5.4) still applies, as
+   does the Delegation Check (Section 5.3), with the refresh denial
+   (Section 10, Paragraph 4) codes.
 
    A DPoP proof requests a DPoP-bound access token even when proving
    refresh token binding (Section 5 of [RFC9449]).  Actor key
    requirements (Section 5.5) govern delegated token cnf independently
    of the refresh token's client binding.
 
-   For recorded state, rechecks and errors, see Token Contents
-   (Section 5.6), Validating an Inbound Chain (Section 5.1) and Token
-   Endpoint Errors by Operation (Table 5).
+   If the AS recorded an actor key or certificate (Section 5.6), it MUST
+   verify fresh proof of possession and retain that binding on refresh
+   unless one of the following applies.
+
+   *  The AS establishes that the authenticated client is the recorded
+      outermost actor (Section 4.3).  The usual presenter binding rules
+      (Section 5.5) apply.
+
+   *  The AS authenticates the same actor and binds the refreshed token
+      to a replacement key or certificate under a companion profile.
+
+   If the AS cannot meet this requirement, it MUST reject the request
+   with invalid_request unless a more specific error (Section 10,
+   Paragraph 5) applies.
 
 9.  Resource Server Processing
 
@@ -1381,6 +1407,7 @@ Table of Contents
    output binding gives invalid_request.
 
    Failed client authentication takes precedence over actor validation.
+   Input-validation failures take precedence over delegation denials.
    Unless client authentication failed, a temporary inability to decide,
    such as when a revocation service is unavailable, is a server error
    (HTTP 5xx), and the client can retry the request.
@@ -1436,6 +1463,12 @@ Table of Contents
    *  Additional lifetime, reuse, issuance and redemption restrictions,
       if any.
 
+   An extension that defines a property of the entire chain MUST require
+   issuers to establish that property for the issued chain before
+   asserting it.  For example, adding an actor can invalidate a claim
+   that every hop has a receipt.  Independently verifiable evidence can
+   still be carried under its specification.
+
    Extensions MUST preserve the subject, actor pair semantics, retained
    actor order and top-level cnf association with the presenter.  They
    MUST NOT treat act.iss, nested act or cnf as independent evidence of
@@ -1456,9 +1489,12 @@ Table of Contents
    actor and exercise a subject's authority.  Recipients therefore
    validate the token and trust its issuer before reading actor claims
    (Section 5.1, Section 9.1).  Granting foreign actors local rights
-   without explicit trust extends the reach of a compromised issuer.  A
-   self-issued assertion signature authenticates the assertion without
-   proving the subject delegated to the signer (Section 7.2).
+   without explicit trust extends the reach of a compromised issuer.
+   For example, a resource can trust a partner AS to assert actor
+   identifiers in the partner's namespace while reserving its own
+   namespace for local issuers.  A self-issued assertion signature
+   authenticates the assertion without proving the subject delegated to
+   the signer (Section 7.2).
 
 13.2.  Confused Deputy and Authorization Bypass
 
@@ -1487,9 +1523,11 @@ Table of Contents
    authorized by trusted configuration to exchange for that RS.  It
    cannot establish the prior presenter's consent.
 
-   A refresh (Section 8.2) without proof of the recorded outermost
-   actor's key can yield a bearer access token when binding is optional
-   (Section 5.5).
+   Refresh (Section 8.2) can yield a bearer access token when binding is
+   optional (Section 5.5) and either the authenticated client is the
+   recorded actor or the AS recorded no actor binding.  Without a
+   recorded actor key or certificate, authentication as a shared client
+   cannot establish which actor is refreshing the token.
 
    A valid proof shows that the presenter can use the bound key, not
    that only the outermost actor can.  When several actors can use one
@@ -1512,14 +1550,15 @@ Table of Contents
 14.  Privacy Considerations
 
    A delegation chain can reveal user behavior, enterprise topology,
-   software suppliers, and internal tool composition.  An issuer
-   controls that disclosure through the audiences of its delegated
-   tokens.  Issuers SHOULD include in an actor object they create only
-   the optional information that the token's recipients need.  Inherited
-   actor objects are carried unchanged unless omission is permitted
-   (Omitting Prior Actors (Section 4.5)), and introspection can filter
-   inner actors for a particular recipient (Token Introspection
-   (Section 9.2)).
+   software suppliers, and internal tool composition.  A stable actor
+   pair can also let recipients correlate activity across audiences.  An
+   issuer controls that disclosure through the audiences of its
+   delegated tokens.  Issuers SHOULD include in an actor object they
+   create only the optional information that the token's recipients
+   need.  Inherited actor objects are carried unchanged unless omission
+   is permitted (Omitting Prior Actors (Section 4.5)), and introspection
+   can filter inner actors for a particular recipient (Token
+   Introspection (Section 9.2)).
 
 15.  IANA Considerations
 
@@ -1882,9 +1921,10 @@ A.3.  Access Token for the Inventory Service
    &resource=https://inventory.travel-provider.example
    &scope=inventory:check
 
-   The access token's aud names the booking tool's API, an audience that
-   the tool may use in a subject token (JWT Access Token
-   (Section 6.1.2)).
+   The AS authenticates the tool and uses trusted configuration to
+   identify it as the RS for the token's aud.  This permits the exchange
+   without proof of AgentJKT (Section 6.1.2).  The exchange alone does
+   not establish the assistant's consent to the handoff.
 
    The exchange is a presenter rebind (Presenter Transitions
    (Section 6.4)).  The AS confirms that the tool may act for Alice,
@@ -1917,9 +1957,16 @@ A.3.  Access Token for the Inventory Service
 
    act.sub is the tool's client_id, and act.iss is the AS at which it is
    registered (Identifying the Actor (Section 5.2)).  The inventory
-   service authorizes Alice and the booking tool; the assistant is
-   prior-actor context, kept for audit (Validating an Inbound Chain
-   (Section 5.1)).
+   service authorizes Alice and the booking tool.  The assistant is
+   prior-actor context (Section 5.1) for audit.
+
+   Suppose the enterprise AS guarantees that the assistant was the first
+   actor and the travel provider AS guarantees preservation of the full
+   chain.  If the inventory service trusts both guarantees for this
+   token, it can treat the chain as complete.  Without evidence of
+   completeness (Section 4.4), the same two visible actors leave earlier
+   history unknown.  A service requiring complete history then rejects
+   the token with invalid_token.
 
 Appendix B.  Service-to-Service Delegation Example
 
@@ -2042,6 +2089,11 @@ B.1.  Workers That Share a Client Registration
 
                Table 8: Workers Sharing a Client Registration
 
+   Suppose the AS also issues a refresh token for worker A.  Worker B
+   cannot obtain a bearer token naming A by presenting that refresh
+   token and authenticating as report-service.  Refresh (Section 8.2) in
+   this example requires proof of WorkerAJKT.
+
    Had each worker presented the shared client's assertion as
    actor_token, both tokens would carry the same (act.iss, act.sub), and
    the Reports API could not tell the workers apart (Actor Tokens
@@ -2082,8 +2134,9 @@ Appendix C.  Open Questions for the Working Group
    5.  Which, if any, of the metadata parameters (Section 11) are needed
        for interoperability?
 
-   6.  Does any delegation scenario need stricter replay protection than
-       the grant profile provides?
+   6.  Should this profile require single use and a jti for unbound JWT
+       assertion grants carrying act, or should the applicable grant
+       profile determine replay requirements?
 
    7.  Should the authorization code grant (Section 8.1) remain in the
        base profile?
@@ -2117,9 +2170,10 @@ Document History
       based actor identifiers stable, unique across tenants, and valid
       as act.sub.
 
-   *  Bound tokens only to a key established as the actor's, including
-      on refresh from retained grant state, and required binding when it
-      is requested and established.
+   *  Bound tokens only to a key established as the actor's, required
+      binding when it is requested and established, and preserved the
+      sender constraint on refresh when the grant records an actor key
+      and the AS cannot identify the client as the actor.
 
    *  Gave each subject token type its continuation, rebind, and scope-
       ceiling rules, with the grant's authorized scope as a refresh
@@ -2131,7 +2185,8 @@ Document History
 
    *  Accepted a JWT assertion grant as an actor_token when its sub
       identifies the party that presents it, and applied grant use
-      limits across input roles.
+      limits across input roles, counting successful issuance by
+      default.
 
    *  Limited rebind of a sender-constrained JWT access token without
       proof of its binding to the resource servers in its aud and the
