@@ -189,7 +189,7 @@ Companion profiles can add credentials ({{extension-points}}).  An AS need not s
 
 ## Actor Object {#actor-object}
 
-The JSON object in `act` has the following members.
+A conforming actor object is the JSON object value of an `act` claim with the following members.
 
 ~~~
 act-object = {
@@ -207,13 +207,13 @@ act-object = {
 : REQUIRED.  For every identifier scheme, `act.iss` MUST identify the issuer or namespace that assigned or asserted `act.sub`.  Implementations MUST NOT interpret it as identifying the token or credential issuer or the hop that added the actor, even if these coincide.
 
 `act`:
-: OPTIONAL.  The preceding actor's object.  Conformance requires every nested actor object to conform.
+: OPTIONAL.  The preceding actor's object.  An actor object conforms to this profile only when every actor object nested within it also conforms.
 
 Issuers and recipients MUST ignore unrecognized actor members unless defined by specification or local policy.  Extension members identify or describe the actor ({{Section 4.1 of RFC8693}}) and follow {{Section 4 of RFC7519}} for names.  Recipients MUST NOT treat absence or an unrecognized value as satisfying a policy that depends on that member.
 
 Per-actor confirmation members such as `act.cnf` are extension data with no proof-of-possession semantics here.  An inherited value can differ from top-level `cnf`.
 
-{{RFC8693}} permits an actor object without `iss`.  Implementations MUST NOT infer semantics for its absent claims.  A recipient MUST reject a token or assertion containing such an object if [conformance is required](#applicability) or the recipient is an issuer that elects or is required to issue a conforming token.
+An actor object without `iss` conforms to {{RFC8693}} but not to this profile.  Implementations MUST NOT infer semantics for its absent claims.  A recipient MUST reject a token or assertion containing such an object if [conformance is required](#applicability) or the recipient is an issuer that elects or is required to issue a conforming token.
 
 ## Actor Identity {#actor-identity}
 
