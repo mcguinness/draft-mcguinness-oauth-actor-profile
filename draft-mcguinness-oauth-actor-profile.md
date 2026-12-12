@@ -699,7 +699,7 @@ Outside its trust domain the RS MUST NOT disclose actor-specific reasons beyond 
 
 ## Token Introspection {#token-introspection}
 
-{{Section 2.2 of RFC7662}} governs inactive responses.  Active responses for delegated tokens contain the following members.
+This section applies only to active introspection responses; {{Section 2.2 of RFC7662}} governs an inactive response.  An active introspection response for a delegated token contains the following members.
 
 `sub`:
 : REQUIRED.  The subject.
@@ -719,15 +719,15 @@ Outside its trust domain the RS MUST NOT disclose actor-specific reasons beyond 
 `chain_complete`:
 : OPTIONAL.  Whether the returned chain is complete.
 
-The AS MUST return the issued chain but MAY filter whole inner objects under local privacy policy.  Preserve the outermost actor and retained actors' order and contents apart from nested `act`.
+The AS MUST return the issued chain but MAY filter whole inner objects under local privacy policy.  Filtering preserves the outermost actor and the order and contents of retained actors apart from their nested `act`.
 
-Report completeness as follows.
+The following rules govern `chain_complete` in the response.
 
-*  For any [known omission](#delegation-chains), including filtering, the AS MUST return `"chain_complete": false`.  If the AS knows the issued chain already omitted actors, it MUST also return any extension-defined introspection signal.
+*  For any [known omission](#delegation-chains), including filtering, the AS MUST return `"chain_complete": false`.  If the AS knows the issued chain already omitted actors, it MUST also return any signal that the omission extension defines for introspection.
 *  The AS MAY return `"chain_complete": true` only for an established complete issued chain returned in full.
 *  In all other cases, the AS MUST omit `chain_complete`.
 
-Apply [RS validation](#validating-a-delegated-request).  Subject and current actor remain available despite omissions, subject to chain policy.
+The RS applies the [validation procedure](#validating-a-delegated-request) to the response.  A known omission leaves the subject and current actor available for authorization, subject to the RS's chain policy.
 
 # Token Endpoint Errors {#token-endpoint-errors}
 
