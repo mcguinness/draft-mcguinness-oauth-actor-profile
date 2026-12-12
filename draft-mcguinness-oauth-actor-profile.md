@@ -246,7 +246,7 @@ Visible hops are those that a recipient receives after any [omission](#omitting-
 
 Only a trusted positive assertion, such as [`chain_complete: true`](#token-introspection), or a profile or trust agreement whose guarantee covers the chain as delivered, including any introspection filtering, establishes a chain as complete.  A recipient MUST NOT otherwise treat a chain as complete.  A known omission overrides a general guarantee.  Neither chain shape nor absence of an omission signal establishes completeness.
 
-Implementations MUST set and enforce a local depth limit on visible hops, even for incomplete chains.  They can also require established completeness.  They MUST reject chains failing either applicable check.  For recorded chains see [Validating an Inbound Chain](#validating-an-inbound-chain).
+Implementations MUST set and enforce a local maximum on visible hops (the depth limit) and can also require a complete chain (a complete-chain requirement).  A chain passes the depth limit if its visible hops do not exceed that limit, even when the chain is known to be incomplete, and passes a complete-chain requirement only when it is established as complete.  Implementations MUST reject a chain that fails either policy that they apply.  For a chain that the AS recorded for a refresh token, see [Validating an Inbound Chain](#validating-an-inbound-chain).
 
 Depth one is the interoperable minimum.  On paths configured to extend inherited chains, issuers MUST NOT refuse to extend visible depth one to two solely because of the depth limit.  On paths accepting nested chains, recipients MUST NOT reject visible depth two on that ground alone.
 
@@ -297,9 +297,9 @@ The AS MUST validate the carrier token under its type's rules before reading act
 *  A visible [actor object](#actor-object) fails structural validation.
 *  Local policy does not trust the carrier issuer to assert the outermost pair.
 *  The outermost actor [identifies the subject](#actor-identity).
-*  The chain fails an applicable [depth or completeness check](#delegation-chains).
+*  The chain fails the AS's [depth limit](#delegation-chains) or a complete-chain requirement that the AS applies.
 
-Validating a refresh token issued by the AS also validates the chain it recorded for that token.  Completeness requirements still apply.  Local policy determines whether the AS rechecks trust in the issuer that asserted the recorded outermost pair and whether it rechecks the current depth limit.  The AS repeats no other checks above.
+Validating a refresh token issued by the AS also validates the chain it recorded for that token.  Any complete-chain requirement still applies.  Local policy determines whether the AS rechecks trust in the issuer that asserted the recorded outermost pair and whether it rechecks the current depth limit.  The AS repeats no other checks above.
 
 A failed recheck makes the token unusable ({{token-endpoint-errors-by-operation}}).  Temporary inability to recheck is a server error ({{token-endpoint-errors}}).
 
@@ -669,7 +669,7 @@ For delegated requests the RS MUST perform these checks.
     *  Use the trusted introspection endpoint's active response to this RS's query ({{Sections 2.2 and 4 of RFC7662}}).
 
     Verify any sender constraint, including `cnf.jkt` ({{Section 7 of RFC9449}}) and `cnf.x5t#S256` ({{Section 3 of RFC8705}}).  Verify issuer trust for the claims, including the outermost (`act.iss`, `act.sub`) pair when both are valid StringOrURI values.
-2.  Reject missing `act` or excessive visible depth.  Apply any local [completeness requirement](#delegation-chains).
+2.  Reject the token if it lacks `act` or its visible hops exceed the RS's depth limit.  Apply any [complete-chain requirement](#delegation-chains) that the RS's policy sets.
 
     Where [conformance is required](#applicability), apply [Actor Object](#actor-object) to every visible actor.  Otherwise handle nonconforming `act` by local rules without inferring semantics for absent claims.
 
