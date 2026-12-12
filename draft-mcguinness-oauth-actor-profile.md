@@ -307,7 +307,7 @@ The carrier token's signature is the only endorsement of prior actors.  The AS M
 
 ## Identifying the Actor {#identifying-the-actor}
 
-Only the sources below establish a new actor.  Carrying a chain forward establishes no new actor.  A rebind can establish the same actor pair again [without adding a hop](#constructing-the-issued-chain).
+Only the sources in the following table, and a source that a companion profile defines for any grant ({{extension-points}}), establish a new actor.  Carrying a chain forward establishes no new actor.  A rebind can establish the same actor pair again [without adding a hop](#constructing-the-issued-chain).
 
 | Grant | New actor | Carry forward |
 |---|---|---|
@@ -315,7 +315,7 @@ Only the sources below establish a new actor.  Carrying a chain forward establis
 | [Authorization code](#authorization-code-grant) | Client established as distinct actor by an [independent delegation basis](#delegation-check) | None |
 | [JWT assertion grant request](#delegation-in-the-assertion) | None | Assertion carries `act` |
 | [`refresh_token` grant](#refresh-token-grant) | None | Recorded chain |
-| [Companion profile](#extension-points) | As specified | As specified |
+| Grant type that a [companion profile](#extension-points) defines | As specified | As specified |
 {: title="Identifying the Actor by Grant"}
 
 If the request neither establishes a new actor nor carries a chain, the AS MUST NOT include `act`.  It MUST NOT infer delegation or designate the client as actor solely from differing `sub` and `client_id` or the absence of actor credentials.
