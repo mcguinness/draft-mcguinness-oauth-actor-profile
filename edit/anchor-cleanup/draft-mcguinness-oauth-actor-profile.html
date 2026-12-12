@@ -1049,7 +1049,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">McGuinness</td>
-<td class="center">Expires 14 June 2027</td>
+<td class="center">Expires 15 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1062,12 +1062,12 @@ svg {
 <dd class="internet-draft">draft-mcguinness-oauth-actor-profile-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-11" class="published">11 December 2026</time>
+<time datetime="2026-12-12" class="published">12 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-14">14 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-15">15 June 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1117,7 +1117,7 @@ svg {
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 14 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 15 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1754,7 +1754,7 @@ act-object = {
           <p id="section-5-3.4.1">Construct the issued <code>act</code> claim (<span><a href="#constructing-the-issued-chain" class="internal xref">Constructing the Issued Chain</a> (<a href="#constructing-the-issued-chain" class="auto internal xref">Section 5.4</a>)</span>).<a href="#section-5-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-5-3.5">
-          <p id="section-5-3.5.1">Bind the token to the outermost actor's key where binding applies (<span><a href="#presenter-binding" class="internal xref">Presenter Binding</a> (<a href="#presenter-binding" class="auto internal xref">Section 5.5</a>)</span>).<a href="#section-5-3.5.1" class="pilcrow">¶</a></p>
+          <p id="section-5-3.5.1">Bind the token to the outermost actor's key where binding applies (<span><a href="#delegated-pop-validation" class="internal xref">Presenter Binding</a> (<a href="#delegated-pop-validation" class="auto internal xref">Section 5.5</a>)</span>).<a href="#section-5-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-5-3.6">
           <p id="section-5-3.6.1">Issue the token (<span><a href="#token-contents" class="internal xref">Token Contents</a> (<a href="#token-contents" class="auto internal xref">Section 5.6</a>)</span>).<a href="#section-5-3.6.1" class="pilcrow">¶</a></p>
@@ -1881,7 +1881,7 @@ act-object = {
 <p id="section-5.4-5">The AS <span class="bcp14">MUST</span> reject the request as an input-validation failure (<span><a href="#token-endpoint-errors-by-operation" class="internal xref">Token Endpoint Errors by Operation</a> (<a href="#token-endpoint-errors-by-operation" class="auto internal xref">Table 5</a>)</span>) if it cannot produce the required chain for any other reason, including when a carried outermost actor would identify the issued token's subject.  This can happen, for example, when the AS translates <code>sub</code> or issues under a different <code>iss</code>.<a href="#section-5.4-5" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="presenter-binding">
+<div id="delegated-pop-validation">
 <section id="section-5.5">
         <h3 id="name-presenter-binding">
 <a href="#section-5.5" class="section-number selfRef">5.5. </a><a href="#name-presenter-binding" class="section-name selfRef">Presenter Binding</a>
@@ -2220,7 +2220,7 @@ act-object = {
           <li class="normal" id="section-6.4-4.3">
             <p id="section-6.4-4.3.1">Rebind: a source of a new actor (<span><a href="#identifying-the-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-the-actor" class="auto internal xref">Section 5.2</a>)</span>) establishes the new presenter.  If the <code>subject_token</code>'s type lets rebind supersede its binding, that binding needs no proof from the prior presenter.  On every rebind, the AS applies the type's conditions for using the <code>subject_token</code>, such as a refresh token's sender constraint.<a href="#section-6.4-4.3.1" class="pilcrow">¶</a></p>
 <p id="section-6.4-4.3.2">
-The AS determines the output binding under <span><a href="#presenter-binding" class="internal xref">Presenter Binding</a> (<a href="#presenter-binding" class="auto internal xref">Section 5.5</a>)</span>, and for a sender-constrained output <span class="bcp14">MUST</span> verify the new presenter's proof under the output binding mechanism.  A DPoP proof whose key matches only the <code>subject_token</code>'s binding does not ask for binding.  A DPoP proof whose key the AS establishes as the new actor's asks for binding, even when it also proves the <code>subject_token</code>'s binding.  The AS constructs the issued chain as specified in <span><a href="#constructing-the-issued-chain" class="internal xref">Constructing the Issued Chain</a> (<a href="#constructing-the-issued-chain" class="auto internal xref">Section 5.4</a>)</span>.<a href="#section-6.4-4.3.2" class="pilcrow">¶</a></p>
+The AS determines the output binding under <span><a href="#delegated-pop-validation" class="internal xref">Presenter Binding</a> (<a href="#delegated-pop-validation" class="auto internal xref">Section 5.5</a>)</span>, and for a sender-constrained output <span class="bcp14">MUST</span> verify the new presenter's proof under the output binding mechanism.  A DPoP proof whose key matches only the <code>subject_token</code>'s binding does not ask for binding.  A DPoP proof whose key the AS establishes as the new actor's asks for binding, even when it also proves the <code>subject_token</code>'s binding.  The AS constructs the issued chain as specified in <span><a href="#constructing-the-issued-chain" class="internal xref">Constructing the Issued Chain</a> (<a href="#constructing-the-issued-chain" class="auto internal xref">Section 5.4</a>)</span>.<a href="#section-6.4-4.3.2" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-6.4-5">When a check on the actor, its proof, or the delegation fails, the AS <span class="bcp14">MUST NOT</span> issue a non-delegated token instead if the request does any of the following:<a href="#section-6.4-5" class="pilcrow">¶</a></p>
@@ -2282,8 +2282,8 @@ The AS determines the output binding under <span><a href="#presenter-binding" cl
         </h3>
 <p id="section-7.3-1">When the grant profile or local policy requires a bound assertion, the AS <span class="bcp14">MUST</span> reject the assertion as an input-validation failure if its top-level <code>cnf</code> is absent or lacks the required confirmation method.<a href="#section-7.3-1" class="pilcrow">¶</a></p>
 <p id="section-7.3-2">When an assertion carries a top-level <code>cnf</code>, the AS <span class="bcp14">MUST</span> verify the request's proof of possession against that <code>cnf</code> as the issuer set it, using a confirmation method identified by <code>cnf</code> that applies to the grant type in use.  The AS <span class="bcp14">MUST NOT</span> substitute a locally registered key or certificate for that <code>cnf</code>.  If no such method applies, the AS <span class="bcp14">MUST</span> reject the assertion as an input-validation failure.  The <span><a href="#proof-errors" class="internal xref">proof-error rules</a> (<a href="#proof-errors" class="auto internal xref">Section 10, Paragraph 6</a>)</span> give the error for a missing or mismatched proof.<a href="#section-7.3-2" class="pilcrow">¶</a></p>
-<p id="section-7.3-3">In a <code>jwt-dpop</code> grant request, a DPoP proof that the AS validates against the assertion's <code>cnf.jkt</code> also asks for binding to that key (<span><a href="#presenter-binding" class="internal xref">Presenter Binding</a> (<a href="#presenter-binding" class="auto internal xref">Section 5.5</a>)</span>).<a href="#section-7.3-3" class="pilcrow">¶</a></p>
-<p id="section-7.3-4">When a JWT assertion grant request asks for binding as described in <span><a href="#presenter-binding" class="internal xref">Presenter Binding</a> (<a href="#presenter-binding" class="auto internal xref">Section 5.5</a>)</span> and the assertion has no top-level <code>cnf</code>, binding is required.  The AS then rejects the request with <code>invalid_request</code> unless it establishes the proposed key as the outermost actor's.<a href="#section-7.3-4" class="pilcrow">¶</a></p>
+<p id="section-7.3-3">In a <code>jwt-dpop</code> grant request, a DPoP proof that the AS validates against the assertion's <code>cnf.jkt</code> also asks for binding to that key (<span><a href="#delegated-pop-validation" class="internal xref">Presenter Binding</a> (<a href="#delegated-pop-validation" class="auto internal xref">Section 5.5</a>)</span>).<a href="#section-7.3-3" class="pilcrow">¶</a></p>
+<p id="section-7.3-4">When a JWT assertion grant request asks for binding as described in <span><a href="#delegated-pop-validation" class="internal xref">Presenter Binding</a> (<a href="#delegated-pop-validation" class="auto internal xref">Section 5.5</a>)</span> and the assertion has no top-level <code>cnf</code>, binding is required.  The AS then rejects the request with <code>invalid_request</code> unless it establishes the proposed key as the outermost actor's.<a href="#section-7.3-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="assertion-replay">
@@ -2310,7 +2310,7 @@ The AS determines the output binding under <span><a href="#presenter-binding" cl
 <a href="#section-8.1" class="section-number selfRef">8.1. </a><a href="#name-authorization-code-grant" class="section-name selfRef">Authorization Code Grant</a>
         </h3>
 <p id="section-8.1-1">When an independent delegation basis (<span><a href="#delegation-check" class="internal xref">Delegation Check</a> (<a href="#delegation-check" class="auto internal xref">Section 5.3</a>)</span>) establishes that the OAuth client acts as a distinct actor for the resource owner, the issued token carries <code>act</code> (<span><a href="#issuing-a-delegated-token" class="internal xref">Issuing a Delegated Token</a> (<a href="#issuing-a-delegated-token" class="auto internal xref">Section 5</a>)</span>), regardless of the requested scope.  That client is the actor, and <span><a href="#identifying-the-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-the-actor" class="auto internal xref">Section 5.2</a>)</span> gives its pair.<a href="#section-8.1-1" class="pilcrow">¶</a></p>
-<p id="section-8.1-2">A DPoP proof at code redemption asks for a DPoP-bound access token, including when it also proves the code's binding (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-10" class="relref">Section 10</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).  A proof first presented at redemption, even with PKCE, does not by itself establish that its key is the actor's (<span><a href="#presenter-binding" class="internal xref">Presenter Binding</a> (<a href="#presenter-binding" class="auto internal xref">Section 5.5</a>)</span>).<a href="#section-8.1-2" class="pilcrow">¶</a></p>
+<p id="section-8.1-2">A DPoP proof at code redemption asks for a DPoP-bound access token, including when it also proves the code's binding (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-10" class="relref">Section 10</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).  A proof first presented at redemption, even with PKCE, does not by itself establish that its key is the actor's (<span><a href="#delegated-pop-validation" class="internal xref">Presenter Binding</a> (<a href="#delegated-pop-validation" class="auto internal xref">Section 5.5</a>)</span>).<a href="#section-8.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="refresh-token-grant">
@@ -2319,7 +2319,7 @@ The AS determines the output binding under <span><a href="#presenter-binding" cl
 <a href="#section-8.2" class="section-number selfRef">8.2. </a><a href="#name-refresh-token-grant" class="section-name selfRef">Refresh Token Grant</a>
         </h3>
 <p id="section-8.2-1">On the <code>refresh_token</code> grant (<span><a href="https://rfc-editor.org/rfc/rfc6749#section-6" class="relref">Section 6</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>), the AS <span class="bcp14">MUST</span> carry the recorded chain and any recorded omission signal into the refreshed token unchanged, or reject the request.  It <span class="bcp14">MUST NOT</span> omit actors.  Expiry of a token that carried the chain does not affect the request.  The check that a carried outermost actor does not identify the issued token's subject (<span><a href="#constructing-the-issued-chain" class="internal xref">Constructing the Issued Chain</a> (<a href="#constructing-the-issued-chain" class="auto internal xref">Section 5.4</a>)</span>) still applies, as does the <span><a href="#delegation-check" class="internal xref">Delegation Check</a> (<a href="#delegation-check" class="auto internal xref">Section 5.3</a>)</span>, with the <span><a href="#refresh-denials" class="internal xref">refresh denial</a> (<a href="#refresh-denials" class="auto internal xref">Section 10, Paragraph 5</a>)</span> codes.<a href="#section-8.2-1" class="pilcrow">¶</a></p>
-<p id="section-8.2-2">On this grant, a DPoP proof asks for a DPoP-bound access token (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-5" class="relref">Section 5</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>), including a proof that also proves the refresh token's binding.  The requirement to establish the actor's key (<span><a href="#presenter-binding" class="internal xref">Presenter Binding</a> (<a href="#presenter-binding" class="auto internal xref">Section 5.5</a>)</span>) concerns the delegated token's <code>cnf</code>, not a refresh token's binding to the client that holds it.<a href="#section-8.2-2" class="pilcrow">¶</a></p>
+<p id="section-8.2-2">On this grant, a DPoP proof asks for a DPoP-bound access token (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-5" class="relref">Section 5</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>), including a proof that also proves the refresh token's binding.  The requirement to establish the actor's key (<span><a href="#delegated-pop-validation" class="internal xref">Presenter Binding</a> (<a href="#delegated-pop-validation" class="auto internal xref">Section 5.5</a>)</span>) concerns the delegated token's <code>cnf</code>, not a refresh token's binding to the client that holds it.<a href="#section-8.2-2" class="pilcrow">¶</a></p>
 <p id="section-8.2-3"><span><a href="#validating-an-inbound-chain" class="internal xref">Validating an Inbound Chain</a> (<a href="#validating-an-inbound-chain" class="auto internal xref">Section 5.1</a>)</span> specifies the issuer-trust and visible-depth rechecks of the recorded chain.  <span><a href="#token-contents" class="internal xref">Token Contents</a> (<a href="#token-contents" class="auto internal xref">Section 5.6</a>)</span> specifies what the AS records with the grant, and <span><a href="#token-endpoint-errors-by-operation" class="internal xref">Token Endpoint Errors by Operation</a> (<a href="#token-endpoint-errors-by-operation" class="auto internal xref">Table 5</a>)</span> gives the errors for an unusable refresh token.<a href="#section-8.2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -3062,7 +3062,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 </pre><a href="#appendix-A.3-2" class="pilcrow">¶</a>
 </div>
 <p id="appendix-A.3-3">The access token's <code>aud</code> names the booking tool's API, an audience that the tool may use in a subject token (<span><a href="#jwt-access-token" class="internal xref">JWT Access Token</a> (<a href="#jwt-access-token" class="auto internal xref">Section 6.1.2</a>)</span>).<a href="#appendix-A.3-3" class="pilcrow">¶</a></p>
-<p id="appendix-A.3-4">The exchange is a presenter rebind (<span><a href="#presenter-transitions" class="internal xref">Presenter Transitions</a> (<a href="#presenter-transitions" class="auto internal xref">Section 6.4</a>)</span>).  The AS confirms that the tool may act for Alice, adds it as the outermost actor over the inbound chain, and binds the token to ToolJKT, which the tool's client authentication and DPoP proof establish as its key (<span><a href="#presenter-binding" class="internal xref">Presenter Binding</a> (<a href="#presenter-binding" class="auto internal xref">Section 5.5</a>)</span>).<a href="#appendix-A.3-4" class="pilcrow">¶</a></p>
+<p id="appendix-A.3-4">The exchange is a presenter rebind (<span><a href="#presenter-transitions" class="internal xref">Presenter Transitions</a> (<a href="#presenter-transitions" class="auto internal xref">Section 6.4</a>)</span>).  The AS confirms that the tool may act for Alice, adds it as the outermost actor over the inbound chain, and binds the token to ToolJKT, which the tool's client authentication and DPoP proof establish as its key (<span><a href="#delegated-pop-validation" class="internal xref">Presenter Binding</a> (<a href="#delegated-pop-validation" class="auto internal xref">Section 5.5</a>)</span>).<a href="#appendix-A.3-4" class="pilcrow">¶</a></p>
 <p id="appendix-A.3-5">The access token's <code>booking:create</code> scope sets the ceiling.  For the inventory service, this AS's policy maps <code>booking:create</code> to <code>inventory:check</code>, because checking inventory there is within the authority to create a booking (<span><a href="#subject-tokens" class="internal xref">Subject Tokens</a> (<a href="#subject-tokens" class="auto internal xref">Section 6.1</a>)</span>):<a href="#appendix-A.3-5" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="appendix-A.3-6">
 <pre>
