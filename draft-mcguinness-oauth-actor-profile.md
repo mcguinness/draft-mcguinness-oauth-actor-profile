@@ -374,7 +374,7 @@ For any other inability to construct the chain the AS MUST reject as an [input-v
 
 In delegated tokens, top-level `cnf` ({{RFC7800}}) identifies the outermost actor's key or certificate.  With DPoP or mTLS, `cnf.jkt` or `cnf.x5t#S256`, respectively, MUST identify it.  A recipient MUST NOT treat a token carrying top-level `cnf` as bearer solely because it cannot process the confirmation method.
 
-Proof of possession shows that the requester holds a key.  The AS MUST NOT bind a delegated token to a key or certificate it has not established as the outermost actor's.  The proposed key is the key or certificate requested for output.
+Proof of possession shows that the requester holds a key, not whose key it is.  The AS MUST NOT bind a delegated token to a key or certificate it has not established as the outermost actor's.  The proposed key is the key or certificate requested for output.
 
 The client requests output binding if any of the following holds.
 
@@ -388,12 +388,12 @@ Output binding is required when the grant type's specification, grant profile or
 
 Input binding alone does not require output binding ({{Section 5 of RFC9449}}).  Neither does registration for certificate-bound access tokens ({{Section 3.4 of RFC8705}}) or with `dpop_bound_access_tokens` ({{Section 5.2 of RFC9449}}).  Setting `dpop_bound_access_tokens` to `true` still requires a DPoP header.
 
-The AS establishes a proposed key or certificate as the outermost actor's only in the following cases.
+The AS establishes a key or certificate as the outermost actor's only in the following cases.
 
-*  A validated grant or input binds the key or certificate to the actor, including a refresh token the AS bound to that actor's key or certificate at issuance.
-*  The actor's validated credential names it as a confirmation key or certificate.
-*  The [authenticated client](#identifier-reconciliation) is that actor and proves possession in the same request.
-*  Trusted authorization state identifies the client as actor.  The authorization code is bound to the client's key via `dpop_jkt` or a DPoP proof on a pushed authorization request ({{Sections 10 and 10.1 of RFC9449}}).  The client proves possession at redemption.
+*  A validated grant or input already binds the key or certificate to that actor.  This includes a refresh token bound to a key or certificate that the AS established as that actor's when it issued the refresh token.
+*  The key or certificate is a confirmation key or certificate in the actor's validated credential.
+*  The [authenticated client](#identifier-reconciliation) is that actor and proves possession of the key or certificate in the same request.
+*  On the authorization code grant, trusted authorization state identifies the client as the actor.  The code is also bound to the client's key through `dpop_jkt` or a DPoP proof on a pushed authorization request ({{Sections 10 and 10.1 of RFC9449}}), and the redemption request includes proof of possession of that key.
 *  On the `refresh_token` grant, trusted grant state identifies the [key or certificate](#token-contents) established by the AS for the recorded outermost actor.  The request includes fresh proof of possession of that key or certificate.
 *  A companion profile's method establishes the key.
 
