@@ -264,11 +264,11 @@ An issuer aware of an inbound omission MUST carry it into the issued token under
 An issuer omitting actors has four obligations.
 
 *  It MUST first validate the inbound chain and construct the issued chain ({{issuing-a-delegated-token}}), including the depth checks.
-*  It MUST remove only whole inner actors, preserving order and all other data except nested `act` links.
+*  It MUST omit only whole inner actor objects, keeping the rest in order and unchanged apart from their nested `act`.
 *  It MUST NOT remove `act` or the outermost actor.
 *  It MUST signal omission in the issued token as the extension specifies.
 
-The extension defines recipient processing.
+The omission extension also defines how recipients process a chain with a signaled omission.
 
 # Issuing a Delegated Token {#issuing-a-delegated-token}
 
