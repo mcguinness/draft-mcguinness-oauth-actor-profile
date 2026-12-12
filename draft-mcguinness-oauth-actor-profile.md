@@ -164,7 +164,7 @@ Delegated-Access Requirement:
 Grant Profile:
 : A specification for issuing and redeeming JWT assertion grants, such as ID-JAG {{ID-JAG}}.
 
-Examples can omit unrelated details.  Dot notation identifies nested members, e.g., `act.sub`.
+Examples can omit unrelated details.  Dot notation identifies nested members, such as `act.sub`.
 
 # Applicability {#applicability}
 
