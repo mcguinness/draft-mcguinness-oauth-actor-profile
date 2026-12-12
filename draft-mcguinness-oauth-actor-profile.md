@@ -1009,7 +1009,25 @@ grant_type=refresh_token
   client-assertion-type:jwt-bearer
 ~~~
 
-The AS authenticates the recorded actor, verifies the proof for WorkerJKT and issues a fresh token with the same `act` and `cnf`.  If it knows the recorded chain is lost, it returns `invalid_grant`.
+The AS authenticates the recorded actor, verifies the proof for WorkerJKT and issues a fresh token with the same `act` and `cnf`:
+
+~~~json
+{
+  "iss": "https://as.example.com",
+  "sub": "https://workloads.example.com/billing-job",
+  "aud": "https://reports.example.com",
+  "client_id": "https://workloads.example.com/report-worker",
+  "jti": "q4t8v1",
+  "scope": "reports:generate",
+  "cnf": { "jkt": "q3Vb8NrT0xLw5kYh2PcZ..." },
+  "act": {
+    "sub": "https://workloads.example.com/report-worker",
+    "iss": "https://as.example.com"
+  }
+}
+~~~
+
+If the AS knows the recorded chain is lost, it returns `invalid_grant`.
 
 ## Workers That Share a Client Registration {#workers-that-share-a-client-registration}
 
