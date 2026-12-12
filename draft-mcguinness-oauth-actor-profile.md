@@ -236,7 +236,7 @@ A recipient MUST NOT infer delegation from client identity alone.  Implementatio
 
 ## Identifier Reconciliation {#identifier-reconciliation}
 
-Using any validated tenant context, two identifiers identify the same entity if configured mapping rules establish it, or if they are equal and trusted context establishes that the same authority assigned both in one namespace in which they are unique.  String similarity and shared naming patterns satisfy neither condition.  If neither condition holds, an implementation MUST treat the identifiers as distinct and MUST reject a request or token whose processing requires them to identify the same entity.
+Using any validated tenant context, two identifiers identify the same entity if configured mapping rules establish that they do, or if they are equal and trusted context establishes that the same authority assigned both in one namespace in which they are unique.  String similarity and shared naming patterns satisfy neither condition.  If neither condition holds, an implementation MUST treat the identifiers as distinct and MUST reject a request or token whose processing requires them to identify the same entity.
 
 ## Delegation Chains {#delegation-chains}
 
@@ -315,7 +315,7 @@ Only the sources in the following table, and a source that a companion profile d
 | [Authorization code](#authorization-code-grant) | Client established as distinct actor by an [independent delegation basis](#delegation-check) | None |
 | [JWT assertion grant request](#delegation-in-the-assertion) | None | Assertion carries `act` |
 | [`refresh_token` grant](#refresh-token-grant) | None | Recorded chain |
-| Grant type that a [companion profile](#extension-points) defines | As specified | As specified |
+| Grant type covered by a [companion profile](#extension-points) | As specified | As specified |
 {: title="Identifying the Actor by Grant"}
 
 If the request neither establishes a new actor nor carries a chain, the AS MUST NOT include `act`.  It MUST NOT infer delegation or designate the client as actor solely from differing `sub` and `client_id` or the absence of actor credentials.
@@ -333,7 +333,7 @@ A pair derived from `client_id` MUST identify one actor across all tenants serve
 *  Client identifiers are unique only within a tenant.  The namespace is then that tenant's.
 *  Using the AS issuer identifier could collide with another entity's (`iss`, `sub`) in a token the AS issues.
 
-If the request requires the client as actor and any [actor credential](#actor-tokens) presented is valid, the AS MUST reject the request with `actor_unauthorized` if it lacks a required client-namespace identifier or the client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}).
+When the request requires the client as actor and any [actor credential](#actor-tokens) presented is valid, the AS MUST reject the request with `actor_unauthorized` if the AS lacks a required client-namespace identifier or if the client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}).
 
 The resulting pair identifies the client under [Identifier Reconciliation](#identifier-reconciliation).
 
@@ -491,7 +491,7 @@ A refresh token uses `subject_token_type=urn:ietf:params:oauth:token-type:refres
 
 The AS MUST validate the token and recover subject, authorized scope and any recorded chain from trusted grant state, including state it integrity-protected within the token.  The recorded chain is the inbound chain for [issuance](#issuing-a-delegated-token).
 
-The AS MUST reject the request with `invalid_request` unless its rules for the refresh token's client binding, sender constraint, rotation and cross-client presentation permit this use by the requester.
+The AS MUST reject the request with `invalid_request` unless the AS's rules for the refresh token's client binding, sender constraint, rotation and cross-client presentation permit this use by the requester.
 
 ## Actor Tokens {#actor-tokens}
 
@@ -595,7 +595,7 @@ The AS validates each assertion under {{Section 3 of RFC7523}} and any applicabl
 
 ## Delegation in the Assertion {#delegation-in-the-assertion}
 
-When an assertion carries `act`, the AS [validates the chain](#validating-an-inbound-chain) with the assertion as carrier.  For such an assertion, the AS MUST reject the request with `invalid_grant` unless local policy under its issuer agreement trusts `iss` to assert this delegation from `sub` to the outermost actor.
+When an assertion carries `act`, the AS [validates the chain](#validating-an-inbound-chain) with the assertion as carrier.  For such an assertion, the AS MUST reject the request with `invalid_grant` unless local policy under the AS's agreement with the issuer trusts `iss` to assert this delegation from `sub` to the outermost actor.
 
 The [Delegation Check](#delegation-check) separately evaluates local authorization.  For errors, see {{token-endpoint-errors-by-operation}}.
 
@@ -608,7 +608,7 @@ The grant profile's client-binding rules also apply.  Redemption authority alone
 
 The AS MUST reject self-issued delegated grants with `invalid_grant` when trusted issuer and namespace information identifies the issuer as outermost actor.  Equality of `iss` with `act.iss` or `act.sub` alone is insufficient.
 
-An AS that does not accept assertions with prior actors MUST reject one with `invalid_grant` when its actor object contains a nested `act` or a recognized omission signal shows that prior actors were omitted.
+An AS that does not accept assertions with prior actors MUST reject one with `invalid_grant` when its actor object contains a nested `act` or when a recognized omission signal shows that prior actors were omitted.
 
 ## Assertion Binding {#assertion-binding}
 
