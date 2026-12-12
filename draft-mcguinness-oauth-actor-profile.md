@@ -685,10 +685,12 @@ For the grants profiled here, the AS MUST return the following errors under {{Se
 | Delegated issuance | Unsupported target or unmet resource requirement | `invalid_target` |
 {: #token-endpoint-errors-by-operation title="Token Endpoint Errors by Operation"}
 
+`actor_unauthorized` is an extension error permitted by {{Section 2.2.2 of RFC8693}}.
+
 For the `refresh_token` grant, a failed issuer-trust or depth recheck or inability to reproduce the recorded chain makes the refresh token unusable.  If delegation, authority or completeness policy prevents refresh, the AS returns `invalid_grant` when no refresh can succeed and `invalid_scope` or `invalid_target` otherwise, according to the requested scope or resource.
 {: #refresh-denials}
 
-Grant and proof specifications govern their own errors, including nonce challenges ({{Section 8 of RFC9449}}).  In Token Exchange, the AS returns `invalid_request` for an invalid or unacceptable assertion and `invalid_target` when it declines a requested target that the assertion permits ({{Section 2.2.2 of RFC8693}}).  On authorization code redemption or refresh, a missing required DPoP proof or a valid proof using the wrong key for a DPoP-bound code or refresh token gives `invalid_dpop_proof`.  Absent a specified error, failed input proof is an input-validation failure and an unsatisfied output binding gives `invalid_request`.
+Grant and proof specifications govern their own errors, including nonce challenges ({{Section 8 of RFC9449}}).  In Token Exchange, the AS returns `invalid_target` when it declines a requested target and otherwise `invalid_request` for an assertion that is invalid or that its grant specification rejects ({{Section 2.2.2 of RFC8693}}).  On authorization code redemption or refresh, a missing required DPoP proof or a valid proof using the wrong key for a DPoP-bound code or refresh token gives `invalid_dpop_proof`.  Absent a specified error, failed input proof is an input-validation failure and an unsatisfied output binding gives `invalid_request`.
 {: #proof-errors}
 
 Failed client authentication takes precedence over actor validation.  Unless client authentication failed, a temporary inability to decide, such as when a revocation service is unavailable, is a server error (HTTP 5xx), and the client can retry the request.
