@@ -705,7 +705,7 @@ Failed client authentication takes precedence over actor validation.  Unless cli
 `actor_profiles_required`:
 : OPTIONAL.  JSON array of profile URIs in protected resource metadata ({{RFC9728}}).  An RS requiring this profile for delegated access SHOULD list `urn:ietf:params:oauth:actor-profile:base`.  Listed requirements apply resource-wide to delegated tokens.  Separate resource identifiers allow different requirements ({{Section 3.1 of RFC9728}}).
 
-For delegated issuance, the AS MUST reject the request with `invalid_target` ({{Section 2 of RFC8707}}) unless it establishes that the token satisfies every profile required by configuration or metadata for each resource it covers.  An unrecognized required profile cannot be satisfied.  An opaque token requires a documented [introspection path](#token-introspection) providing equivalent actor information.
+For delegated issuance, when the AS knows from configuration or this metadata that a resource the token covers requires one or more profiles, it MUST reject the request with `invalid_target` ({{Section 2 of RFC8707}}) unless it establishes that the token satisfies each of them.  An unrecognized required profile cannot be satisfied.  An opaque token requires a documented [introspection path](#token-introspection) providing equivalent actor information.
 
 # Extension Points {#extension-points}
 
