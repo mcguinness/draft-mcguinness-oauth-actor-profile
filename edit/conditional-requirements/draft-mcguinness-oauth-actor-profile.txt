@@ -1230,8 +1230,8 @@ Table of Contents
 
    *  Local policy requires the client to become a new actor.
 
-   *  The request presents no actor credential or the actor credential
-      it presents is valid (Actor Tokens (Section 6.2)).
+   *  Any actor credential that the request presents is valid (Actor
+      Tokens (Section 6.2)).
 
    *  No source of a new actor (Identifying the Actor (Section 5.2))
       establishes the client as that actor.
@@ -1666,15 +1666,15 @@ Table of Contents
    that section's access_denied stands.
 
    On the refresh_token grant, the AS returns invalid_grant if any of
-   the following failures means that no refresh can succeed.
+   the following failures means that no refresh can succeed:
 
-   *  The AS denies delegation.
+   *  denied delegation;
 
-   *  The request fails a delegation requirement.
+   *  an unmet delegation requirement;
 
-   *  The authority limit alone excludes all requested scope.
+   *  an authority limit that alone excludes all requested scope; or
 
-   *  The recorded chain fails a complete-chain requirement.
+   *  a recorded chain that fails a complete-chain requirement.
 
    If a refresh can still succeed, the AS reports these failures as
    invalid_scope or invalid_target according to the requested scope or
@@ -1705,9 +1705,9 @@ Table of Contents
       Otherwise, a valid proof for the wrong input key is an input-
       validation failure.
 
-   *  If binding is required, no mechanism is specified, and the request
-      uses none of the mechanisms that the AS accepts for binding, the
-      AS returns invalid_request.
+   *  If binding is required without a specified mechanism and the
+      request uses none of the mechanisms that the AS accepts for
+      binding, the AS returns invalid_request.
 
    *  Any other proof failure without a specified error is an input-
       validation failure.

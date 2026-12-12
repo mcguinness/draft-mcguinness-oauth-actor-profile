@@ -2231,7 +2231,7 @@ act-object = {
             <p id="section-6.4-3.1.1">Local policy requires the client to become a new actor.<a href="#section-6.4-3.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-6.4-3.2">
-            <p id="section-6.4-3.2.1">The request presents no actor credential or the actor credential it presents is valid (<span><a href="#actor-tokens" class="internal xref">Actor Tokens</a> (<a href="#actor-tokens" class="auto internal xref">Section 6.2</a>)</span>).<a href="#section-6.4-3.2.1" class="pilcrow">¶</a></p>
+            <p id="section-6.4-3.2.1">Any actor credential that the request presents is valid (<span><a href="#actor-tokens" class="internal xref">Actor Tokens</a> (<a href="#actor-tokens" class="auto internal xref">Section 6.2</a>)</span>).<a href="#section-6.4-3.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-6.4-3.3">
             <p id="section-6.4-3.3.1">No source of a new actor (<span><a href="#identifying-the-actor" class="internal xref">Identifying the Actor</a> (<a href="#identifying-the-actor" class="auto internal xref">Section 5.2</a>)</span>) establishes the client as that actor.<a href="#section-6.4-3.3.1" class="pilcrow">¶</a></p>
@@ -2537,20 +2537,20 @@ With either method, verify the token's sender constraint when present.  Validate
 <p id="section-10-3"><code>actor_unauthorized</code> is an extension error permitted by <span><a href="https://rfc-editor.org/rfc/rfc8693#section-2.2.2" class="relref">Section 2.2.2</a> of [<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>.<a href="#section-10-3" class="pilcrow">¶</a></p>
 <p id="section-10-4">Invalid inputs, failed required identity matches (except <code>may_act</code>), and chains that cannot be carried forward are input-validation failures.  On the <code>refresh_token</code> grant, the <span><a href="#refresh-denials" class="internal xref">refresh denial rules</a> (<a href="#refresh-denials" class="auto internal xref">Section 10, Paragraph 5</a>)</span> apply.  In Token Exchange, assertion errors of <code>invalid_grant</code> become <code>invalid_request</code>.  When an ID-JAG is the <code>subject_token</code>, the AS returns <code>invalid_target</code> if it declines a requested resource that the ID-JAG permits, and <code>invalid_request</code> for the other conditions that <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.4.3" class="relref">Section 4.4.3</a> of [<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> maps to <code>invalid_grant</code> or <code>access_denied</code>.  In JWT assertion grant requests, that section's <code>access_denied</code> stands.<a href="#section-10-4" class="pilcrow">¶</a></p>
 <div id="refresh-denials">
-<p id="section-10-5">On the <code>refresh_token</code> grant, the AS returns <code>invalid_grant</code> if any of the following failures means that no refresh can succeed.<a href="#section-10-5" class="pilcrow">¶</a></p>
+<p id="section-10-5">On the <code>refresh_token</code> grant, the AS returns <code>invalid_grant</code> if any of the following failures means that no refresh can succeed:<a href="#section-10-5" class="pilcrow">¶</a></p>
 </div>
 <ul class="normal">
 <li class="normal" id="section-10-6.1">
-          <p id="section-10-6.1.1">The AS denies delegation.<a href="#section-10-6.1.1" class="pilcrow">¶</a></p>
+          <p id="section-10-6.1.1">denied delegation;<a href="#section-10-6.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-10-6.2">
-          <p id="section-10-6.2.1">The request fails a delegation requirement.<a href="#section-10-6.2.1" class="pilcrow">¶</a></p>
+          <p id="section-10-6.2.1">an unmet delegation requirement;<a href="#section-10-6.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-10-6.3">
-          <p id="section-10-6.3.1">The authority limit alone excludes all requested scope.<a href="#section-10-6.3.1" class="pilcrow">¶</a></p>
+          <p id="section-10-6.3.1">an authority limit that alone excludes all requested scope; or<a href="#section-10-6.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-10-6.4">
-          <p id="section-10-6.4.1">The recorded chain fails a complete-chain requirement.<a href="#section-10-6.4.1" class="pilcrow">¶</a></p>
+          <p id="section-10-6.4.1">a recorded chain that fails a complete-chain requirement.<a href="#section-10-6.4.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="section-10-7">If a refresh can still succeed, the AS reports these failures as <code>invalid_scope</code> or <code>invalid_target</code> according to the requested scope or resource.  A refresh token is unusable if an issuer-trust or depth recheck fails, its recorded chain cannot be reproduced, or no refresh can succeed under these rules.<a href="#section-10-7" class="pilcrow">¶</a></p>
@@ -2574,7 +2574,7 @@ With either method, verify the token's sender constraint when present.  Validate
           <p id="section-10-9.5.1">On the authorization code and <code>refresh_token</code> grants, a valid DPoP proof whose key does not match the key to which the authorization code or refresh token is DPoP-bound gives <code>invalid_dpop_proof</code>.  Otherwise, a valid proof for the wrong input key is an input-validation failure.<a href="#section-10-9.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-10-9.6">
-          <p id="section-10-9.6.1">If binding is required, no mechanism is specified, and the request uses none of the mechanisms that the AS accepts for binding, the AS returns <code>invalid_request</code>.<a href="#section-10-9.6.1" class="pilcrow">¶</a></p>
+          <p id="section-10-9.6.1">If binding is required without a specified mechanism and the request uses none of the mechanisms that the AS accepts for binding, the AS returns <code>invalid_request</code>.<a href="#section-10-9.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-10-9.7">
           <p id="section-10-9.7.1">Any other proof failure without a specified error is an input-validation failure.<a href="#section-10-9.7.1" class="pilcrow">¶</a></p>
