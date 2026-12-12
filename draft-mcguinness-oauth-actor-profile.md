@@ -430,7 +430,7 @@ When [this profile applies](#applicability), the AS follows the [issuance proced
 
 The `requested_token_type` is `urn:ietf:params:oauth:token-type:access_token` for access tokens and `urn:ietf:params:oauth:token-type:jwt` for JWT assertion grants unless the grant profile requires another value, such as `urn:ietf:params:oauth:token-type:id-jag`.
 
-For JWT access tokens, the AS applies {{Section 4 of RFC9068}} and checks `nbf` when present under {{RFC7519}}.  It replaces the RS audience test with the [`subject_token`](#jwt-access-token) or [`actor_token`](#jwt-access-token-as-actor-credential) test.  The AS MUST NOT reject solely because `aud` omits its token endpoint.
+For JWT access tokens, the AS applies {{Section 4 of RFC9068}} and checks `nbf` when present under {{RFC7519}}.  It replaces the RS audience test with the [`subject_token`](#jwt-access-token) or [`actor_token`](#jwt-access-token-as-actor-credential) test.  The AS MUST NOT reject the token solely because `aud` omits the AS's token endpoint.  For errors, see {{token-endpoint-errors}}.
 
 The AS MUST reject requests requiring DPoP proofs for two distinct keys with `invalid_request` unless an implemented companion profile defines how to convey and validate both proofs.
 
@@ -479,11 +479,11 @@ A JWT access token uses `subject_token_type=urn:ietf:params:oauth:token-type:acc
 
 On a [rebind](#presenter-transitions) that supersedes the token's top-level binding without proof of possession of it, the AS MUST reject the request with `invalid_client` ({{Section 5.2 of RFC6749}}) if client authentication is missing or fails.  After authentication succeeds on such a rebind, an audience qualifies for the check below only if trusted configuration identifies the requester as the RS named by that audience or authorizes it to exchange this issuer's tokens for that RS.
 
-For every JWT access token `subject_token`, the AS MUST reject the request with `invalid_request` if `sub` is missing or no `aud` value identifies an audience that local policy allows this requester to use for `subject_token` inputs from this issuer.
+For every JWT access token `subject_token`, the AS MUST reject the request with `invalid_request` if the token lacks `sub` or if no `aud` value identifies an audience that local policy allows this requester to use for `subject_token` inputs from this issuer.
 
 ### ID Token {#id-token}
 
-An ID Token uses `subject_token_type=urn:ietf:params:oauth:token-type:id_token`.  The AS validates it under {{OpenID.Core}}, treating the authenticated client as the Relying Party for audience validation.  The AS MUST reject the request with `invalid_client` ({{Section 5.2 of RFC6749}}) if client authentication is missing or fails.  After successful client authentication, the AS MUST reject the request with `invalid_request` if `act` is present or no `aud` value [identifies the client](#identifier-reconciliation).
+An ID Token uses `subject_token_type=urn:ietf:params:oauth:token-type:id_token`.  The AS validates it under {{OpenID.Core}}, treating the authenticated client as the Relying Party for audience validation.  The AS MUST reject the request with `invalid_client` ({{Section 5.2 of RFC6749}}) if client authentication is missing or fails.  After successful client authentication, the AS MUST reject the request with `invalid_request` if the ID Token carries `act` or if no `aud` value [identifies the client](#identifier-reconciliation).
 
 ### Refresh Token {#refresh-token}
 
