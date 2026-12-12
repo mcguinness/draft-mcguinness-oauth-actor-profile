@@ -824,7 +824,7 @@ Extensions defining new actor sources MUST specify applicable requests, actor au
 
 A credential or grant extension MUST define recognition, issuer trust, actor derivation, authority, binding, replay and propagation where applicable.  Extensions defining `subject_token` types MUST specify any scope ceiling and supply the [table row](#subject-tokens), including whether an allowed rebind supersedes the input binding or requires proof.
 
-An extension defining an input type (`subject_token`, `actor_token` or grant type) MUST specify unambiguous recognition by the issuer, including for shared token type URIs ({{Section 3.12 of RFC8725}}).  For bound inputs, it MUST specify whether input proof also counts as a request for output binding.
+An extension defining an input type, such as a `subject_token` type, `actor_token` type or grant type, MUST specify unambiguous recognition by the issuer, including for shared token type URIs ({{Section 3.12 of RFC8725}}).  For bound inputs, the extension MUST specify whether input proof also counts as a request for output binding.
 
 Implementations MUST ignore unrecognized claims, metadata parameters and introspection members unless defined by applicable specification or policy.  Extensions defining top-level claims MUST specify propagation (copy unchanged, recompute or omit) and handling of absence in tokens and introspection responses.  Extensions providing actor evidence MUST define alignment with visible actors, interpretation of partial coverage and effects of omission and filtering.
 
