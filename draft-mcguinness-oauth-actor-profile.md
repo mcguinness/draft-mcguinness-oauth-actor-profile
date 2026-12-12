@@ -457,7 +457,7 @@ The grant profile's redemption restrictions apply to use as `subject_token`, inc
 
 ### JWT Access Token {#jwt-access-token}
 
-On a [rebind](#presenter-transitions) that supersedes the token's top-level binding without proof of possession of it, the AS MUST reject the request with `invalid_client` ({{Section 5.2 of RFC6749}}) if client authentication is missing or fails.  After authentication succeeds on such a rebind, an audience qualifies for the check below only if trusted configuration identifies the requester as the RS named by that audience or authorizes it to exchange this issuer's tokens for that RS.
+On a [rebind](#presenter-transitions) that supersedes a sender constraint on the token without the proof that the constraint requires, the AS MUST reject the request with `invalid_client` ({{Section 5.2 of RFC6749}}) if client authentication is missing or fails.  After authentication succeeds on such a rebind, an audience qualifies for the check below only if trusted configuration identifies the requester as the RS named by that audience or authorizes it to exchange this issuer's tokens for that RS.
 
 For every JWT access token `subject_token`, the AS MUST reject the request with `invalid_request` if the token lacks `sub` or if no `aud` value identifies an audience that local policy allows this requester to use for `subject_token` inputs from this issuer.
 
