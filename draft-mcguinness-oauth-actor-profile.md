@@ -553,7 +553,7 @@ For redemption and either [Token Exchange](#token-exchange) input role, the AS M
 
 ## Delegation in the Assertion {#delegation-in-the-assertion}
 
-For an assertion carrying `act`, the AS MUST [validate the chain](#validating-an-inbound-chain).  It MUST reject the assertion as an [invalid input](#token-endpoint-errors-by-operation) unless local policy under its agreement with the issuer trusts that issuer to assert delegation from the subject to the outermost actor.  The [Delegation Check](#delegation-check) separately evaluates local authorization.
+For an assertion carrying `act`, the AS MUST [validate the chain](#validating-an-inbound-chain).  It MUST reject the assertion as an [invalid input](#token-endpoint-errors-by-operation) unless local policy under the AS's agreement with the issuer trusts that issuer to assert delegation from the subject to the outermost actor.  The [Delegation Check](#delegation-check) separately evaluates local authorization.
 
 The AS MUST also reject the assertion if either condition holds.
 
