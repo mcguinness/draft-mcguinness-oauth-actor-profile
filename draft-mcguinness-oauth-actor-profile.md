@@ -413,7 +413,7 @@ The AS establishes a key or certificate as the outermost actor's only if one of 
 *  A validated input or grant already binds the key or certificate to that actor.  This includes a refresh token bound to a key or certificate that the AS established as that actor's when it issued the refresh token.
 *  The key or certificate is a confirmation key or certificate in the actor's validated credential.
 *  The AS authenticates a client that is that actor under [Identifier Reconciliation](#identifier-reconciliation), and the client proves possession of the key or certificate in the same request.
-*  On the authorization code grant, trusted authorization state identifies the client as the actor.  The code is bound to the client's key through `dpop_jkt` or a DPoP proof on a pushed authorization request ({{Sections 10 and 10.1 of RFC9449}}), and the redemption request includes proof of possession of that key.
+*  On the authorization code grant, trusted authorization state identifies the client as the actor.  The code is also bound to the client's key through `dpop_jkt` or a DPoP proof on a pushed authorization request ({{Sections 10 and 10.1 of RFC9449}}), and the redemption request includes proof of possession of that key.
 *  On the `refresh_token` grant, trusted grant state identifies the key or certificate as the one the AS established for the recorded outermost actor ([Token Contents](#token-contents)).  The refresh request also includes fresh proof of possession of that key or certificate.
 *  The AS uses a method that a companion profile defines.
 
