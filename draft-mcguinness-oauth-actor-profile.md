@@ -866,7 +866,7 @@ As ID-JAG requires, `client_id` names the assistant's client registration at the
 
 ## Access Token for the Booking Tool {#access-token-for-the-booking-tool}
 
-The assistant redeems the DPoP-bound ID-JAG using the `jwt-dpop` grant type specified by ID-JAG -06 ({{Section 4.4 of ID-JAG}}).  It authenticates at the travel provider and presents a fresh DPoP proof for AgentJKT.
+The assistant redeems the DPoP-bound ID-JAG using the `jwt-dpop` grant type, which ID-JAG requires for DPoP-bound grants ({{Section 4.4 of ID-JAG}}) and JWT Grant PoP replaces with `jwt-pop` ({{Section 1 of JWT-GRANT-POP}}).  It authenticates at the travel provider and presents a fresh DPoP proof for AgentJKT.
 
 ~~~
 NOTE: '\' line wrapping per RFC 8792
