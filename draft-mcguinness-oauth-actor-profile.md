@@ -412,7 +412,7 @@ Where the table permits unbound output, the AS MAY issue a bearer access token. 
 
 ## Token Contents {#token-contents}
 
-The AS MUST NOT change subjects.  It MUST NOT translate `sub` across namespaces unless local policy establishes equivalence.  The AS vouches for an actor derived from `actor_token`.  The issued token alone does not establish endorsement by the `subject_token` issuer.
+The AS MUST NOT substitute a different subject.  It MUST NOT translate `sub` into another namespace unless local policy establishes that both identifiers refer to the same subject.  The AS vouches for an actor derived from `actor_token`.  The issued token alone does not establish endorsement by the `subject_token` issuer.
 
 The AS MUST NOT rewrite `client_id`, `azp`, or another client identifier to represent delegation.  A JWT access token's `client_id` identifies the client that requested it ({{Section 4.3 of RFC8693}}).
 
