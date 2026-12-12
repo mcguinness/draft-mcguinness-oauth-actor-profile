@@ -642,11 +642,11 @@ A DPoP proof at redemption requests a DPoP-bound access token even when proving 
 
 ## Refresh Token Grant {#refresh-token-grant}
 
-On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST reproduce the recorded chain and any recorded omission signal unchanged or reject.  It MUST NOT omit actors.  Expiry of a token carrying the chain is immaterial.  Apply the [issued subject check](#constructing-the-issued-chain), [Delegation Check](#delegation-check) and [refresh denial rules](#refresh-denials).
+On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the recorded chain and any recorded omission signal into the refreshed token unchanged, or reject the request.  It MUST NOT omit actors.  Expiry of a token carrying the chain is immaterial.  The check that a carried outermost actor does not identify the issued token's subject ({{constructing-the-issued-chain}}) still applies, as does the [Delegation Check](#delegation-check), with the [refresh denial](#refresh-denials) codes.
 
 A DPoP proof requests a DPoP-bound access token even when proving refresh token binding ({{Section 5 of RFC9449}}).  [Actor key requirements](#delegated-pop-validation) govern delegated token `cnf` independently of the refresh token's client binding.
 
-For recorded state, rechecks and errors see [Token Contents](#token-contents), [Validating an Inbound Chain](#validating-an-inbound-chain) and [Token Endpoint Errors by Operation](#token-endpoint-errors-by-operation).
+For recorded state, rechecks and errors, see [Token Contents](#token-contents), [Validating an Inbound Chain](#validating-an-inbound-chain) and [Token Endpoint Errors by Operation](#token-endpoint-errors-by-operation).
 
 # Resource Server Processing {#resource-server-processing}
 
