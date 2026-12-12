@@ -326,18 +326,18 @@ The AS MUST derive a new actor's (`act.iss`, `act.sub`) as follows.
 *  For a JWT access token or JWT assertion grant, use its `iss` and `sub`, subject to tenant scoping.
 *  For a companion-defined source, use the specified pair.
 
-For tenant-scoped `sub`, preserve `sub` and use validated tenant context to select a stable `act.iss` identifying the credential issuer's [tenant namespace](#actor-tokens).
+When an actor credential's issuer scopes `sub` by tenant, `act.sub` is the credential's `sub`, and the AS uses validated tenant context to select as `act.iss` a stable identifier for that issuer's [tenant namespace](#actor-tokens), such as a tenant-specific issuer identifier that the issuer defines.
 
-A pair derived from `client_id` MUST identify one actor across all tenants served by the AS.  The AS uses a stable client-namespace identifier as `act.iss` for every pair derived from a given `client_id` in either case.
+A pair derived from `client_id` MUST identify one actor across all tenants served by the AS.  The AS uses a stable client-namespace identifier as `act.iss` for every pair derived from a given `client_id` in either of the following cases.
 
-*  Client identifiers are tenant-local.  Use the tenant's namespace.
+*  Client identifiers are unique only within a tenant.  The namespace is then that tenant's.
 *  Using the AS issuer identifier could collide with another entity's (`iss`, `sub`) in a token the AS issues.
 
-If the request requires the client as actor and any [actor credential](#actor-tokens) presented is valid, the AS MUST reject with `actor_unauthorized` if it lacks a required namespace identifier or `client_id` is not a StringOrURI ({{Section 2 of RFC7519}}).
+If the request requires the client as actor and any [actor credential](#actor-tokens) presented is valid, the AS MUST reject the request with `actor_unauthorized` if it lacks a required client-namespace identifier or the client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}).
 
 The resulting pair identifies the client under [Identifier Reconciliation](#identifier-reconciliation).
 
-The AS MUST reject as an input-validation failure if the new pair equals the input subject's (`iss`, `sub`) in a namespace where that pair is unique, or [reconciliation](#identifier-reconciliation) otherwise identifies the actor as that subject.
+The AS MUST reject the request as an input-validation failure if the new actor's pair equals the input subject's (`iss`, `sub`) in a namespace where that pair is unique, or [reconciliation](#identifier-reconciliation) otherwise identifies the actor as that subject.
 
 ## Delegation Check {#delegation-check}
 
