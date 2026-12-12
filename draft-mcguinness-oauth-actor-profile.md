@@ -507,7 +507,7 @@ If client authentication fails, including when the assertion also serves as `act
 
 ### JWT Access Token as Actor Credential {#jwt-access-token-as-actor-credential}
 
-The AS MUST reject the request with `invalid_request` unless an `aud` value identifies an accepted actor-credential audience.  For a sender-constrained token, the AS MUST also establish under the credential profile or its agreement with the issuer that the bound presenter is the party identified by `sub`, or reject the request with `invalid_request`.  For example, an AS can identify the resource owner in `sub` ({{Section 2.2 of RFC9068}}) and bind the access token to the client's DPoP key ({{Section 6 of RFC9449}}).
+The AS MUST reject the request with `invalid_request` unless an `aud` value identifies an accepted actor-credential audience.  For a sender-constrained token, the AS MUST also establish under the credential profile or its agreement with the issuer that the bound presenter is the party identified by `sub`, or reject the request with `invalid_request`.  For example, the token's issuer can identify the resource owner in `sub` ({{Section 2.2 of RFC9068}}) and bind the token to the client's DPoP key ({{Section 6 of RFC9449}}).
 
 For a token with top-level `cnf`, a DPoP proof in the request that the AS validates under {{Section 4.3 of RFC9449}} and whose key matches `cnf.jkt`, or mutual TLS with a certificate matching `cnf.x5t#S256` ({{Section 3 of RFC8705}}), proves possession of the token's key or certificate.
 
@@ -1095,7 +1095,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Rewrote the processing as one issuance procedure for every grant, with each grant section defining only its inputs, and removed the deployment and capability-signaling guidance.
 * Applied the profile only where it is required or elected, and only to inputs that have a validation profile.
 * Rejected an actor that identifies the subject, and made client-based actor identifiers stable, unique across tenants, and valid as `act.sub`.
-* Required binding to an established actor key when requested and preserved sender constraint on refresh when the grant records a key and the AS cannot identify the client as the actor.
+* Bound tokens only to a key established as the actor's, required binding when it is requested and established, and preserved the sender constraint on refresh when the grant records an actor key and the AS cannot identify the client as the actor.
 * Gave each subject token type its continuation, rebind, and scope-ceiling rules, with the grant's authorized scope as a refresh token's default ceiling.
 * Removed the `may_act` path: in Token Exchange, only an `actor_token` or a companion-defined source establishes a new actor, and `may_act` can only authorize it.
 * Accepted a JWT assertion grant as an `actor_token` when its `sub` identifies the party that presents it, and applied grant use limits across input roles, counting successful issuance by default.
