@@ -566,7 +566,7 @@ On redemption, the AS carries the chain forward.  If the delegated assertion is 
 
 The applicable grant binding specification determines how to select a binding at issuance, whether an input proof also requests that binding and which bindings can be issued at redemption.  For example, {{Sections 2, 3, and 4 of JWT-GRANT-POP}} cover confirmation methods, grant type selection, proofs and error responses.
 
-The AS MUST reject an unbound assertion where the grant type, grant profile or AS policy requires grant binding.  For any use of a bound assertion, the AS MUST verify possession against the issuer's binding under rules applicable to that operation or reject the assertion.  An output proof alone cannot satisfy this check.
+Where the grant type, grant profile or AS policy requires grant binding, the AS MUST reject an assertion that is unbound or lacks the required confirmation method.  For any use of a bound assertion, the AS MUST verify possession against the issuer's binding under rules applicable to that operation or reject the assertion.  An output proof alone cannot satisfy this check.
 
 [Presenter Binding](#delegated-pop-validation) also applies.  On redemption of an unbound delegated assertion, the AS MUST honor a request for output binding or reject the request.  If the AS cannot associate the requested key with the outermost actor, it returns `invalid_request`.
 
