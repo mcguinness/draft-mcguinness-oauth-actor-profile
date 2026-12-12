@@ -710,10 +710,17 @@ When this document specifies an OAuth error code for a failed check, the AS MUST
 
 `actor_unauthorized` is an extension error permitted by {{Section 2.2.2 of RFC8693}}.
 
-Invalid inputs, failed required identity matches (except `may_act`), and chains that cannot be carried forward are input-validation failures.  On the `refresh_token` grant, the rules in the next paragraph apply.  In Token Exchange, assertion errors of `invalid_grant` become `invalid_request`.  When an ID-JAG is the `subject_token`, the AS returns `invalid_target` if it declines a requested resource that the ID-JAG permits, and `invalid_request` for the other conditions that {{Section 4.4.3 of ID-JAG}} maps to `invalid_grant` or `access_denied`.  In JWT assertion grant requests, that section's `access_denied` stands.
+Invalid inputs, failed required identity matches (except `may_act`), and chains that cannot be carried forward are input-validation failures.  On the `refresh_token` grant, the [refresh denial rules](#refresh-denials) apply.  In Token Exchange, assertion errors of `invalid_grant` become `invalid_request`.  When an ID-JAG is the `subject_token`, the AS returns `invalid_target` if it declines a requested resource that the ID-JAG permits, and `invalid_request` for the other conditions that {{Section 4.4.3 of ID-JAG}} maps to `invalid_grant` or `access_denied`.  In JWT assertion grant requests, that section's `access_denied` stands.
 
-On the `refresh_token` grant, the AS returns `invalid_grant` when denied delegation, an unmet delegation requirement, an authority limit that alone excludes all requested scope, or a recorded chain that fails a complete-chain requirement means that no refresh can succeed.  Otherwise, the error is `invalid_scope` or `invalid_target`, according to the requested scope or resource.  A refresh token is unusable if an issuer-trust or depth recheck fails, its recorded chain cannot be reproduced, or no refresh can succeed under these rules.
+On the `refresh_token` grant, the AS returns `invalid_grant` if any of the following failures means that no refresh can succeed.
 {: #refresh-denials}
+
+*  The AS denies delegation.
+*  The request fails a delegation requirement.
+*  The authority limit alone excludes all requested scope.
+*  The recorded chain fails a complete-chain requirement.
+
+If a refresh can still succeed, the AS reports these failures as `invalid_scope` or `invalid_target` according to the requested scope or resource.  A refresh token is unusable if an issuer-trust or depth recheck fails, its recorded chain cannot be reproduced, or no refresh can succeed under these rules.
 
 If a DPoP-bound JWT assertion grant is presented with the `jwt-bearer` grant type, an AS that supports `jwt-dpop` rejects the request with `invalid_grant`, whether or not the request carries a DPoP proof ({{Section 5.2 of JWT-DPOP-GRANT}}).  In a JWT assertion grant request, a missing proof for a DPoP-bound ID-JAG gives `invalid_grant` ({{Section 9.11.1.2.2 of ID-JAG}}).  When {{RFC9449}} requires a nonce, the AS returns `use_dpop_nonce` with the `DPoP-Nonce` header, subject to explicit grant-profile errors.  Where no explicit grant-profile error applies, a missing required DPoP proof gives `invalid_dpop_proof`.  On the authorization code and `refresh_token` grants, a valid DPoP proof whose key does not match the key to which the authorization code or refresh token is DPoP-bound gives `invalid_dpop_proof`.  Otherwise, a valid proof for the wrong input key is an input-validation failure.  If binding is required without a specified mechanism, the AS returns `invalid_request` when the request uses none of the mechanisms that the AS accepts for binding.  Any other proof failure without a specified error is an input-validation failure.
 {: #proof-errors}
