@@ -477,9 +477,9 @@ Use `subject_token_type=urn:ietf:params:oauth:token-type:jwt` or a grant-profile
 
 Use `subject_token_type=urn:ietf:params:oauth:token-type:access_token`.  For issuer trust see {{validating-an-inbound-chain}}.
 
-On [rebind](#presenter-transitions) superseding the token's top-level binding without proof of possession, the AS MUST reject missing or failed client authentication with `invalid_client` ({{Section 5.2 of RFC6749}}).  After authentication succeeds on such a rebind, an audience qualifies for the check below only if trusted configuration identifies the requester as the RS named by that audience or authorizes it to exchange this issuer's tokens for that RS.
+On a [rebind](#presenter-transitions) that supersedes the token's top-level binding without proof of possession of it, the AS MUST reject the request with `invalid_client` ({{Section 5.2 of RFC6749}}) if client authentication is missing or fails.  After authentication succeeds on such a rebind, an audience qualifies for the check below only if trusted configuration identifies the requester as the RS named by that audience or authorizes it to exchange this issuer's tokens for that RS.
 
-For every JWT access token `subject_token`, the AS MUST reject with `invalid_request` if `sub` is missing or no `aud` value identifies an audience local policy allows this requester to use for `subject_token` inputs from this issuer.
+For every JWT access token `subject_token`, the AS MUST reject the request with `invalid_request` if `sub` is missing or no `aud` value identifies an audience that local policy allows this requester to use for `subject_token` inputs from this issuer.
 
 ### ID Token {#id-token}
 
