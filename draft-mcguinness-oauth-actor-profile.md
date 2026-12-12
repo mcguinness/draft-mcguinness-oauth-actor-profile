@@ -560,7 +560,7 @@ The AS MUST also reject the assertion if either condition holds.
 *  Trusted namespace information identifies the issuer as the outermost actor.  Equality of `iss` with `act.iss` or `act.sub` alone is insufficient.
 *  The AS does not accept prior actors and finds a nested `act` or a recognized signal of their omission.
 
-On redemption, the AS carries the chain forward.  If the delegated assertion is unbound, the AS MUST reject that request unless an authenticated client [matches](#identifier-reconciliation) the outermost actor or the assertion names the authenticated client as an authorized redeemer under the grant profile.  Permission to redeem establishes neither actor identity nor the right to continue in Token Exchange.
+On redemption, the AS carries the chain forward.  If the delegated assertion is unbound, the AS MUST reject that request as an [input-validation failure](#token-endpoint-errors-by-operation) unless an authenticated client [matches](#identifier-reconciliation) the outermost actor or the assertion names the authenticated client as an authorized redeemer under the grant profile.  Permission to redeem establishes neither actor identity nor the right to continue in Token Exchange.
 
 ## Assertion Binding {#assertion-binding}
 
