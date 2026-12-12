@@ -430,7 +430,7 @@ For the [permitted roles](#applicability), `subject_token_type`, `actor_token_ty
 
 For JWT access tokens in either role, the AS applies {{Section 4 of RFC9068}} and checks `nbf` when present ({{RFC7519}}).  It replaces the RS audience check with the [subject](#jwt-access-token) or [actor](#jwt-access-token-as-actor-credential) audience check.  It MUST NOT reject a token solely because `aud` omits the token endpoint.
 
-The AS MUST enforce each input's applicable authorization and proof rules, including top-level `cnf` and constraints in trusted state.  A request for output binding alone cannot satisfy an input constraint.  The AS MUST reject the exchange with `invalid_request` in either of the following cases.
+Subject to [authorized rebind](#presenter-transitions), the AS MUST enforce each input's applicable authorization and proof rules, including top-level `cnf` and constraints in trusted state.  A request for output binding alone cannot satisfy an input constraint.  The AS MUST reject the exchange with `invalid_request` in either of the following cases.
 
 *  A sender-constrained input lacks applicable authorization or proof rules.
 *  The exchange requires DPoP proofs for two different keys and no implemented extension specifies how to convey and validate both.
