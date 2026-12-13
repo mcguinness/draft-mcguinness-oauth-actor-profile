@@ -189,8 +189,8 @@ Table of Contents
 
           Figure 1: Delegation Chain in the Inventory Access Token
 
-   The inventory service verifies that Alice may view inventory and that
-   the booking tool may do so on her behalf.
+   The inventory service verifies that Alice may check inventory and
+   that the booking tool may do so on her behalf.
 
    [RFC8693] leaves open how an issuer establishes an actor, preserves
    the chain across token types, and binds a token to its presenter.
@@ -291,10 +291,10 @@ Table of Contents
    document or the applicable grant or credential profile explicitly
    defines a different rule for that role.
 
-   The table shows eligible Token Exchange roles.  Each use requires
-   permission under the credential rules and AS policy.  Format alone
-   never authorizes a role.  An AS need not support every combination.
-   Extensions (Section 12) can add credentials.
+   The table shows eligible Token Exchange inputs and outputs.  Each use
+   requires permission under the credential rules and AS policy.  Format
+   alone never authorizes a role.  An AS need not support every
+   combination.  Extensions (Section 12) can add credentials.
 
      +=============================+===============+=======+========+
      | Credential                  | Subject token | Actor | Output |
@@ -590,9 +590,10 @@ Table of Contents
       profile specifies.
 
    If the issuer of an actor credential scopes sub by tenant, act.sub
-   retains the credential's sub.  For act.iss, the AS uses validated
-   tenant context to select a stable identifier for the issuer's tenant
-   namespace (Section 6.2), such as a tenant-specific issuer identifier.
+   retains the credential's sub.  In that case, the AS uses validated
+   tenant context to select as act.iss a stable identifier for the
+   issuer's tenant namespace (Section 6.2), such as a tenant-specific
+   issuer identifier that the issuer defines.
 
    A pair derived from client_id MUST identify one actor across all
    tenants served by the AS.  The AS uses a stable client-namespace
@@ -620,6 +621,8 @@ Table of Contents
    identifies the actor as that subject.
 
 5.3.  Delegation Check
+
+   The check depends on how the actor was established.
 
    *  For a new actor (Section 5.2), the AS MUST confirm under local
       policy that the actor is authorized to act for the subject.
@@ -660,10 +663,10 @@ Table of Contents
 5.4.  Constructing the Issued Chain
 
    The AS MUST issue the inbound chain as act when it carries the chain
-   forward or when the new actor's (act.iss, act.sub) pair exactly
-   matches the inbound outermost pair.  For every other new actor, the
-   AS MUST add a new outermost object and nest any inbound chain inside
-   it.  A match by mapping alone therefore adds a hop.
+   forward or when the new actor's (act.iss, act.sub) pair equals the
+   inbound outermost pair.  For every other new actor, the AS MUST add a
+   new outermost object and nest any inbound chain inside it.  A match
+   by mapping alone therefore adds a hop.
 
    The AS MUST carry every inherited actor object and member unchanged,
    except as Omitting Prior Actors (Section 4.5) permits.  Unchanged
@@ -870,9 +873,9 @@ Table of Contents
    If a rebind (Section 6.4) supersedes a sender constraint without
    proof of the original binding, the AS MUST reject the request with
    invalid_client (Section 5.2 of [RFC6749]) if client authentication is
-   missing or fails.  For such a rebind, an audience qualifies for the
-   check below only if trusted configuration establishes at least one of
-   the following.
+   missing or fails.  After client authentication succeeds on such a
+   rebind, an audience qualifies for the check below only if trusted
+   configuration establishes at least one of the following.
 
    *  The requester is the RS named by that audience.
 
@@ -901,8 +904,8 @@ Table of Contents
 
    The AS MUST validate the token and recover the subject, authorized
    scope and any recorded chain from trusted grant state.  This state
-   can be stored in the token if the AS protects its integrity.  The
-   recorded chain is the inbound chain for issuance (Section 5).
+   can be stored in the token if the AS protects the state's integrity.
+   The recorded chain is the inbound chain for issuance (Section 5).
 
    The AS MUST reject the request with invalid_request unless the AS's
    rules for the refresh token's client binding, sender constraint,
@@ -990,7 +993,7 @@ Table of Contents
    method.
 
    *  For DPoP, the AS validates the proof under Section 4.3 of
-      [RFC9449] and matches the key thumbprint to cnf.jkt.
+      [RFC9449] and matches the proof key's thumbprint to cnf.jkt.
 
    *  For mutual TLS, the AS matches the client certificate thumbprint
       to cnf.x5t#S256 (Section 3 of [RFC8705]).
@@ -1174,9 +1177,10 @@ Table of Contents
    carry the recorded chain (Section 5.1) and any recorded omission
    signal into the refreshed token unchanged, or reject the request.  It
    MUST NOT omit actors.  The recorded chain persists after the token
-   carrying it expires.  The subject and actor check (Section 5.4) and
-   Delegation Check (Section 5.3) still apply.  For errors, see refresh
-   denials (Section 10, Paragraph 4).
+   carrying it expires.  The check that the outermost actor does not
+   identify the subject (Section 4.2) and the Delegation Check
+   (Section 5.3) still apply.  For errors, see refresh denials
+   (Section 10, Paragraph 4).
 
    The refresh token's client binding is independent of the delegated
    access token's cnf.
@@ -1247,11 +1251,11 @@ Table of Contents
 
        *  The current actor may exercise that authority for the subject.
 
-       The RS can verify the actor's authority through a delegation for
-       the subject or through scope if it trusts the issuer to grant
-       that scope to the actor for this subject.  When local policy
-       expects client_id or azp to identify the actor, the actor check
-       includes Identifier Reconciliation (Section 4.3).
+       The RS can verify the actor's authority through a delegation from
+       the subject to the actor or through scope if it trusts the issuer
+       to grant that scope to the actor for this subject.  When local
+       policy expects client_id or azp to identify the actor, the actor
+       check includes Identifier Reconciliation (Section 4.3).
 
    A DPoP proof alone does not establish a sender constraint for a token
    without a top-level cnf.  When the request uses the DPoP
@@ -1818,9 +1822,9 @@ A.1.  ID-JAG from the Enterprise AS
 
    The assistant has two client registrations.  As ID-JAG requires,
    client_id identifies its registration at the travel provider.  The
-   actor pair (Section 5.2) identifies its enterprise registration.
-   Here act.iss identifies the enterprise AS and act.sub carries the
-   enterprise client identifier from the assertion's sub.
+   actor pair (Section 5.2) identifies the assistant by its enterprise
+   registration.  Here act.iss identifies the enterprise AS and act.sub
+   carries the enterprise client identifier from the assertion's sub.
 
 A.2.  Access Token for the Booking Tool
 
@@ -1997,8 +2001,8 @@ Appendix B.  Service-to-Service Delegation Example
    actor check fails.  The Reports API returns HTTP 403 with
    actor_unauthorized.
 
-   Local policy permits the report to run beyond the lifetime of the
-   billing job's access token.  The AS also issues a refresh token
+   Local policy permits the report worker to run beyond the lifetime of
+   the billing job's access token.  The AS also issues a refresh token
    (Section 2.2.1 of [RFC8693]) and records the chain and actor key
    (Section 5.6) with the grant.  Because the worker is a confidential
    client, the refresh token is bound to the client (Section 5 of
