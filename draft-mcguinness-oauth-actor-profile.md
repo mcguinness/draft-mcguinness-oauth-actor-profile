@@ -349,6 +349,8 @@ The AS MUST reject the request as an input-validation failure if the new actor's
 
 ## Delegation Check {#delegation-check}
 
+The check depends on how the actor was established.
+
 *  For a [new actor](#identifying-the-actor), the AS MUST confirm under local policy that the actor is authorized to act for the subject.
 *  For a carried chain, the AS SHOULD evaluate the preserved relationship.
 
