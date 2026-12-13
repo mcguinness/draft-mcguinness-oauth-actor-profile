@@ -199,12 +199,12 @@ act-object = {
 : REQUIRED.  The actor's identifier ({{Section 4.1 of RFC8693}}).
 
 `iss`:
-: REQUIRED.  For every identifier scheme, `act.iss` MUST identify the issuer or namespace that assigned or asserted `act.sub`.  Implementations MUST NOT interpret it as identifying the token or credential issuer or the hop that added the actor, even if these coincide.
+: REQUIRED.  For every identifier scheme, `act.iss` MUST identify the issuer or namespace that assigned or asserted `act.sub`.  It can equal the issuer of the token or of the actor credential, but implementations MUST NOT infer from `act.iss` which party issued the token or credential or added the actor.
 
 `act`:
 : OPTIONAL.  The preceding actor's object.  The same requirements apply to every nested actor object.
 
-Issuers and recipients MUST ignore unrecognized actor members unless defined by specification or local policy.  Extension members identify or describe the actor ({{Section 4.1 of RFC8693}}) and follow {{Section 4 of RFC7519}} for names.  If policy depends on an extension member, recipients MUST NOT treat its absence or an unrecognized value as satisfying that policy.
+Issuers and recipients MUST ignore actor members that no applicable specification or local policy defines.  Extension members identify or describe the actor ({{Section 4.1 of RFC8693}}) and follow {{Section 4 of RFC7519}} for names.  If policy depends on an extension member, recipients MUST NOT treat its absence or an unrecognized value as satisfying that policy.
 
 Per-actor confirmation members such as `act.cnf` are extension data with no proof-of-possession semantics here.  An inherited value can differ from top-level `cnf`.
 
@@ -582,7 +582,7 @@ A DPoP proof first presented at code redemption cannot by itself establish the a
 
 ## Refresh Token Grant {#refresh-token-grant}
 
-On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the [recorded chain](#validating-an-inbound-chain) and any recorded omission signal into the refreshed token unchanged, or reject the request.  It MUST NOT omit actors.  The recorded chain persists after the token carrying it expires.  The check that the outermost actor does not [identify the subject](#actor-identity) and the [Delegation Check](#delegation-check) still apply.  For errors, see [refresh denials](#refresh-denials).
+On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the [recorded chain](#validating-an-inbound-chain) and any recorded omission signal into the refreshed token unchanged, or reject the request.  It MUST NOT omit actors.  The recorded chain persists after the token carrying it expires.  For the refreshed token, the check that its outermost actor does not [identify the subject](#actor-identity) and the [Delegation Check](#delegation-check) still apply.  For errors, see [refresh denials](#refresh-denials).
 
 The refresh token's client binding is independent of the delegated access token's `cnf`.
 
@@ -631,7 +631,7 @@ The following responses apply.
 *  If the token lacks a required scope or the subject lacks authority for the operation, the RS rejects the request as it would a non-delegated request.
 *  If scope and subject checks pass but the completed actor check in step 4 fails (an actor denial), the RS MUST return HTTP 403 with `actor_unauthorized` in the `error` attribute of the applicable `WWW-Authenticate` challenge (Bearer, {{Section 3 of RFC6750}}, or DPoP, {{Section 7.1 of RFC9449}}).
 
-   If local policy requires concealing which check failed, the RS MUST instead respond as for a subject denial on that operation, without distinguishing the denials in the status code, challenge or body.
+   If local policy requires concealing which check failed, the RS MUST instead respond as it would if the subject lacked authority for that operation, without distinguishing the two denials in the status code, challenge or body.
 *  Temporary inability to decide is a server error (HTTP 5xx).  The client can retry.
 
 Outside its trust domain, the RS MUST NOT disclose actor-specific reasons beyond the error code, even in `error_description`.
@@ -731,6 +731,8 @@ Extensions MUST preserve the subject, actor pair semantics, retained actor order
 
 Implementations MUST ignore unknown claims, metadata and introspection members unless applicable policy or specification defines them.  Extensions MUST specify propagation and handling of absent top-level claims and, for actor evidence, alignment with visible actors after omission or filtering and interpretation of partial coverage.
 
+An RS that implements only this profile applies {{validating-a-delegated-request}} to delegated requests.  It ignores unrecognized claims under the rules above and determines chain completeness as specified in {{delegation-chains}}.
+
 # Security Considerations
 
 ## Forged and Untrusted Actor Claims {#forged-and-untrusted-actor-claims}
@@ -739,7 +741,7 @@ An attacker who injects or forges `act` can impersonate an actor and exercise a 
 
 ## Confused Deputy and Authorization Bypass
 
-Checking only `sub` lets an unauthorized actor exercise the subject's rights.  A single [unchecked path](#validating-a-delegated-request), including introspection, can bypass actor policy.  Differences between documented and enforced paths can also mislead clients about `actor_profiles_required`.
+Checking only `sub` lets an unauthorized actor exercise the subject's rights.  Retaining `act` and the outermost actor when omitting prior actors allows resource servers that implement only this profile to recognize delegation and enforce actor authorization ({{omitting-prior-actors}}).  A single [unchecked path](#validating-a-delegated-request), including introspection, can bypass actor policy.  Differences between documented and enforced paths can also mislead clients about `actor_profiles_required`.
 
 ## Subject Namespace Translation {#subject-namespace-translation}
 
@@ -1048,7 +1050,7 @@ Had each worker presented the shared client's assertion as `actor_token`, both t
 
 ## Workload Authorization Grant as Actor Credential {#workload-actor-example}
 
-A companion profile could permit a Workload Authorization Grant ({{WAG}}) as `actor_token`.  Suppose the profile requires the issuer to bind each grant to the named worker's key and specifies how the worker proves possession in the exchange.  The AS verifies that proof, derives the actor from the grant's `iss` and `sub` and independently checks the worker's authority to act for the billing job.  The worker's identity is independent of any OAuth client registration.  Without permission for this role or evidence tying the requester to the worker, the exchange fails.
+Where the applicable credential rules and AS policy permit a Workload Authorization Grant ({{WAG}}) as `actor_token`, the AS applies {{jwt-assertion-grant-as-actor-credential}}.  Suppose the grant profile or, absent applicable rules, the AS's agreement with the issuer requires the grant to be bound to the named worker's key and specifies how the worker proves possession in the exchange.  The AS verifies that proof, derives the actor from the grant's `iss` and `sub` and independently checks the worker's authority to act for the billing job.  The worker's identity is independent of any OAuth client registration.  Without permission for this role or evidence tying the requester to the worker, the exchange fails.
 
 # Open Questions for the Working Group {#open-questions-for-the-working-group}
 
