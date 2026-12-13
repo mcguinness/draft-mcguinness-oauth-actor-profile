@@ -423,11 +423,11 @@ Table of Contents
    completeness (a complete-chain requirement).  Recorded refresh chains
    (Section 5.1) have separate recheck rules.
 
-   One hop is the interoperable minimum.  On paths configured to extend
-   inherited chains, issuers MUST NOT refuse to extend a chain from one
-   visible hop to two solely because of the depth limit.  On paths that
-   accept nested chains, recipients MUST NOT reject a chain with two
-   visible hops on that ground alone.
+   On paths configured to extend inherited chains, an issuer's depth
+   limit MUST be at least two visible hops, so that it can add an actor
+   to a one-hop chain.  On paths that accept nested chains, a
+   recipient's depth limit MUST be at least two visible hops.  On other
+   paths, the depth limit can be as low as one visible hop.
 
 4.5.  Omitting Prior Actors
 
@@ -1312,7 +1312,8 @@ Table of Contents
    For requests within scope (Section 3), the AS MUST return the
    following errors under Section 5.2 of [RFC6749] unless a more
    specific rule applies.  Input validation includes required identity
-   matches (except may_act) and chain processing.
+   matches and chain processing, but not may_act matching, which affects
+   only the Delegation Check (Section 5.3).
 
    +================+============================+====================+
    | Operation      | Failure                    | Error              |
@@ -1552,8 +1553,7 @@ Table of Contents
 
    *  Change Controller: IETF
 
-   *  Reference: Protected Resource Metadata (Section 11.2) of this
-      document
+   *  Reference: Section 11 of this document
 
 15.2.  OAuth Authorization Server Metadata Registry
 
@@ -1621,8 +1621,8 @@ Table of Contents
 16.1.  Normative References
 
    [OpenID.Core]
-              OpenID Foundation, "OpenID Connect Core 1.0", 8 November
-              2014,
+              OpenID Foundation, "OpenID Connect Core 1.0 incorporating
+              errata set 2", 15 December 2023,
               <https://openid.net/specs/openid-connect-core-1_0.html>.
 
    [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
@@ -1971,7 +1971,7 @@ Appendix B.  Service-to-Service Delegation Example
    Reports API.  The AS permits the worker to exchange tokens for that
    audience.  The worker presents the bearer token as subject_token,
    uses the same JWT client assertion (Section 6.2.1) for
-   client_assertion and actor_token, and sends a DPoP proof for
+   client_assertion and actor_token, and sends a DPoP proof for its key,
    WorkerJKT.  The AS authorizes the worker to act for the billing job
    and binds the new token to WorkerJKT.
 
@@ -2168,7 +2168,8 @@ Document History
 
    *  Left assertion identifiers and reuse to grant profiles and key-
       bound grant processing to binding specifications.  Made ID-JAG
-      informative and removed the JWT-DPoP grant reference.
+      informative and replaced the normative JWT-DPoP grant reference
+      with an informative JWT Grant PoP reference.
 
    *  Required an extension to omit prior actors at issuance and
       positive evidence for completeness.  Left total depth and prior-

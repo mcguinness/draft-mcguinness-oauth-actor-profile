@@ -1664,7 +1664,7 @@ act-object = {
 <p id="section-4.4-2">Visible hops are the actors delivered after omission or <span><a href="#token-introspection" class="internal xref">introspection filtering</a> (<a href="#token-introspection" class="auto internal xref">Section 9.2</a>)</span>.  A party knows of an omission if it removed a prior actor or learned of the omission from trusted information, including a recognized signal or <code>chain_complete: false</code>.<a href="#section-4.4-2" class="pilcrow">¶</a></p>
 <p id="section-4.4-3">A recipient <span class="bcp14">MUST NOT</span> treat a chain as complete unless a trusted positive assertion, profile or trust agreement establishes completeness for the chain as delivered, including any filtering.  A known omission overrides a general guarantee.  Neither chain shape nor silence establishes completeness.<a href="#section-4.4-3" class="pilcrow">¶</a></p>
 <p id="section-4.4-4">Implementations <span class="bcp14">MUST</span> enforce a local limit on visible hops (the depth limit), even for incomplete chains.  They <span class="bcp14">MUST</span> reject chains exceeding that limit or failing any local requirement for established completeness (a complete-chain requirement).  <span><a href="#validating-an-inbound-chain" class="internal xref">Recorded refresh chains</a> (<a href="#validating-an-inbound-chain" class="auto internal xref">Section 5.1</a>)</span> have separate recheck rules.<a href="#section-4.4-4" class="pilcrow">¶</a></p>
-<p id="section-4.4-5">One hop is the interoperable minimum.  On paths configured to extend inherited chains, issuers <span class="bcp14">MUST NOT</span> refuse to extend a chain from one visible hop to two solely because of the depth limit.  On paths that accept nested chains, recipients <span class="bcp14">MUST NOT</span> reject a chain with two visible hops on that ground alone.<a href="#section-4.4-5" class="pilcrow">¶</a></p>
+<p id="section-4.4-5">On paths configured to extend inherited chains, an issuer's depth limit <span class="bcp14">MUST</span> be at least two visible hops, so that it can add an actor to a one-hop chain.  On paths that accept nested chains, a recipient's depth limit <span class="bcp14">MUST</span> be at least two visible hops.  On other paths, the depth limit can be as low as one visible hop.<a href="#section-4.4-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="omitting-prior-actors">
@@ -2427,7 +2427,7 @@ If local policy requires concealing which check failed, the RS <span class="bcp1
       <h2 id="name-token-endpoint-errors">
 <a href="#section-10" class="section-number selfRef">10. </a><a href="#name-token-endpoint-errors" class="section-name selfRef">Token Endpoint Errors</a>
       </h2>
-<p id="section-10-1">For requests <span><a href="#applicability" class="internal xref">within scope</a> (<a href="#applicability" class="auto internal xref">Section 3</a>)</span>, the AS <span class="bcp14">MUST</span> return the following errors under <span><a href="https://rfc-editor.org/rfc/rfc6749#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> unless a more specific rule applies.  Input validation includes required identity matches (except <code>may_act</code>) and chain processing.<a href="#section-10-1" class="pilcrow">¶</a></p>
+<p id="section-10-1">For requests <span><a href="#applicability" class="internal xref">within scope</a> (<a href="#applicability" class="auto internal xref">Section 3</a>)</span>, the AS <span class="bcp14">MUST</span> return the following errors under <span><a href="https://rfc-editor.org/rfc/rfc6749#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> unless a more specific rule applies.  Input validation includes required identity matches and chain processing, but not <code>may_act</code> matching, which affects only the <span><a href="#delegation-check" class="internal xref">Delegation Check</a> (<a href="#delegation-check" class="auto internal xref">Section 5.3</a>)</span>.<a href="#section-10-1" class="pilcrow">¶</a></p>
 <span id="name-token-endpoint-errors-by-op"></span><div id="token-endpoint-errors-by-operation">
 <table class="center" id="table-5">
         <caption>
@@ -2668,7 +2668,7 @@ If local policy requires concealing which check failed, the RS <span class="bcp1
             <p id="section-15.1-2.3.1">Change Controller: IETF<a href="#section-15.1-2.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-15.1-2.4">
-            <p id="section-15.1-2.4.1">Reference: <span><a href="#protected-resource-metadata" class="internal xref">Protected Resource Metadata</a> (<a href="#protected-resource-metadata" class="auto internal xref">Section 11.2</a>)</span> of this document<a href="#section-15.1-2.4.1" class="pilcrow">¶</a></p>
+            <p id="section-15.1-2.4.1">Reference: <a href="#metadata" class="auto internal xref">Section 11</a> of this document<a href="#section-15.1-2.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
@@ -2779,7 +2779,7 @@ If local policy requires concealing which check failed, the RS <span class="bcp1
 <dl class="references">
 <dt id="OpenID.Core">[OpenID.Core]</dt>
         <dd>
-<span class="refAuthor">OpenID Foundation</span>, <span class="refTitle">"OpenID Connect Core 1.0"</span>, <time datetime="2014-11-08" class="refDate">8 November 2014</time>, <span>&lt;<a href="https://openid.net/specs/openid-connect-core-1_0.html">https://openid.net/specs/openid-connect-core-1_0.html</a>&gt;</span>. </dd>
+<span class="refAuthor">OpenID Foundation</span>, <span class="refTitle">"OpenID Connect Core 1.0 incorporating errata set 2"</span>, <time datetime="2023-12-15" class="refDate">15 December 2023</time>, <span>&lt;<a href="https://openid.net/specs/openid-connect-core-1_0.html">https://openid.net/specs/openid-connect-core-1_0.html</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC2119">[RFC2119]</dt>
         <dd>
@@ -3137,7 +3137,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
           </tr>
         </tbody>
       </table>
-<p id="appendix-B-3">The billing job gives the report worker a bearer access token for the Reports API.  The AS permits the worker to exchange tokens for that audience.  The worker presents the bearer token as <code>subject_token</code>, uses the same <span><a href="#jwt-client-assertion" class="internal xref">JWT client assertion</a> (<a href="#jwt-client-assertion" class="auto internal xref">Section 6.2.1</a>)</span> for <code>client_assertion</code> and <code>actor_token</code>, and sends a DPoP proof for WorkerJKT.  The AS authorizes the worker to act for the billing job and binds the new token to WorkerJKT.<a href="#appendix-B-3" class="pilcrow">¶</a></p>
+<p id="appendix-B-3">The billing job gives the report worker a bearer access token for the Reports API.  The AS permits the worker to exchange tokens for that audience.  The worker presents the bearer token as <code>subject_token</code>, uses the same <span><a href="#jwt-client-assertion" class="internal xref">JWT client assertion</a> (<a href="#jwt-client-assertion" class="auto internal xref">Section 6.2.1</a>)</span> for <code>client_assertion</code> and <code>actor_token</code>, and sends a DPoP proof for its key, WorkerJKT.  The AS authorizes the worker to act for the billing job and binds the new token to WorkerJKT.<a href="#appendix-B-3" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="appendix-B-4">
 <pre>
 {
@@ -3341,7 +3341,7 @@ grant_type=refresh_token
           <p id="appendix-E-3.12.1">Rejected self-issued delegated assertions, separated issuer trust from local authorization, and required redeemer checks for unbound delegated assertions and proof for bound ones.<a href="#appendix-E-3.12.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.13">
-          <p id="appendix-E-3.13.1">Left assertion identifiers and reuse to grant profiles and key-bound grant processing to binding specifications.  Made ID-JAG informative and removed the JWT-DPoP grant reference.<a href="#appendix-E-3.13.1" class="pilcrow">¶</a></p>
+          <p id="appendix-E-3.13.1">Left assertion identifiers and reuse to grant profiles and key-bound grant processing to binding specifications.  Made ID-JAG informative and replaced the normative JWT-DPoP grant reference with an informative JWT Grant PoP reference.<a href="#appendix-E-3.13.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-E-3.14">
           <p id="appendix-E-3.14.1">Required an extension to omit prior actors at issuance and positive evidence for completeness.  Left total depth and prior-hop revocation coverage to policy.<a href="#appendix-E-3.14.1" class="pilcrow">¶</a></p>
