@@ -884,7 +884,7 @@ The enterprise AS issues the following ID-JAG:
 }
 ~~~
 
-The assistant has two client registrations.  As ID-JAG requires, `client_id` identifies its registration at the travel provider.  The [actor pair](#identifying-the-actor) identifies its enterprise registration.  Here `act.iss` identifies the enterprise AS and `act.sub` carries the enterprise client identifier from the assertion's `sub`.
+The assistant has two client registrations.  As ID-JAG requires, `client_id` identifies its registration at the travel provider.  The [actor pair](#identifying-the-actor) identifies the assistant by its enterprise registration.  Here `act.iss` identifies the enterprise AS and `act.sub` carries the enterprise client identifier from the assertion's `sub`.
 
 ## Access Token for the Booking Tool {#access-token-for-the-booking-tool}
 
