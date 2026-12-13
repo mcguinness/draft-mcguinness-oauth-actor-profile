@@ -1462,9 +1462,8 @@ Table of Contents
    partial coverage.
 
    An RS that implements only this profile applies Section 9.1 to
-   delegated tokens it accepts.  It ignores unrecognized claims under
-   the rules above and treats chain completeness as unknown unless
-   established under Section 4.4.
+   delegated requests.  It ignores unrecognized claims under the rules
+   above and determines chain completeness as specified in Section 4.4.
 
 13.  Security Considerations
 
@@ -2077,14 +2076,15 @@ B.2.  Workload Authorization Grant as Actor Credential
 
    Where the applicable credential rules and AS policy permit a Workload
    Authorization Grant ([WAG]) as actor_token, the AS applies
-   Section 6.2.3.  Suppose the grant profile or the AS's agreement with
-   the issuer requires the grant to be bound to the named worker's key
-   and specifies how the worker proves possession in the exchange.  The
-   AS verifies that proof, derives the actor from the grant's iss and
-   sub and independently checks the worker's authority to act for the
-   billing job.  The worker's identity is independent of any OAuth
-   client registration.  Without permission for this role or evidence
-   tying the requester to the worker, the exchange fails.
+   Section 6.2.3.  Suppose the grant profile or, absent applicable
+   rules, the AS's agreement with the issuer requires the grant to be
+   bound to the named worker's key and specifies how the worker proves
+   possession in the exchange.  The AS verifies that proof, derives the
+   actor from the grant's iss and sub and independently checks the
+   worker's authority to act for the billing job.  The worker's identity
+   is independent of any OAuth client registration.  Without permission
+   for this role or evidence tying the requester to the worker, the
+   exchange fails.
 
 Appendix C.  Open Questions for the Working Group
 
