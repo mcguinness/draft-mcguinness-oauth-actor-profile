@@ -117,7 +117,7 @@ A service, workload, or AI agent can call an API on behalf of a user or another 
 
 Several actors can share one OAuth client registration, so `client_id` alone might not identify the actor.  Token Exchange also permits an actor object to omit `iss`, so an actor identifier alone does not establish its namespace.  {{RFC8693}} leaves open how an issuer establishes an actor, preserves the chain across token types, and binds a token to its presenter.
 
-This profile requires both `act.iss` and `act.sub` in every actor object so that recipients can identify each actor in its namespace.  It specifies how authorization servers identify and authorize actors, preserve delegation chains, and bind sender-constrained tokens to the current actor's key or certificate.
+This document profiles the `act` claim for delegated access.  It requires both `act.iss` and `act.sub` in every actor object so that recipients can identify each actor in its namespace.  It specifies how authorization servers identify and authorize actors, preserve delegation chains, and bind sender-constrained tokens to the current actor's key or certificate.
 
 The rules cover token exchange, JWT assertion grant redemption, authorization code redemption, and refresh.  They apply to human, service, workload, and AI agent delegation.  The profile also defines [resource server checks](#resource-server-processing), metadata ({{metadata}}), and [extension points](#extension-points) for companion profiles.
 
