@@ -209,9 +209,9 @@ Table of Contents
 
    JWT Grant PoP [JWT-GRANT-POP] defines how to issue and redeem key-
    bound JWT authorization grants independently of delegation.  When
-   both profiles apply, JWT Grant PoP governs the binding and this
-   profile establishes whose key it is (Sections 4.2.1 and 6.5 of
-   [JWT-GRANT-POP]).
+   both specifications apply, JWT Grant PoP governs the grant binding
+   and this profile establishes whose key it is (Sections 4.2.1 and 6.5
+   of [JWT-GRANT-POP]).
 
 2.  Conventions and Definitions
 
@@ -584,9 +584,10 @@ Table of Contents
       profile specifies.
 
    When an actor credential's issuer scopes sub by tenant, act.sub
-   retains the credential's sub.  The AS uses validated tenant context
-   to select a stable act.iss for the issuer's tenant namespace
-   (Section 6.2), such as a tenant-specific issuer identifier.
+   retains the credential's sub.  In that case, the AS uses validated
+   tenant context to select a stable act.iss for the issuer's tenant
+   namespace (Section 6.2), such as a tenant-specific issuer identifier
+   that the issuer defines.
 
    A pair derived from client_id MUST identify one actor across all
    tenants the AS serves.  For a given client_id, the AS uses a stable
@@ -1372,7 +1373,8 @@ Table of Contents
    to the requested scope or resource.
 
    Grant and proof specifications govern their own errors, including
-   nonce challenges (Section 8 of [RFC9449]).
+   nonce challenges (Section 8 of [RFC9449]).  This profile specifies
+   the following cases.
 
    *  In Token Exchange, the AS returns invalid_target if it declines a
       requested target.  Otherwise, the AS returns invalid_request for
@@ -1544,10 +1546,10 @@ Table of Contents
    pair can also let recipients correlate activity across audiences.
    Issuers control disclosure through audience selection.  When creating
    an actor object, issuers SHOULD include only the optional information
-   its recipients need.  Inherited actor objects are carried unchanged
-   unless omission is permitted (Omitting Prior Actors (Section 4.5)),
-   and introspection can filter inner actors for a particular recipient
-   (Token Introspection (Section 9.2)).
+   the token's recipients need.  Inherited actor objects are carried
+   unchanged unless omission is permitted (Omitting Prior Actors
+   (Section 4.5)), and introspection can filter inner actors for a
+   particular recipient (Token Introspection (Section 9.2)).
 
 15.  IANA Considerations
 
@@ -1826,10 +1828,10 @@ A.1.  ID-JAG from the Enterprise AS
    }
 
    As ID-JAG requires, client_id identifies the assistant's registration
-   at the travel provider.  The actor pair (Section 5.2) identifies its
-   enterprise registration.  Here act.iss identifies the enterprise AS
-   and act.sub carries the enterprise client identifier from the
-   assertion's sub.
+   at the travel provider.  The actor pair (Section 5.2) identifies the
+   assistant by its enterprise registration.  Here act.iss identifies
+   the enterprise AS and act.sub carries the enterprise client
+   identifier from the assertion's sub.
 
 A.2.  Access Token for the Booking Tool
 
@@ -2037,7 +2039,8 @@ B.1.  Workers That Share a Client Registration
    https://idp.example.com, names the worker in sub, addresses the token
    to the AS, and binds it to that worker's key.
 
-   The AS issues tokens to both workers.  The Reports API permits only
+   The table shows the access tokens the AS issues to both workers and
+   the Reports API decision for each.  The Reports API permits only
    worker A to act for the billing job.
 
      +===========+=========================+=========================+
