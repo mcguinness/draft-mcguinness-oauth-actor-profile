@@ -698,7 +698,7 @@ The following rules govern the `chain_complete` boolean.
 
 For requests [within scope](#applicability), the AS MUST return the following errors under {{Section 5.2 of RFC6749}} unless a more specific rule applies.  Input validation includes required identity matches and chain processing, but not `may_act` matching, which affects only the [Delegation Check](#delegation-check).
 
-Failed client authentication takes precedence over actor validation.  Input-validation failures take precedence over delegation denials.
+Failed client authentication takes precedence over actor validation.  Input-validation failures take precedence over delegation denials.  Unless client authentication failed, a temporary inability to decide is a server error (HTTP 5xx).  For example, a revocation service might be unavailable.  The client can retry the request.
 
 | Operation | Failure | Error |
 |---|---|---|
@@ -727,8 +727,6 @@ Grant and proof specifications govern their own errors, including nonce challeng
 *  On authorization code redemption or refresh, the AS returns `invalid_dpop_proof` if a required DPoP proof is missing or a valid proof uses the wrong key for a DPoP-bound code or refresh token.
 
 If no error is specified, the AS treats a failed input proof as an input-validation failure and returns `invalid_request` for an unsatisfied output binding.
-
-Unless client authentication failed, a temporary inability to decide is a server error (HTTP 5xx).  For example, a revocation service might be unavailable.  The client can retry the request.
 
 # Metadata {#metadata}
 
