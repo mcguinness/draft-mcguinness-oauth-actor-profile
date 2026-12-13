@@ -158,25 +158,26 @@ Table of Contents
 
    Deployments use delegation when a service, workload, or AI agent
    calls an API for a user or for another workload, often across trust
-   domains.  A protected resource serving such a request authorizes both
-   the subject and the current actor.  Several actors can share one
-   OAuth client registration, so client_id alone might not identify the
-   actor.  Token Exchange also permits an actor object to omit iss, so
-   an actor identifier alone does not establish its namespace.
-   [RFC8693] leaves open how an issuer establishes an actor, preserves
-   the chain across token types, and binds a token to its presenter.
+   domains.  Authorizing such a request requires checking both the
+   subject's authority and the current actor's authority to act for that
+   subject.  Several actors can share one OAuth client registration, so
+   client_id alone might not identify the actor.  Token Exchange also
+   permits an actor object to omit iss, so an actor identifier alone
+   does not establish its namespace.  [RFC8693] leaves open how an
+   issuer establishes an actor, preserves the chain across token types,
+   and binds a token to its presenter.
 
    This document profiles the act claim for delegated access.  It
    requires both act.iss and act.sub in every actor object, so that
    recipients can identify each actor in its namespace.  It specifies
    how an authorization server identifies and authorizes actors,
    preserves delegation chains, and binds sender-constrained tokens to
-   the current actor's key or certificate during token exchange, JWT
-   assertion grant redemption, authorization code redemption, and
-   refresh.  It also defines resource server checks (Section 9),
-   metadata (Section 11), and extension points (Section 12) for
-   companion profiles.  This profile applies to human, service,
-   workload, and AI agent delegation.
+   the current actor's key or certificate.  These rules cover token
+   exchange, JWT assertion grant redemption, authorization code
+   redemption, and refresh.  The document also defines resource server
+   checks (Section 9), metadata (Section 11), and extension points
+   (Section 12) for companion profiles.  This profile applies to human,
+   service, workload, and AI agent delegation.
 
    The cross-domain example (Appendix A) traces delegation from a user
    through an AI assistant to a booking tool.  The service-to-service
