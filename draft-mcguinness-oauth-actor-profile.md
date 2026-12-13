@@ -1050,7 +1050,7 @@ The AS authenticates the recorded actor and verifies the proof for WorkerJKT.  T
 
 Suppose two report workers authenticate as the same client, `report-service`.  Each presents a [JWT access token](#jwt-access-token-as-actor-credential) as `actor_token` and a DPoP proof for its own key.  The issuer, `https://idp.example.com`, names the worker in `sub`, addresses the token to the AS, and binds it to that worker's key.
 
-The AS issues tokens to both workers.  The Reports API permits only worker A to act for the billing job.
+The table shows the access tokens the AS issues to both workers and the Reports API decision for each.  The Reports API permits only worker A to act for the billing job.
 
 | Claim or outcome | Worker A | Worker B |
 |---|---|---|
