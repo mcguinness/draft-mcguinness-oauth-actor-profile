@@ -986,7 +986,7 @@ A report worker acts for a billing job.  Both are workloads.  The Reports API au
 | Reports API | `https://reports.example.com` |
 {: title="Parties in the Service-to-Service Example"}
 
-The billing job gives the report worker a bearer access token for the Reports API.  The AS permits the worker to exchange tokens for that audience.  The worker presents the bearer token as `subject_token`, uses the same [JWT client assertion](#jwt-client-assertion) for `client_assertion` and `actor_token`, and sends a DPoP proof for WorkerJKT.  The AS authorizes the worker to act for the billing job and binds the new token to WorkerJKT.
+The billing job gives the report worker a bearer access token for the Reports API.  The AS permits the worker to exchange tokens for that audience.  The worker presents the bearer token as `subject_token`, uses the same [JWT client assertion](#jwt-client-assertion) for `client_assertion` and `actor_token`, and sends a DPoP proof for its key, WorkerJKT.  The AS authorizes the worker to act for the billing job and binds the new token to WorkerJKT.
 
 ~~~json
 {
