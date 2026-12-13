@@ -741,7 +741,7 @@ An attacker who injects or forges `act` can impersonate an actor and exercise a 
 
 ## Confused Deputy and Authorization Bypass
 
-Checking only `sub` lets an unauthorized actor exercise the subject's rights.  A single [unchecked path](#validating-a-delegated-request), including introspection, can bypass actor policy.  Differences between documented and enforced paths can also mislead clients about `actor_profiles_required`.
+Checking only `sub` lets an unauthorized actor exercise the subject's rights.  Retaining `act` and the outermost actor when omitting prior actors allows resource servers that implement only this profile to recognize delegation and enforce actor authorization ({{omitting-prior-actors}}).  A single [unchecked path](#validating-a-delegated-request), including introspection, can bypass actor policy.  Differences between documented and enforced paths can also mislead clients about `actor_profiles_required`.
 
 ## Subject Namespace Translation {#subject-namespace-translation}
 
