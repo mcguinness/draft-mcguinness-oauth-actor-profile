@@ -708,7 +708,7 @@ For requests [within scope](#applicability), the AS MUST return the following er
 On the `refresh_token` grant, the refresh token is unusable if the AS cannot reproduce the recorded chain or if a recheck of issuer trust or chain depth fails.  If delegation, authority or completeness policy prevents refresh, the AS returns `invalid_grant` when no refresh can succeed and `invalid_scope` or `invalid_target` otherwise, according to the requested scope or resource.
 {: #refresh-denials}
 
-Grant and proof specifications govern their own errors, including nonce challenges ({{Section 8 of RFC9449}}).
+Grant and proof specifications govern their own errors, including nonce challenges ({{Section 8 of RFC9449}}).  This profile specifies the following cases.
 {: #proof-errors}
 
 *  In Token Exchange, the AS returns `invalid_target` if it declines a requested target.  Otherwise, the AS returns `invalid_request` for an assertion that is invalid or fails its grant specification's checks ({{Section 2.2.2 of RFC8693}}).
