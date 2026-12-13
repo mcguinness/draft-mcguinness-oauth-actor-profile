@@ -631,7 +631,7 @@ The following responses apply.
 *  If the token lacks a required scope or the subject lacks authority for the operation, the RS rejects the request as it would a non-delegated request.
 *  If scope and subject checks pass but the completed actor check in step 4 fails (an actor denial), the RS MUST return HTTP 403 with `actor_unauthorized` in the `error` attribute of the applicable `WWW-Authenticate` challenge (Bearer, {{Section 3 of RFC6750}}, or DPoP, {{Section 7.1 of RFC9449}}).
 
-   If local policy requires concealing which check failed, the RS MUST instead respond as for a subject denial on that operation, without distinguishing the denials in the status code, challenge or body.
+   If local policy requires concealing which check failed, the RS MUST instead respond as it would if the subject lacked authority for that operation, without distinguishing the two denials in the status code, challenge or body.
 *  Temporary inability to decide is a server error (HTTP 5xx).  The client can retry.
 
 Outside its trust domain, the RS MUST NOT disclose actor-specific reasons beyond the error code, even in `error_description`.
