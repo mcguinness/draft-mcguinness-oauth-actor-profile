@@ -668,7 +668,7 @@ The following rules govern the `chain_complete` boolean.
 
 # Token Endpoint Errors {#token-endpoint-errors}
 
-For requests [within scope](#applicability), the AS MUST return the following errors under {{Section 5.2 of RFC6749}} unless a more specific rule applies.  Input validation includes required identity matches (except `may_act`) and chain processing.
+For requests [within scope](#applicability), the AS MUST return the following errors under {{Section 5.2 of RFC6749}} unless a more specific rule applies.  Input validation includes required identity matches and chain processing, but not `may_act` matching, which affects only the [Delegation Check](#delegation-check).
 
 | Operation | Failure | Error |
 |---|---|---|
