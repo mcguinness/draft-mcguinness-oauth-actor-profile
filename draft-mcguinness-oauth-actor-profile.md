@@ -334,7 +334,7 @@ The AS MUST derive a new actor's (`act.iss`, `act.sub`) as follows.
 *  For a JWT access token or JWT assertion grant, the pair is its `iss` and `sub`, subject to tenant scoping.
 *  For a source that a companion profile defines, the pair is as that profile specifies.
 
-If the issuer of an actor credential scopes `sub` by tenant, `act.sub` retains the credential's `sub`.  For `act.iss`, the AS uses validated tenant context to select a stable identifier for the issuer's [tenant namespace](#actor-tokens), such as a tenant-specific issuer identifier.
+If the issuer of an actor credential scopes `sub` by tenant, `act.sub` retains the credential's `sub`.  In that case, the AS uses validated tenant context to select as `act.iss` a stable identifier for the issuer's [tenant namespace](#actor-tokens), such as a tenant-specific issuer identifier that the issuer defines.
 
 A pair derived from `client_id` MUST identify one actor across all tenants served by the AS.  The AS uses a stable client-namespace identifier as `act.iss` for every pair derived from a given `client_id` in either of the following cases.
 
