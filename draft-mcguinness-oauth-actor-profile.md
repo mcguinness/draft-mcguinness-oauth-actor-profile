@@ -204,7 +204,7 @@ act-object = {
 `act`:
 : OPTIONAL.  The preceding actor's object.  The same requirements apply to every nested actor object.
 
-Issuers and recipients MUST ignore unrecognized actor members unless defined by specification or local policy.  Extension members identify or describe the actor ({{Section 4.1 of RFC8693}}) and follow {{Section 4 of RFC7519}} for names.  If policy depends on an extension member, recipients MUST NOT treat its absence or an unrecognized value as satisfying that policy.
+Issuers and recipients MUST ignore actor members that no applicable specification or local policy defines.  Extension members identify or describe the actor ({{Section 4.1 of RFC8693}}) and follow {{Section 4 of RFC7519}} for names.  If policy depends on an extension member, recipients MUST NOT treat its absence or an unrecognized value as satisfying that policy.
 
 Per-actor confirmation members such as `act.cnf` are extension data with no proof-of-possession semantics here.  An inherited value can differ from top-level `cnf`.
 
