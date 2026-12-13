@@ -514,7 +514,7 @@ For example, the issuer can identify the resource owner in `sub` ({{Section 2.2 
 
 For top-level `cnf`, proof of possession depends on the confirmation method.
 
-*  For DPoP, the AS validates the proof under {{Section 4.3 of RFC9449}} and matches the key thumbprint to `cnf.jkt`.
+*  For DPoP, the AS validates the proof under {{Section 4.3 of RFC9449}} and matches the proof key's thumbprint to `cnf.jkt`.
 *  For mutual TLS, the AS matches the client certificate thumbprint to `cnf.x5t#S256` ({{Section 3 of RFC8705}}).
 
 ### JWT Assertion Grant as Actor Credential {#jwt-assertion-grant-as-actor-credential}
