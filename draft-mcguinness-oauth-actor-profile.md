@@ -784,7 +784,7 @@ Token Exchange does not generally propagate revocation ({{Section 2.1 of RFC8693
 
 # Privacy Considerations {#privacy-considerations}
 
-A delegation chain can reveal user behavior, enterprise topology, software suppliers, and internal tool composition.  A stable actor pair can also let recipients correlate activity across audiences.  Issuers control disclosure through audience selection.  When creating an actor object, issuers SHOULD include only the optional information its recipients need.  Inherited actor objects are carried unchanged unless omission is permitted ([Omitting Prior Actors](#omitting-prior-actors)), and introspection can filter inner actors for a particular recipient ([Token Introspection](#token-introspection)).
+A delegation chain can reveal user behavior, enterprise topology, software suppliers, and internal tool composition.  A stable actor pair can also let recipients correlate activity across audiences.  Issuers control disclosure through audience selection.  When creating an actor object, issuers SHOULD include only the optional information the token's recipients need.  Inherited actor objects are carried unchanged unless omission is permitted ([Omitting Prior Actors](#omitting-prior-actors)), and introspection can filter inner actors for a particular recipient ([Token Introspection](#token-introspection)).
 
 # IANA Considerations
 
