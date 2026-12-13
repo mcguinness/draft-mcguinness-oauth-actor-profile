@@ -311,7 +311,9 @@ Validating the AS's own refresh token also validates its recorded chain.  Any co
 
 A failed recheck makes the refresh token unusable ({{token-endpoint-errors-by-operation}}).  Temporary inability to recheck is a server error ({{token-endpoint-errors}}).
 
-Inner `act` objects record prior actors for audit and downstream use only ({{Section 4.1 of RFC8693}}).  The carrier's signature is their only endorsement.  The AS MAY rely on the validated carrier and issuer trust instead of validating each hop.  It MUST NOT treat prior actors as independently authenticated.  Neither the AS nor the RS uses them for access control, including scope.  Depth and local repetition limits still apply.
+Nested `act` objects identify prior actors for informational purposes only ({{Section 4.1 of RFC8693}}).  The AS MAY rely on the validated carrier and issuer trust instead of validating each hop.  It MUST NOT infer independent authentication of prior actors from nested `act` objects.  Neither the AS nor the RS uses nested `act` claims for access control, including scope.  Depth and local repetition limits still apply.
+
+A [companion profile](#extension-points) can define separate delegation evidence for authorization decisions.  An AS or RS using such evidence MUST validate it under that profile and MUST NOT use it to bypass this specification's authorization requirements, including the [AS delegation check](#delegation-check) and the [RS checks on the subject and current actor](#validating-a-delegated-request).
 
 ## Identifying the Actor {#identifying-the-actor}
 
@@ -367,6 +369,8 @@ An AS with authoritative knowledge of revocation SHOULD refuse to issue a token 
 ## Constructing the Issued Chain {#constructing-the-issued-chain}
 
 The AS MUST issue the inbound chain as `act` when it carries the chain forward or when the new actor's (`act.iss`, `act.sub`) pair equals the inbound outermost pair.  For every other new actor, the AS MUST add a new outermost object and nest any inbound chain inside it.  A match by mapping alone therefore adds a hop.
+
+The actor chain records changes in actor identity.  A companion profile can separately record delegation events, including events that leave the actor chain unchanged.
 
 The AS MUST carry every inherited actor object and member unchanged, except as [Omitting Prior Actors](#omitting-prior-actors) permits.  Unchanged means equality of parsed JSON values, including all nested actors and extension members.  Member order and whitespace can differ.
 
@@ -727,7 +731,9 @@ For delegated issuance, the AS applies all profiles that configuration or this m
 
 # Extension Points {#extension-points}
 
-A companion profile that adopts this profile by reference inherits its [issuance procedure](#issuing-a-delegated-token) and [recipient processing](#resource-server-processing).  For each new use, it MUST specify the following where existing specifications leave them open.
+A companion profile can adopt this specification by reference for the operations it identifies.  It inherits the requirements for [actor representation](#actor-representation), [issuance](#issuing-a-delegated-token) and [recipient processing](#resource-server-processing).  The grant-specific requirements in {{token-exchange}}, {{jwt-assertion-grants}} and {{authorization-code-and-refresh-token-grants}} apply to the operations those sections define.
+
+For each new use, the companion profile MUST specify the following where existing specifications leave them open.
 
 *  Recognition and validation, including issuer trust and disambiguation of shared type URIs.
 *  Permitted operations and credential roles.
