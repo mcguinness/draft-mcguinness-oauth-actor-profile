@@ -2196,7 +2196,7 @@ act-object = {
       <h2 id="name-jwt-assertion-grants">
 <a href="#section-7" class="section-number selfRef">7. </a><a href="#name-jwt-assertion-grants" class="section-name selfRef">JWT Assertion Grants</a>
       </h2>
-<p id="section-7-1">The client presents a JWT authorization grant (<span>[<a href="#RFC7521" class="cite xref">RFC7521</a>]</span>) in the <code>assertion</code> parameter.  The grant type is <code>urn:ietf:params:oauth:grant-type:jwt-bearer</code> (<span><a href="https://rfc-editor.org/rfc/rfc7523#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC7523" class="cite xref">RFC7523</a>]</span>) or another grant type specified for that purpose.  The grant profile and client registration can restrict that choice.<a href="#section-7-1" class="pilcrow">¶</a></p>
+<p id="section-7-1">On redemption, the client presents a JWT authorization grant (<span>[<a href="#RFC7521" class="cite xref">RFC7521</a>]</span>) in the <code>assertion</code> parameter.  The grant type is <code>urn:ietf:params:oauth:grant-type:jwt-bearer</code> (<span><a href="https://rfc-editor.org/rfc/rfc7523#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC7523" class="cite xref">RFC7523</a>]</span>) or another grant type specified for that purpose.  The grant profile and client registration can restrict that choice.<a href="#section-7-1" class="pilcrow">¶</a></p>
 <div id="validating-the-assertion">
 <section id="section-7.1">
         <h3 id="name-validating-the-assertion">
@@ -2576,7 +2576,7 @@ If local policy requires concealing which check failed, the RS <span class="bcp1
 </dd>
         <dd class="break"></dd>
 </dl>
-<p id="section-11.2-2">For delegated issuance, the AS applies, for each target resource, all profiles that configuration or resource metadata requires, even if the metadata omits this profile.  The AS <span class="bcp14">MUST</span> reject the request with <code>invalid_target</code> (<span><a href="https://rfc-editor.org/rfc/rfc8707#section-2" class="relref">Section 2</a> of [<a href="#RFC8707" class="cite xref">RFC8707</a>]</span>) unless it establishes that the token satisfies them all.  An unrecognized required profile cannot be satisfied.  An opaque token requires a documented <span><a href="#token-introspection" class="internal xref">introspection path</a> (<a href="#token-introspection" class="auto internal xref">Section 9.2</a>)</span> that provides equivalent actor information.<a href="#section-11.2-2" class="pilcrow">¶</a></p>
+<p id="section-11.2-2">For delegated issuance, the AS applies all profiles required by configuration or resource metadata for each target resource, even if the metadata omits this profile.  The AS <span class="bcp14">MUST</span> reject the request with <code>invalid_target</code> (<span><a href="https://rfc-editor.org/rfc/rfc8707#section-2" class="relref">Section 2</a> of [<a href="#RFC8707" class="cite xref">RFC8707</a>]</span>) unless it establishes that the token satisfies them all.  An unrecognized required profile cannot be satisfied.  An opaque token requires a documented <span><a href="#token-introspection" class="internal xref">introspection path</a> (<a href="#token-introspection" class="auto internal xref">Section 9.2</a>)</span> that provides equivalent actor information.<a href="#section-11.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
