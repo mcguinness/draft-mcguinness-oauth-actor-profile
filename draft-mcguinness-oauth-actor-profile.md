@@ -248,7 +248,7 @@ A recipient MUST NOT treat a chain as complete unless a trusted positive asserti
 
 Implementations MUST enforce a local limit on visible hops (the depth limit), even for incomplete chains.  They MUST reject chains exceeding that limit or failing any local requirement for established completeness (a complete-chain requirement).  [Recorded refresh chains](#validating-an-inbound-chain) have separate recheck rules.
 
-One hop is the interoperable minimum.  On paths configured to extend inherited chains, issuers MUST NOT refuse to extend a chain from one visible hop to two solely because of the depth limit.  On paths that accept nested chains, recipients MUST NOT reject a chain with two visible hops on that ground alone.
+The interoperable minimum depth limit is one visible hop, or two on the following paths.  On paths configured to extend inherited chains, issuers MUST NOT refuse to extend a chain from one visible hop to two solely because of the depth limit.  On paths that accept nested chains, recipients MUST NOT reject a chain with two visible hops on that ground alone.
 
 ## Omitting Prior Actors {#omitting-prior-actors}
 
