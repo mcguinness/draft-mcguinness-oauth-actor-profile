@@ -46,10 +46,10 @@ normative:
   RFC9068:
   RFC9449:
   OpenID.Core:
-    title: "OpenID Connect Core 1.0"
+    title: "OpenID Connect Core 1.0 incorporating errata set 2"
     author:
       org: OpenID Foundation
-    date: 2014-11-08
+    date: 2023-12-15
     target: https://openid.net/specs/openid-connect-core-1_0.html
 
 informative:
@@ -248,7 +248,7 @@ A recipient MUST NOT treat a chain as complete unless a trusted positive asserti
 
 Implementations MUST enforce a local limit on visible hops (the depth limit), even for incomplete chains.  They MUST reject chains exceeding that limit or failing any local requirement for established completeness (a complete-chain requirement).  [Recorded refresh chains](#validating-an-inbound-chain) have separate recheck rules.
 
-One hop is the interoperable minimum.  On paths configured to extend inherited chains, issuers MUST NOT refuse to extend a chain from one visible hop to two solely because of the depth limit.  On paths that accept nested chains, recipients MUST NOT reject a chain with two visible hops on that ground alone.
+On paths configured to extend inherited chains, an issuer's depth limit MUST be at least two visible hops, so that it can add an actor to a one-hop chain.  On paths that accept nested chains, a recipient's depth limit MUST be at least two visible hops.  On other paths, the depth limit can be as low as one visible hop.
 
 ## Omitting Prior Actors {#omitting-prior-actors}
 
@@ -668,7 +668,7 @@ The following rules govern the `chain_complete` boolean.
 
 # Token Endpoint Errors {#token-endpoint-errors}
 
-For requests [within scope](#applicability), the AS MUST return the following errors under {{Section 5.2 of RFC6749}} unless a more specific rule applies.  Input validation includes required identity matches (except `may_act`) and chain processing.
+For requests [within scope](#applicability), the AS MUST return the following errors under {{Section 5.2 of RFC6749}} unless a more specific rule applies.  Input validation includes required identity matches and chain processing, but not `may_act` matching, which affects only the [Delegation Check](#delegation-check).
 
 | Operation | Failure | Error |
 |---|---|---|
@@ -774,7 +774,7 @@ IANA is requested to register the following value in the "OAuth URI" registry:
 *  URN: `urn:ietf:params:oauth:actor-profile:base`
 *  Common Name: Delegated token conformance to the OAuth Actor Profile
 *  Change Controller: IETF
-*  Reference: [Protected Resource Metadata](#protected-resource-metadata) of this document
+*  Reference: [Metadata](#metadata) of this document
 
 ## OAuth Authorization Server Metadata Registry
 
@@ -986,7 +986,7 @@ A report worker acts for a billing job.  Both are workloads.  The Reports API au
 | Reports API | `https://reports.example.com` |
 {: title="Parties in the Service-to-Service Example"}
 
-The billing job gives the report worker a bearer access token for the Reports API.  The AS permits the worker to exchange tokens for that audience.  The worker presents the bearer token as `subject_token`, uses the same [JWT client assertion](#jwt-client-assertion) for `client_assertion` and `actor_token`, and sends a DPoP proof for WorkerJKT.  The AS authorizes the worker to act for the billing job and binds the new token to WorkerJKT.
+The billing job gives the report worker a bearer access token for the Reports API.  The AS permits the worker to exchange tokens for that audience.  The worker presents the bearer token as `subject_token`, uses the same [JWT client assertion](#jwt-client-assertion) for `client_assertion` and `actor_token`, and sends a DPoP proof for its key, WorkerJKT.  The AS authorizes the worker to act for the billing job and binds the new token to WorkerJKT.
 
 ~~~json
 {
@@ -1087,7 +1087,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Limited authority to what the inputs permit and the outermost actor may exercise for the subject.  Required authorized mappings across permission vocabularies.
 * Allowed JWT assertion grants as `actor_token` when `sub` identifies the presenter.  Applied grant use limits across roles, counting successful issuance by default.
 * Rejected self-issued delegated assertions, separated issuer trust from local authorization, and required redeemer checks for unbound delegated assertions and proof for bound ones.
-* Left assertion identifiers and reuse to grant profiles and key-bound grant processing to binding specifications.  Made ID-JAG informative and removed the JWT-DPoP grant reference.
+* Left assertion identifiers and reuse to grant profiles and key-bound grant processing to binding specifications.  Made ID-JAG informative and replaced the normative JWT-DPoP grant reference with an informative JWT Grant PoP reference.
 * Required an extension to omit prior actors at issuance and positive evidence for completeness.  Left total depth and prior-hop revocation coverage to policy.
 * Required the RS to authorize both subject and outermost actor.  Preserved ordinary scope and subject denials, allowed concealment of actor denials, and left inactive introspection responses to {{RFC7662}}.
 * Defined actor errors and left grant and proof errors to their specifications.
