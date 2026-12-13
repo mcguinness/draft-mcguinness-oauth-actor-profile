@@ -1018,7 +1018,7 @@ The Reports API validates the token and the DPoP proof for WorkerJKT.  In [step 
 
 Suppose the worker may act only for the billing job.  A different job also holds `reports:generate`.  If the worker presents an otherwise valid token to act for that job, the subject check succeeds but the actor check fails.  The Reports API returns HTTP 403 with `actor_unauthorized`.
 
-Local policy permits the report to run beyond the lifetime of the billing job's access token.  The AS also issues a refresh token ({{Section 2.2.1 of RFC8693}}) and [records the chain and actor key](#token-contents) with the grant.  Because the worker is a confidential client, the refresh token is bound to the client ({{Section 5 of RFC9449}}).  The access token remains bound to WorkerJKT.  To refresh, the worker authenticates with a new client assertion and presents a fresh DPoP proof for WorkerJKT.
+Local policy permits the report worker to run beyond the lifetime of the billing job's access token.  The AS also issues a refresh token ({{Section 2.2.1 of RFC8693}}) and [records the chain and actor key](#token-contents) with the grant.  Because the worker is a confidential client, the refresh token is bound to the client ({{Section 5 of RFC9449}}).  The access token remains bound to WorkerJKT.  To refresh, the worker authenticates with a new client assertion and presents a fresh DPoP proof for WorkerJKT.
 
 ~~~
 NOTE: '\' line wrapping per RFC 8792
