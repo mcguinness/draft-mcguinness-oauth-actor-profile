@@ -895,7 +895,7 @@ The enterprise AS issues an ID-JAG bound to AgentJKT.
 }
 ~~~
 
-As ID-JAG requires, `client_id` identifies the assistant's registration at the travel provider.  The [actor pair](#identifying-the-actor) identifies its enterprise registration.  Here `act.iss` identifies the enterprise AS and `act.sub` carries the enterprise client identifier from the assertion's `sub`.
+As ID-JAG requires, `client_id` identifies the assistant's registration at the travel provider.  The [actor pair](#identifying-the-actor) identifies the assistant by its enterprise registration.  Here `act.iss` identifies the enterprise AS and `act.sub` carries the enterprise client identifier from the assertion's `sub`.
 
 ## Access Token for the Booking Tool {#access-token-for-the-booking-tool}
 
