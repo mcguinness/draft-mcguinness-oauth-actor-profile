@@ -46,10 +46,10 @@ normative:
   RFC9068:
   RFC9449:
   OpenID.Core:
-    title: "OpenID Connect Core 1.0"
+    title: "OpenID Connect Core 1.0 incorporating errata set 2"
     author:
       org: OpenID Foundation
-    date: 2014-11-08
+    date: 2023-12-15
     target: https://openid.net/specs/openid-connect-core-1_0.html
 
 informative:
