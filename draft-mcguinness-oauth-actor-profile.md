@@ -187,7 +187,7 @@ This includes establishing delegation from an input without `act`.  The AS MUST 
 
 The requirements of this profile and applicable grant, credential and proof specifications are cumulative unless this document states otherwise.  The AS MUST enforce a credential's restrictions on the requester, target, proof, reuse and output across roles unless this document or the applicable grant or credential profile explicitly defines a different rule for that role.
 
-The table shows eligible Token Exchange roles.  Each use requires permission under the credential rules and AS policy.  Format alone never authorizes a role.  An AS need not support every combination.  [Extensions](#extension-points) can add credentials.
+The table shows eligible Token Exchange inputs and outputs.  Each use requires permission under the credential rules and AS policy.  Format alone never authorizes a role.  An AS need not support every combination.  [Extensions](#extension-points) can add credentials.
 
 | Credential | Subject token | Actor token | Output |
 |---|---|---|---|
