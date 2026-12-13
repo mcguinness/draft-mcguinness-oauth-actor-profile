@@ -731,7 +731,7 @@ Extensions MUST preserve the subject, actor pair semantics, retained actor order
 
 Implementations MUST ignore unknown claims, metadata and introspection members unless applicable policy or specification defines them.  Extensions MUST specify propagation and handling of absent top-level claims and, for actor evidence, alignment with visible actors after omission or filtering and interpretation of partial coverage.
 
-An RS that implements only this profile applies {{validating-a-delegated-request}} to delegated tokens it accepts.  It ignores unrecognized claims under the rules above and treats chain completeness as unknown unless established under {{delegation-chains}}.
+An RS that implements only this profile applies {{validating-a-delegated-request}} to delegated requests.  It ignores unrecognized claims under the rules above and determines chain completeness as specified in {{delegation-chains}}.
 
 # Security Considerations
 
