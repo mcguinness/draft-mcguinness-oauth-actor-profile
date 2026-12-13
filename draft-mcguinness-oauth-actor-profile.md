@@ -774,7 +774,7 @@ IANA is requested to register the following value in the "OAuth URI" registry:
 *  URN: `urn:ietf:params:oauth:actor-profile:base`
 *  Common Name: Delegated token conformance to the OAuth Actor Profile
 *  Change Controller: IETF
-*  Reference: [Protected Resource Metadata](#protected-resource-metadata) of this document
+*  Reference: [Metadata](#metadata) of this document
 
 ## OAuth Authorization Server Metadata Registry
 
