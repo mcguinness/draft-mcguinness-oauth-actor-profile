@@ -640,7 +640,7 @@ For delegated requests, the RS MUST perform these checks.
     *  The subject has authority for the operation.
     *  The current actor may exercise that authority for the subject.
 
-    The RS can verify the actor's authority through a delegation for the subject or through `scope` if it trusts the issuer to grant that scope to the actor for this subject.  When local policy expects `client_id` or `azp` to identify the actor, the actor check includes [Identifier Reconciliation](#identifier-reconciliation).
+    The RS can verify the actor's authority through a delegation from the subject to the actor or through `scope` if it trusts the issuer to grant that scope to the actor for this subject.  When local policy expects `client_id` or `azp` to identify the actor, the actor check includes [Identifier Reconciliation](#identifier-reconciliation).
 
 A DPoP proof alone does not establish a sender constraint for a token without a top-level `cnf`.  When the request uses the DPoP authentication scheme, the RS applies {{Section 7.1 of RFC9449}}.  A token whose `cnf` carries only confirmation methods that the RS does not support fails validation.
 
