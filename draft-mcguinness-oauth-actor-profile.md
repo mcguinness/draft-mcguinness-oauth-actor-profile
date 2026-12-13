@@ -199,7 +199,7 @@ act-object = {
 : REQUIRED.  The actor's identifier ({{Section 4.1 of RFC8693}}).
 
 `iss`:
-: REQUIRED.  For every identifier scheme, `act.iss` MUST identify the issuer or namespace that assigned or asserted `act.sub`.  Implementations MUST NOT interpret it as identifying the token or credential issuer or the hop that added the actor, even if these coincide.
+: REQUIRED.  For every identifier scheme, `act.iss` MUST identify the issuer or namespace that assigned or asserted `act.sub`.  It can equal the issuer of the token or of the actor credential, but implementations MUST NOT infer from `act.iss` which party issued the token or credential or added the actor.
 
 `act`:
 : OPTIONAL.  The preceding actor's object.  The same requirements apply to every nested actor object.
