@@ -319,18 +319,18 @@ Table of Contents
    sub:  REQUIRED.  The actor's identifier (Section 4.1 of [RFC8693]).
 
    iss:  REQUIRED.  For every identifier scheme, act.iss MUST identify
-      the issuer or namespace that assigned or asserted act.sub.
-      Implementations MUST NOT interpret it as identifying the token or
-      credential issuer or the hop that added the actor, even if these
-      coincide.
+      the issuer or namespace that assigned or asserted act.sub.  It can
+      equal the issuer of the token or of the actor credential, but
+      implementations MUST NOT infer from act.iss which party issued the
+      token or credential or added the actor.
 
    act:  OPTIONAL.  The preceding actor's object.  The same requirements
       apply to every nested actor object.
 
-   Issuers and recipients MUST ignore unrecognized actor members unless
-   defined by specification or local policy.  Extension members identify
-   or describe the actor (Section 4.1 of [RFC8693]) and follow Section 4
-   of [RFC7519] for names.  If policy depends on an extension member,
+   Issuers and recipients MUST ignore actor members that no applicable
+   specification or local policy defines.  Extension members identify or
+   describe the actor (Section 4.1 of [RFC8693]) and follow Section 4 of
+   [RFC7519] for names.  If policy depends on an extension member,
    recipients MUST NOT treat its absence or an unrecognized value as
    satisfying that policy.
 
@@ -1160,10 +1160,10 @@ Table of Contents
    carry the recorded chain (Section 5.1) and any recorded omission
    signal into the refreshed token unchanged, or reject the request.  It
    MUST NOT omit actors.  The recorded chain persists after the token
-   carrying it expires.  The check that the outermost actor does not
-   identify the subject (Section 4.2) and the Delegation Check
-   (Section 5.3) still apply.  For errors, see refresh denials
-   (Section 10, Paragraph 4).
+   carrying it expires.  For the refreshed token, the check that its
+   outermost actor does not identify the subject (Section 4.2) and the
+   Delegation Check (Section 5.3) still apply.  For errors, see refresh
+   denials (Section 10, Paragraph 4).
 
    The refresh token's client binding is independent of the delegated
    access token's cnf.
@@ -1261,9 +1261,9 @@ Table of Contents
       Section 7.1 of [RFC9449]).
 
       If local policy requires concealing which check failed, the RS
-      MUST instead respond as for a subject denial on that operation,
-      without distinguishing the denials in the status code, challenge
-      or body.
+      MUST instead respond as it would if the subject lacked authority
+      for that operation, without distinguishing the two denials in the
+      status code, challenge or body.
 
    *  Temporary inability to decide is a server error (HTTP 5xx).  The
       client can retry.
@@ -1462,6 +1462,10 @@ Table of Contents
    visible actors after omission or filtering and interpretation of
    partial coverage.
 
+   An RS that implements only this profile applies Section 9.1 to
+   delegated requests.  It ignores unrecognized claims under the rules
+   above and determines chain completeness as specified in Section 4.4.
+
 13.  Security Considerations
 
 13.1.  Forged and Untrusted Actor Claims
@@ -1480,10 +1484,12 @@ Table of Contents
 13.2.  Confused Deputy and Authorization Bypass
 
    Checking only sub lets an unauthorized actor exercise the subject's
-   rights.  A single unchecked path (Section 9.1), including
-   introspection, can bypass actor policy.  Differences between
-   documented and enforced paths can also mislead clients about
-   actor_profiles_required.
+   rights.  Retaining act and the outermost actor when omitting prior
+   actors allows resource servers that implement only this profile to
+   recognize delegation and enforce actor authorization (Section 4.5).
+   A single unchecked path (Section 9.1), including introspection, can
+   bypass actor policy.  Differences between documented and enforced
+   paths can also mislead clients about actor_profiles_required.
 
 13.3.  Subject Namespace Translation
 
@@ -2068,15 +2074,17 @@ B.1.  Workers That Share a Client Registration
 
 B.2.  Workload Authorization Grant as Actor Credential
 
-   A companion profile could permit a Workload Authorization Grant
-   ([WAG]) as actor_token.  Suppose the profile requires the issuer to
-   bind each grant to the named worker's key and specifies how the
-   worker proves possession in the exchange.  The AS verifies that
-   proof, derives the actor from the grant's iss and sub and
-   independently checks the worker's authority to act for the billing
-   job.  The worker's identity is independent of any OAuth client
-   registration.  Without permission for this role or evidence tying the
-   requester to the worker, the exchange fails.
+   Where the applicable credential rules and AS policy permit a Workload
+   Authorization Grant ([WAG]) as actor_token, the AS applies
+   Section 6.2.3.  Suppose the grant profile or, absent applicable
+   rules, the AS's agreement with the issuer requires the grant to be
+   bound to the named worker's key and specifies how the worker proves
+   possession in the exchange.  The AS verifies that proof, derives the
+   actor from the grant's iss and sub and independently checks the
+   worker's authority to act for the billing job.  The worker's identity
+   is independent of any OAuth client registration.  Without permission
+   for this role or evidence tying the requester to the worker, the
+   exchange fails.
 
 Appendix C.  Open Questions for the Working Group
 
