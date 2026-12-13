@@ -311,7 +311,7 @@ Validating the AS's own refresh token also validates its recorded chain.  Any co
 
 A failed recheck makes the refresh token unusable ({{token-endpoint-errors-by-operation}}).  Temporary inability to recheck is a server error ({{token-endpoint-errors}}).
 
-Inner `act` objects record prior actors for audit and downstream use only ({{Section 4.1 of RFC8693}}).  The carrier's signature is their only endorsement.  The AS MAY rely on the validated carrier and issuer trust instead of validating each hop.  It MUST NOT treat prior actors as independently authenticated.  Neither the AS nor the RS uses them for access control, including scope.  Depth and local repetition limits still apply.
+Nested `act` objects identify prior actors for informational purposes only ({{Section 4.1 of RFC8693}}).  The AS MAY rely on the validated carrier and issuer trust instead of validating each hop.  It MUST NOT infer independent authentication of prior actors from nested `act` objects.  Neither the AS nor the RS uses nested `act` objects for access control, including scope.  Depth and local repetition limits still apply.
 
 ## Identifying the Actor {#identifying-the-actor}
 
@@ -367,6 +367,8 @@ An AS with authoritative knowledge of revocation SHOULD refuse to issue a token 
 ## Constructing the Issued Chain {#constructing-the-issued-chain}
 
 The AS MUST issue the inbound chain as `act` when it carries the chain forward or when the new actor's (`act.iss`, `act.sub`) pair equals the inbound outermost pair.  For every other new actor, the AS MUST add a new outermost object and nest any inbound chain inside it.  A match by mapping alone therefore adds a hop.
+
+The actor chain records changes to the outermost actor pair.  A companion profile can separately record delegation events, including events that leave the actor chain unchanged.
 
 The AS MUST carry every inherited actor object and member unchanged, except as [Omitting Prior Actors](#omitting-prior-actors) permits.  Unchanged means equality of parsed JSON values, including all nested actors and extension members.  Member order and whitespace can differ.
 
@@ -727,7 +729,9 @@ For delegated issuance, the AS applies all profiles that configuration or this m
 
 # Extension Points {#extension-points}
 
-A companion profile that adopts this profile by reference inherits its [issuance procedure](#issuing-a-delegated-token) and [recipient processing](#resource-server-processing).  For each new use, it MUST specify the following where existing specifications leave them open.
+A companion profile can adopt this profile by reference for the operations it identifies.  It inherits the requirements for [actor representation](#actor-representation), [issuance](#issuing-a-delegated-token) and [recipient processing](#resource-server-processing).  The grant-specific requirements in {{token-exchange}}, {{jwt-assertion-grants}} and {{authorization-code-and-refresh-token-grants}} apply to the operations those sections define.
+
+For each new use, the companion profile MUST specify the following where existing specifications leave them open.
 
 *  Recognition and validation, including issuer trust and disambiguation of shared type URIs.
 *  Permitted operations and credential roles.
@@ -735,7 +739,9 @@ A companion profile that adopts this profile by reference inherits its [issuance
 *  Authorized presenters, requester authentication or association, input proofs and permitted transitions, including whether rebind supersedes a binding.
 *  Additional lifetime, reuse, issuance and redemption restrictions, if any.
 
-An extension that defines a property of the entire chain MUST require issuers to establish that property for the issued chain before asserting it.  For example, adding an actor can invalidate a claim that every hop has a receipt.  Independently verifiable evidence can still be carried under its specification.
+An extension that defines a property of the entire chain MUST require issuers to establish that property for the issued chain before asserting it.  For example, adding an actor can invalidate a claim that every hop has a receipt.
+
+Independently verifiable evidence can be carried under its specification.  Once validated under that specification, it can help satisfy the [Delegation Check](#delegation-check) or the [RS checks on the subject and current actor](#validating-a-delegated-request) without replacing those checks.
 
 Extensions MUST preserve the subject, actor pair semantics, retained actor order and top-level `cnf` association with the presenter.  They MUST NOT treat `act.iss`, nested `act` or `cnf` as independent evidence of earlier hops.
 
@@ -980,7 +986,7 @@ The incoming token's `booking:create` scope sets the [scope ceiling](#subject-to
 }
 ~~~
 
-`act.sub` is the tool's `client_id`, and `act.iss` is the AS at which it is registered ([Identifying the Actor](#identifying-the-actor)).  The inventory service authorizes Alice and the booking tool.  The assistant is [prior-actor context](#validating-an-inbound-chain) for audit.
+`act.sub` is the tool's `client_id`, and `act.iss` is the AS at which it is registered ([Identifying the Actor](#identifying-the-actor)).  The inventory service authorizes Alice and the booking tool.  The nested `act` object identifies the assistant as a [prior actor](#validating-an-inbound-chain) for informational purposes only.
 
 Suppose the enterprise AS guarantees that the assistant was the first actor and the travel provider AS guarantees preservation of the full chain.  If the inventory service trusts both guarantees for this token, it can treat the chain as complete.  Without evidence of [completeness](#delegation-chains), the same two visible actors leave earlier history unknown.  A service requiring complete history then rejects the token with `invalid_token`.
 
