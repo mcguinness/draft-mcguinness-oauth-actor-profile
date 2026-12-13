@@ -111,38 +111,17 @@ This document profiles the OAuth 2.0 Token Exchange `act` claim for delegated ac
 
 # Introduction
 
-When a service calls an API on a subject's behalf, the API answers two questions.  May the subject perform the operation?  May the service perform it for that subject?  Several actors can share one OAuth client registration, so `client_id` alone cannot answer the second question.
+OAuth 2.0 Token Exchange {{RFC8693}} defines the `act` (actor) claim for delegation.  The top-level `sub` identifies the subject, the outermost `act` identifies the current actor, and nested `act` objects identify prior actors.  {{Section 1 of RFC8693}} anticipates additional profiles defining requirements for the parties and trust involved in token exchange.
 
-In OAuth 2.0 Token Exchange {{RFC8693}}, the top-level `sub` identifies the subject, the outermost `act` identifies the current actor, and nested `act` objects identify prior actors.  This profile requires both `act.iss` and `act.sub` to identify each actor in its namespace.
+Deployments use delegation when a service, workload, or AI agent calls an API for a user or for another workload, often across trust domains.  Authorizing such a request requires checking both the subject's authority and the current actor's authority to act for that subject.  Several actors can share one OAuth client registration, so `client_id` alone might not identify the actor.  Token Exchange also permits an actor object to omit `iss`, so an actor identifier alone does not establish its namespace.  {{RFC8693}} leaves open how an issuer establishes an actor, preserves the chain across token types, and binds a token to its presenter.
 
-Alice authorizes a travel assistant to book a trip.  Her enterprise authorization server issues an Identity Assertion JWT Authorization Grant (ID-JAG) naming the assistant as the actor.  The assistant redeems it at the travel provider's authorization server for an access token to call the booking tool.  The tool uses its own credential to exchange that token for access to the inventory service.
+This document profiles the `act` claim for delegated access.  It requires both `act.iss` and `act.sub` in every actor object, so that recipients can identify each actor in its namespace.  It specifies how an authorization server identifies and authorizes actors, preserves delegation chains, and binds sender-constrained tokens to the current actor's key or certificate.  These rules cover token exchange, JWT assertion grant redemption, authorization code redemption, and refresh.  The document also defines [resource server checks](#resource-server-processing), metadata ({{metadata}}), and [extension points](#extension-points) for companion profiles.  This profile applies to human, service, workload, and AI agent delegation.
 
-In the inventory access token, Alice remains the subject, the booking tool is the current actor, and the assistant is a prior actor.
-
-~~~json
-{
-  "sub": "https://idp.enterprise.example/users/alice",
-  "act": {
-    "sub": "booking-tool",
-    "iss": "https://as.travel-provider.example",
-    "act": {
-      "sub": "https://agents.enterprise.example/travel-assistant",
-      "iss": "https://as.enterprise.example"
-    }
-  }
-}
-~~~
-{: #delegation-chain-in-the-inventory-access-token title="Delegation Chain in the Inventory Access Token"}
-
-The inventory service verifies that Alice may check inventory and that the booking tool may do so on her behalf.
-
-{{RFC8693}} leaves open how an issuer establishes an actor, preserves the chain across token types, and binds a token to its presenter.  This profile defines those rules for human, service, workload, and AI agent delegation.  It also defines [resource server checks](#resource-server-processing), [metadata](#metadata), and [extension points](#extension-points).
-
-The [cross-domain example](#cross-domain-delegation-example) traces Alice's booking.  The [service-to-service example](#service-to-service-delegation-example) illustrates resource server authorization and refresh.
+The [cross-domain example](#cross-domain-delegation-example) traces delegation from a user through an AI assistant to a booking tool.  The [service-to-service example](#service-to-service-delegation-example) illustrates resource server authorization and refresh.
 
 ## Related Work
 
-Identity Chaining {{I-D.ietf-oauth-identity-chaining}} propagates subject identity across trust domains.  This profile supplies the actor processing left open by ID-JAG {{ID-JAG}}.  A grant identifying a workload, such as a Workload Authorization Grant {{WAG}}, needs explicit authorization for use as an [actor credential](#jwt-assertion-grant-as-actor-credential).
+Identity Chaining {{I-D.ietf-oauth-identity-chaining}} propagates subject identity across trust domains.  This profile supplies the actor processing left open by the Identity Assertion JWT Authorization Grant (ID-JAG) {{ID-JAG}}.  A grant identifying a workload, such as a Workload Authorization Grant {{WAG}}, needs explicit authorization for use as an [actor credential](#jwt-assertion-grant-as-actor-credential).
 
 JWT Grant PoP {{JWT-GRANT-POP}} defines how to issue and redeem key-bound JWT authorization grants independently of delegation.  When both specifications apply, JWT Grant PoP governs the grant binding and this profile establishes whose key it is ({{Sections 4.2.1 and 6.5 of JWT-GRANT-POP}}).
 
@@ -837,6 +816,8 @@ IANA is requested to register the following value in the "OAuth Token Introspect
 --- back
 
 # Cross-Domain Delegation Example {#cross-domain-delegation-example}
+
+Alice authorizes a travel assistant to book a trip.  Her enterprise AS issues an ID-JAG naming the assistant as the actor.  The assistant redeems it at the travel provider AS for an access token to call the booking tool.  The booking tool uses its own credential to exchange that token for access to the inventory service.  In the resulting inventory access token, Alice remains the subject, the booking tool is the current actor, and the assistant is a prior actor.
 
 The examples omit unrelated members such as `exp` and `iat`.  Request parameters appear one per line without URL encoding.  Long lines wrap as specified in {{RFC8792}}.  AgentJKT and ToolJKT refer to the assistant's and the booking tool's keys, respectively.  Each `cnf.jkt` value is an abbreviated key thumbprint.
 
