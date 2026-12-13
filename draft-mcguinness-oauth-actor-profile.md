@@ -366,7 +366,7 @@ An AS with authoritative knowledge of revocation SHOULD refuse to issue a token 
 
 ## Constructing the Issued Chain {#constructing-the-issued-chain}
 
-The AS MUST issue the inbound chain as `act` when it carries the chain forward or when the new actor's (`act.iss`, `act.sub`) pair exactly matches the inbound outermost pair.  For every other new actor, the AS MUST add a new outermost object and nest any inbound chain inside it.  A match by mapping alone therefore adds a hop.
+The AS MUST issue the inbound chain as `act` when it carries the chain forward or when the new actor's (`act.iss`, `act.sub`) pair equals the inbound outermost pair.  For every other new actor, the AS MUST add a new outermost object and nest any inbound chain inside it.  A match by mapping alone therefore adds a hop.
 
 The AS MUST carry every inherited actor object and member unchanged, except as [Omitting Prior Actors](#omitting-prior-actors) permits.  Unchanged means equality of parsed JSON values, including all nested actors and extension members.  Member order and whitespace can differ.
 
