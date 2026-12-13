@@ -742,9 +742,7 @@ Unless client authentication failed, a temporary inability to decide is a server
 `actor_profiles_required`:
 : OPTIONAL.  JSON array of profile URIs in protected resource metadata ({{RFC9728}}).  An RS requiring this profile for delegated access SHOULD list `urn:ietf:params:oauth:actor-profile:base`.  Listed requirements apply resource-wide to delegated tokens.  Separate resource identifiers allow different requirements ({{Section 3.1 of RFC9728}}).
 
-For each target resource, the AS applies all profiles required by configuration or resource metadata for delegated issuance, even if the metadata omits this profile.  The AS MUST reject the request with `invalid_target` ({{Section 2 of RFC8707}}) unless it establishes that the token satisfies them all.  An unrecognized required profile cannot be satisfied.
-
-An opaque token requires a documented [introspection path](#token-introspection) that provides equivalent actor information.
+For delegated issuance, the AS applies, for each target resource, all profiles that configuration or resource metadata requires, even if the metadata omits this profile.  The AS MUST reject the request with `invalid_target` ({{Section 2 of RFC8707}}) unless it establishes that the token satisfies them all.  An unrecognized required profile cannot be satisfied.  An opaque token requires a documented [introspection path](#token-introspection) that provides equivalent actor information.
 
 # Extension Points {#extension-points}
 
