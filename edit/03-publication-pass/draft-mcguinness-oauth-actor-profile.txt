@@ -168,11 +168,12 @@ Table of Contents
    establishes an actor, preserves the chain across token types, and
    binds a token to its presenter.
 
-   This profile requires both act.iss and act.sub in every actor object
-   so that recipients can identify each actor in its namespace.  It
-   specifies how authorization servers identify and authorize actors,
-   preserve delegation chains, and bind sender-constrained tokens to the
-   current actor's key or certificate.
+   This document profiles the act claim for delegated access.  It
+   requires both act.iss and act.sub in every actor object so that
+   recipients can identify each actor in its namespace.  It specifies
+   how authorization servers identify and authorize actors, preserve
+   delegation chains, and bind sender-constrained tokens to the current
+   actor's key or certificate.
 
    The rules cover token exchange, JWT assertion grant redemption,
    authorization code redemption, and refresh.  They apply to human,
@@ -699,7 +700,7 @@ Table of Contents
    Requesting output binding does not by itself select a binding.  A
    DPoP proof ([RFC9449]) requests access token binding.  On rebind,
    proof of the input binding also requests access token binding if the
-   AS establishes the key as the new actor's.  Otherwise, the proof
+   AS establishes the key as the new actor's.  If it does not, the proof
    serves only to validate the input.
 
    Certificate binding follows [RFC8705].  Registration for certificate-
@@ -1001,15 +1002,15 @@ Table of Contents
    Naming the authenticated client does not establish it as the actor.
    The AS MUST NOT copy may_act into an issued token.
 
+   For example, if policy requires the client to become a new actor,
+   mTLS client authentication and a matching may_act alone leave that
+   requirement unmet.  The AS returns actor_unauthorized (Section 6.4).
+
    The canonical identifier is (may_act.iss, may_act.sub).  If
    may_act.iss is absent, the subject_token's iss takes its place.  If
    both are absent, there is no canonical identifier.  For a present but
    invalid may_act.iss (not a StringOrURI), the AS MUST NOT use the
    claim and MUST NOT fall back to the subject_token's iss.
-
-   For example, if policy requires the client to become a new actor,
-   mTLS client authentication and a matching may_act alone leave that
-   requirement unmet.  The AS returns actor_unauthorized (Section 6.4).
 
 6.4.  Presenter Transitions
 
@@ -1311,6 +1312,9 @@ Table of Contents
 
    Failed client authentication takes precedence over actor validation.
    Input-validation failures take precedence over delegation denials.
+   Unless client authentication failed, a temporary inability to decide
+   is a server error (HTTP 5xx).  For example, a revocation service
+   might be unavailable.  The client can retry the request.
 
    +================+============================+====================+
    | Operation      | Failure                    | Error              |
@@ -1377,10 +1381,6 @@ Table of Contents
    input-validation failure and returns invalid_request for an
    unsatisfied output binding.
 
-   Unless client authentication failed, a temporary inability to decide
-   is a server error (HTTP 5xx).  For example, a revocation service
-   might be unavailable.  The client can retry the request.
-
 11.  Metadata
 
 11.1.  Authorization Server Metadata
@@ -1401,15 +1401,14 @@ Table of Contents
       identifiers allow different requirements (Section 3.1 of
       [RFC9728]).
 
-   For each target resource, the AS applies all profiles required by
-   configuration or resource metadata for delegated issuance, even if
+   For delegated issuance, the AS applies, for each target resource, all
+   profiles that configuration or resource metadata requires, even if
    the metadata omits this profile.  The AS MUST reject the request with
    invalid_target (Section 2 of [RFC8707]) unless it establishes that
    the token satisfies them all.  An unrecognized required profile
-   cannot be satisfied.
-
-   An opaque token requires a documented introspection path
-   (Section 9.2) that provides equivalent actor information.
+   cannot be satisfied.  An opaque token requires a documented
+   introspection path (Section 9.2) that provides equivalent actor
+   information.
 
 12.  Extension Points
 
@@ -2063,14 +2062,12 @@ B.1.  Workers That Share a Client Registration
 
 B.2.  Workload Authorization Grant as Actor Credential
 
-   Suppose the credential rules and AS policy permit a Workload
-   Authorization Grant ([WAG]) as actor_token.  The AS applies
-   Section 6.2.3.
-
-   In this example, the grant is bound to the named worker's key.  The
-   grant profile specifies the binding and how the worker proves
-   possession in the exchange.  Where the profile supplies no such
-   rules, the AS follows its agreement with the issuer.
+   Where the applicable credential rules and AS policy permit a Workload
+   Authorization Grant ([WAG]) as actor_token, the AS applies
+   Section 6.2.3.  Suppose the grant profile or, absent applicable
+   rules, the AS's agreement with the issuer requires the grant to be
+   bound to the named worker's key and specifies how the worker proves
+   possession in the exchange.
 
    The AS verifies the proof and derives the actor from the grant's iss
    and sub, independently of any OAuth client registration.  It
