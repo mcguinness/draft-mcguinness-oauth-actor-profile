@@ -531,13 +531,13 @@ Table of Contents
    A failed recheck makes the refresh token unusable (Table 5).
    Temporary inability to recheck is a server error (Section 10).
 
-   Inner act objects record prior actors for audit and downstream use
-   only (Section 4.1 of [RFC8693]).  The carrier's signature is their
-   only endorsement.  The AS MAY rely on the validated carrier and
-   issuer trust instead of validating each hop.  It MUST NOT treat prior
-   actors as independently authenticated.  Neither the AS nor the RS
-   uses them for access control, including scope.  Depth and local
-   repetition limits still apply.
+   Nested act objects identify prior actors for informational purposes
+   only (Section 4.1 of [RFC8693]).  The AS MAY rely on the validated
+   carrier and issuer trust instead of validating each hop.  It MUST NOT
+   infer independent authentication of prior actors from nested act
+   objects.  Neither the AS nor the RS uses nested act objects for
+   access control, including scope.  Depth and local repetition limits
+   still apply.
 
 5.2.  Identifying the Actor
 
@@ -667,6 +667,10 @@ Table of Contents
    inbound outermost pair.  For every other new actor, the AS MUST add a
    new outermost object and nest any inbound chain inside it.  A match
    by mapping alone therefore adds a hop.
+
+   The actor chain records changes to the outermost actor pair.  A
+   companion profile can separately record delegation events, including
+   events that leave the actor chain unchanged.
 
    The AS MUST carry every inherited actor object and member unchanged,
    except as Omitting Prior Actors (Section 4.5) permits.  Unchanged
@@ -1426,10 +1430,15 @@ Table of Contents
 
 12.  Extension Points
 
-   A companion profile that adopts this profile by reference inherits
-   its issuance procedure (Section 5) and recipient processing
-   (Section 9).  For each new use, it MUST specify the following where
-   existing specifications leave them open.
+   A companion profile can adopt this profile by reference for the
+   operations it identifies.  It inherits the requirements for actor
+   representation (Section 4), issuance (Section 5) and recipient
+   processing (Section 9).  The grant-specific requirements in
+   Section 6, Section 7 and Section 8 apply to the operations those
+   sections define.
+
+   For each new use, the companion profile MUST specify the following
+   where existing specifications leave them open.
 
    *  Recognition and validation, including issuer trust and
       disambiguation of shared type URIs.
@@ -1449,8 +1458,13 @@ Table of Contents
    An extension that defines a property of the entire chain MUST require
    issuers to establish that property for the issued chain before
    asserting it.  For example, adding an actor can invalidate a claim
-   that every hop has a receipt.  Independently verifiable evidence can
-   still be carried under its specification.
+   that every hop has a receipt.
+
+   Independently verifiable evidence can be carried under its
+   specification.  Once validated under that specification, it can help
+   satisfy the Delegation Check (Section 5.3) or the RS checks on the
+   subject and current actor (Section 9.1) without replacing those
+   checks.
 
    Extensions MUST preserve the subject, actor pair semantics, retained
    actor order and top-level cnf association with the presenter.  They
@@ -1936,8 +1950,9 @@ A.3.  Access Token for the Inventory Service
 
    act.sub is the tool's client_id, and act.iss is the AS at which it is
    registered (Identifying the Actor (Section 5.2)).  The inventory
-   service authorizes Alice and the booking tool.  The assistant is
-   prior-actor context (Section 5.1) for audit.
+   service authorizes Alice and the booking tool.  The nested act object
+   identifies the assistant as a prior actor (Section 5.1) for
+   informational purposes only.
 
    Suppose the enterprise AS guarantees that the assistant was the first
    actor and the travel provider AS guarantees preservation of the full
