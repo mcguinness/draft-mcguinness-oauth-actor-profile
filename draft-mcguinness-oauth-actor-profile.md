@@ -1105,9 +1105,7 @@ Had each worker presented the shared client's assertion as `actor_token`, both t
 
 ## Workload Authorization Grant as Actor Credential {#workload-actor-example}
 
-Suppose the credential rules and AS policy permit a Workload Authorization Grant ({{WAG}}) as `actor_token`.  The AS applies {{jwt-assertion-grant-as-actor-credential}}.
-
-In this example, the grant is bound to the named worker's key.  The grant profile specifies the binding and how the worker proves possession in the exchange.  Where the profile supplies no such rules, the AS follows its agreement with the issuer.
+Where the applicable credential rules and AS policy permit a Workload Authorization Grant ({{WAG}}) as `actor_token`, the AS applies {{jwt-assertion-grant-as-actor-credential}}.  Suppose the grant profile or, absent applicable rules, the AS's agreement with the issuer requires the grant to be bound to the named worker's key and specifies how the worker proves possession in the exchange.
 
 The AS verifies the proof and derives the actor from the grant's `iss` and `sub`, independently of any OAuth client registration.  It separately checks the worker's authority to act for the billing job.  Without permission for this role or evidence tying the requester to the worker, the exchange fails.
 
