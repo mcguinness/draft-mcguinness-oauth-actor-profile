@@ -582,7 +582,7 @@ A DPoP proof first presented at code redemption cannot by itself establish the a
 
 ## Refresh Token Grant {#refresh-token-grant}
 
-On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the [recorded chain](#validating-an-inbound-chain) and any recorded omission signal into the refreshed token unchanged, or reject the request.  It MUST NOT omit actors.  The recorded chain persists after the token carrying it expires.  The check that the outermost actor does not [identify the subject](#actor-identity) and the [Delegation Check](#delegation-check) still apply.  For errors, see [refresh denials](#refresh-denials).
+On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the [recorded chain](#validating-an-inbound-chain) and any recorded omission signal into the refreshed token unchanged, or reject the request.  It MUST NOT omit actors.  The recorded chain persists after the token carrying it expires.  For the refreshed token, the check that its outermost actor does not [identify the subject](#actor-identity) and the [Delegation Check](#delegation-check) still apply.  For errors, see [refresh denials](#refresh-denials).
 
 The refresh token's client binding is independent of the delegated access token's `cnf`.
 
