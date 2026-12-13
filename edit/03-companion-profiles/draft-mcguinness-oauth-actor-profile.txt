@@ -535,16 +535,9 @@ Table of Contents
    only (Section 4.1 of [RFC8693]).  The AS MAY rely on the validated
    carrier and issuer trust instead of validating each hop.  It MUST NOT
    infer independent authentication of prior actors from nested act
-   objects.  Neither the AS nor the RS uses nested act claims for access
-   control, including scope.  Depth and local repetition limits still
-   apply.
-
-   A companion profile (Section 12) can define separate delegation
-   evidence for authorization decisions.  An AS or RS using such
-   evidence MUST validate it under that profile and MUST NOT use it to
-   bypass this specification's authorization requirements, including the
-   AS delegation check (Section 5.3) and the RS checks on the subject
-   and current actor (Section 9.1).
+   objects.  Neither the AS nor the RS uses nested act objects for
+   access control, including scope.  Depth and local repetition limits
+   still apply.
 
 5.2.  Identifying the Actor
 
@@ -675,9 +668,9 @@ Table of Contents
    new outermost object and nest any inbound chain inside it.  A match
    by mapping alone therefore adds a hop.
 
-   The actor chain records changes in actor identity.  A companion
-   profile can separately record delegation events, including events
-   that leave the actor chain unchanged.
+   The actor chain records changes to the outermost actor pair.  A
+   companion profile can separately record delegation events, including
+   events that leave the actor chain unchanged.
 
    The AS MUST carry every inherited actor object and member unchanged,
    except as Omitting Prior Actors (Section 4.5) permits.  Unchanged
@@ -1437,7 +1430,7 @@ Table of Contents
 
 12.  Extension Points
 
-   A companion profile can adopt this specification by reference for the
+   A companion profile can adopt this profile by reference for the
    operations it identifies.  It inherits the requirements for actor
    representation (Section 4), issuance (Section 5) and recipient
    processing (Section 9).  The grant-specific requirements in
@@ -1465,8 +1458,13 @@ Table of Contents
    An extension that defines a property of the entire chain MUST require
    issuers to establish that property for the issued chain before
    asserting it.  For example, adding an actor can invalidate a claim
-   that every hop has a receipt.  Independently verifiable evidence can
-   still be carried under its specification.
+   that every hop has a receipt.
+
+   Independently verifiable evidence can still be carried under its
+   specification.  Once validated under that specification, it can help
+   satisfy the Delegation Check (Section 5.3) or the RS checks on the
+   subject and current actor (Section 9.1) without replacing those
+   checks.
 
    Extensions MUST preserve the subject, actor pair semantics, retained
    actor order and top-level cnf association with the presenter.  They
@@ -1952,8 +1950,9 @@ A.3.  Access Token for the Inventory Service
 
    act.sub is the tool's client_id, and act.iss is the AS at which it is
    registered (Identifying the Actor (Section 5.2)).  The inventory
-   service authorizes Alice and the booking tool.  The assistant is
-   prior-actor context (Section 5.1) for audit.
+   service authorizes Alice and the booking tool.  The nested act object
+   identifies the assistant as a prior actor (Section 5.1) for
+   informational purposes only.
 
    Suppose the enterprise AS guarantees that the assistant was the first
    actor and the travel provider AS guarantees preservation of the full
