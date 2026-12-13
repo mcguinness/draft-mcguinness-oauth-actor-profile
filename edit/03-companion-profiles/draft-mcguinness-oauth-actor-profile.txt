@@ -1460,7 +1460,7 @@ Table of Contents
    asserting it.  For example, adding an actor can invalidate a claim
    that every hop has a receipt.
 
-   Independently verifiable evidence can still be carried under its
+   Independently verifiable evidence can be carried under its
    specification.  Once validated under that specification, it can help
    satisfy the Delegation Check (Section 5.3) or the RS checks on the
    subject and current actor (Section 9.1) without replacing those
