@@ -134,7 +134,7 @@ The following excerpt shows the subject and actor claims in the inventory access
 ~~~
 {: #delegation-chain-in-the-inventory-access-token title="Delegation Chain in the Inventory Access Token"}
 
-The inventory service verifies that Alice may view inventory and that the booking tool may do so on her behalf.
+The inventory service verifies that Alice may check inventory and that the booking tool may do so on her behalf.
 
 {{RFC8693}} leaves open how an issuer establishes an actor, preserves the chain across token types, and binds a token to its presenter.  This profile defines those rules for human, service, workload, and AI agent delegation.  It also defines [resource server checks](#resource-server-processing), [metadata](#metadata), and [extension points](#extension-points).
 
