@@ -79,6 +79,24 @@ normative:
     target: https://www.ietf.org/archive/id/draft-parecki-oauth-jwt-dpop-grant-02.txt
 
 informative:
+  WAG:
+    title: "Workload Authorization Grant"
+    author:
+     -
+        fullname: Paul Carleton
+        role: editor
+     -
+        fullname: Nick Steele
+     -
+        fullname: Aaron Parecki
+     -
+        fullname: Arndt Schwenkschuster
+     -
+        fullname: Brian Campbell
+    date: 2026-11-02
+    seriesinfo:
+      Internet-Draft: draft-carleton-workload-authz-grant-02
+    target: https://www.ietf.org/archive/id/draft-carleton-workload-authz-grant-02.txt
   RFC8725:
   RFC8792:
   I-D.ietf-oauth-identity-chaining:
@@ -108,7 +126,7 @@ The [cross-domain example](#cross-domain-delegation-example) traces delegation f
 
 ## Related Work
 
-Identity Chaining {{I-D.ietf-oauth-identity-chaining}} propagates subject identity across trust domains.  This profile supplies the actor processing left open by the Identity Assertion JWT Authorization Grant (ID-JAG) {{ID-JAG}}.
+Identity Chaining {{I-D.ietf-oauth-identity-chaining}} propagates subject identity across trust domains.  This profile supplies the actor processing left open by the Identity Assertion JWT Authorization Grant (ID-JAG) {{ID-JAG}}.  A grant identifying a workload, such as a Workload Authorization Grant {{WAG}}, needs explicit authorization for use as an [actor credential](#jwt-assertion-grant-as-actor-credential).
 
 # Conventions and Definitions {#conventions-and-definitions}
 
@@ -155,7 +173,7 @@ The table lists eligible Token Exchange roles by credential.  Each use requires 
 
 | Credential | Subject token | Actor token | Output |
 |---|---|---|---|
-| JWT assertion grant | Yes | No | Yes |
+| JWT assertion grant | Yes | Yes | Yes |
 | JWT access token | Yes | Yes | Yes |
 | [JWT client assertion](#jwt-client-assertion) | No | Yes | No |
 | ID Token | Yes | No | No |
@@ -297,7 +315,7 @@ The AS MUST NOT infer delegation or designate the client as actor solely from di
 The AS MUST derive a new actor's (`act.iss`, `act.sub`) as follows.
 
 *  For a client established by JWT client assertion or delegation basis, the pair is the registering AS's issuer identifier and the client's `client_id`, subject to the namespace rules below.
-*  For a JWT access token, the pair is its `iss` and `sub`, subject to tenant scoping.
+*  For a JWT access token or JWT assertion grant, the pair is its `iss` and `sub`, subject to tenant scoping.
 *  For a companion-defined source, the companion profile specifies the pair.
 
 When an actor credential's issuer scopes `sub` by tenant, `act.sub` retains the credential's `sub`.  In that case, the AS uses validated tenant context to select a stable `act.iss` for the issuer's [tenant namespace](#actor-tokens), such as a tenant-specific issuer identifier that the issuer defines.
@@ -491,6 +509,14 @@ For top-level `cnf`, proof of possession depends on the confirmation method.
 *  For DPoP, the AS validates the proof under {{Section 4.3 of RFC9449}} and matches the proof key's thumbprint to `cnf.jkt`.
 *  For mutual TLS, the AS matches the client certificate thumbprint to `cnf.x5t#S256` ({{Section 3 of RFC8705}}).
 
+### JWT Assertion Grant as Actor Credential {#jwt-assertion-grant-as-actor-credential}
+
+The AS MUST reject the request with `invalid_request` unless `sub` identifies the party presenting the assertion.  Naming a redeemer is insufficient.
+
+The AS follows the grant profile's rules for establishing this association or, absent such rules, its agreement with the issuer.  If the assertion lacks top-level `cnf`, the AS can establish the association only by [matching](#identifier-reconciliation) `sub` to the authenticated client or by a method the grant profile defines.
+
+The grant profile's [redemption and output restrictions](#applicability) apply by default.
+
 ## "may_act" (Authorized Actor) Claim {#may-act-authorized-actor-claim}
 
 In a validated `subject_token`, `may_act` ({{Section 4.4 of RFC8693}}) MAY satisfy the [Delegation Check](#delegation-check) for an [independently established actor](#identifying-the-actor) only if both conditions hold.
@@ -532,7 +558,7 @@ On redemption, the client presents a JWT authorization grant ({{RFC7521}}) in th
 
 ## Validating the Assertion {#validating-the-assertion}
 
-For redemption and use as [`subject_token`](#jwt-assertion-grant), the AS MUST validate the assertion under {{Section 3 of RFC7523}} and its grant profile.  The AS MUST distinguish grants from other JWTs under the grant profile or, absent one, its agreement with the issuer ({{Section 3.12 of RFC8725}}).  Client authentication assertions follow [Actor Tokens](#actor-tokens) only when also presented as `actor_token`.  The `jti` claim is REQUIRED, although {{Section 3 of RFC7523}} makes it optional.
+For redemption and either [Token Exchange](#token-exchange) input role, the AS MUST validate the assertion under {{Section 3 of RFC7523}} and its grant profile.  The AS MUST distinguish grants from other JWTs under the grant profile or, absent one, its agreement with the issuer ({{Section 3.12 of RFC8725}}).  Client authentication assertions follow [Actor Tokens](#actor-tokens) only when also presented as `actor_token`.  The `jti` claim is REQUIRED, although {{Section 3 of RFC7523}} makes it optional.
 
 ## Delegation in the Assertion {#delegation-in-the-assertion}
 
@@ -560,7 +586,7 @@ For any use of a bound assertion, the AS MUST verify possession against the issu
 
 Without an enforced grant-level sender constraint, an assertion is single-use: the AS MUST reject an assertion whose validated (`iss`, `jti`) pair it has already accepted, for as long as the assertion remains acceptable.  For an assertion whose binding the AS verifies, the AS SHOULD also apply replay prevention to the pair.  A proof used only for client authentication or to bind the issued token is not a grant-level sender constraint.
 
-The AS accepts a pair only when it issues a token for that assertion.  Concurrent requests cannot both consume a single-use pair.
+The AS MUST enforce these limits and any use limits set by the grant rules and AS policy across redemption and use as `subject_token` or `actor_token`, including concurrent requests.  Changing roles or proving possession does not reset a limit.  Unless the grant profile specifies otherwise, only successful issuance counts as a use.
 
 # Authorization Code and Refresh Token Grants {#authorization-code-and-refresh-token-grants}
 
@@ -1056,6 +1082,12 @@ If the AS issues a refresh token for worker A, [refresh](#refresh-token-grant) r
 
 Had each worker presented the shared client's assertion as `actor_token`, both tokens would carry the same (`act.iss`, `act.sub`), and the Reports API could not tell the workers apart ([Actor Tokens](#actor-tokens)).
 
+## Workload Authorization Grant as Actor Credential {#workload-actor-example}
+
+Where the applicable credential rules and AS policy permit a Workload Authorization Grant ({{WAG}}) as `actor_token`, the AS applies {{jwt-assertion-grant-as-actor-credential}}.  Suppose the grant profile or, absent applicable rules, the AS's agreement with the issuer requires the grant to be bound to the named worker's key and specifies how the worker proves possession in the exchange.
+
+The AS verifies the proof and derives the actor from the grant's `iss` and `sub`, independently of any OAuth client registration.  It separately checks the worker's authority to act for the billing job.  Without permission for this role or evidence tying the requester to the worker, the exchange fails.
+
 # Open Questions for the Working Group {#open-questions-for-the-working-group}
 
 \[\[ To be removed from the final specification \]\]
@@ -1063,7 +1095,7 @@ Had each worker presented the shared client's assertion as `actor_token`, both t
 1.  Should this profile or a companion define JWT signals for complete or omitted history?  Should selective disclosure and evidence of prior hops remain separate?
 
 2.  Should a client use `urn:ietf:params:oauth:token-type:jwt` for another issuer's JWT access token in [Token Exchange](#token-exchange)?  The draft uses `urn:ietf:params:oauth:token-type:access_token` in both roles ({{Section 3 of RFC8693}}).
-3.  Do deployments need two DPoP proofs in one exchange, for example for a client-bound refresh token and a workload-bound `actor_token`?  Should the base support that case?
+3.  Do deployments need two DPoP proofs in one exchange for a client-bound refresh token and a workload-bound JWT assertion grant as `actor_token`?  Should the base support that case?
 4.  Is a stable identifier for a delegation or grant needed here or in a separate specification?
 5.  Which, if any, of the [metadata parameters](#metadata) are needed for interoperability?
 6.  Should this profile require single use and a `jti` for unbound JWT assertion grants carrying `act`, or should the applicable grant profile determine replay requirements?
@@ -1091,6 +1123,7 @@ draft-ietf-oauth-actor-profile-01
 * Limited new actor sources in Token Exchange to `actor_token` and companion-defined sources.  `may_act` can only authorize an independently established actor.
 * Limited rebind without proof of a JWT access token's binding to its audience resource servers and clients authorized to exchange for them.
 * Limited authority to what the inputs permit and the outermost actor may exercise for the subject.  Required authorized mappings across permission vocabularies.
+* Allowed JWT assertion grants as `actor_token` when `sub` identifies the presenter.  Applied grant use limits across roles, counting successful issuance by default.
 * Reorganized and condensed the draft, revised the Introduction and examples, and added open questions for the working group.
 
 draft-ietf-oauth-actor-profile-00
