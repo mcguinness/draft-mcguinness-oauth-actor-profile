@@ -641,7 +641,7 @@ For delegated requests, the RS MUST perform these checks.
     Verify any sender constraint, including `cnf.jkt` ({{Section 7 of RFC9449}}) and `cnf.x5t#S256` ({{Section 3 of RFC8705}}).  Verify issuer trust for the claims, including the outermost (`act.iss`, `act.sub`) pair when both are valid StringOrURI values.
 2.  Reject the token if it lacks `act` or any visible actor fails [Actor Object](#actor-object) validation.  Apply the RS's [depth limit and any complete-chain requirement](#delegation-chains).
 3.  Reject the token if the outermost actor [identifies the subject](#actor-identity).
-4.  If local policy requires actor authorization or resource policy requires a distinct actor, establish both of the following.  For other delegated requests, the RS SHOULD evaluate the subject and current actor under local policy.  For security-sensitive delegated access, the RS SHOULD enforce authorization of the pair on every request.
+4.  Establish both of the following.
 
     *  The subject has authority for the operation.
     *  The current actor may exercise that authority for the subject.
@@ -655,15 +655,17 @@ A DPoP proof alone does not establish a sender constraint for a token without a 
 The RS handles failures as follows.
 
 *  For a token that fails step 1, 2, or 3, the RS MUST reject it with HTTP 401 and `invalid_token` ({{Section 3.1 of RFC6750}}), except that a DPoP proof failure follows {{Section 7 of RFC9449}}.
-*  If the subject check in step 4 fails, the RS rejects the request as it would a non-delegated request.
-*  If the actor check in step 4 fails, the RS MUST return HTTP 403 with `actor_unauthorized` in the `error` attribute of the applicable `WWW-Authenticate` challenge (Bearer, {{Section 3 of RFC6750}}, or DPoP, {{Section 7.1 of RFC9449}}).  It MUST NOT use `insufficient_scope` for an actor denial.
+*  If the token lacks a required scope or the subject lacks authority for the operation, the RS rejects the request as it would a non-delegated request.
+*  If scope and subject checks pass but the completed actor check in step 4 fails (an actor denial), the RS MUST return HTTP 403 with `actor_unauthorized` in the `error` attribute of the applicable `WWW-Authenticate` challenge (Bearer, {{Section 3 of RFC6750}}, or DPoP, {{Section 7.1 of RFC9449}}).
+
+   If local policy requires concealing which check failed, the RS MUST instead respond as it would if the subject lacked authority for that operation, without distinguishing the two denials in the status code, challenge or body.
 *  Temporary inability to decide is a server error (HTTP 5xx).  The client can retry.
 
 Outside its trust domain, the RS MUST NOT disclose actor-specific reasons beyond the error code, even in `error_description`.
 
 ## Token Introspection {#token-introspection}
 
-An active introspection response for a delegated token contains the following members.
+{{Section 2.2 of RFC7662}} governs inactive responses.  An active introspection response for a delegated token contains the following members.
 
 `sub`:
 : REQUIRED.  The subject.
@@ -690,8 +692,6 @@ The following rules govern the `chain_complete` boolean.
 *  For any [known omission](#delegation-chains), including filtering, the AS MUST return `"chain_complete": false`.  If the AS knows the issued chain already omitted actors, it MUST also return any signal that the omission extension defines for introspection.
 *  The AS MAY return `"chain_complete": true` only if it has established that the issued chain is complete and it returns that chain in full.
 *  In all other cases, the AS MUST omit `chain_complete`.
-
-An inactive response ({{Section 2.2 of RFC7662}}) for a revoked delegated token MUST NOT include `act`.
 
 # Token Endpoint Errors {#token-endpoint-errors}
 
@@ -1140,6 +1140,7 @@ draft-ietf-oauth-actor-profile-01
 * Rejected self-issued delegated assertions, separated issuer trust from local authorization, and required redeemer checks for unbound delegated assertions and proof for bound ones.
 * Left grant claims and reuse to grant profiles and key-bound grant processing to binding specifications.  Made ID-JAG informative and replaced the normative JWT-DPoP grant reference with an informative JWT Grant PoP reference.
 * Required an extension for omitting prior actors at issuance and positive evidence for completeness.  Left total depth and prior-hop revocation coverage to policy.
+* Required the RS to authorize both subject and outermost actor.  Preserved ordinary scope and subject denials, allowed concealment of actor denials, and left inactive introspection responses to {{RFC7662}}.
 * Reorganized and condensed the draft, revised the Introduction and examples, and added open questions for the working group.
 
 draft-ietf-oauth-actor-profile-00
