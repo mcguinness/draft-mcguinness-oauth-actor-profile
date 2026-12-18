@@ -1,5 +1,7 @@
 # Service-to-Service Delegation Example
 
+> This example follows `draft-ietf-oauth-actor-profile-00`, which includes Transaction Tokens, workload identity credentials, and `sub_profile`.  The proposed -01 removes them.  For the proposed -01 flow, see the Service-to-Service Delegation Example appendix of the [proposed -01](https://oauth-wg.github.io/draft-ietf-oauth-actor-profile/proposed-01/draft-ietf-oauth-actor-profile.html).
+
 This example shows this profile in a same-domain service-to-service delegation flow that involves no AI agent.  A payroll batch processor acts on behalf of a human payroll administrator to call the Payroll API; the Payroll API then exchanges the inbound access token for an internal Transaction Token used to write an audit record.
 
 ## Scenario

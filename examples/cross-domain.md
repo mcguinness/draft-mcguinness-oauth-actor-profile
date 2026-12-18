@@ -1,5 +1,7 @@
 # Cross-Domain AI Agent Flow: ID Token to Transaction Token
 
+> This example follows `draft-ietf-oauth-actor-profile-00`, which includes Transaction Tokens, workload identity credentials, and `sub_profile`.  The proposed -01 removes them.  For the proposed -01 flow, which ends in a JWT access token, see the Cross-Domain Delegation Example appendix of the [proposed -01](https://oauth-wg.github.io/draft-ietf-oauth-actor-profile/proposed-01/draft-ietf-oauth-actor-profile.html).
+
 This example follows a delegated request across two trust domains.  Token validation and presenter proofs follow the underlying token specifications and the deployment profile.
 
 All claim values, JWK thumbprints, and domain names are synthetic.  Long HTTP example lines use the backslash convention defined in [RFC8792](https://www.rfc-editor.org/rfc/rfc8792.html); other line breaks in form bodies are for readability only.
