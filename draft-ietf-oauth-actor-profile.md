@@ -422,7 +422,12 @@ The grant profile's redemption restrictions apply to use as `subject_token`, inc
 
 ### JWT Access Token {#jwt-access-token}
 
-The AS MUST reject the request with `invalid_request` if the token lacks `sub` or if no `aud` value identifies an audience that local policy allows this requester to use for `subject_token` inputs from this issuer.
+If a [rebind](#presenter-transitions) supersedes a sender constraint without proof of the original binding, the AS MUST reject the request with `invalid_client` ({{Section 5.2 of RFC6749}}) if client authentication is missing or fails.  After client authentication succeeds on such a rebind, an audience qualifies for the check below only if trusted configuration establishes at least one of the following.
+
+*  The requester is the RS named by that audience.
+*  The requester is authorized to exchange this issuer's tokens for the RS named by that audience.
+
+For every JWT access token `subject_token`, the AS MUST reject the request with `invalid_request` if the token lacks `sub` or if no `aud` value identifies an audience that local policy allows this requester to use for `subject_token` inputs from this issuer.
 
 ### ID Token {#id-token}
 
@@ -747,7 +752,7 @@ Trusting an issuer to sign tokens does not imply trusting it to translate `sub` 
 
 For non-delegated Token Exchange, other applicable specifications and local policy determine what proof of possession the AS requires for a sender-constrained `subject_token`.
 
-For JWT access tokens, the [requester check](#jwt-access-token) limits rebind without the prior presenter's proof to requesters that local policy allows to exchange the token.  Such a requester could rebind a leaked token to an authorized actor.  The check cannot establish the prior presenter's consent.
+For JWT access tokens, the [requester check](#jwt-access-token) limits rebind without the prior presenter's proof to the audience RS or a client authorized by trusted configuration to exchange for that RS.  Either could rebind a leaked token to an authorized actor.  The check cannot establish the prior presenter's consent.
 
 [Refresh](#refresh-token-grant) can yield a bearer access token when [binding is optional](#delegated-pop-validation) and either the authenticated client is the recorded actor or the AS recorded no actor binding.  Without a recorded actor key or certificate, authentication as a shared client cannot establish which actor is refreshing the token.
 
@@ -945,7 +950,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 &scope=inventory:check
 ~~~
 
-The AS authenticates the tool and confirms that local policy allows it to exchange tokens addressed to its API ([JWT Access Token](#jwt-access-token)).  The exchange alone does not establish the assistant's consent to the handoff.
+The AS authenticates the tool and uses trusted configuration to identify the tool as the RS named by `aud`.  This permits [exchange without proof of AgentJKT](#jwt-access-token).  The exchange alone does not establish the assistant's consent to the handoff.
 
 For this [rebind](#presenter-transitions), the AS confirms that the booking tool may act for Alice and adds it as the outermost actor.  The tool's client authentication and DPoP proof establish ToolJKT as its key.  The AS [binds the new token](#delegated-pop-validation) to ToolJKT.
 
@@ -1082,6 +1087,7 @@ draft-ietf-oauth-actor-profile-01
 * Preserved the recorded chain on refresh and retained sender constraints when the grant records an actor key and the AS cannot identify the client as the actor.
 * Defined continuation, rebind and scope ceilings by input type.  The default ceiling for refresh token inputs is the grant's authorized scope.
 * Limited new actor sources in Token Exchange to `actor_token` and companion-defined sources.  `may_act` can only authorize an independently established actor.
+* Limited rebind without proof of a JWT access token's binding to its audience resource servers and clients authorized to exchange for them.
 * Reorganized and condensed the draft, revised the Introduction and examples, and added open questions for the working group.
 
 draft-ietf-oauth-actor-profile-00
