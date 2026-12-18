@@ -2,68 +2,37 @@
 
 # OAuth Actor Profile for Delegation
 
-This is the working area for a family of individual Internet-Drafts that make OAuth delegation chains visible, evidenced, and bounded.  The target deployments are multi-hop service-to-service and AI-agent workflows, where a token may pass through several actors and trust domains between the original subject and the resource server that finally acts on it.
+This is the working area for the IETF [OAUTH Working Group](https://datatracker.ietf.org/group/oauth/documents/) Internet-Draft, "OAuth Actor Profile for Delegation".
 
-## The Document Family
+The draft profiles the OAuth 2.0 Token Exchange `act` claim so that authorization servers and resource servers in different trust domains represent and validate delegated actors consistently.  The working group adopted it from draft-mcguinness-oauth-actor-profile-02.
 
-The family is one base profile plus three optional companion profiles.  Each document answers a distinct question about a delegated token, with a distinct signer as its trust anchor:
+* [Editor's Copy](https://oauth-wg.github.io/draft-ietf-oauth-actor-profile/#go.draft-ietf-oauth-actor-profile.html)
+* [Datatracker Page](https://datatracker.ietf.org/doc/draft-ietf-oauth-actor-profile)
+* [Working Group Draft](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-actor-profile)
+* [Compare Editor's Copy to Working Group Draft](https://oauth-wg.github.io/draft-ietf-oauth-actor-profile/#go.draft-ietf-oauth-actor-profile.diff)
 
-| Document | Question it answers | Evidence signer |
-|---|---|---|
-| Actor Profile (base) | Who is acting, and through whom? | Outer token issuer |
-| Actor Receipts | Which issuer added each hop, and when? | Each hop's authorization server |
-| Actor Proofs | Did the actor itself participate, and toward what target? | Each hop's actor |
-| Authority Bounds | Did authority ever widen across the chain? | Each hop's authorization server |
+## Proposed Changes for -01
 
-**How they relate.**  The base profile defines the representation layer: a normalized RFC 8693 `act` chain that every companion aligns against, and that stands alone with no dependency on the companions.  The companions add evidence layers on top:
+The `proposed-01` branch holds the changes proposed for the next revision, for working group review as a pull request against `main`.  Its commits are a sequence reconstructed and ordered for that review, not the revisions in which the text was written.  Most of them each make the change described by one Document History entry.
 
-* **Receipts and proofs are parallel per-hop evidence arrays** (`actor_receipts`, `actor_proofs`) carried inside the token, aligned index-for-index with the visible `act` chain, hash-chained internally, byte-preserved, and verifiable by any recipient offline, with no retained-state or retrieval dependency on the issuing servers.  They attest the same hops from opposite sides of the trust relationship: the receipt says "this authorization server validated and added this hop"; the proof says "this actor signed its own participation and the target it authorized, before issuance."  When both are present, sibling references (`proof_jti`, `receipt_jti`) bind the two chains together.
-* **Bounds rides inside receipts** as per-receipt claims recording the authority values (`scope`, `aud`, `resource`, `authorization_details`) in effect at each hop, with cross-hop monotonicity rules: `scope` and `authorization_details` may narrow but not widen (and `aud` and `resource` when a resource server requires it), except at an explicit re-authorization that the hop's issuer records in its receipt, naming the dimensions it resets.  When proofs are also present, bounds cross-checks issued authority against actor-consented target bindings.
+* [Editor's Copy with the Proposed Changes](https://oauth-wg.github.io/draft-ietf-oauth-actor-profile/proposed-01/draft-ietf-oauth-actor-profile.html)
 
-Each companion is independently adoptable, and the layers are matched to their threat models: receipts mitigate a compromised downstream issuer fabricating prior-hop provenance, proofs mitigate a compromised current issuer fabricating actor participation, and bounds mitigate an intermediate issuer silently expanding authority.  A token may carry any combination; deployments choose the evidence layers their trust requirements and infrastructure support, from receipts-only (no actor keys needed) to the full belt-and-suspenders stack.
+## Examples
 
-## OAuth Actor Profile for Delegation
+The [examples](examples/) directory has a fuller version of the cross-domain flow, with a metadata preflight, and a service-to-service example with a human subject.
 
-The base profile.  Normalizes how delegation is represented in tokens across OAuth grant types (Token Exchange, JWT assertion grants, actor tokens, Transaction Tokens): a conforming `act` chain with issuer-namespaced actor identifier pairs, actor classification via `sub_profile`, delegation-authorization processing rules for authorization servers and Transaction Token Services, resource-server validation and error semantics, and introspection behavior.  Published and self-contained; everything else in this repository builds on it.
+## Related Drafts
 
-* [Editor's Copy](https://mcguinness.github.io/draft-mcguinness-oauth-actor-profile/#go.draft-mcguinness-oauth-actor-profile.html)
-* [Datatracker Page](https://datatracker.ietf.org/doc/draft-mcguinness-oauth-actor-profile)
-* [Individual Draft](https://datatracker.ietf.org/doc/html/draft-mcguinness-oauth-actor-profile)
-* [Compare Editor's Copy to Individual Draft](https://mcguinness.github.io/draft-mcguinness-oauth-actor-profile/#go.draft-mcguinness-oauth-actor-profile.diff)
+The individual drafts on actor receipts, actor proofs and authority bounds, and the proposals that build on them, were kept here before adoption.  They now have their own repositories:
 
-## OAuth Actor Receipts for Delegation Provenance
-
-Companion profile for issuer-signed provenance.  Each authorization server that adds a visible actor hop signs a receipt JWT for that hop; receipts travel with the token in the `actor_receipts` array, linked by previous-receipt hashes and preserved byte-for-byte, so recipients validate every prior hop against the issuer that created it rather than trusting the current issuer's retelling.  Supports progressive deployment through partial coverage, opaque tokens through introspection delivery, and completeness attestation through `actor_receipts_complete`.
-
-* [Editor's Copy](https://mcguinness.github.io/draft-mcguinness-oauth-actor-profile/#go.draft-mcguinness-oauth-actor-receipts.html)
-* [Datatracker Page](https://datatracker.ietf.org/doc/draft-mcguinness-oauth-actor-receipts)
-* [Individual Draft](https://datatracker.ietf.org/doc/html/draft-mcguinness-oauth-actor-receipts)
-* [Compare Editor's Copy to Individual Draft](https://mcguinness.github.io/draft-mcguinness-oauth-actor-profile/#go.draft-mcguinness-oauth-actor-receipts.diff)
-
-## OAuth Actor-Signed Hop Proofs
-
-Companion profile for actor-signed evidence.  The actor added at each hop signs a proof of its own participation and the target binding it authorizes (audience and resources, extensible to scopes), submitted with the token request via the `actor_proof` parameter and carried in the token's `actor_proofs` array.  Because the signature belongs to the actor rather than any issuer, a compromised authorization server cannot fabricate actor participation at proof-covered hops, and recipients verify that evidence directly.  Composes with receipts through sibling references for outer-token instance binding.
-
-* [Editor's Copy](https://mcguinness.github.io/draft-mcguinness-oauth-actor-profile/#go.draft-mcguinness-oauth-actor-proofs.html)
-* [Datatracker Page](https://datatracker.ietf.org/doc/draft-mcguinness-oauth-actor-proofs)
-* [Individual Draft](https://datatracker.ietf.org/doc/html/draft-mcguinness-oauth-actor-proofs)
-* [Compare Editor's Copy to Individual Draft](https://mcguinness.github.io/draft-mcguinness-oauth-actor-profile/#go.draft-mcguinness-oauth-actor-proofs.diff)
-
-## OAuth Actor Chain Authority Bounds
-
-Companion profile for authority evidence.  Extends receipts with per-hop recording of the authority values in effect at each hop and cross-hop monotonicity verification: `scope` and `authorization_details` may narrow but not widen across the chain, `aud` and `resource` are recorded and become monotonic when a resource server requires it, and legitimate widening at a hop is an explicit, signed re-authorization naming the dimensions it resets rather than a silent state change.  Gives resource servers and auditors offline-verifiable evidence for the question delegation chains most need answered: did anything expand along the way?
-
-* [Editor's Copy](https://mcguinness.github.io/draft-mcguinness-oauth-actor-profile/#go.draft-mcguinness-oauth-actor-authority-bounds.html)
-* [Datatracker Page](https://datatracker.ietf.org/doc/draft-mcguinness-oauth-actor-authority-bounds)
-
-## Companion Sketches
-
-Early-stage architectural sketches for further companions (transparency logging, capability-token alternatives) live in [proposals/](proposals/README.md).
+* [draft-mcguinness-oauth-actor-receipts](https://github.com/mcguinness/draft-mcguinness-oauth-actor-receipts)
+* [draft-mcguinness-oauth-actor-proofs](https://github.com/mcguinness/draft-mcguinness-oauth-actor-proofs)
+* [draft-mcguinness-oauth-actor-authority-bounds](https://github.com/mcguinness/draft-mcguinness-oauth-actor-authority-bounds)
 
 ## Contributing
 
 See the
-[guidelines for contributions](https://github.com/mcguinness/draft-mcguinness-oauth-actor-profile/blob/main/CONTRIBUTING.md).
+[guidelines for contributions](https://github.com/oauth-wg/draft-ietf-oauth-actor-profile/blob/main/CONTRIBUTING.md).
 
 The contributing file also has tips on how to make contributions, if you
 don't already know how to do that.
