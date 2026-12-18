@@ -51,6 +51,18 @@ normative:
       org: OpenID Foundation
     date: 2023-12-15
     target: https://openid.net/specs/openid-connect-core-1_0.html
+
+informative:
+  JWT-GRANT-POP:
+    title: "OAuth 2.0 Key-Bound JWT Authorization Grants"
+    author:
+     -
+        fullname: Karl McGuinness
+        organization: Independent
+    date: 2026-12-12
+    seriesinfo:
+      Internet-Draft: draft-mcguinness-oauth-jwt-grant-pop-00
+    target: https://www.ietf.org/archive/id/draft-mcguinness-oauth-jwt-grant-pop-00.txt
   ID-JAG:
     title: "Identity Assertion JWT Authorization Grant"
     author:
@@ -67,18 +79,6 @@ normative:
     seriesinfo:
       Internet-Draft: draft-ietf-oauth-identity-assertion-authz-grant-06
     target: https://www.ietf.org/archive/id/draft-ietf-oauth-identity-assertion-authz-grant-06.txt
-  JWT-DPOP-GRANT:
-    title: "OAuth 2.0 JWT Authorization Grant with DPoP Binding"
-    author:
-     -
-        fullname: Aaron Parecki
-        organization: Okta
-    date: 2026-10-30
-    seriesinfo:
-      Internet-Draft: draft-parecki-oauth-jwt-dpop-grant-02
-    target: https://www.ietf.org/archive/id/draft-parecki-oauth-jwt-dpop-grant-02.txt
-
-informative:
   WAG:
     title: "Workload Authorization Grant"
     author:
@@ -127,6 +127,8 @@ The [cross-domain example](#cross-domain-delegation-example) traces delegation f
 ## Related Work
 
 Identity Chaining {{I-D.ietf-oauth-identity-chaining}} propagates subject identity across trust domains.  This profile supplies the actor processing left open by the Identity Assertion JWT Authorization Grant (ID-JAG) {{ID-JAG}}.  A grant identifying a workload, such as a Workload Authorization Grant {{WAG}}, needs explicit authorization for use as an [actor credential](#jwt-assertion-grant-as-actor-credential).
+
+JWT Grant PoP {{JWT-GRANT-POP}} defines how to issue and redeem key-bound JWT authorization grants independently of delegation.  When both specifications apply, JWT Grant PoP governs the grant binding and this profile establishes whose key it is ({{Sections 4.2.1 and 6.5 of JWT-GRANT-POP}}).
 
 # Conventions and Definitions {#conventions-and-definitions}
 
@@ -397,7 +399,7 @@ The AS MUST NOT substitute a different subject.  It MUST NOT translate `sub` int
 
 The AS MUST NOT rewrite `client_id`, `azp`, or another client identifier to represent delegation.  A JWT access token's `client_id` identifies the client that requested it ({{Section 4.3 of RFC8693}}).
 
-Delegated JWT access tokens conform to {{RFC9068}}.  Issued JWT assertion grants MUST conform to {{RFC7523}} and their grant profile and MUST carry `iss`, `jti` and an `aud` that identifies the downstream authorization server or, for an ID-JAG, the Resource Authorization Server's issuer identifier.  Both carry the [issued chain](#constructing-the-issued-chain).
+Delegated JWT access tokens conform to {{RFC9068}}.  Issued JWT assertion grants MUST conform to {{RFC7523}} and their grant profile.  Both carry the [issued chain](#constructing-the-issued-chain).
 
 When issuing a refresh token alongside a token carrying `act`, the AS MUST record with the grant the chain, known omissions and any omission signal needed on refresh.  For accompanying sender-constrained delegated access tokens, the AS MUST retain trusted state identifying the established outermost actor key or certificate.
 
@@ -554,11 +556,11 @@ Rebind:
 
 # JWT Assertion Grants {#jwt-assertion-grants}
 
-On redemption, the client presents a JWT authorization grant ({{RFC7521}}) in the `assertion` parameter.  The grant type is `urn:ietf:params:oauth:grant-type:jwt-bearer` ({{Section 2.1 of RFC7523}}) or, for a DPoP-bound assertion, `urn:ietf:params:oauth:grant-type:jwt-dpop` ({{JWT-DPOP-GRANT}}).  The grant profile and client registration can restrict that choice.
+On redemption, the client presents a JWT authorization grant ({{RFC7521}}) in the `assertion` parameter.  The grant type is `urn:ietf:params:oauth:grant-type:jwt-bearer` ({{Section 2.1 of RFC7523}}) or another grant type specified for that purpose.  The grant profile and client registration can restrict that choice.
 
 ## Validating the Assertion {#validating-the-assertion}
 
-For redemption and either [Token Exchange](#token-exchange) input role, the AS MUST validate the assertion under {{Section 3 of RFC7523}} and its grant profile.  The AS MUST distinguish grants from other JWTs under the grant profile or, absent one, its agreement with the issuer ({{Section 3.12 of RFC8725}}).  Client authentication assertions follow [Actor Tokens](#actor-tokens) only when also presented as `actor_token`.  The `jti` claim is REQUIRED, although {{Section 3 of RFC7523}} makes it optional.
+For redemption and either [Token Exchange](#token-exchange) input role, the AS MUST validate the assertion under {{Section 3 of RFC7523}} and its grant profile.  The AS MUST distinguish grants from other JWTs under the grant profile or, absent one, its agreement with the issuer ({{Section 3.12 of RFC8725}}).  Client authentication assertions follow [Actor Tokens](#actor-tokens) only when also presented as `actor_token`.
 
 ## Delegation in the Assertion {#delegation-in-the-assertion}
 
@@ -579,9 +581,9 @@ Permission to redeem establishes neither actor identity nor the right to continu
 
 ## Assertion Binding {#assertion-binding}
 
-Redemption of a DPoP-bound assertion uses the `jwt-dpop` grant type ({{JWT-DPOP-GRANT}}), which {{Section 4.4 of ID-JAG}} requires for a DPoP-bound ID-JAG.  An AS that supports `jwt-dpop` rejects with `invalid_grant` a `jwt-bearer` request redeeming an assertion that carries `cnf.jkt` ({{Section 5.2 of JWT-DPOP-GRANT}}).  The DPoP proof MUST be valid under {{RFC9449}} with `htm` of `POST` and `htu` of the token endpoint URI, and the AS MUST accept a proof without `ath`.  For mTLS, the AS validates the client certificate against `cnf.x5t#S256` ({{Section 3 of RFC8705}}).
+The grant binding specification governs binding selection at issuance, whether an input proof also requests binding, and the bindings permitted at redemption.  For example, {{Sections 2, 3, and 4 of JWT-GRANT-POP}} cover confirmation methods, grant type selection, proofs and errors.
 
-Where the grant profile or AS policy requires grant binding, the AS MUST reject an assertion that is unbound or lacks the required confirmation method.
+Where the grant type, grant profile or AS policy requires grant binding, the AS MUST reject an assertion that is unbound or lacks the required confirmation method.
 
 For any use of a bound assertion, the AS MUST verify possession against the issuer's binding under rules applicable to that operation or reject the assertion.  An output proof alone cannot satisfy this check.
 
@@ -589,9 +591,7 @@ For any use of a bound assertion, the AS MUST verify possession against the issu
 
 ## Assertion Replay {#assertion-replay}
 
-Without an enforced grant-level sender constraint, an assertion is single-use: the AS MUST reject an assertion whose validated (`iss`, `jti`) pair it has already accepted, for as long as the assertion remains acceptable.  For an assertion whose binding the AS verifies, the AS SHOULD also apply replay prevention to the pair.  A proof used only for client authentication or to bind the issued token is not a grant-level sender constraint.
-
-The AS MUST enforce these limits and any use limits set by the grant rules and AS policy across redemption and use as `subject_token` or `actor_token`, including concurrent requests.  Changing roles or proving possession does not reset a limit.  Unless the grant profile specifies otherwise, only successful issuance counts as a use.
+The AS MUST enforce the use limits set by the grant rules and AS policy across redemption and use as `subject_token` or `actor_token`, including concurrent requests.  Changing roles or proving possession does not reset a limit.  Unless the grant profile specifies otherwise, only successful issuance counts as a use.
 
 # Authorization Code and Refresh Token Grants {#authorization-code-and-refresh-token-grants}
 
@@ -715,7 +715,7 @@ On the `refresh_token` grant, the refresh token is unusable if the AS cannot rep
 *  If no refresh can succeed, the AS returns `invalid_grant`.
 *  Otherwise, the AS returns `invalid_scope` or `invalid_target` according to the requested scope or resource.
 
-A supplied invalid DPoP proof uses `invalid_dpop_proof`, and a nonce challenge uses `use_dpop_nonce` ({{Sections 5 and 8 of RFC9449}}).  Under the `jwt-dpop` grant type, a missing DPoP proof also uses `invalid_dpop_proof`, or `use_dpop_nonce` when a nonce is required ({{Section 5 of JWT-DPOP-GRANT}}), except that {{Section 9.11.1.2.2 of ID-JAG}} specifies `invalid_grant` for an ID-JAG carrying `cnf`.  In Token Exchange, the AS returns `invalid_target` if it declines a requested target.
+A supplied invalid DPoP proof uses `invalid_dpop_proof`, and a nonce challenge uses `use_dpop_nonce` ({{Sections 5 and 8 of RFC9449}}).  In Token Exchange, the AS returns `invalid_target` if it declines a requested target.
 {: #proof-errors}
 
 If no error is specified, the AS treats a failed input proof as an input-validation failure and returns `invalid_request` for an unsatisfied output binding.
@@ -1130,6 +1130,7 @@ draft-ietf-oauth-actor-profile-01
 * Limited authority to what the inputs permit and the outermost actor may exercise for the subject.  Required authorized mappings across permission vocabularies.
 * Allowed JWT assertion grants as `actor_token` when `sub` identifies the presenter.  Applied grant use limits across roles, counting successful issuance by default.
 * Rejected self-issued delegated assertions, separated issuer trust from local authorization, and required redeemer checks for unbound delegated assertions and proof for bound ones.
+* Left grant claims and reuse to grant profiles and key-bound grant processing to binding specifications.  Made ID-JAG informative and replaced the normative JWT-DPoP grant reference with an informative JWT Grant PoP reference.
 * Reorganized and condensed the draft, revised the Introduction and examples, and added open questions for the working group.
 
 draft-ietf-oauth-actor-profile-00
