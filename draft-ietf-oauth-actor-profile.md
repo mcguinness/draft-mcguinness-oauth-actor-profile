@@ -99,7 +99,7 @@ informative:
     target: https://www.ietf.org/archive/id/draft-carleton-workload-authz-grant-02.txt
   RFC8725:
   RFC8792:
-  I-D.ietf-oauth-identity-chaining:
+  RFC10092:
 
 ...
 
@@ -125,7 +125,7 @@ The [cross-domain example](#cross-domain-delegation-example) traces delegation f
 
 ## Related Work
 
-Identity Chaining {{I-D.ietf-oauth-identity-chaining}} propagates subject identity across trust domains.  This profile supplies the actor processing left open by the Identity Assertion JWT Authorization Grant (ID-JAG) {{ID-JAG}}.  A grant identifying a workload, such as a Workload Authorization Grant {{WAG}}, needs explicit authorization for use as an [actor credential](#jwt-assertion-grant-as-actor-credential).
+Identity Chaining {{RFC10092}} propagates subject identity across trust domains.  This profile supplies the actor processing left open by the Identity Assertion JWT Authorization Grant (ID-JAG) {{ID-JAG}}.  A grant identifying a workload, such as a Workload Authorization Grant {{WAG}}, needs explicit authorization for use as an [actor credential](#jwt-assertion-grant-as-actor-credential).
 
 JWT Grant PoP {{JWT-GRANT-POP}} defines how to issue and redeem key-bound JWT authorization grants independently of delegation.  When both specifications apply, JWT Grant PoP governs the grant binding and this profile establishes whose key it is ({{Sections 4.2.1 and 6.5 of JWT-GRANT-POP}}).
 
