@@ -210,7 +210,7 @@ The pair (`act.iss`, `act.sub`) is the actor's canonical identifier and SHOULD r
 
 Changing an identifier alone does not invalidate issued tokens.  Delegations and policy entries keyed to the old identifier transfer only by explicit association.
 
-When the outermost actor's pair identifies the same entity as the token's (`iss`, `sub`), recipients MUST NOT infer a delegation relationship.
+A token cannot represent delegation if the outermost actor identifies the subject.  This occurs if the actor's pair exactly equals the token's (`iss`, `sub`) or if [Identifier Reconciliation](#identifier-reconciliation) establishes that both identify the same entity.
 
 A recipient MUST NOT infer delegation from client identity alone.  Implementations MUST NOT substitute `client_id`, `azp`, or other client identity signals for a present `act`.
 
@@ -269,6 +269,7 @@ The AS MUST validate the carrier under those rules before reading actor claims. 
 
 *  A visible [actor object](#actor-object) fails structural validation.
 *  Local policy does not trust the carrier issuer to assert the outermost pair.
+*  The outermost actor [identifies the subject](#actor-identity).
 *  The chain fails the AS's [depth limit or total-depth limit](#delegation-chains).
 {: spacing="compact"}
 
@@ -291,13 +292,22 @@ The AS MUST NOT infer delegation or designate the client as actor solely from di
 
 The AS MUST derive a new actor's (`act.iss`, `act.sub`) as follows.
 
-*  For a client established by JWT client assertion, the `may_act` path or a delegation basis, the pair is the registering AS's issuer identifier and the client's `client_id`.
+*  For a client established by JWT client assertion, the `may_act` path or a delegation basis, the pair is the registering AS's issuer identifier and the client's `client_id`, subject to the namespace rules below.
 *  For a JWT access token, the pair is its `iss` and `sub`, subject to tenant scoping.
 *  For a companion-defined source, the companion profile specifies the pair.
 
 When an actor credential's issuer scopes `sub` by tenant, `act.sub` retains the credential's `sub`.  In that case, the AS uses validated tenant context to select a stable `act.iss` for the issuer's [tenant namespace](#actor-tokens), such as a tenant-specific issuer identifier that the issuer defines.
 
+A pair derived from `client_id` MUST identify one actor across all tenants the AS serves.  For a given `client_id`, the AS uses a stable client-namespace identifier as `act.iss` in either case below.
+
+*  Client identifiers are unique only within a tenant.  The namespace is then that tenant's.
+*  Using the AS issuer identifier could collide with another entity's (`iss`, `sub`) in a token the AS issues.
+
+When the request requires the client as actor and any [actor credential](#actor-tokens) presented is valid, the AS MUST reject the request with `actor_unauthorized` if the AS lacks a required client-namespace identifier or if the client's `client_id` is not a valid StringOrURI ({{Section 2 of RFC7519}}).
+
 A pair derived from a client's `client_id` identifies that client under [Identifier Reconciliation](#identifier-reconciliation).
+
+The AS MUST reject the request as an input-validation failure if the new actor's pair equals the input subject's (`iss`, `sub`) in a namespace where that pair is unique, or [reconciliation](#identifier-reconciliation) otherwise identifies the actor as that subject.
 
 ## Delegation Check {#delegation-check}
 
@@ -326,9 +336,11 @@ The actor chain records changes to the outermost actor pair.  A companion profil
 
 The AS MUST carry every inherited actor object and member unchanged, except as [Omitting Prior Actors](#omitting-prior-actors) permits.  Unchanged means equality of parsed JSON values, including all nested actors and extension members.  Member order and whitespace can differ.
 
+For a new actor, the AS MUST NOT issue a token whose (`iss`, `sub`) equals the actor's pair.  The AS returns `actor_unauthorized` unless [input subject matching](#identifying-the-actor) already caused rejection.
+
 If adding the actor would exceed the [depth limit](#delegation-chains), the AS MUST reject the request with `invalid_request` rather than truncate the chain.
 
-If the AS cannot construct the chain for any other reason, it MUST reject the request as an [input-validation failure](#token-endpoint-errors-by-operation).
+If the AS cannot construct the chain for any other reason, it MUST reject the request as an [input-validation failure](#token-endpoint-errors-by-operation).  For example, after namespace translation the carried outermost actor might identify the subject of the issued token.
 
 ## Presenter Binding {#delegated-pop-validation}
 
@@ -557,7 +569,8 @@ For delegated requests, the RS MUST perform these checks.
 
     Verify any sender constraint, including `cnf.jkt` ({{Section 7 of RFC9449}}) and `cnf.x5t#S256` ({{Section 3 of RFC8705}}).  Verify issuer trust for the claims, including the outermost (`act.iss`, `act.sub`) pair when both are valid StringOrURI values.
 2.  Reject the token if it lacks `act` or any visible actor fails [Actor Object](#actor-object) validation.  Apply the RS's [depth limit and any total-depth limit](#delegation-chains).
-3.  If local policy requires actor authorization or resource policy requires a distinct actor, establish both of the following.  For other delegated requests, the RS SHOULD evaluate the subject and current actor under local policy.  For security-sensitive delegated access, the RS SHOULD enforce authorization of the pair on every request.
+3.  Reject the token if the outermost actor [identifies the subject](#actor-identity).
+4.  If local policy requires actor authorization or resource policy requires a distinct actor, establish both of the following.  For other delegated requests, the RS SHOULD evaluate the subject and current actor under local policy.  For security-sensitive delegated access, the RS SHOULD enforce authorization of the pair on every request.
 
     *  The subject has authority for the operation.
     *  The current actor may exercise that authority for the subject.
@@ -570,9 +583,9 @@ A DPoP proof alone does not establish a sender constraint for a token without a 
 
 The RS handles failures as follows.
 
-*  For a token that fails step 1 or 2, the RS MUST reject it with HTTP 401 and `invalid_token` ({{Section 3.1 of RFC6750}}), except that a DPoP proof failure follows {{Section 7 of RFC9449}}.
-*  If the subject check in step 3 fails, the RS rejects the request as it would a non-delegated request.
-*  If the actor check in step 3 fails, the RS MUST return HTTP 403 with `actor_unauthorized` in the `error` attribute of the applicable `WWW-Authenticate` challenge (Bearer, {{Section 3 of RFC6750}}, or DPoP, {{Section 7.1 of RFC9449}}).  It MUST NOT use `insufficient_scope` for an actor denial.
+*  For a token that fails step 1, 2, or 3, the RS MUST reject it with HTTP 401 and `invalid_token` ({{Section 3.1 of RFC6750}}), except that a DPoP proof failure follows {{Section 7 of RFC9449}}.
+*  If the subject check in step 4 fails, the RS rejects the request as it would a non-delegated request.
+*  If the actor check in step 4 fails, the RS MUST return HTTP 403 with `actor_unauthorized` in the `error` attribute of the applicable `WWW-Authenticate` challenge (Bearer, {{Section 3 of RFC6750}}, or DPoP, {{Section 7.1 of RFC9449}}).  It MUST NOT use `insufficient_scope` for an actor denial.
 *  Temporary inability to decide is a server error (HTTP 5xx).  The client can retry.
 
 Outside its trust domain, the RS MUST NOT disclose actor-specific reasons beyond the error code, even in `error_description`.
@@ -951,7 +964,7 @@ The worker presents the bearer token as `subject_token`, uses one [JWT client as
 }
 ~~~
 
-The Reports API validates the token and the DPoP proof for WorkerJKT.  In [step 3](#validating-a-delegated-request), it verifies that the billing job holds `reports:generate` and that local policy lets the worker exercise that permission for the billing job.
+The Reports API validates the token and the DPoP proof for WorkerJKT.  In [step 4](#validating-a-delegated-request), it verifies that the billing job holds `reports:generate` and that local policy lets the worker exercise that permission for the billing job.
 
 Suppose the worker may act only for the billing job.  If it presents an otherwise valid token for another job with `reports:generate`, the subject check succeeds but the actor check fails.  The Reports API returns HTTP 403 with `actor_unauthorized`.
 
@@ -1000,6 +1013,7 @@ draft-ietf-oauth-actor-profile-01
 * Limited the profile to delegated access where required or selected.  Left multi-target Token Exchange to the underlying specifications.
 * Removed the Transaction Token and Transaction Token Service rules, workload credentials, `sub_profile`, `entity_profiles_supported`, and deployment and capability-signaling guidance.
 * Defined one issuance procedure, required validation rules for each accepted carrier token type, and preserved credential restrictions across roles.
+* Rejected actors that identify the subject and required client-based actor identifiers to be stable, unique across tenants and valid as `act.sub`.
 * Reorganized and condensed the draft, revised the Introduction and examples, and added open questions for the working group.
 
 draft-ietf-oauth-actor-profile-00
