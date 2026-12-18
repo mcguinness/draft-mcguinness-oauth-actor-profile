@@ -399,6 +399,8 @@ The AS MUST NOT substitute a different subject.  It MUST NOT translate `sub` int
 
 The AS MUST NOT rewrite `client_id`, `azp`, or another client identifier to represent delegation.  A JWT access token's `client_id` identifies the client that requested it ({{Section 4.3 of RFC8693}}).
 
+Issuers MUST NOT copy unrecognized top-level input claims unless designated for unchanged propagation by specification or local policy.  The signature attests only that the input contained the copied claim.  The defining specification governs origin and verification evidence.  For inherited actor members, see {{constructing-the-issued-chain}}.
+
 Delegated JWT access tokens conform to {{RFC9068}}.  Issued JWT assertion grants MUST conform to {{RFC7523}} and their grant profile.  Both carry the [issued chain](#constructing-the-issued-chain).
 
 When issuing a refresh token alongside a token carrying `act`, the AS MUST record with the grant the chain, known omissions and any omission signal needed on refresh.  For accompanying sender-constrained delegated access tokens, the AS MUST retain trusted state identifying the established outermost actor key or certificate.
@@ -743,19 +745,26 @@ For delegated issuance, the AS applies all profiles required by configuration or
 
 # Extension Points {#extension-points}
 
-A companion profile that builds on this profile can define the following.
+A companion profile can adopt this profile by reference for the operations it identifies.  It inherits the requirements for [actor representation](#actor-representation), [issuance](#issuing-a-delegated-token) and [recipient processing](#resource-server-processing).  The grant-specific requirements in {{token-exchange}}, {{jwt-assertion-grants}} and {{authorization-code-and-refresh-token-grants}} apply to the operations those sections define.
 
-*  Top-level JWT claims, metadata parameters or introspection members that apply only to tokens under this profile or to [introspection responses](#token-introspection) for delegated tokens.
-*  Additional input or output token types, or another source of a new actor in Token Exchange.
+For each new use, the companion profile MUST specify the following where existing specifications leave them open.
+
+*  Recognition and validation, including issuer trust and how to distinguish credentials that share a type URI.
+*  Permitted operations and credential roles.
+*  Identity, including any new actor source and how to derive the actor pair.
+*  Authority, including any scope ceiling.
+*  Authorized presenters, requester authentication or association, and input proofs.
+*  Permitted transitions, including whether rebind supersedes a binding.
+*  Any additional restrictions on lifetime, reuse, issuance, or redemption.
 {: spacing="compact"}
 
-For an input type, the companion profile MUST specify its validation, any issuer trust check and, for a `subject_token` type, its [subject token rules](#subject-tokens).  For an output type, it MUST require issuers to follow the [issuance procedure](#issuing-a-delegated-token).  For a source of a new actor, it MUST specify how that source sets (`act.iss`, `act.sub`) and how the new presenter proves possession.
+An extension that defines a property of the entire chain MUST require issuers to establish that property for the issued chain before asserting it.  For example, adding an actor can invalidate a claim that every hop has a receipt.
 
 Independently verifiable evidence can be carried under its specification.  Once validated under that specification, it can help satisfy the [Delegation Check](#delegation-check) or the [RS checks on the subject and current actor](#validating-a-delegated-request) without replacing those checks.
 
-Extensions MUST preserve the subject, actor pair semantics, retained actor order and top-level `cnf` association with the presenter.  They MUST NOT treat `act.iss`, nested `act` or `cnf` as independent evidence of earlier hops.  They SHOULD carry supplementary provenance or chain-wide state in separate top-level claims rather than in inherited actor objects.
+Extensions MUST preserve the subject, actor pair semantics, retained actor order and top-level `cnf` association with the presenter.  They MUST NOT treat `act.iss`, nested `act` or `cnf` as independent evidence of earlier hops.
 
-Extensions that define data aligned with the visible chain MUST specify alignment with visible actors after omission or filtering and interpretation of partial coverage.
+Extensions MUST specify propagation and handling of absent top-level claims and, for actor evidence, alignment with visible actors after omission or filtering and interpretation of partial coverage.
 
 Implementations MUST ignore unknown claims, metadata and introspection members unless applicable policy or specification defines them.
 
@@ -1141,6 +1150,7 @@ draft-ietf-oauth-actor-profile-01
 * Required the RS to authorize both subject and outermost actor.  Preserved ordinary scope and subject denials, allowed concealment of actor denials, and left inactive introspection responses to {{RFC7662}}.
 * Defined actor errors and narrowed error precedence to client authentication, input validation and delegation denials.  Left grant and proof errors to their specifications.
 * Replaced `actor_profile_required` and `actor_profile_token_exchange` with `actor_profiles_required` and `actor_profiles_supported`.  Registered `urn:ietf:params:oauth:actor-profile:base`, removed separate grant-profile signaling and allowed equivalent introspection for opaque tokens.
+* Defined shared extension rules and required a propagation rule to copy unrecognized claims.
 * Reorganized and condensed the draft, revised the Introduction and examples, and added open questions for the working group.
 
 draft-ietf-oauth-actor-profile-00
