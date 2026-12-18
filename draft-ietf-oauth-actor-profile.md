@@ -565,12 +565,17 @@ For redemption and either [Token Exchange](#token-exchange) input role, the AS M
 For an assertion carrying `act`, the AS MUST [validate the chain](#validating-an-inbound-chain).  It MUST reject the assertion as an [invalid input](#token-endpoint-errors-by-operation) if any of the following holds.
 
 *  The AS does not trust the issuer, under local policy and its agreement with that issuer, to assert delegation from the subject to the outermost actor.
-*  The assertion is self-issued and no other specification or local policy enables self-issued assertions.  An assertion is self-issued when trusted namespace information identifies the issuer as the outermost actor.  Equality of `iss` with `act.iss` or `act.sub` alone is insufficient.
+*  Trusted namespace information identifies the issuer as the outermost actor.  Equality of `iss` with `act.iss` or `act.sub` alone is insufficient.
 *  The AS does not accept prior actors and finds a nested `act` or a recognized signal of their omission.
 
 The [Delegation Check](#delegation-check) separately evaluates local authorization.
 
-On redemption, the AS carries the chain forward.  If the assertion or request identifies an OAuth client separately from the outermost actor, the AS MAY use that client identity as an additional authorization input but MUST NOT infer from the request alone that the client may act for the subject.
+On redemption, the AS carries the chain forward.  For an unbound delegated assertion, the AS MUST reject the redemption request as an [input-validation failure](#token-endpoint-errors-by-operation) unless at least one of the following holds.
+
+*  The authenticated client [matches](#identifier-reconciliation) the outermost actor.
+*  The assertion names the authenticated client as an authorized redeemer under the grant profile.
+
+Permission to redeem establishes neither actor identity nor the right to continue in Token Exchange.
 
 ## Assertion Binding {#assertion-binding}
 
@@ -578,7 +583,7 @@ Redemption of a DPoP-bound assertion uses the `jwt-dpop` grant type ({{JWT-DPOP-
 
 Where the grant profile or AS policy requires grant binding, the AS MUST reject an assertion that is unbound or lacks the required confirmation method.
 
-For any use of a bound assertion, the AS MUST verify possession against the issuer's binding under rules applicable to that operation or reject the assertion.  It MUST NOT substitute a locally registered key or certificate.
+For any use of a bound assertion, the AS MUST verify possession against the issuer's binding under rules applicable to that operation or reject the assertion.  An output proof alone cannot satisfy this check.
 
 [Presenter Binding](#delegated-pop-validation) also applies.  On redemption of an unbound delegated assertion, the AS MUST honor a request for output binding or reject the request.  If the AS cannot associate the requested key with the outermost actor, it returns `invalid_request`.
 
@@ -762,10 +767,6 @@ An attacker who injects or forges `act` can impersonate an actor and exercise a 
 
 Granting foreign actors local rights without explicit trust extends the reach of a compromised issuer.  For example, a resource can trust a partner AS to assert actor identifiers in the partner's namespace while reserving its own namespace for local issuers.  A valid signature authenticates a self-issued assertion but does not prove that the subject delegated authority to the signer ({{delegation-in-the-assertion}}).
 
-## Self-Issued Assertions {#self-issued-assertions}
-
-In a self-issued assertion, the outermost actor asserts delegation to itself without an upstream AS vouching for the actor or the delegation.  When another specification or local policy enables such assertions, the AS MUST validate the signature with a key from an independently trusted source, MUST prevent replay of the (`iss`, `jti`) pair and MUST establish the delegation from an independent delegation basis.  Deployments MUST confine self-issued assertions to one trust domain and MUST NOT propagate them across organizational boundaries.
-
 ## Confused Deputy and Authorization Bypass
 
 Checking only `sub` lets an unauthorized actor exercise the subject's rights.  Retaining `act` and the outermost actor when omitting prior actors allows resource servers that implement only this profile to recognize delegation and enforce actor authorization ({{omitting-prior-actors}}).
@@ -777,6 +778,8 @@ A single [unchecked path](#validating-a-delegated-request), including introspect
 Trusting an issuer to sign tokens does not imply trusting it to translate `sub` into another namespace.  The translation is authoritative only within that issuer's trust context.  Equivalence with an upstream identifier requires evidence such as a trust agreement or identity chaining.
 
 ## Presenter Binding Limits {#presenter-binding-limits}
+
+A [named redeemer](#delegation-in-the-assertion) of an unbound assertion can hold a bearer token naming a different actor as presenter.
 
 For non-delegated Token Exchange, other applicable specifications and local policy determine what proof of possession the AS requires for a sender-constrained `subject_token`.
 
@@ -953,6 +956,8 @@ The travel provider AS [preserves the chain](#jwt-assertion-grants) and binds th
 
 The assistant calls the booking tool's API with this token and a DPoP proof for AgentJKT.
 
+If the ID-JAG is unbound, the travel provider AS authenticates the assistant and checks the grant's `client_id` to establish the assistant's right to redeem the grant.  The AS still validates the delegation and preserves `act`.  Naming the assistant as redeemer alone would not establish an actor key.
+
 ## Access Token for the Inventory Service {#access-token-for-the-inventory-service}
 
 The booking tool exchanges the assistant's access token at the travel provider AS.  The token names the tool's API as its audience and is bound to AgentJKT.  The tool uses its own client assertion as both `client_assertion` and `actor_token` and sends a DPoP proof for ToolJKT.
@@ -1124,6 +1129,7 @@ draft-ietf-oauth-actor-profile-01
 * Limited rebind without proof of a JWT access token's binding to its audience resource servers and clients authorized to exchange for them.
 * Limited authority to what the inputs permit and the outermost actor may exercise for the subject.  Required authorized mappings across permission vocabularies.
 * Allowed JWT assertion grants as `actor_token` when `sub` identifies the presenter.  Applied grant use limits across roles, counting successful issuance by default.
+* Rejected self-issued delegated assertions, separated issuer trust from local authorization, and required redeemer checks for unbound delegated assertions and proof for bound ones.
 * Reorganized and condensed the draft, revised the Introduction and examples, and added open questions for the working group.
 
 draft-ietf-oauth-actor-profile-00
