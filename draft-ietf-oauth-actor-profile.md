@@ -1274,7 +1274,11 @@ The author thanks the OAuth Working Group for the specifications on which this p
 
 [[ To be removed from the final specification ]]
 
--02
+draft-ietf-oauth-actor-profile-00
+
+* Initial working group version, adopted from draft-mcguinness-oauth-actor-profile-02 with no technical changes.
+
+draft-mcguinness-oauth-actor-profile-02
 
 * Added Omitting Prior Actors: chains stay complete by default, and a profile or trust agreement can permit omitting inner actors, never the outermost actor or `act`.
 * Consolidated processing: one table for the issued `act`, one presenter-transition table, Common Issuance Rules, one resource server procedure, and a four-step Token Exchange procedure.
@@ -1292,7 +1296,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Added companion-profile extension points for token types and sources of a new actor.
 * Removed migration and token-lifetime guidance, made other operational and most privacy guidance descriptive, moved the full examples to the repository, and added concise cross-domain and service-to-service examples; the Introduction opens with the travel-booking token table.
 
--01
+draft-mcguinness-oauth-actor-profile-01
 
 * Restructured and tightened the text: each rule has one home, dependencies are cited rather than restated, tables cover claim roles, token types, and error mappings, Token Exchange inputs share one processing algorithm, and Security Considerations point to the rules they rely on.  Removed the Conformance section, which restated those rules.
 * Revised the Introduction to state what Token Exchange leaves open and the ID-JAG extension point this profile fills.
@@ -1310,6 +1314,6 @@ The author thanks the OAuth Working Group for the specifications on which this p
 * Tightened the metadata triggers and added the ID-JAG token type to `requested_token_types_supported`.
 * Removed BCP 14 keywords from guidance no other party can observe, made RFC 6749, RFC 7800, OpenID Connect Core, and ID-JAG normative, corrected citations, and aligned the examples on one travel scenario.
 
--00
+draft-mcguinness-oauth-actor-profile-00
 
 * Initial version.
