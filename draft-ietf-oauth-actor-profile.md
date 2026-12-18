@@ -285,7 +285,7 @@ Only the sources below or those defined by a companion profile ({{extension-poin
 
 | Grant | New actor | Carry forward |
 |---|---|---|
-| [Token Exchange](#presenter-transitions) | Validated [`actor_token`](#actor-tokens) or the authenticated client on the [`may_act` path](#may-act-authorized-actor-claim) | Continuation |
+| [Token Exchange](#presenter-transitions) | Validated [`actor_token`](#actor-tokens) | Continuation |
 | [Authorization code](#authorization-code-grant) | Client established as distinct actor by an [independent delegation basis](#delegation-check) | None |
 | [JWT assertion grant request](#delegation-in-the-assertion) | None | Assertion carries `act` |
 | [`refresh_token` grant](#refresh-token-grant) | None | Recorded chain |
@@ -296,7 +296,7 @@ The AS MUST NOT infer delegation or designate the client as actor solely from di
 
 The AS MUST derive a new actor's (`act.iss`, `act.sub`) as follows.
 
-*  For a client established by JWT client assertion, the `may_act` path or a delegation basis, the pair is the registering AS's issuer identifier and the client's `client_id`, subject to the namespace rules below.
+*  For a client established by JWT client assertion or delegation basis, the pair is the registering AS's issuer identifier and the client's `client_id`, subject to the namespace rules below.
 *  For a JWT access token, the pair is its `iss` and `sub`, subject to tenant scoping.
 *  For a companion-defined source, the companion profile specifies the pair.
 
@@ -486,14 +486,14 @@ For top-level `cnf`, proof of possession depends on the confirmation method.
 
 ## "may_act" (Authorized Actor) Claim {#may-act-authorized-actor-claim}
 
-In a validated `subject_token`, `may_act` ({{Section 4.4 of RFC8693}}) MAY satisfy the [Delegation Check](#delegation-check) for an actor [established by another source](#identifying-the-actor) or on the path below only if both conditions hold.
+In a validated `subject_token`, `may_act` ({{Section 4.4 of RFC8693}}) MAY satisfy the [Delegation Check](#delegation-check) for an [independently established actor](#identifying-the-actor) only if both conditions hold.
 
 *  Local policy trusts the issuer of the `subject_token` to assert `may_act` for this subject.
 *  The claim's canonical identifier [matches](#identifier-reconciliation) the actor, taking into account any validated tenant context from the token.
 
-The AS MUST NOT copy `may_act` into an issued token.
+Naming the authenticated client does not establish it as the actor.  The AS MUST NOT copy `may_act` into an issued token.
 
-Without an `actor_token`, when `may_act` meets both conditions, the AS can establish the authenticated client as the new actor (the `may_act` path).  The client MUST be a confidential client that authenticated in the request.  The AS derives the client's [actor pair](#identifying-the-actor), and the client becomes the new presenter on [rebind](#presenter-transitions).
+For example, if policy requires the client to become a new actor, mTLS client authentication and a matching `may_act` alone leave that requirement unmet.  The AS returns [`actor_unauthorized`](#presenter-transitions).
 
 The canonical identifier is (`may_act.iss`, `may_act.sub`).  If `may_act.iss` is absent, the `subject_token`'s `iss` takes its place.  If both are absent, there is no canonical identifier.  For a present but invalid `may_act.iss` (not a StringOrURI), the AS MUST NOT use the claim and MUST NOT fall back to the `subject_token`'s `iss`.
 
@@ -501,10 +501,11 @@ The canonical identifier is (`may_act.iss`, `may_act.sub`).  If `may_act.iss` is
 
 A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.
 
-Without an `actor_token`, the AS MUST reject the request with `actor_unauthorized` when both conditions hold.
+Even if continuation is possible, the AS MUST reject the request with `actor_unauthorized` when all three conditions hold.
 
-*  Local policy requires the client to become a new actor, and the request does not meet the conditions for continuation.
-*  The `subject_token` carries no `may_act` claim that meets both [conditions](#may-act-authorized-actor-claim) for the client.
+*  Local policy requires the client to become a new actor.
+*  Any [actor credential](#actor-tokens) that the request presents is valid.
+*  No [source of a new actor](#identifying-the-actor) establishes the client as that actor.
 {: spacing="compact"}
 
 For delegated exchange, the AS MUST apply exactly one of the following transitions [permitted for the input type](#subject-tokens).  It MUST reject the request with `invalid_request` if none applies.  Continuation requires that no new actor was established.
@@ -1080,6 +1081,7 @@ draft-ietf-oauth-actor-profile-01
 * Limited binding to established actor keys and required binding when requested and established, subject to continuation rules.
 * Preserved the recorded chain on refresh and retained sender constraints when the grant records an actor key and the AS cannot identify the client as the actor.
 * Defined continuation, rebind and scope ceilings by input type.  The default ceiling for refresh token inputs is the grant's authorized scope.
+* Limited new actor sources in Token Exchange to `actor_token` and companion-defined sources.  `may_act` can only authorize an independently established actor.
 * Reorganized and condensed the draft, revised the Introduction and examples, and added open questions for the working group.
 
 draft-ietf-oauth-actor-profile-00
