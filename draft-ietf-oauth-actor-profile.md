@@ -251,7 +251,7 @@ For every token issued under this profile, the AS MUST perform the following ste
 
 1.  Validate the inputs under the applicable grant and input-type rules ({{token-exchange}}, {{jwt-assertion-grants}}, and {{authorization-code-and-refresh-token-grants}}), including any [inbound chain](#validating-an-inbound-chain).
 2.  Identify any [new actor or carried chain](#identifying-the-actor).
-3.  Apply the [Delegation Check](#delegation-check).
+3.  Apply the [Delegation Check](#delegation-check) and its authority limit.
 4.  Construct [`act`](#constructing-the-issued-chain).
 5.  Apply [presenter binding](#delegated-pop-validation) where applicable.
 6.  Issue the token ({{token-contents}}).
@@ -328,7 +328,7 @@ Outside Token Exchange, a client registration MAY serve as a basis only if it id
 
 When the AS knows that policy requires delegation for a client and operation (a delegation requirement), it MUST enforce that requirement across all grant types the policy covers.  This includes rejecting an otherwise valid JWT assertion grant without `act`.
 
-The AS can reduce scope under local policy, including restrictions based on the subject and the outermost actor.  If no scope remains after actor-based restrictions, the AS MUST reject the request with `actor_unauthorized` if the actor is categorically unauthorized for the remaining scope, and otherwise with `invalid_scope`.
+For each target, the AS MUST limit issued authority to permissions that the grant and inputs permit and that the outermost actor may exercise for the subject.  When permission vocabularies differ, the AS MUST establish coverage using a mapping authorized by local policy.  Changing actor or key never expands authority.
 
 An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse to issue tokens for that (subject, actor) pair.  The AS enforces revocation of a prior hop through trusted state, such as its own issuance records, without relying on nested `act`.  It MUST NOT skip revocation checks because of chain depth.
 
@@ -414,7 +414,9 @@ The AS MUST establish the subject and any applicable chain and binding from the 
 | [Refresh token](#refresh-token) | Prohibited | Requires proof of any binding | Authorized grant scope unless a specification determines authority for the target |
 {: title="Subject Token Rules by Type"}
 
-The issued scope MUST NOT exceed the ceiling in the table.  The AS MUST reject the exchange with `invalid_scope` if no scope remains before [actor restrictions](#delegation-check).
+For authority expressed through scope, the AS MUST apply the ceiling in the table.  It MUST reject the exchange with `invalid_scope` if no scope remains before actor restrictions or if it cannot establish [coverage](#delegation-check) for the scope it would issue.
+
+Where an applicable specification defines another authority mechanism, its rules govern permissions expressed through that mechanism.  The [Delegation Check](#delegation-check) applies to all permissions.
 
 ### JWT Assertion Grant {#jwt-assertion-grant}
 
@@ -670,7 +672,7 @@ Failed client authentication and proof-mechanism errors take precedence over inp
 | Authorization code or refresh | Invalid, expired, revoked or unusable code or refresh token | `invalid_grant` |
 | Any | Other invalid input | `invalid_request` |
 | Any | Delegation denied or required delegation unmet | `actor_unauthorized` |
-| Token Exchange or delegated issuance | [Scope check](#subject-tokens) fails or no scope remains for reasons other than actor denial | `invalid_scope` |
+| Token Exchange or delegated issuance | [Scope check](#subject-tokens) fails or authority limit alone excludes all requested scope | `invalid_scope` |
 | Delegated issuance | Unsupported target or unmet resource requirement | `invalid_target` |
 {: #token-endpoint-errors-by-operation title="Token Endpoint Errors by Operation"}
 
@@ -954,7 +956,7 @@ The AS authenticates the tool and uses trusted configuration to identify the too
 
 For this [rebind](#presenter-transitions), the AS confirms that the booking tool may act for Alice and adds it as the outermost actor.  The tool's client authentication and DPoP proof establish ToolJKT as its key.  The AS [binds the new token](#delegated-pop-validation) to ToolJKT.
 
-The input scope `booking:create` sets the [scope ceiling](#subject-tokens).  Local policy treats an inventory check as part of a booking, so `inventory:check` stays within that ceiling.
+The input scope `booking:create` sets the [scope ceiling](#subject-tokens).  The AS maps it to `inventory:check` because policy permits an inventory check as part of a booking.
 
 ~~~json
 {
@@ -1088,6 +1090,7 @@ draft-ietf-oauth-actor-profile-01
 * Defined continuation, rebind and scope ceilings by input type.  The default ceiling for refresh token inputs is the grant's authorized scope.
 * Limited new actor sources in Token Exchange to `actor_token` and companion-defined sources.  `may_act` can only authorize an independently established actor.
 * Limited rebind without proof of a JWT access token's binding to its audience resource servers and clients authorized to exchange for them.
+* Limited authority to what the inputs permit and the outermost actor may exercise for the subject.  Required authorized mappings across permission vocabularies.
 * Reorganized and condensed the draft, revised the Introduction and examples, and added open questions for the working group.
 
 draft-ietf-oauth-actor-profile-00
