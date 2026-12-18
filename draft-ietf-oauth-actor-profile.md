@@ -697,7 +697,7 @@ The following rules govern the `chain_complete` boolean.
 
 For requests [within scope](#applicability), the AS MUST return the following errors under {{Section 5.2 of RFC6749}} unless a more specific rule applies.  Input validation includes required identity matches and chain processing, but not `may_act` matching, which affects only the [Delegation Check](#delegation-check).
 
-Failed client authentication and proof-mechanism errors take precedence over input-validation failures and other `invalid_request` errors, which take precedence over `invalid_target`, `actor_unauthorized` and `invalid_scope`.  Unless client authentication failed, a temporary inability to decide is a server error (HTTP 5xx).  For example, a revocation service might be unavailable.  The client can retry the request.
+Failed client authentication takes precedence over actor validation.  Input-validation failures take precedence over delegation denials.  Unless client authentication failed, a temporary inability to decide is a server error (HTTP 5xx).  For example, a revocation service might be unavailable.  The client can retry the request.
 
 | Operation | Failure | Error |
 |---|---|---|
@@ -719,8 +719,11 @@ On the `refresh_token` grant, the refresh token is unusable if the AS cannot rep
 *  If no refresh can succeed, the AS returns `invalid_grant`.
 *  Otherwise, the AS returns `invalid_scope` or `invalid_target` according to the requested scope or resource.
 
-A supplied invalid DPoP proof uses `invalid_dpop_proof`, and a nonce challenge uses `use_dpop_nonce` ({{Sections 5 and 8 of RFC9449}}).  In Token Exchange, the AS returns `invalid_target` if it declines a requested target.
+Grant and proof specifications govern their own errors, including nonce challenges ({{Section 8 of RFC9449}}).  This profile specifies the following cases.
 {: #proof-errors}
+
+*  In Token Exchange, the AS returns `invalid_target` if it declines a requested target.  Otherwise, the AS returns `invalid_request` for an assertion that is invalid or fails its grant specification's checks ({{Section 2.2.2 of RFC8693}}).
+*  On authorization code redemption or refresh, the AS returns `invalid_dpop_proof` if a required DPoP proof is missing or a valid proof uses the wrong key for a DPoP-bound code or refresh token.
 
 If no error is specified, the AS treats a failed input proof as an input-validation failure and returns `invalid_request` for an unsatisfied output binding.
 
@@ -1141,6 +1144,7 @@ draft-ietf-oauth-actor-profile-01
 * Left grant claims and reuse to grant profiles and key-bound grant processing to binding specifications.  Made ID-JAG informative and replaced the normative JWT-DPoP grant reference with an informative JWT Grant PoP reference.
 * Required an extension for omitting prior actors at issuance and positive evidence for completeness.  Left total depth and prior-hop revocation coverage to policy.
 * Required the RS to authorize both subject and outermost actor.  Preserved ordinary scope and subject denials, allowed concealment of actor denials, and left inactive introspection responses to {{RFC7662}}.
+* Defined actor errors and narrowed error precedence to client authentication, input validation and delegation denials.  Left grant and proof errors to their specifications.
 * Reorganized and condensed the draft, revised the Introduction and examples, and added open questions for the working group.
 
 draft-ietf-oauth-actor-profile-00
