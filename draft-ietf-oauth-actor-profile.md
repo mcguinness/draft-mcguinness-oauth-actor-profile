@@ -629,7 +629,7 @@ On a path [using this profile](#applicability), the RS treats a request as deleg
 *  Resource policy requires a distinct actor authorized to act for the subject on this path or operation.
 *  The RS has trusted token-specific information that the token was issued as delegated.
 
-Otherwise, the RS can serve a non-delegated request even if the resource advertises `actor_profile_required` as `true`.
+Otherwise, the RS can serve a non-delegated request even if `actor_profiles_required` lists a profile.
 
 For delegated requests, the RS MUST perform these checks.
 
@@ -729,22 +729,17 @@ If no error is specified, the AS treats a failed input proof as an input-validat
 
 # Metadata {#metadata}
 
-These parameters do not guarantee acceptance of a particular request or of every combination of advertised capabilities.
-
 ## Authorization Server Metadata {#authorization-server-metadata}
 
-`authorization_grant_profiles_supported`:
-: OPTIONAL.  JSON array defined by {{ID-JAG}}.  An AS that processes JWT assertion grants carrying `act` under this profile SHOULD include `urn:ietf:params:oauth:grant-profile:actor-profile`.  The value advertises the processing rules for the JWT assertion grant paths in this document, not the grant types the AS accepts.  An AS advertising this value MUST also list in `grant_types_supported` each grant type it accepts for redemption of such grants.
-
-`actor_profile_token_exchange`:
-: OPTIONAL.  JSON object advertising Token Exchange support under this profile in AS metadata ({{RFC8414}}).  Its members `subject_token_types_supported`, `actor_token_types_supported` and `requested_token_types_supported` are JSON arrays of the token type URIs ({{token-exchange}}) that the AS accepts in that role for requests to which this profile can apply.  When this parameter is absent, the AS makes no claim about Token Exchange support under this profile.
+`actor_profiles_supported`:
+: OPTIONAL.  JSON array of profile URIs in AS metadata ({{RFC8414}}).  The value `urn:ietf:params:oauth:actor-profile:base` indicates support for issuing delegated tokens under this profile.  It does not guarantee acceptance of a particular request.
 
 ## Protected Resource Metadata {#protected-resource-metadata}
 
-`actor_profile_required`:
-: OPTIONAL.  Boolean in protected resource metadata ({{RFC9728}}) indicating that delegated access to the resource requires actor information conforming to this profile.  An RS requiring this profile for delegated access SHOULD advertise `true`.  The parameter applies to the resource as a whole.  An RS with path-specific requirements MUST enforce them at the request layer.
+`actor_profiles_required`:
+: OPTIONAL.  JSON array of profile URIs in protected resource metadata ({{RFC9728}}).  An RS requiring this profile for delegated access SHOULD list `urn:ietf:params:oauth:actor-profile:base`.  Listed requirements apply resource-wide to delegated tokens.  Separate resource identifiers allow different requirements ({{Section 3.1 of RFC9728}}).
 
-An AS that knows, by configuration or from this metadata, that `actor_profile_required` is `true` for a target resource MUST reject a request that would produce a delegated token not conforming to this profile for that resource with `invalid_target` ({{Section 2 of RFC8707}}), unless a supported [introspection path](#token-introspection) provides equivalent actor information.
+For delegated issuance, the AS applies all profiles required by configuration or resource metadata for each target resource, even if the metadata omits this profile.  The AS MUST reject the request with `invalid_target` ({{Section 2 of RFC8707}}) unless it establishes that the token satisfies them all.  An unrecognized required profile cannot be satisfied.  An opaque token requires a documented [introspection path](#token-introspection) that provides equivalent actor information.
 
 # Extension Points {#extension-points}
 
@@ -778,7 +773,7 @@ Granting foreign actors local rights without explicit trust extends the reach of
 
 Checking only `sub` lets an unauthorized actor exercise the subject's rights.  Retaining `act` and the outermost actor when omitting prior actors allows resource servers that implement only this profile to recognize delegation and enforce actor authorization ({{omitting-prior-actors}}).
 
-A single [unchecked path](#validating-a-delegated-request), including introspection, can bypass actor policy.  Differences between documented and enforced paths can also mislead clients about `actor_profile_required`.
+A single [unchecked path](#validating-a-delegated-request), including introspection, can bypass actor policy.  Differences between documented and enforced paths can also mislead clients about `actor_profiles_required`.
 
 ## Subject Namespace Translation {#subject-namespace-translation}
 
@@ -812,18 +807,18 @@ Issuers control disclosure through audience selection.  When creating an actor o
 
 IANA is requested to register the following value in the "OAuth URI" registry:
 
-*  URN: `urn:ietf:params:oauth:grant-profile:actor-profile`
-*  Common Name: OAuth Actor Profile for Delegation
+*  URN: `urn:ietf:params:oauth:actor-profile:base`
+*  Common Name: Delegated token conformance to the OAuth Actor Profile
 *  Change Controller: IETF
-*  Reference: [Authorization Server Metadata](#authorization-server-metadata) of this document
+*  Reference: [Metadata](#metadata) of this document
 {: spacing="compact"}
 
 ## OAuth Authorization Server Metadata Registry
 
 IANA is requested to register the following value in the "OAuth Authorization Server Metadata" registry ({{RFC8414}}):
 
-*  Metadata Name: `actor_profile_token_exchange`
-*  Metadata Description: JSON object advertising Token Exchange support under this profile
+*  Metadata Name: `actor_profiles_supported`
+*  Metadata Description: JSON array of URIs identifying profiles the AS supports for delegated token issuance
 *  Change Controller: IETF
 *  Reference: [Authorization Server Metadata](#authorization-server-metadata) of this document
 {: spacing="compact"}
@@ -832,8 +827,8 @@ IANA is requested to register the following value in the "OAuth Authorization Se
 
 IANA is requested to register the following value in the "OAuth Protected Resource Metadata" registry ({{RFC9728}}):
 
-*  Metadata Name: `actor_profile_required`
-*  Metadata Description: Boolean indicating that delegated access to the resource requires actor information conforming to this profile
+*  Metadata Name: `actor_profiles_required`
+*  Metadata Description: JSON array of URIs identifying profiles required for delegated access to the resource
 *  Change Controller: IETF
 *  Reference: [Protected Resource Metadata](#protected-resource-metadata) of this document
 {: spacing="compact"}
@@ -1145,6 +1140,7 @@ draft-ietf-oauth-actor-profile-01
 * Required an extension for omitting prior actors at issuance and positive evidence for completeness.  Left total depth and prior-hop revocation coverage to policy.
 * Required the RS to authorize both subject and outermost actor.  Preserved ordinary scope and subject denials, allowed concealment of actor denials, and left inactive introspection responses to {{RFC7662}}.
 * Defined actor errors and narrowed error precedence to client authentication, input validation and delegation denials.  Left grant and proof errors to their specifications.
+* Replaced `actor_profile_required` and `actor_profile_token_exchange` with `actor_profiles_required` and `actor_profiles_supported`.  Registered `urn:ietf:params:oauth:actor-profile:base`, removed separate grant-profile signaling and allowed equivalent introspection for opaque tokens.
 * Reorganized and condensed the draft, revised the Introduction and examples, and added open questions for the working group.
 
 draft-ietf-oauth-actor-profile-00
