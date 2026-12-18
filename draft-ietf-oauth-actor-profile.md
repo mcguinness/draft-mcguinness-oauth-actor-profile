@@ -346,16 +346,25 @@ If the AS cannot construct the chain for any other reason, it MUST reject the re
 
 In a sender-constrained delegated token, top-level `cnf` ({{RFC7800}}) identifies the outermost actor's key or certificate.  Proof of possession alone does not identify that actor.
 
-The AS MUST bind a sender-constrained delegated token to the key or certificate of the presenter that the [presenter transition](#presenter-transitions) or grant rules determine, after verifying its proof in the request.
+The AS MUST establish a key or certificate as the outermost actor's before binding a delegated token to it.  The AS can establish this association only in the following cases.
+
+*  A validated grant or input binds the key or certificate to the actor.  This includes a confirmation key or certificate in the actor's validated credential.
+*  The [authenticated client](#identifier-reconciliation) is that actor and proves possession in this request.
+*  On the authorization code grant, trusted authorization state identifies the client as the actor.  The code is bound to the client's key through `dpop_jkt` or a DPoP proof on a pushed authorization request ({{Sections 10 and 10.1 of RFC9449}}).  The redemption request proves possession of that key.
+*  A companion profile establishes the association.
 
 The applicable grant and proof specifications govern confirmation methods, proof validation and binding selection.  The AS MUST enforce input constraints independently of output binding, subject to [authorized rebind](#presenter-transitions).  Recipients MUST NOT treat tokens with unsupported confirmation methods as bearer tokens.
 
-Certificate binding follows {{RFC8705}}.
+Requesting output binding does not by itself select a binding.  A DPoP proof ({{RFC9449}}) requests access token binding.  On rebind, proof of the input binding also requests access token binding if the AS establishes the key as the new actor's.  If it does not, the proof serves only to validate the input.
 
-The AS MUST reject a request if no output satisfies all applicable grant, policy and [presenter transition](#presenter-transitions) requirements.  It MUST NOT substitute a key to resolve a conflict.
+Certificate binding follows {{RFC8705}}.  Registration for certificate-bound access tokens ({{Section 3.4 of RFC8705}}) or with `dpop_bound_access_tokens` ({{Section 5.2 of RFC9449}}) does not by itself require output binding.
+
+The AS MUST reject a request if it cannot associate the selected key with the outermost actor or if no output satisfies all applicable grant, registration, policy and [presenter transition](#presenter-transitions) requirements.  It MUST NOT substitute a key or drop a selected binding to resolve a conflict.
 {: #binding-by-proposed-key}
 
-The AS MAY issue a bearer access token only if all applicable rules permit it.  See [Assertion Binding](#assertion-binding) for the stricter rule on redemption of an unbound delegated assertion.
+On continuation, the AS selects no new key or certificate.  The [presenter transition](#presenter-transitions) determines the output binding.  For other delegated access token issuance, the AS MUST honor a requested binding to an established actor key.
+
+The AS MAY issue a bearer access token only if all applicable rules permit it.  This can occur when binding is optional, none is selected and no requested key is established as the actor's.  See [Assertion Binding](#assertion-binding) for the stricter rule on redemption of an unbound delegated assertion.
 
 For an output with `token_type` of `N_A` ({{Section 2.2.1 of RFC8693}}), the AS MUST reject unbound issuance unless the output specification expressly permits it.
 
@@ -383,7 +392,10 @@ For the [permitted roles](#applicability), `subject_token_type`, `actor_token_ty
 
 For JWT access tokens in either role, the AS applies {{Section 4 of RFC9068}} and checks `nbf` when present ({{RFC7519}}).  It replaces the RS audience check with the [subject](#jwt-access-token) or [actor](#jwt-access-token-as-actor-credential) audience check.  It MUST NOT reject a token solely because `aud` omits the token endpoint.
 
-Subject to [authorized rebind](#presenter-transitions), the AS MUST enforce each input's applicable authorization and proof rules, including top-level `cnf` and constraints in trusted state.  A request for output binding alone cannot satisfy an input constraint.  The AS MUST reject the exchange with `invalid_request` if a sender-constrained input lacks applicable authorization or proof rules.
+Subject to [authorized rebind](#presenter-transitions), the AS MUST enforce each input's applicable authorization and proof rules, including top-level `cnf` and constraints in trusted state.  A request for output binding alone cannot satisfy an input constraint.  The AS MUST reject the exchange with `invalid_request` in either of the following cases.
+
+*  A sender-constrained input lacks applicable authorization or proof rules.
+*  The exchange requires DPoP proofs for two different keys and no implemented extension specifies how to convey and validate both.
 
 ## Subject Tokens {#subject-tokens}
 
@@ -529,7 +541,7 @@ Where the grant profile or AS policy requires grant binding, the AS MUST reject 
 
 For any use of a bound assertion, the AS MUST verify possession against the issuer's binding under rules applicable to that operation or reject the assertion.  It MUST NOT substitute a locally registered key or certificate.
 
-[Presenter Binding](#delegated-pop-validation) also applies.  On redemption of an unbound delegated assertion, the AS MAY bind the output only to a key or certificate that it establishes as the outermost actor's, for example because the authenticated client is that actor.  If the client requests binding, by a DPoP proof or registration for certificate-bound access tokens, or policy requires it, and the AS cannot establish that association, the AS MUST reject the request with `invalid_grant`.  If it establishes the association and binding is requested or required, it MUST bind the output to that key or certificate.
+[Presenter Binding](#delegated-pop-validation) also applies.  On redemption of an unbound delegated assertion, the AS MUST honor a request for output binding or reject the request.  If the AS cannot associate the requested key with the outermost actor, it returns `invalid_request`.
 
 ## Assertion Replay {#assertion-replay}
 
@@ -539,9 +551,13 @@ The AS accepts a pair only when it issues a token for that assertion.  Concurren
 
 # Authorization Code and Refresh Token Grants {#authorization-code-and-refresh-token-grants}
 
+For both grants, a DPoP proof requests a DPoP-bound access token even when it also proves the binding of the code or refresh token ({{Sections 5 and 10 of RFC9449}}).  [Presenter Binding](#delegated-pop-validation) determines whether the key belongs to the actor.
+
 ## Authorization Code Grant {#authorization-code-grant}
 
 When an [independent delegation basis](#delegation-check) establishes that the client is a distinct actor for the resource owner, the issued token carries that client's [actor pair](#identifying-the-actor) in `act` regardless of requested scope.
+
+A DPoP proof first presented at code redemption cannot by itself establish the actor's key, even with Proof Key for Code Exchange (PKCE).
 
 ## Refresh Token Grant {#refresh-token-grant}
 
@@ -641,7 +657,7 @@ Failed client authentication and proof-mechanism errors take precedence over inp
 A supplied invalid DPoP proof uses `invalid_dpop_proof`, and a nonce challenge uses `use_dpop_nonce` ({{Sections 5 and 8 of RFC9449}}).  Under the `jwt-dpop` grant type, a missing DPoP proof also uses `invalid_dpop_proof`, or `use_dpop_nonce` when a nonce is required ({{Section 5 of JWT-DPOP-GRANT}}), except that {{Section 9.11.1.2.2 of ID-JAG}} specifies `invalid_grant` for an ID-JAG carrying `cnf`.  In Token Exchange, the AS returns `invalid_target` if it declines a requested target.
 {: #proof-errors}
 
-If no error is specified, the AS treats a failed input proof as an input-validation failure.
+If no error is specified, the AS treats a failed input proof as an input-validation failure and returns `invalid_request` for an unsatisfied output binding.
 
 # Metadata {#metadata}
 
@@ -906,7 +922,7 @@ grant_type=urn:ietf:params:oauth:grant-type:token-exchange
 
 The AS authenticates the tool and confirms that local policy allows it to exchange tokens addressed to its API ([JWT Access Token](#jwt-access-token)).  The exchange alone does not establish the assistant's consent to the handoff.
 
-For this [rebind](#presenter-transitions), the AS confirms that the booking tool may act for Alice and adds it as the outermost actor.  The AS verifies the tool's DPoP proof and [binds the new token](#delegated-pop-validation) to ToolJKT.
+For this [rebind](#presenter-transitions), the AS confirms that the booking tool may act for Alice and adds it as the outermost actor.  The tool's client authentication and DPoP proof establish ToolJKT as its key.  The AS [binds the new token](#delegated-pop-validation) to ToolJKT.
 
 The input scope `booking:create` sets the [scope ceiling](#subject-tokens).  Local policy treats an inventory check as part of a booking, so `inventory:check` stays within that ceiling.
 
@@ -1014,6 +1030,7 @@ draft-ietf-oauth-actor-profile-01
 * Removed the Transaction Token and Transaction Token Service rules, workload credentials, `sub_profile`, `entity_profiles_supported`, and deployment and capability-signaling guidance.
 * Defined one issuance procedure, required validation rules for each accepted carrier token type, and preserved credential restrictions across roles.
 * Rejected actors that identify the subject and required client-based actor identifiers to be stable, unique across tenants and valid as `act.sub`.
+* Limited binding to established actor keys and required binding when requested and established, subject to continuation rules.
 * Reorganized and condensed the draft, revised the Introduction and examples, and added open questions for the working group.
 
 draft-ietf-oauth-actor-profile-00
