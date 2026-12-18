@@ -404,21 +404,21 @@ Subject to [authorized rebind](#presenter-transitions), the AS MUST enforce each
 
 ## Subject Tokens {#subject-tokens}
 
-The AS MUST establish the subject and any applicable chain and binding from the validated `subject_token` or its trusted grant state.  The table limits [continuation](#presenter-transitions) and scope by input type.
+The AS MUST establish the subject and any applicable chain and binding from the validated `subject_token` or its trusted grant state.  The table limits [presenter transitions](#presenter-transitions) and scope by input type.
 
-| Subject token | Continuation | Scope ceiling |
-|---|---|---|
-| [JWT assertion grant](#jwt-assertion-grant) | Allowed | Asserted scope or, if absent, scope available at redemption |
-| [JWT access token](#jwt-access-token) | Allowed | Granted scope |
-| [ID Token](#id-token) | Prohibited | None; scope comes from any `actor_token` and local policy |
-| [Refresh token](#refresh-token) | Prohibited | Authorized grant scope |
+| Subject token | Continuation | Rebind | Scope ceiling |
+|---|---|---|---|
+| [JWT assertion grant](#jwt-assertion-grant) | Allowed | Only if unbound | Asserted scope or, if absent, scope available at redemption |
+| [JWT access token](#jwt-access-token) | Allowed | Can supersede binding | Granted scope |
+| [ID Token](#id-token) | Prohibited | Allowed | Local subject authority limited by any `actor_token` scope |
+| [Refresh token](#refresh-token) | Prohibited | Requires proof of any binding | Authorized grant scope unless a specification determines authority for the target |
 {: title="Subject Token Rules by Type"}
 
 The issued scope MUST NOT exceed the ceiling in the table.  The AS MUST reject the exchange with `invalid_scope` if no scope remains before [actor restrictions](#delegation-check).
 
 ### JWT Assertion Grant {#jwt-assertion-grant}
 
-The grant profile's redemption restrictions apply to use as `subject_token`, including on rebind.  The AS MUST reject rebind of a sender-constrained assertion grant with `invalid_request`.
+The grant profile's redemption restrictions apply to use as `subject_token`, including on rebind.
 
 ### JWT Access Token {#jwt-access-token}
 
@@ -516,7 +516,7 @@ Bearer continuation:
 : The `subject_token` is unbound.  The AS MUST verify that the authenticated requester [matches](#identifier-reconciliation) its outermost actor.  The output remains unbound.
 
 Rebind:
-: The AS establishes a new actor and MUST verify the new presenter's proof for bound output ({{delegated-pop-validation}}).  All [subject token conditions](#subject-tokens) apply.  The `subject_token`'s binding alone does not require proof from the prior presenter.
+: The AS establishes a new actor and MUST verify the new presenter's proof for bound output ({{delegated-pop-validation}}).  All [subject token conditions](#subject-tokens) apply.  The AS can dispense with proof of the `subject_token` binding only where its type permits superseding that binding and no other applicable rule requires proof.
 
 # JWT Assertion Grants {#jwt-assertion-grants}
 
@@ -1079,6 +1079,7 @@ draft-ietf-oauth-actor-profile-01
 * Rejected actors that identify the subject and required client-based actor identifiers to be stable, unique across tenants and valid as `act.sub`.
 * Limited binding to established actor keys and required binding when requested and established, subject to continuation rules.
 * Preserved the recorded chain on refresh and retained sender constraints when the grant records an actor key and the AS cannot identify the client as the actor.
+* Defined continuation, rebind and scope ceilings by input type.  The default ceiling for refresh token inputs is the grant's authorized scope.
 * Reorganized and condensed the draft, revised the Introduction and examples, and added open questions for the working group.
 
 draft-ietf-oauth-actor-profile-00
