@@ -138,9 +138,9 @@ Examples can omit unrelated details.  Dot notation identifies nested members, su
 
 # Applicability {#applicability}
 
-An implementation that uses this profile to represent an actor distinct from the subject MUST apply its requirements.  A grant or credential profile, local policy or a [resource requirement](#protected-resource-metadata) can require this profile for a token or assertion.
+A grant or credential profile, local policy or a [resource requirement](#protected-resource-metadata) can require this profile for delegated access.  An AS or RS can also select it by configuration before validation.
 
-The AS applies this profile to a request if any of the following holds.
+Where this profile is required or selected, the AS applies it to a request if any of the following holds.
 
 *  Policy or the applicable profile requires delegation.
 *  The request includes `actor_token` or a companion-defined credential or parameter for establishing a new actor.
@@ -193,7 +193,7 @@ Issuers and recipients MUST ignore actor members that no applicable specificatio
 
 Per-actor confirmation members such as `act.cnf` are extension data with no proof-of-possession semantics here.  An inherited value can differ from top-level `cnf`.
 
-{{Section 4.1 of RFC8693}} permits an actor object without `iss`.  Where this profile is [required](#applicability) for a token or assertion, a recipient MUST reject it if it contains such an object.  Otherwise, the recipient MAY process the object under local rules.  An issuer MUST NOT add `iss` to an inherited actor, silently drop the inbound `act`, or carry the object into a token issued under this profile, and it MUST reject a request that requires such a token.  A recipient MUST NOT infer the missing namespace.
+{{Section 4.1 of RFC8693}} permits an actor object without `iss`.  A recipient [applying this profile](#applicability) MUST reject a token or assertion containing such an object.  It MUST NOT infer the missing namespace.
 
 ## Actor Identity {#actor-identity}
 
@@ -257,7 +257,7 @@ For Token Exchange, the AS MUST perform the following steps.  JWT assertion gran
 6.  Issue the token ({{token-contents}}).
 {: spacing="compact"}
 
-If step 2 identifies neither a new actor nor a carried chain, the request is not delegated and the AS issues the token without `act`.  If the inputs are valid but the request fails a [delegation requirement](#delegation-check), the AS returns `actor_unauthorized`.
+If step 2 identifies neither a new actor nor a carried chain, the AS MUST reject the request.  If the inputs are valid but the request fails a [delegation requirement](#delegation-check), the AS returns `actor_unauthorized`.
 
 The AS MUST validate inputs before relying on their claims and MUST finish all checks before issuance.  For errors, see [Token Endpoint Errors](#token-endpoint-errors).
 
@@ -357,7 +357,7 @@ When issuing a refresh token alongside a token carrying `act`, the AS MUST recor
 
 # Token Exchange {#token-exchange}
 
-When a Token Exchange request presents a `subject_token` or `actor_token` of a type that this document or an implemented companion profile defines, the AS follows {{RFC8693}} and the [issuance procedure](#issuing-a-delegated-token).  The AS MUST issue for every requested `audience` and `resource` or reject the request with `invalid_target` ({{Section 2.2.2 of RFC8693}}), unless the output specification permits a subset, as {{Section 4.3.3 of ID-JAG}} does for ID-JAG resources.
+For an [applicable](#applicability) exchange, the AS follows {{RFC8693}} and the [issuance procedure](#issuing-a-delegated-token).
 
 For the [permitted roles](#applicability), `subject_token_type`, `actor_token_type` and `requested_token_type` use the prefix `urn:ietf:params:oauth:token-type:` with the following suffixes.
 
@@ -468,7 +468,7 @@ The canonical identifier is (`may_act.iss`, `may_act.sub`).  If `may_act.iss` is
 
 ## Presenter Transitions {#presenter-transitions}
 
-A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.  For a non-delegated exchange, the requester MUST prove possession of any top-level binding on the `subject_token`.
+A Token Exchange is delegated when it establishes a new actor or carries an inbound chain.
 
 Without an `actor_token`, the AS MUST reject the request with `actor_unauthorized` when both conditions hold.
 
@@ -554,7 +554,7 @@ For delegated requests, the RS MUST perform these checks.
     *  Use the active response to the RS's query at a trusted introspection endpoint ({{Sections 2.2 and 4 of RFC7662}}).
 
     Verify any sender constraint, including `cnf.jkt` ({{Section 7 of RFC9449}}) and `cnf.x5t#S256` ({{Section 3 of RFC8705}}).  Verify issuer trust for the claims, including the outermost (`act.iss`, `act.sub`) pair when both are valid StringOrURI values.
-2.  Reject the token if it lacks `act` or any visible actor fails [Actor Object](#actor-object) validation.  Where this profile is not [required](#applicability), the RS MAY instead process a nonconforming actor object under local rules, without inferring absent claims.  Apply the RS's [depth limit and any total-depth limit](#delegation-chains).
+2.  Reject the token if it lacks `act` or any visible actor fails [Actor Object](#actor-object) validation.  Apply the RS's [depth limit and any total-depth limit](#delegation-chains).
 3.  If local policy requires actor authorization or resource policy requires a distinct actor, establish both of the following.  For other delegated requests, the RS SHOULD evaluate the subject and current actor under local policy.  For security-sensitive delegated access, the RS SHOULD enforce authorization of the pair on every request.
 
     *  The subject has authority for the operation.
@@ -605,7 +605,7 @@ An inactive response ({{Section 2.2 of RFC7662}}) for a revoked delegated token 
 
 # Token Endpoint Errors {#token-endpoint-errors}
 
-When the AS rejects a request for reasons related to processing under this profile, it MUST return the following errors under {{Section 5.2 of RFC6749}} unless a more specific rule applies.  Input validation includes required identity matches and chain processing, but not `may_act` matching, which affects only the [Delegation Check](#delegation-check).
+For requests [within scope](#applicability), the AS MUST return the following errors under {{Section 5.2 of RFC6749}} unless a more specific rule applies.  Input validation includes required identity matches and chain processing, but not `may_act` matching, which affects only the [Delegation Check](#delegation-check).
 
 Failed client authentication and proof-mechanism errors take precedence over input-validation failures and other `invalid_request` errors, which take precedence over `invalid_target`, `actor_unauthorized` and `invalid_scope`.  Unless client authentication failed, a temporary inability to decide is a server error (HTTP 5xx).  For example, a revocation service might be unavailable.  The client can retry the request.
 
@@ -618,7 +618,7 @@ Failed client authentication and proof-mechanism errors take precedence over inp
 | Any | Other invalid input | `invalid_request` |
 | Any | Delegation denied or required delegation unmet | `actor_unauthorized` |
 | Token Exchange or delegated issuance | [Scope check](#subject-tokens) fails or no scope remains for reasons other than actor denial | `invalid_scope` |
-| Delegated issuance | Unsupported target, unissued requested audience or resource, or unmet resource requirement | `invalid_target` |
+| Delegated issuance | Unsupported target or unmet resource requirement | `invalid_target` |
 {: #token-endpoint-errors-by-operation title="Token Endpoint Errors by Operation"}
 
 `actor_unauthorized` is an extension error permitted by {{Section 2.2.2 of RFC8693}}.
@@ -690,6 +690,8 @@ A single [unchecked path](#validating-a-delegated-request), including introspect
 Trusting an issuer to sign tokens does not imply trusting it to translate `sub` into another namespace.  The translation is authoritative only within that issuer's trust context.  Equivalence with an upstream identifier requires evidence such as a trust agreement or identity chaining.
 
 ## Presenter Binding Limits {#presenter-binding-limits}
+
+For non-delegated Token Exchange, other applicable specifications and local policy determine what proof of possession the AS requires for a sender-constrained `subject_token`.
 
 For JWT access tokens, the [requester check](#jwt-access-token) limits rebind without the prior presenter's proof to requesters that local policy allows to exchange the token.  Such a requester could rebind a leaked token to an authorized actor.  The check cannot establish the prior presenter's consent.
 
@@ -993,6 +995,7 @@ The author thanks the OAuth Working Group for the specifications on which this p
 
 draft-ietf-oauth-actor-profile-01
 
+* Limited the profile to delegated access where required or selected.  Left multi-target Token Exchange to the underlying specifications.
 * Removed the Transaction Token and Transaction Token Service rules, workload credentials, `sub_profile`, `entity_profiles_supported`, and deployment and capability-signaling guidance.
 * Reorganized and condensed the draft, revised the Introduction and examples, and added open questions for the working group.
 
