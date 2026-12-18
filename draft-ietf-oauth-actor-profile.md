@@ -104,7 +104,7 @@ This document profiles the `act` claim for delegated access.  It requires both `
 
 The rules cover token exchange, JWT assertion grant redemption, authorization code redemption, and refresh.  They apply to human, service, workload, and AI agent delegation.  The profile also defines [resource server checks](#resource-server-processing), metadata ({{metadata}}), and [extension points](#extension-points) for companion profiles.
 
-The [cross-domain example](#cross-domain-delegation-example) traces delegation from a user through an AI assistant to a booking tool.  The [service-to-service example](#service-to-service-delegation-example) illustrates resource server authorization.
+The [cross-domain example](#cross-domain-delegation-example) traces delegation from a user through an AI assistant to a booking tool.  The [service-to-service example](#service-to-service-delegation-example) illustrates resource server authorization and refresh.
 
 ## Related Work
 
@@ -231,13 +231,13 @@ Depth counts one hop per actor object.  Visible hops are the actors delivered af
 
 A recipient MUST NOT treat a chain it knows to be incomplete as complete.
 
-Implementations MUST enforce a local limit on visible hops (the depth limit), even for incomplete chains.  They MUST reject chains exceeding that limit.  An implementation that also limits total depth, including hidden actors (a total-depth limit), MUST reject an incomplete chain unless it establishes that the total is within that limit.
+Implementations MUST enforce a local limit on visible hops (the depth limit), even for incomplete chains.  They MUST reject chains exceeding that limit.  An implementation that also limits total depth, including hidden actors (a total-depth limit), MUST reject an incomplete chain unless it establishes that the total is within that limit.  [Recorded refresh chains](#validating-an-inbound-chain) have separate recheck rules.
 
 On paths configured to extend inherited chains, an issuer's depth limit MUST be at least two visible hops, so that it can add an actor to a one-hop chain.  On paths that accept nested chains, a recipient's depth limit MUST be at least two visible hops.  On other paths, the depth limit can be as low as one visible hop.
 
 ## Omitting Prior Actors {#omitting-prior-actors}
 
-Issuers preserve the full chain by default and do not omit actors on [refresh](#refresh-token-grant).
+Issuers preserve the full chain by default and always preserve the recorded chain on [refresh](#refresh-token-grant).  The rules below apply to other issuance, including exchange of a refresh token.
 
 An issuer MAY omit prior actors only when a profile or trust agreement permits it and requires all relying parties, including recipients of derived tokens, to recognize the omission and downstream issuers to propagate its signal.  The permitting profile or trust agreement defines signaling, propagation and recipient processing.  This profile defines no JWT omission signal.
 
@@ -272,6 +272,10 @@ The AS MUST validate the carrier under those rules before reading actor claims. 
 *  The outermost actor [identifies the subject](#actor-identity).
 *  The chain fails the AS's [depth limit or total-depth limit](#delegation-chains).
 {: spacing="compact"}
+
+Validating the AS's own refresh token also validates its recorded chain.  Any total-depth limit still applies.  Local policy determines whether to recheck trust in the issuer that asserted the recorded outermost pair and whether to apply the current depth limit.  The AS repeats no other checks above.
+
+A failed recheck makes the refresh token unusable ({{token-endpoint-errors-by-operation}}).  Temporary inability to recheck is a server error ({{token-endpoint-errors}}).
 
 Nested `act` objects identify prior actors for informational purposes only ({{Section 4.1 of RFC8693}}).  The AS MAY rely on the validated carrier and issuer trust instead of validating each hop.  It MUST NOT infer independent authentication of prior actors from nested `act` objects.  Neither the AS nor the RS uses nested `act` objects for access control, including scope.  Depth and local repetition limits still apply.
 
@@ -351,6 +355,7 @@ The AS MUST establish a key or certificate as the outermost actor's before bindi
 *  A validated grant or input binds the key or certificate to the actor.  This includes a confirmation key or certificate in the actor's validated credential.
 *  The [authenticated client](#identifier-reconciliation) is that actor and proves possession in this request.
 *  On the authorization code grant, trusted authorization state identifies the client as the actor.  The code is bound to the client's key through `dpop_jkt` or a DPoP proof on a pushed authorization request ({{Sections 10 and 10.1 of RFC9449}}).  The redemption request proves possession of that key.
+*  On the `refresh_token` grant, the requester provides fresh proof of possession of the [recorded key or certificate](#token-contents) for that actor.
 *  A companion profile establishes the association.
 
 The applicable grant and proof specifications govern confirmation methods, proof validation and binding selection.  The AS MUST enforce input constraints independently of output binding, subject to [authorized rebind](#presenter-transitions).  Recipients MUST NOT treat tokens with unsupported confirmation methods as bearer tokens.
@@ -376,7 +381,7 @@ The AS MUST NOT rewrite `client_id`, `azp`, or another client identifier to repr
 
 Delegated JWT access tokens conform to {{RFC9068}}.  Issued JWT assertion grants MUST conform to {{RFC7523}} and their grant profile and MUST carry `iss`, `jti` and an `aud` that identifies the downstream authorization server or, for an ID-JAG, the Resource Authorization Server's issuer identifier.  Both carry the [issued chain](#constructing-the-issued-chain).
 
-When issuing a refresh token alongside a token carrying `act`, the AS MUST record with the grant the chain, known omissions and any omission signal needed on refresh.
+When issuing a refresh token alongside a token carrying `act`, the AS MUST record with the grant the chain, known omissions and any omission signal needed on refresh.  For accompanying sender-constrained delegated access tokens, the AS MUST retain trusted state identifying the established outermost actor key or certificate.
 
 # Token Exchange {#token-exchange}
 
@@ -561,7 +566,18 @@ A DPoP proof first presented at code redemption cannot by itself establish the a
 
 ## Refresh Token Grant {#refresh-token-grant}
 
-On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the [recorded chain](#token-contents) and any recorded omission signal into the refreshed token unchanged, or reject the request.  It MUST NOT omit actors.
+On the `refresh_token` grant ({{Section 6 of RFC6749}}), the AS MUST carry the [recorded chain](#validating-an-inbound-chain) and any recorded omission signal into the refreshed token unchanged, or reject the request.  It MUST NOT omit actors.  The recorded chain persists after the token carrying it expires.
+
+For the refreshed token, the AS checks that the outermost actor does not [identify the subject](#actor-identity) and applies the [Delegation Check](#delegation-check).  For errors, see [refresh denials](#refresh-denials).
+
+The refresh token's client binding is independent of the delegated access token's `cnf`.
+
+If the AS [recorded an actor key or certificate](#token-contents), it MUST verify fresh proof of possession and retain that binding on refresh unless one of the following applies.
+
+*  The AS establishes that the authenticated client [is the recorded outermost actor](#identifier-reconciliation).  The usual [presenter binding rules](#delegated-pop-validation) apply.
+*  The AS authenticates the same actor and binds the refreshed token to a replacement key or certificate under a companion profile.
+
+If the AS cannot meet this requirement, it MUST reject the request with `invalid_request` unless a [more specific error](#proof-errors) applies.
 
 # Resource Server Processing {#resource-server-processing}
 
@@ -654,6 +670,12 @@ Failed client authentication and proof-mechanism errors take precedence over inp
 
 `actor_unauthorized` is an extension error permitted by {{Section 2.2.2 of RFC8693}}.
 
+On the `refresh_token` grant, the refresh token is unusable if the AS cannot reproduce the recorded chain or if a recheck of issuer trust or chain depth fails.  If delegation, authority, or completeness policy prevents refresh, the AS distinguishes two cases.
+{: #refresh-denials}
+
+*  If no refresh can succeed, the AS returns `invalid_grant`.
+*  Otherwise, the AS returns `invalid_scope` or `invalid_target` according to the requested scope or resource.
+
 A supplied invalid DPoP proof uses `invalid_dpop_proof`, and a nonce challenge uses `use_dpop_nonce` ({{Sections 5 and 8 of RFC9449}}).  Under the `jwt-dpop` grant type, a missing DPoP proof also uses `invalid_dpop_proof`, or `use_dpop_nonce` when a nonce is required ({{Section 5 of JWT-DPOP-GRANT}}), except that {{Section 9.11.1.2.2 of ID-JAG}} specifies `invalid_grant` for an ID-JAG carrying `cnf`.  In Token Exchange, the AS returns `invalid_target` if it declines a requested target.
 {: #proof-errors}
 
@@ -725,6 +747,8 @@ Trusting an issuer to sign tokens does not imply trusting it to translate `sub` 
 For non-delegated Token Exchange, other applicable specifications and local policy determine what proof of possession the AS requires for a sender-constrained `subject_token`.
 
 For JWT access tokens, the [requester check](#jwt-access-token) limits rebind without the prior presenter's proof to requesters that local policy allows to exchange the token.  Such a requester could rebind a leaked token to an authorized actor.  The check cannot establish the prior presenter's consent.
+
+[Refresh](#refresh-token-grant) can yield a bearer access token when [binding is optional](#delegated-pop-validation) and either the authenticated client is the recorded actor or the AS recorded no actor binding.  Without a recorded actor key or certificate, authentication as a shared client cannot establish which actor is refreshing the token.
 
 Proof of possession does not establish exclusive use of the bound key.  Any token holder with access to the private key or an unrestricted signer can satisfy the sender constraint.  A deployment can assign each actor a separate key, as in [Workers That Share a Client Registration](#workers-that-share-a-client-registration), or restrict the signer to the actor named in the token.
 
@@ -984,6 +1008,27 @@ The Reports API validates the token and the DPoP proof for WorkerJKT.  In [step 
 
 Suppose the worker may act only for the billing job.  If it presents an otherwise valid token for another job with `reports:generate`, the subject check succeeds but the actor check fails.  The Reports API returns HTTP 403 with `actor_unauthorized`.
 
+Policy lets the worker continue after the billing job's access token expires.  The AS issues a refresh token ({{Section 2.2.1 of RFC8693}}) and [records the chain and actor key](#token-contents) with the grant.  Because the worker is a confidential client, the refresh token is bound to the client ({{Section 5 of RFC9449}}).  The access token remains bound to WorkerJKT.
+
+To refresh, the worker authenticates with a new client assertion and presents a fresh DPoP proof for WorkerJKT.
+
+~~~
+NOTE: '\' line wrapping per RFC 8792
+
+POST /token HTTP/1.1
+Host: as.example.com
+Content-Type: application/x-www-form-urlencoded
+DPoP: <proof for WorkerJKT>
+
+grant_type=refresh_token
+&refresh_token=<refresh token>
+&client_assertion=<report worker's client assertion>
+&client_assertion_type=urn:ietf:params:oauth:\
+  client-assertion-type:jwt-bearer
+~~~
+
+The AS authenticates the recorded actor and verifies the proof for WorkerJKT.  The new access token preserves `sub`, `act` and `cnf`.  Of the claims shown above, only `jti` changes, from `k7m2p9` to `q4t8v1`.  If the AS knows the recorded chain is lost, it returns `invalid_grant`.
+
 ## Workers That Share a Client Registration {#workers-that-share-a-client-registration}
 
 Suppose two report workers authenticate as the same client, `report-service`.  Each presents a [JWT access token](#jwt-access-token-as-actor-credential) as `actor_token` and a DPoP proof for its own key.  The issuer, `https://idp.example.com`, names the worker in `sub`, addresses the token to the AS, and binds it to that worker's key.
@@ -998,6 +1043,8 @@ The table shows the claims in each worker's access token and the Reports API's d
 | `cnf.jkt` | WorkerAJKT | WorkerBJKT |
 | Reports API | Accepts | HTTP 403, `actor_unauthorized` |
 {: title="Workers Sharing a Client Registration"}
+
+If the AS issues a refresh token for worker A, [refresh](#refresh-token-grant) requires proof of WorkerAJKT.  Even with A's refresh token, worker B cannot obtain a bearer token naming A just by authenticating as `report-service`.
 
 Had each worker presented the shared client's assertion as `actor_token`, both tokens would carry the same (`act.iss`, `act.sub`), and the Reports API could not tell the workers apart ([Actor Tokens](#actor-tokens)).
 
@@ -1031,6 +1078,7 @@ draft-ietf-oauth-actor-profile-01
 * Defined one issuance procedure, required validation rules for each accepted carrier token type, and preserved credential restrictions across roles.
 * Rejected actors that identify the subject and required client-based actor identifiers to be stable, unique across tenants and valid as `act.sub`.
 * Limited binding to established actor keys and required binding when requested and established, subject to continuation rules.
+* Preserved the recorded chain on refresh and retained sender constraints when the grant records an actor key and the AS cannot identify the client as the actor.
 * Reorganized and condensed the draft, revised the Introduction and examples, and added open questions for the working group.
 
 draft-ietf-oauth-actor-profile-00
