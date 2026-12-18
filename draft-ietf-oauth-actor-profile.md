@@ -2,7 +2,7 @@
 title: "OAuth Actor Profile for Delegation"
 abbrev: "OAuth Actor Profile"
 category: std
-docname: draft-mcguinness-oauth-actor-profile-latest
+docname: draft-ietf-oauth-actor-profile-latest
 submissiontype: IETF
 number:
 ipr: "trust200902"
@@ -19,8 +19,8 @@ venue:
   type: "Working Group"
   mail: "oauth@ietf.org"
   arch: "https://mailarchive.ietf.org/arch/browse/oauth/"
-  github: "mcguinness/draft-mcguinness-oauth-actor-profile"
-  latest: "https://mcguinness.github.io/draft-mcguinness-oauth-actor-profile/draft-mcguinness-oauth-actor-profile.html"
+  github: "oauth-wg/draft-ietf-oauth-actor-profile"
+  latest: "https://oauth-wg.github.io/draft-ietf-oauth-actor-profile/draft-ietf-oauth-actor-profile.html"
 
 author:
  -
