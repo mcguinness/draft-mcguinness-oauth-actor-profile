@@ -249,9 +249,9 @@ Chains MUST use nested `act` objects ({{Section 4.1 of RFC8693}}).  Each token c
 
 Depth counts one hop per actor object.  Visible hops are the actors delivered after omission or [introspection filtering](#token-introspection).  A party knows of an omission if it removed a prior actor or learned of the omission from trusted information, including a recognized signal or `chain_complete: false`.
 
-A recipient MUST NOT treat a chain it knows to be incomplete as complete.
+A recipient MUST NOT treat a chain as complete unless a trusted positive assertion, profile or trust agreement establishes completeness for the chain as delivered, including any filtering.  A known omission overrides a general guarantee.  Neither chain shape nor silence establishes completeness.
 
-Implementations MUST enforce a local limit on visible hops (the depth limit), even for incomplete chains.  They MUST reject chains exceeding that limit.  An implementation that also limits total depth, including hidden actors (a total-depth limit), MUST reject an incomplete chain unless it establishes that the total is within that limit.  [Recorded refresh chains](#validating-an-inbound-chain) have separate recheck rules.
+Implementations MUST enforce a local limit on visible hops (the depth limit), even for incomplete chains.  They MUST reject chains exceeding that limit or failing any local requirement for established completeness (a complete-chain requirement).  [Recorded refresh chains](#validating-an-inbound-chain) have separate recheck rules.
 
 On paths configured to extend inherited chains, an issuer's depth limit MUST be at least two visible hops, so that it can add an actor to a one-hop chain.  On paths that accept nested chains, a recipient's depth limit MUST be at least two visible hops.  On other paths, the depth limit can be as low as one visible hop.
 
@@ -259,11 +259,11 @@ On paths configured to extend inherited chains, an issuer's depth limit MUST be 
 
 Issuers preserve the full chain by default and always preserve the recorded chain on [refresh](#refresh-token-grant).  The rules below apply to other issuance, including exchange of a refresh token.
 
-An issuer MAY omit prior actors only when a profile or trust agreement permits it and requires all relying parties, including recipients of derived tokens, to recognize the omission and downstream issuers to propagate its signal.  The permitting profile or trust agreement defines signaling, propagation and recipient processing.  This profile defines no JWT omission signal.
+An issuer MAY omit prior actors only under an extension that requires all relying parties, including recipients of derived tokens, to recognize the omission and downstream issuers to propagate its signal.  The extension MUST define signaling, propagation and recipient processing.  This profile defines no JWT omission signal.
 
 An issuer MUST [validate and construct the chain](#issuing-a-delegated-token), including depth checks, before omitting actors.  For both omission and introspection filtering, the AS MUST retain `act` and the outermost actor and remove only whole inner actors.  Retained actors remain in order and [unchanged](#constructing-the-issued-chain) apart from their nested `act`.
 
-The issuer MUST signal any new or known inbound omission as the permitting profile or trust agreement defines, or reject the request as an [input-validation failure](#token-endpoint-errors-by-operation).
+The issuer MUST signal any new or known inbound omission under such an extension or reject the request as an [input-validation failure](#token-endpoint-errors-by-operation).
 
 # Issuing a Delegated Token {#issuing-a-delegated-token}
 
@@ -290,10 +290,10 @@ The AS MUST validate the carrier under those rules before reading actor claims. 
 *  A visible [actor object](#actor-object) fails structural validation.
 *  Local policy does not trust the carrier issuer to assert the outermost pair.
 *  The outermost actor [identifies the subject](#actor-identity).
-*  The chain fails the AS's [depth limit or total-depth limit](#delegation-chains).
+*  The chain fails the AS's [depth limit](#delegation-chains) or a complete-chain requirement that the AS applies.
 {: spacing="compact"}
 
-Validating the AS's own refresh token also validates its recorded chain.  Any total-depth limit still applies.  Local policy determines whether to recheck trust in the issuer that asserted the recorded outermost pair and whether to apply the current depth limit.  The AS repeats no other checks above.
+Validating the AS's own refresh token also validates its recorded chain.  Any complete-chain requirement still applies.  Local policy determines whether to recheck trust in the issuer that asserted the recorded outermost pair and whether to apply the current depth limit.  The AS repeats no other checks above.
 
 A failed recheck makes the refresh token unusable ({{token-endpoint-errors-by-operation}}).  Temporary inability to recheck is a server error ({{token-endpoint-errors}}).
 
@@ -350,7 +350,7 @@ When the AS knows that policy requires delegation for a client and operation (a 
 
 For each target, the AS MUST limit issued authority to permissions that the grant and inputs permit and that the outermost actor may exercise for the subject.  When permission vocabularies differ, the AS MUST establish coverage using a mapping authorized by local policy.  Changing actor or key never expands authority.
 
-An AS with authoritative knowledge that a delegation has been revoked SHOULD refuse to issue tokens for that (subject, actor) pair.  The AS enforces revocation of a prior hop through trusted state, such as its own issuance records, without relying on nested `act`.  It MUST NOT skip revocation checks because of chain depth.
+An AS with authoritative knowledge of revocation SHOULD refuse to issue a token relying on the revoked delegation at any depth, including on continuation and refresh.  The AS determines reliance from trusted state, such as a recorded delegation basis, without relying on nested `act`.
 
 ## Constructing the Issued Chain {#constructing-the-issued-chain}
 
@@ -639,7 +639,7 @@ For delegated requests, the RS MUST perform these checks.
     *  Use the active response to the RS's query at a trusted introspection endpoint ({{Sections 2.2 and 4 of RFC7662}}).
 
     Verify any sender constraint, including `cnf.jkt` ({{Section 7 of RFC9449}}) and `cnf.x5t#S256` ({{Section 3 of RFC8705}}).  Verify issuer trust for the claims, including the outermost (`act.iss`, `act.sub`) pair when both are valid StringOrURI values.
-2.  Reject the token if it lacks `act` or any visible actor fails [Actor Object](#actor-object) validation.  Apply the RS's [depth limit and any total-depth limit](#delegation-chains).
+2.  Reject the token if it lacks `act` or any visible actor fails [Actor Object](#actor-object) validation.  Apply the RS's [depth limit and any complete-chain requirement](#delegation-chains).
 3.  Reject the token if the outermost actor [identifies the subject](#actor-identity).
 4.  If local policy requires actor authorization or resource policy requires a distinct actor, establish both of the following.  For other delegated requests, the RS SHOULD evaluate the subject and current actor under local policy.  For security-sensitive delegated access, the RS SHOULD enforce authorization of the pair on every request.
 
@@ -681,11 +681,15 @@ An active introspection response for a delegated token contains the following me
 : REQUIRED for a sender-constrained token, as {{Section 6.2 of RFC9449}} and {{Section 3.2 of RFC8705}} specify.
 
 `chain_complete`:
-: OPTIONAL.  Whether the returned chain is complete.  When it is absent, the RS SHOULD treat the chain as complete unless local policy or deployment context indicates otherwise.
+: OPTIONAL.  Whether the returned chain is complete.
 
 The AS MUST return the issued chain but MAY [filter prior actors](#omitting-prior-actors) under local privacy policy.
 
-For any [known omission](#delegation-chains), including filtering, the AS MUST return `"chain_complete": false`.  If the AS knows the issued chain already omitted actors, it MUST also return any signal that the permitting profile or trust agreement defines for introspection.
+The following rules govern the `chain_complete` boolean.
+
+*  For any [known omission](#delegation-chains), including filtering, the AS MUST return `"chain_complete": false`.  If the AS knows the issued chain already omitted actors, it MUST also return any signal that the omission extension defines for introspection.
+*  The AS MAY return `"chain_complete": true` only if it has established that the issued chain is complete and it returns that chain in full.
+*  In all other cases, the AS MUST omit `chain_complete`.
 
 An inactive response ({{Section 2.2 of RFC7662}}) for a revoked delegated token MUST NOT include `act`.
 
@@ -1011,6 +1015,10 @@ The input scope `booking:create` sets the [scope ceiling](#subject-tokens).  The
 
 In the booking tool's [actor pair](#identifying-the-actor), `act.iss` identifies the travel provider AS and `act.sub` is the tool's `client_id`.  The inventory service authorizes Alice and the booking tool.  The nested `act` object identifies the assistant as a [prior actor](#validating-an-inbound-chain) for informational purposes only.
 
+Suppose the enterprise AS guarantees that the assistant was the first actor and the travel provider AS guarantees it preserved the full chain.  If the inventory service trusts both guarantees for this token, it can treat the chain as [complete](#delegation-chains).
+
+Without such evidence, the two visible actors leave earlier history unknown.  A service requiring complete history then rejects the token with `invalid_token`.
+
 # Service-to-Service Delegation Example {#service-to-service-delegation-example}
 
 A report worker acts for a billing job.  Both are workloads.  The Reports API authorizes them as a pair.
@@ -1131,6 +1139,7 @@ draft-ietf-oauth-actor-profile-01
 * Allowed JWT assertion grants as `actor_token` when `sub` identifies the presenter.  Applied grant use limits across roles, counting successful issuance by default.
 * Rejected self-issued delegated assertions, separated issuer trust from local authorization, and required redeemer checks for unbound delegated assertions and proof for bound ones.
 * Left grant claims and reuse to grant profiles and key-bound grant processing to binding specifications.  Made ID-JAG informative and replaced the normative JWT-DPoP grant reference with an informative JWT Grant PoP reference.
+* Required an extension for omitting prior actors at issuance and positive evidence for completeness.  Left total depth and prior-hop revocation coverage to policy.
 * Reorganized and condensed the draft, revised the Introduction and examples, and added open questions for the working group.
 
 draft-ietf-oauth-actor-profile-00
