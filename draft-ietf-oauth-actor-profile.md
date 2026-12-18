@@ -149,9 +149,9 @@ Where this profile is required or selected, the AS applies it to a request if an
 
 This includes establishing delegation from an input without `act`.  The AS MUST NOT fall back to non-delegated issuance if a required check fails.  [Resource Server Processing](#resource-server-processing) defines the corresponding RS checks.  Other requests remain subject to the applicable specifications and local policy.
 
-The requirements of the underlying specifications continue to apply unless this document states otherwise.
+The requirements of this profile and applicable grant, credential and proof specifications are cumulative unless this document states otherwise.  The AS MUST enforce a credential's restrictions on the requester, target, proof, reuse and output across roles unless this document or the applicable grant or credential profile explicitly defines a different rule for that role.
 
-The table lists eligible Token Exchange roles by credential.  An AS need not support every combination.  [Extensions](#extension-points) can add credentials.
+The table lists eligible Token Exchange roles by credential.  Each use requires permission under the credential rules and AS policy.  Format alone never authorizes a role.  An AS need not support every combination.  [Extensions](#extension-points) can add credentials.
 
 | Credential | Subject token | Actor token | Output |
 |---|---|---|---|
@@ -247,7 +247,7 @@ The issuer MUST signal any new or known inbound omission as the permitting profi
 
 # Issuing a Delegated Token {#issuing-a-delegated-token}
 
-For Token Exchange, the AS MUST perform the following steps.  JWT assertion grant redemption, authorization code redemption and refresh apply the steps that their sections reference.
+For every token issued under this profile, the AS MUST perform the following steps.
 
 1.  Validate the inputs under the applicable grant and input-type rules ({{token-exchange}}, {{jwt-assertion-grants}}, and {{authorization-code-and-refresh-token-grants}}), including any [inbound chain](#validating-an-inbound-chain).
 2.  Identify any [new actor or carried chain](#identifying-the-actor).
@@ -263,7 +263,9 @@ The AS MUST validate inputs before relying on their claims and MUST finish all c
 
 ## Validating an Inbound Chain {#validating-an-inbound-chain}
 
-An input carrying `act` is a carrier token.  The AS MUST validate the carrier under the rules for its type before reading actor claims.  It MUST then reject the input as an input-validation failure if any of the following holds.
+An input carrying `act` is a carrier token.  For a `subject_token` or JWT assertion grant carrying `act`, the AS MUST reject the input as an [input-validation failure](#token-endpoint-errors-by-operation) unless it implements this document's or a companion profile's validation rules for that type.
+
+The AS MUST validate the carrier under those rules before reading actor claims.  It MUST then reject the input as an input-validation failure if any of the following holds.
 
 *  A visible [actor object](#actor-object) fails structural validation.
 *  Local policy does not trust the carrier issuer to assert the outermost pair.
@@ -357,7 +359,7 @@ When issuing a refresh token alongside a token carrying `act`, the AS MUST recor
 
 # Token Exchange {#token-exchange}
 
-For an [applicable](#applicability) exchange, the AS follows {{RFC8693}} and the [issuance procedure](#issuing-a-delegated-token).
+For an [applicable](#applicability) exchange, the AS follows {{RFC8693}} and the [issuance procedure](#issuing-a-delegated-token).  The AS MUST reject the request with `invalid_request` unless it recognizes exactly one supported type for each input and permits its use as [subject token](#subject-tokens) or [actor token](#actor-tokens), as presented.
 
 For the [permitted roles](#applicability), `subject_token_type`, `actor_token_type` and `requested_token_type` use the prefix `urn:ietf:params:oauth:token-type:` with the following suffixes.
 
@@ -387,7 +389,7 @@ The issued scope MUST NOT exceed the ceiling in the table.  The AS MUST reject t
 
 ### JWT Assertion Grant {#jwt-assertion-grant}
 
-The AS MUST reject rebind of a sender-constrained assertion grant with `invalid_request`.
+The grant profile's redemption restrictions apply to use as `subject_token`, including on rebind.  The AS MUST reject rebind of a sender-constrained assertion grant with `invalid_request`.
 
 ### JWT Access Token {#jwt-access-token}
 
@@ -409,7 +411,7 @@ The AS MUST reject the request with `invalid_request` unless the AS's rules for 
 
 ## Actor Tokens {#actor-tokens}
 
-An `actor_token` MUST identify the new actor in its top-level `sub` for the types defined here or as specified by the [companion profile](#extension-points) for other types.  It does not by itself authorize delegation ({{delegation-check}}).  The AS MUST reject the request with `invalid_request` unless exactly one supported actor credential type applies to the `actor_token`.
+An `actor_token` MUST identify the new actor in its top-level `sub` for the types defined here or as specified by the [companion profile](#extension-points) for other types.  It does not by itself authorize delegation ({{delegation-check}}).
 
 The AS MUST reject the request with `invalid_request` if any of the following holds.
 
@@ -997,6 +999,7 @@ draft-ietf-oauth-actor-profile-01
 
 * Limited the profile to delegated access where required or selected.  Left multi-target Token Exchange to the underlying specifications.
 * Removed the Transaction Token and Transaction Token Service rules, workload credentials, `sub_profile`, `entity_profiles_supported`, and deployment and capability-signaling guidance.
+* Defined one issuance procedure, required validation rules for each accepted carrier token type, and preserved credential restrictions across roles.
 * Reorganized and condensed the draft, revised the Introduction and examples, and added open questions for the working group.
 
 draft-ietf-oauth-actor-profile-00
